@@ -50,3 +50,17 @@ test('new card identity ignores time corrections and distinguishes cards for dif
   const notification=notificationFor({id:'card',type:card.type,card,match:next},'ar','https://example.com/');
   assert.match(notification.title,/بطاقة صفراء/);assert.match(notification.body,/Player Two/);
 });
+
+test('league-only, intersection and favorite opt-out are honored',()=>{
+  const m={...match,league:'de'};
+  assert.equal(selectedBy({teams:[],matches:[],leagues:['de']},m),true);
+  assert.equal(selectedBy({teams:['Bayern'],matches:[],leagues:['es'],selectionRule:'both'},m),false);
+  assert.equal(selectedBy({teams:['Bayern'],matches:[],leagues:['de'],selectionRule:'both'},m),true);
+  assert.equal(selectedBy({teams:[],matches:[{id:'123'}],favoriteMatchesEnabled:false},m),false);
+  assert.equal(selectedBy({teams:[],matches:[{id:'123'}],selectionRule:'both'},m),true);
+});
+test('goal alert includes only a score-matched scorer',()=>{
+  const m={...match,homeScore:1,goals:[{side:'home',player:'Scorer',homeScore:1,awayScore:0}]};
+  assert.match(notificationFor({id:'goal',type:'goal-home',match:m},'ar','https://example.com/').body,/Scorer/);
+  assert.doesNotMatch(notificationFor({id:'goal',type:'goal-home',match:{...m,homeScore:2}},'ar','https://example.com/').body,/Scorer/);
+});

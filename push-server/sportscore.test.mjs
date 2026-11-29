@@ -41,3 +41,23 @@ test('poll live details, reject an ambiguous slug, fetch a disappeared match to 
     assert.deepEqual(transitions(match,final.matches.get(match.id)),['fulltime']);
   }finally{globalThis.fetch=actualFetch}
 });
+
+test('fixture snapshot survives provider outage without claiming fresh coverage',async()=>{
+  const original=globalThis.fetch,originalCaches=globalThis.caches;
+  const store=new Map();let outage=false;
+  globalThis.caches={default:{match:async k=>store.get(k.url)?.clone(),put:async(k,r)=>{store.set(k.url,r.clone())}}};
+  globalThis.fetch=async url=>{
+    if(outage)throw Error('provider unavailable');
+    const u=new URL(url),competition=u.searchParams.get('competition');
+    return Response.json({sport:'football',matches:competition==='saudi-professional-league'?[base]:[]});
+  };
+  try{
+    const first=await publicFixtures('2026-11-20',now);assert.equal(first.partial,false);assert.equal(first.matches.length,1);
+    outage=true;
+    const later=await publicFixtures('2026-11-20',now+6*60000);assert.equal(later.partial,true);assert.equal(later.stale,true);assert.equal(later.updated,first.updated);assert.equal(later.matches.length,1);
+  }finally{globalThis.fetch=original;if(originalCaches===undefined)delete globalThis.caches;else globalThis.caches=originalCaches}
+});
+test('AFC elite and verified goal incident',()=>{
+  const m=fromSportScore({...base,competition:'AFC Champions League Elite',incidents:[{is_goal:true,side:'home',player:'Verified scorer',home_score:'1',away_score:'1'}]});
+  assert.equal(m.league,'afcelite');assert.equal(m.goals[0].player,'Verified scorer');
+});

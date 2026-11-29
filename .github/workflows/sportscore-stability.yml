@@ -1,0 +1,21 @@
+name: SportScore stability checks
+on:
+  push:
+    branches: [sportscore-stability-v43, main]
+    paths: ['push-server/**','index.html','sw.js','.github/workflows/sportscore-stability.yml']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+        working-directory: push-server
+      - run: npm run check && npm test
+        working-directory: push-server
+      - run: node --test web-tests/history.test.cjs web-tests/team.test.cjs web-tests/league.test.cjs web-tests/extras.test.cjs web-tests/pulse.test.cjs web-tests/center.test.cjs web-tests/sounds.test.cjs web-tests/account-ui.test.cjs

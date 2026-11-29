@@ -62,7 +62,9 @@ function cleanPreferences(raw) {
     return id && home && away && Number.isFinite(Date.parse(date)) ? [{id,home,away,date}] : [];
   }) : [];
   const types = Array.isArray(raw?.types) ? eventTypes.filter(t=>raw.types.includes(t)) : [];
-  return {teams,matches,types,allLive:raw?.allLive===true,language:raw?.language === 'en'?'en':'ar'};
+  const supported=new Set(['en','es','sa','sd','de','it','fr','cl','afcelite','eng2','pt','nl','br','rw','qa','el','cafcl','euro','nations','friendly','clubfriendly','nonfifa']);
+  const leagues=Array.isArray(raw?.leagues)?[...new Set(raw.leagues.filter(x=>supported.has(x)))]:[];
+  return {teams,matches,leagues,selectionRule:raw?.selectionRule==='both'?'both':'any',favoriteMatchesEnabled:raw?.favoriteMatchesEnabled!==false,types,allLive:raw?.allLive===true,language:raw?.language === 'en'?'en':'ar'};
 }
 async function parseRequest(request) {
   const declared=Number(request.headers.get('content-length')||0);
@@ -195,7 +197,7 @@ async function fixtures(env, day) {
 }
 async function pollMatches(env, now) {
   const devices=await env.DB.prepare('SELECT id,subscription,preferences,updated FROM devices').all();
-  const active=devices.results.map(row=>({...row,preferences:JSON.parse(row.preferences)})).filter(d=>d.preferences.types.length&&(d.preferences.allLive||d.preferences.teams.length||d.preferences.matches.length));
+  const active=devices.results.map(row=>({...row,preferences:JSON.parse(row.preferences)})).filter(d=>d.preferences.types.length&&(d.preferences.allLive||d.preferences.teams.length||(d.preferences.leagues||[]).length||(d.preferences.favoriteMatchesEnabled!==false&&d.preferences.matches.length)));
   const useFree=env.SPORTSCORE_ENABLED==='true';
   if(!active.length&&!useFree) return;
   if(env.API_FOOTBALL_KEY||useFree){

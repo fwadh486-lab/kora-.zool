@@ -103,7 +103,7 @@ test('free SportScore worker monitors actual match shape and sends later yellow 
   const env={DB:makeDb(),SPORTSCORE_ENABLED:'true'};
   const device=createECDH('prime256v1');device.generateKeys();
   const sub={endpoint:'https://fcm.googleapis.com/fcm/send/free-provider-test',keys:{p256dh:device.getPublicKey().toString('base64url'),auth:randomBytes(16).toString('base64url')}};
-  const payload={token:randomUUID()+randomUUID(),subscription:sub,preferences:{teams:[],matches:[],allLive:true,types:['yellow','kickoff','goal','fulltime']}};
+  const payload={token:randomUUID()+randomUUID(),subscription:sub,preferences:{teams:[],matches:[],leagues:['sa'],allLive:false,types:['yellow','kickoff','goal','fulltime']}};
   const request=(path,data)=>worker.fetch(new Request('https://push.example.org'+path,{method:data?'POST':'GET',headers:{origin:'https://fwadh486-lab.github.io','content-type':'application/json'},body:data?JSON.stringify(data):undefined}),env);
   assert.equal((await request('/subscribe',payload)).status,200);
   const original=globalThis.fetch;const now=Date.now();let incidents=[],sends=0;

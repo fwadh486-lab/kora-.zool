@@ -6,12 +6,12 @@ const leagueCodes=new Map([
   ['spanishlaliga','es'],['laliga','es'],['bundesliga','de'],['germanbundesliga','de'],['italianseriea','it'],['seriea','it'],['frenchligue1','fr'],['ligue1','fr'],
   ['saudiprofessionalleague','sa'],['saudiproleague','sa'],['roshnsaudileague','sa'],['uefachampionsleague','cl'],['brazilianseriea','br'],
   ['dutcheredivisie','nl'],['eredivisie','nl'],['portugueseprimeraliga','pt'],['portugueseliga','pt'],['ligaportugal','pt'],['sudanpremierleague','sd'],['sudanesepremierleague','sd'],['sudaneseleague','sd'],['internationalfriendly','friendly'],['internationalfriendlies','friendly'],
-  ['rwandannationalleague','rw'],['rwandapremierleague','rw'],['qatarstarsleague','qa'],['qataristarsleague','qa'],['cafchampionsleague','cafcl'],['uefaeuropaleague','el'],['uefanationsleague','nations'],['uefaeuropeanchampionship','euro']
+  ['rwandannationalleague','rw'],['rwandapremierleague','rw'],['qatarstarsleague','qa'],['qataristarsleague','qa'],['cafchampionsleague','cafcl'],['afcchampionsleagueelite','afcelite'],['uefaeuropaleague','el'],['uefanationsleague','nations'],['uefaeuropeanchampionship','euro']
 ]);
 const statusCodes=new Map([['not started','NS'],['delayed','NS'],['1st half','1H'],['half time','HT'],['2nd half','2H'],['extra time','ET'],['extra time half time','BT'],['penalties','P'],['finished','FT'],['after extra time','AET'],['after penalties','PEN'],['postponed','PST'],['cancelled','CANC'],['abandoned','ABD'],['interrupted','INT']]);
 const finals=new Set(['FT','AET','PEN','AWD','WO','CANC','ABD','PST']);
 const live=new Set(['1H','HT','2H','ET','BT','P','LIVE','INT']);
-const publicLeagues=['english-premier-league','spanish-la-liga','bundesliga','italian-serie-a','french-ligue-1','saudi-professional-league','uefa-champions-league','brazilian-serie-a','dutch-eredivisie','portuguese-primeira-liga','english-football-league-championship','sudanese-premier-league','rwandan-national-league','qatar-stars-league','caf-champions-league','uefa-europa-league','uefa-nations-league','uefa-european-championship'];
+const publicLeagues=['english-premier-league','spanish-la-liga','bundesliga','italian-serie-a','french-ligue-1','saudi-professional-league','uefa-champions-league','brazilian-serie-a','dutch-eredivisie','portuguese-primeira-liga','english-football-league-championship','sudanese-premier-league','rwandan-national-league','qatar-stars-league','caf-champions-league','afc-champions-league-elite','uefa-europa-league','uefa-nations-league','uefa-european-championship'];
 function integer(value){return typeof value==='number'&&Number.isInteger(value)&&value>=0?value:typeof value==='string'&&/^\d+$/.test(value)?Number(value):null}
 function incidents(raw){
   if(!Array.isArray(raw.incidents))return null;
@@ -24,6 +24,13 @@ function incidents(raw){
     return [{id:key+':'+count,type,team,player:event.player,minute:integer(event.time),extra:null}];
   });
 }
+function goals(raw){
+  return Array.isArray(raw.incidents)?raw.incidents.flatMap(e=>{
+    const homeScore=integer(e.home_score),awayScore=integer(e.away_score);
+    if(e.is_goal!==true||!['home','away'].includes(e.side)||typeof e.player!=='string'||!e.player.trim()||homeScore===null||awayScore===null)return [];
+    return [{side:e.side,player:e.player.trim().slice(0,100),homeScore,awayScore}];
+  }):[];
+}
 export function fromSportScore(raw){
   const path=typeof raw?.url==='string'&&raw.url.match(/^\/football\/match\/([a-z0-9-]+)\/([a-z0-9]+)\/$/i);
   if(!path||!raw.home||!raw.away||!Number.isFinite(Date.parse(raw.time)))return null;
@@ -31,7 +38,7 @@ export function fromSportScore(raw){
   if(!status)return null;
   return {id:'ss:'+path[2],slug:path[1],source:'SportScore',home:raw.home,away:raw.away,
     league:leagueCodes.get(normalizedName(raw.competition))||'',homeScore:integer(raw.home_score),awayScore:integer(raw.away_score),
-    status,minute:integer(raw.live_minute),date:raw.time,cards:incidents(raw),competition:raw.competition||'',
+    status,minute:integer(raw.live_minute),date:raw.time,cards:incidents(raw),goals:goals(raw),competition:raw.competition||'',
     homeLogo:typeof raw.home_logo==='string'&&raw.home_logo.startsWith('https://')?raw.home_logo:'',awayLogo:typeof raw.away_logo==='string'&&raw.away_logo.startsWith('https://')?raw.away_logo:'',sourceUrl:'https://sportscore.com'+raw.url};
 }
 async function request(path,params){
@@ -49,7 +56,27 @@ async function list(date,status,competition){
 function toPublicMatch(match){
   const phase=live.has(match.status)?'live':['FT','AET','PEN','AWD','WO'].includes(match.status)?'finished':match.status==='NS'?'upcoming':'other';
   const score=phase==='upcoming'||match.homeScore===null||match.awayScore===null?'— : —':`${match.homeScore} - ${match.awayScore}`;
-  return {...match,phase,live:phase==='live',score,cards:undefined};
+  return {...match,phase,live:phase==='live',score,cards:undefined,goals:undefined};
+}
+// Retain verified snapshots independently of refresh TTL; label fallback partial.
+async function fixtureCache(date,ttl,loader,now){
+  const cache=globalThis.caches?.default;
+  const key=new Request('https://korazol-push.fwadh486.workers.dev/__sports-cache/fixture-snapshot-v3-'+date);
+  let saved=null;
+  if(cache){try{const r=await cache.match(key);if(r){const c=await r.json();if(Array.isArray(c.matches)&&Number.isFinite(c.cachedAt)&&now>=c.cachedAt&&now-c.cachedAt<=86400000)saved=c}}catch{}}
+  if(saved&&now-saved.cachedAt<ttl*1000)return saved;
+  try{
+    const fresh=await loader();
+    if(fresh.partial&&saved){
+      const failed=new Set(fresh.failedLeagues||[]);
+      return {...fresh,matches:[...fresh.matches,...saved.matches.filter(m=>failed.has(m.providerSlug))],stale:true,updated:saved.updated};
+    }
+    if(cache&&!fresh.partial){try{await cache.put(key,Response.json({...fresh,cachedAt:now},{headers:{'Cache-Control':'public, max-age=86400'}}))}catch{}}
+    return fresh;
+  }catch(error){
+    if(saved)return {...saved,partial:true,stale:true};
+    throw error;
+  }
 }
 async function cacheRead(key,ttl,loader){
   const cache=globalThis.caches?.default;
@@ -62,18 +89,18 @@ async function cacheRead(key,ttl,loader){
 export async function publicFixtures(date,now=Date.now()){
   const today=new Date(now).toISOString().slice(0,10),yesterday=new Date(now-86400000).toISOString().slice(0,10);
   const recent=date===today||date===yesterday;
-  const snapshots=await cacheRead('fixtures-v2-'+date,recent?300:3600,async()=>{
+  const snapshots=await fixtureCache(date,recent?300:3600,async()=>{
     // The global day response is capped at 200. A fixed competition allowlist
     // prevents late matches being truncated and bounds requests and quota.
     const responses=[];
     for(let i=0;i<publicLeagues.length;i+=6)responses.push(...await Promise.allSettled(publicLeagues.slice(i,i+6).map(league=>list(date,null,league))));
     if(responses.every(r=>r.status==='rejected'))throw Error('sportscore_fixtures_unavailable');
-    return {matches:responses.flatMap(r=>r.status==='fulfilled'?r.value:[]),partial:responses.some(r=>r.status==='rejected'),updated:new Date(now).toISOString()};
-  });
+    return {matches:responses.flatMap((r,i)=>r.status==='fulfilled'?r.value.map(m=>({...m,providerSlug:publicLeagues[i]})):[]),partial:responses.some(r=>r.status==='rejected'),failedLeagues:publicLeagues.filter((_,i)=>responses[i].status==='rejected'),updated:new Date(now).toISOString()};
+  },now);
   let liveResult={matches:[],partial:false};
   if(recent)try{liveResult=await cacheRead('live-v1-'+date,60,async()=>({matches:await list(date,'live'),partial:false}))}catch{liveResult.partial=true}
   const byId=new Map([...snapshots.matches,...liveResult.matches].filter(m=>m.league).map(m=>[m.id,m]));
-  return {source:'SportScore',date,updated:snapshots.updated,partial:snapshots.partial||liveResult.partial,matches:[...byId.values()].map(toPublicMatch)};
+  return {source:'SportScore',date,updated:snapshots.updated,partial:snapshots.partial||liveResult.partial,stale:Boolean(snapshots.stale),matches:[...byId.values()].map(toPublicMatch)};
 }
 export function normalizeMatchDetails(raw,updated){
   const parsed=fromSportScore(raw);
@@ -170,7 +197,7 @@ export async function collectSportScore(now,old,active){
     if(summary){
       // Summary and details are cached independently. Use the summary's score/status
       // when they disagree rather than creating a false reversal or a second goal.
-      visible.set(match.id,{...summary,cards:match.cards,minute:summary.status===match.status?match.minute:null});
+      visible.set(match.id,{...summary,cards:match.cards,goals:summary.homeScore===match.homeScore&&summary.awayScore===match.awayScore?match.goals:[],minute:summary.status===match.status?match.minute:null});
     }else if(finals.has(match.status)||live.has(match.status))visible.set(match.id,match);
   }
   return {matches:visible,liveCount:allLive.length,detailCount};

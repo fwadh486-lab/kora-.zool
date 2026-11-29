@@ -44,12 +44,15 @@ function parseCards(events) {
 export function selectedBy(preferences, match) {
   if (preferences.allLive && match.league) return true;
   const home = normalizedName(match.home), away = normalizedName(match.away);
-  if (preferences.teams.some(team => [home, away].includes(normalizedName(team)))) return true;
-  return preferences.matches.some(item => {
-    if (item.id === 'af:' + match.id || item.id === 'apif:' + match.id) return true;
+  const favorite = preferences.favoriteMatchesEnabled !== false && (preferences.matches || []).some(item => {
+    if (item.id === match.id || item.id === 'af:' + match.id || item.id === 'apif:' + match.id) return true;
     return normalizedName(item.home) === home && normalizedName(item.away) === away &&
       Math.abs(Date.parse(item.date) - Date.parse(match.date)) <= 3 * 3600000;
   });
+  if (favorite) return true;
+  const team = (preferences.teams || []).some(name => [home, away].includes(normalizedName(name)));
+  const league = Boolean(match.league && (preferences.leagues || []).includes(match.league));
+  return preferences.selectionRule === 'both' ? team && league : team || league;
 }
 export function transitions(previous, current) {
   if (!previous || !current) return [];
@@ -81,7 +84,10 @@ export function notificationFor(event, language, appUrl) {
   const match = event.match, ar = language !== 'en';
   const score = match.homeScore === null || match.awayScore === null ? '' : ' ' + match.homeScore + ' - ' + match.awayScore + ' ';
   const card = event.card;
-  const body = match.home + (score || ' × ') + match.away + (card ? ' · '+card.player+' ('+card.team+')'+(card.minute!==null?' · '+card.minute+(card.extra?'+'+card.extra:'')+'′':'') : match.minute !== null && event.type.startsWith('goal') ? ' · ' + match.minute + '′' : '')+(match.source==='SportScore'?' · SportScore':'');
+  const side = event.type === 'goal-home' ? 'home' : event.type === 'goal-away' ? 'away' : null;
+  const scorers = side ? (match.goals || []).filter(g => g.side === side && g.homeScore === match.homeScore && g.awayScore === match.awayScore && g.player) : [];
+  const scorer = scorers.length === 1 ? scorers[0].player : '';
+  const body = match.home + (score || ' × ') + match.away + (card ? ' · '+card.player+' ('+card.team+')'+(card.minute!==null?' · '+card.minute+(card.extra?'+'+card.extra:'')+'′':'') : match.minute !== null && event.type.startsWith('goal') ? ' · ' + match.minute + '′' : '')+(scorer?' · '+scorer:'')+(match.source==='SportScore'?' · SportScore':'');
   const team = event.type === 'goal-home' ? match.home : match.away;
   const title = event.type.startsWith('goal') ? (ar ? '⚽ زوووط! هدف لـ ' : '⚽ GOAL! ') + team :
     event.type === 'kickoff' ? (ar ? '⚽ بداية المباراة' : '⚽ Kickoff') :

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {fromSportScore,collectSportScore,verifiedAssist} from './sportscore.mjs';
+import {fromSportScore,collectSportScore,verifiedAssist,publicFixtures} from './sportscore.mjs';
 import {newCards,transitions,notificationFor,isFreshSportScoreKickoff} from './events.mjs';
 
 const now=Date.parse('2026-11-20T18:30:00Z');
@@ -94,4 +94,21 @@ test('AFC Champions League Elite fixtures stay distinct from AFC Champions Leagu
   const asian=fromSportScore({...base,competition:'AFC Champions League Elite',home:'Al Hilal',away:'Al Ain FC'});
   assert.equal(asian.home,'Al Hilal');
   assert.equal(asian.away,'Al Ain FC');
+});
+
+test('last complete fixture snapshot survives a temporary upstream failure',async()=>{
+  const original=globalThis.fetch,oldCaches=globalThis.caches;
+  const store=new Map();let outage=false;
+  globalThis.caches={default:{match:async k=>store.get(k.url)?.clone(),put:async(k,r)=>{store.set(k.url,r.clone())}}};
+  const stamp=Date.parse('2026-11-20T18:30:00Z');
+  const sample={home:'A',away:'B',home_score:'1',away_score:'0',status:'finished',status_text:'Finished',time:'2026-11-20T17:00:00Z',competition:'Saudi Professional League',url:'/football/match/a-vs-b/test43/'};
+  globalThis.fetch=async url=>{
+    if(outage)throw Error('provider unavailable');
+    return Response.json({sport:'football',matches:new URL(url).searchParams.get('competition')==='saudi-professional-league'?[sample]:[]});
+  };
+  try{
+    const first=await publicFixtures('2026-11-20',stamp);assert.equal(first.partial,false);assert.equal(first.matches.length,1);
+    outage=true;
+    const later=await publicFixtures('2026-11-20',stamp+6*60000);assert.equal(later.partial,true);assert.equal(later.stale,true);assert.equal(later.updated,first.updated);assert.equal(later.matches.length,1);
+  }finally{globalThis.fetch=original;if(oldCaches===undefined)delete globalThis.caches;else globalThis.caches=oldCaches}
 });

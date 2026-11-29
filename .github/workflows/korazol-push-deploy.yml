@@ -25,6 +25,9 @@ jobs:
           npm ci
           npm test
           npm run check
+      - name: Capture current production capabilities
+        run: |
+          node --input-type=module -e 'const r=await fetch("https://korazol-push.fwadh486.workers.dev/config",{headers:{Origin:"https://fwadh486-lab.github.io"}});const j=await r.json();if(!r.ok||!j.enabled||!j.nativeEnabled||j.publicKey?.length!==87)throw Error("Existing production configuration not verified");const fs=await import("node:fs");fs.writeFileSync("/tmp/korazol-before.json",JSON.stringify({publicKey:j.publicKey,nativeEnabled:j.nativeEnabled}));console.log("Existing Web Push and Android FCM verified");'
       - name: Deploy existing Worker
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.KORAZOL_CF_ACCOUNT_ID }}
@@ -34,7 +37,7 @@ jobs:
           npx --yes wrangler@4.165.0 deploy --keep-vars
       - name: Verify notification endpoint
         run: |
-          node --input-type=module -e 'const r=await fetch("https://korazol-push.fwadh486.workers.dev/config",{headers:{Origin:"https://fwadh486-lab.github.io"}});const j=await r.json();if(!r.ok||!j.enabled||j.publicKey?.length!==87)throw Error("Push endpoint not ready");console.log("Push endpoint configured; live football feed: "+j.liveEnabled);'
+          node --input-type=module -e 'const fs=await import("node:fs");const before=JSON.parse(fs.readFileSync("/tmp/korazol-before.json","utf8"));const r=await fetch("https://korazol-push.fwadh486.workers.dev/config",{headers:{Origin:"https://fwadh486-lab.github.io"}});const j=await r.json();if(!r.ok||!j.enabled||!j.nativeEnabled||j.publicKey!==before.publicKey)throw Error("Push configuration changed or not ready");console.log("Web Push key preserved; Android FCM enabled; live feed: "+j.liveEnabled);'
 
 # Release: delivery status and fast test retry.
 
@@ -88,3 +91,5 @@ jobs:
 # Compatibility: verify Firebase public keys without unsupported redirect modes in Workers.
 
 # Release: separate favorite-match alert opt-out while retaining match favorites.
+
+# V43: retain the verified native FCM worker, fix league-only polling and stale fixture fallback.

@@ -65,6 +65,25 @@ function toPublicMatch(match){
   const score=phase==='upcoming'||match.homeScore===null||match.awayScore===null?'— : —':`${match.homeScore} - ${match.awayScore}`;
   return {...match,phase,live:phase==='live',score,cards:undefined,goals:undefined};
 }
+async function fixtureCache(date,ttl,loader,now){
+  const cache=globalThis.caches?.default;
+  const key=new Request('https://korazol-push.fwadh486.workers.dev/__sports-cache/fixture-snapshot-v3-'+date);
+  let saved=null;
+  if(cache){try{const r=await cache.match(key);if(r){const c=await r.json();if(Array.isArray(c.matches)&&Number.isFinite(c.cachedAt)&&now>=c.cachedAt&&now-c.cachedAt<=86400000)saved=c}}catch{}}
+  if(saved&&now-saved.cachedAt<ttl*1000)return saved;
+  try{
+    const fresh=await loader();
+    if(fresh.partial&&saved){
+      const failed=new Set(fresh.failedLeagues||[]);
+      return {...fresh,matches:[...fresh.matches,...saved.matches.filter(m=>failed.has(m.providerSlug))],stale:true,updated:saved.updated};
+    }
+    if(cache&&!fresh.partial){try{await cache.put(key,Response.json({...fresh,cachedAt:now},{headers:{'Cache-Control':'public, max-age=86400'}}))}catch{}}
+    return fresh;
+  }catch(error){
+    if(saved)return {...saved,partial:true,stale:true};
+    throw error;
+  }
+}
 async function cacheRead(key,ttl,loader){
   const cache=globalThis.caches?.default;
   const cacheKey=new Request('https://korazol-push.fwadh486.workers.dev/__sports-cache/'+key);
@@ -76,18 +95,18 @@ async function cacheRead(key,ttl,loader){
 export async function publicFixtures(date,now=Date.now()){
   const today=new Date(now).toISOString().slice(0,10),yesterday=new Date(now-86400000).toISOString().slice(0,10);
   const recent=date===today||date===yesterday;
-  const snapshots=await cacheRead('fixtures-v2-'+date,recent?300:3600,async()=>{
+  const snapshots=await fixtureCache(date,recent?300:3600,async()=>{
     // The global day response is capped at 200. A fixed competition allowlist
     // prevents late matches being truncated and bounds requests and quota.
     const responses=[];
     for(let i=0;i<publicLeagues.length;i+=6)responses.push(...await Promise.allSettled(publicLeagues.slice(i,i+6).map(league=>list(date,null,league))));
     if(responses.every(r=>r.status==='rejected'))throw Error('sportscore_fixtures_unavailable');
-    return {matches:responses.flatMap(r=>r.status==='fulfilled'?r.value:[]),partial:responses.some(r=>r.status==='rejected'),updated:new Date(now).toISOString()};
-  });
+    return {matches:responses.flatMap((r,i)=>r.status==='fulfilled'?r.value.map(m=>({...m,providerSlug:publicLeagues[i]})):[]),partial:responses.some(r=>r.status==='rejected'),failedLeagues:publicLeagues.filter((_,i)=>responses[i].status==='rejected'),updated:new Date(now).toISOString()};
+  },now);
   let liveResult={matches:[],partial:false};
   if(recent)try{liveResult=await cacheRead('live-v1-'+date,60,async()=>({matches:await list(date,'live'),partial:false}))}catch{liveResult.partial=true}
   const byId=new Map([...snapshots.matches,...liveResult.matches].filter(m=>m.league).map(m=>[m.id,m]));
-  return {source:'SportScore',date,updated:snapshots.updated,partial:snapshots.partial||liveResult.partial,matches:[...byId.values()].map(toPublicMatch)};
+  return {source:'SportScore',date,updated:snapshots.updated,partial:snapshots.partial||liveResult.partial,stale:Boolean(snapshots.stale),matches:[...byId.values()].map(toPublicMatch)};
 }
 export function normalizeMatchDetails(raw,updated){
   const parsed=fromSportScore(raw);

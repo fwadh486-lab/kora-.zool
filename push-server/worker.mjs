@@ -214,7 +214,7 @@ async function fixtures(env, day) {
 }
 async function pollMatches(env, now) {
   const devices=await env.DB.prepare('SELECT id,subscription,preferences,updated FROM devices').all();
-  const active=devices.results.map(row=>({...row,preferences:JSON.parse(row.preferences)})).filter(d=>d.preferences.types.length&&(d.preferences.allLive||d.preferences.teams.length||d.preferences.matches.length));
+  const active=devices.results.map(row=>({...row,preferences:JSON.parse(row.preferences)})).filter(d=>d.preferences.types.length&&(d.preferences.allLive||(d.preferences.teams||[]).length||(d.preferences.leagues||[]).length||(d.preferences.favoriteMatchesEnabled!==false&&(d.preferences.matches||[]).length)));
   const useFree=env.SPORTSCORE_ENABLED==='true';
   if(!active.length&&!useFree) return;
   let freshMatches=new Map();

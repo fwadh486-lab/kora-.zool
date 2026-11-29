@@ -1,24 +1,8 @@
 {
-  "updated": "2026-11-28T23:46:30.064694+00:00",
-  "date": "2026-11-28",
+  "updated": "2026-11-29T01:13:10.176489+00:00",
+  "date": "2026-11-29",
   "source": "ESPN",
   "partial": true,
   "missingLeagues": [],
-  "matches": [
-    {
-      "id": "clubfriendly:401936960",
-      "eventId": "401936960",
-      "league": "clubfriendly",
-      "home": "Espoon Palloseura",
-      "away": "PK-35",
-      "homeLogo": "",
-      "awayLogo": "",
-      "date": "2026-11-28T12:15Z",
-      "score": "4 - 0",
-      "status": "FT",
-      "phase": "finished",
-      "live": false,
-      "source": "ESPN"
-    }
-  ]
+  "matches": []
 }

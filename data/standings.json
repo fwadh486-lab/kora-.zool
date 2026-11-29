@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-29T07:28:49.463901+00:00",
+  "updated": "2026-11-29T13:16:09.430988+00:00",
   "leagues": {
     "cl": [
       {
@@ -476,12 +476,12 @@
         "rank": 4,
         "team": "Liverpool FC",
         "crest": "https://crests.football-data.org/64.png",
-        "played": 11,
+        "played": 12,
         "won": 6,
-        "draw": 3,
+        "draw": 4,
         "lost": 2,
         "gd": 8,
-        "points": 21,
+        "points": 22,
         "form": null
       },
       {
@@ -522,6 +522,18 @@
       },
       {
         "rank": 8,
+        "team": "Everton FC",
+        "crest": "https://crests.football-data.org/62.png",
+        "played": 12,
+        "won": 4,
+        "draw": 5,
+        "lost": 3,
+        "gd": -2,
+        "points": 17,
+        "form": null
+      },
+      {
+        "rank": 9,
         "team": "Chelsea FC",
         "crest": "https://crests.football-data.org/61.png",
         "played": 12,
@@ -529,18 +541,6 @@
         "draw": 1,
         "lost": 6,
         "gd": -1,
-        "points": 16,
-        "form": null
-      },
-      {
-        "rank": 9,
-        "team": "Everton FC",
-        "crest": "https://crests.football-data.org/62.png",
-        "played": 11,
-        "won": 4,
-        "draw": 4,
-        "lost": 3,
-        "gd": -2,
         "points": 16,
         "form": null
       },
@@ -788,6 +788,18 @@
       },
       {
         "rank": 10,
+        "team": "CA Osasuna",
+        "crest": "https://crests.football-data.org/79.png",
+        "played": 14,
+        "won": 4,
+        "draw": 4,
+        "lost": 6,
+        "gd": -10,
+        "points": 16,
+        "form": null
+      },
+      {
+        "rank": 11,
         "team": "Villarreal CF",
         "crest": "https://crests.football-data.org/94.png",
         "played": 13,
@@ -799,7 +811,7 @@
         "form": null
       },
       {
-        "rank": 11,
+        "rank": 12,
         "team": "RCD Espanyol de Barcelona",
         "crest": "https://crests.football-data.org/80.png",
         "played": 13,
@@ -811,7 +823,7 @@
         "form": null
       },
       {
-        "rank": 12,
+        "rank": 13,
         "team": "RC Deportivo La Coruña",
         "crest": "https://crests.football-data.org/560.png",
         "played": 13,
@@ -823,7 +835,7 @@
         "form": null
       },
       {
-        "rank": 13,
+        "rank": 14,
         "team": "Rayo Vallecano de Madrid",
         "crest": "https://crests.football-data.org/87.png",
         "played": 13,
@@ -831,18 +843,6 @@
         "draw": 3,
         "lost": 6,
         "gd": -6,
-        "points": 15,
-        "form": null
-      },
-      {
-        "rank": 14,
-        "team": "CA Osasuna",
-        "crest": "https://crests.football-data.org/79.png",
-        "played": 13,
-        "won": 4,
-        "draw": 3,
-        "lost": 6,
-        "gd": -10,
         "points": 15,
         "form": null
       },
@@ -860,6 +860,18 @@
       },
       {
         "rank": 16,
+        "team": "Valencia CF",
+        "crest": "https://crests.football-data.org/95.png",
+        "played": 14,
+        "won": 3,
+        "draw": 4,
+        "lost": 7,
+        "gd": -11,
+        "points": 13,
+        "form": null
+      },
+      {
+        "rank": 17,
         "team": "Levante UD",
         "crest": "https://crests.football-data.org/88.png",
         "played": 14,
@@ -867,18 +879,6 @@
         "draw": 6,
         "lost": 6,
         "gd": -7,
-        "points": 12,
-        "form": null
-      },
-      {
-        "rank": 17,
-        "team": "Valencia CF",
-        "crest": "https://crests.football-data.org/95.png",
-        "played": 13,
-        "won": 3,
-        "draw": 3,
-        "lost": 7,
-        "gd": -11,
         "points": 12,
         "form": null
       },
@@ -1322,16 +1322,28 @@
         "rank": 16,
         "team": "ACF Fiorentina",
         "crest": "https://crests.football-data.org/99.png",
-        "played": 12,
+        "played": 13,
         "won": 2,
         "draw": 3,
-        "lost": 7,
-        "gd": -11,
+        "lost": 8,
+        "gd": -12,
         "points": 9,
         "form": null
       },
       {
         "rank": 17,
+        "team": "Udinese Calcio",
+        "crest": "https://crests.football-data.org/115.png",
+        "played": 13,
+        "won": 2,
+        "draw": 3,
+        "lost": 8,
+        "gd": -12,
+        "points": 9,
+        "form": null
+      },
+      {
+        "rank": 18,
         "team": "US Sassuolo Calcio",
         "crest": "https://crests.football-data.org/471.png",
         "played": 12,
@@ -1343,7 +1355,7 @@
         "form": null
       },
       {
-        "rank": 18,
+        "rank": 19,
         "team": "Parma Calcio 1913",
         "crest": "https://crests.football-data.org/112.png",
         "played": 13,
@@ -1355,7 +1367,7 @@
         "form": null
       },
       {
-        "rank": 19,
+        "rank": 20,
         "team": "Venezia FC",
         "crest": "https://crests.football-data.org/454.png",
         "played": 13,
@@ -1364,18 +1376,6 @@
         "lost": 10,
         "gd": -17,
         "points": 7,
-        "form": null
-      },
-      {
-        "rank": 20,
-        "team": "Udinese Calcio",
-        "crest": "https://crests.football-data.org/115.png",
-        "played": 12,
-        "won": 1,
-        "draw": 3,
-        "lost": 8,
-        "gd": -13,
-        "points": 6,
         "form": null
       }
     ],
@@ -1527,7 +1527,7 @@
       {
         "rank": 13,
         "team": "Le Mans FC",
-        "crest": "https://crests.football-data.org/535.png",
+        "crest": "https://upload.wikimedia.org/wikipedia/en/5/57/Le_Mans_FC_logo.svg",
         "played": 12,
         "won": 3,
         "draw": 5,
@@ -1986,6 +1986,18 @@
       },
       {
         "rank": 13,
+        "team": "FC Utrecht",
+        "crest": "https://crests.football-data.org/676.png",
+        "played": 14,
+        "won": 4,
+        "draw": 3,
+        "lost": 7,
+        "gd": -13,
+        "points": 15,
+        "form": null
+      },
+      {
+        "rank": 14,
         "team": "NEC",
         "crest": "https://crests.football-data.org/1915.png",
         "played": 13,
@@ -1997,7 +2009,7 @@
         "form": null
       },
       {
-        "rank": 14,
+        "rank": 15,
         "team": "Sparta Rotterdam",
         "crest": "https://crests.football-data.org/6806.png",
         "played": 14,
@@ -2006,18 +2018,6 @@
         "lost": 7,
         "gd": -12,
         "points": 13,
-        "form": null
-      },
-      {
-        "rank": 15,
-        "team": "FC Utrecht",
-        "crest": "https://crests.football-data.org/676.png",
-        "played": 13,
-        "won": 3,
-        "draw": 3,
-        "lost": 7,
-        "gd": -14,
-        "points": 12,
         "form": null
       },
       {
@@ -2036,11 +2036,11 @@
         "rank": 17,
         "team": "ADO Den Haag",
         "crest": "https://crests.football-data.org/680.png",
-        "played": 13,
+        "played": 14,
         "won": 2,
         "draw": 3,
-        "lost": 8,
-        "gd": -12,
+        "lost": 9,
+        "gd": -13,
         "points": 9,
         "form": null
       },
@@ -5641,25 +5641,25 @@
     ]
   },
   "leagueUpdated": {
-    "cl": "2026-11-29T07:28:49.463901+00:00",
-    "en": "2026-11-29T07:28:49.463901+00:00",
-    "es": "2026-11-29T07:28:49.463901+00:00",
-    "de": "2026-11-29T07:28:49.463901+00:00",
-    "it": "2026-11-29T07:28:49.463901+00:00",
-    "fr": "2026-11-29T07:28:49.463901+00:00",
-    "br": "2026-11-29T07:28:49.463901+00:00",
-    "nl": "2026-11-29T07:28:49.463901+00:00",
-    "pt": "2026-11-29T07:28:49.463901+00:00",
-    "eng2": "2026-11-29T07:28:49.463901+00:00",
-    "sa": "2026-11-29T07:30:04.312332+00:00",
-    "sd": "2026-11-29T07:30:04.703344+00:00",
-    "rw": "2026-11-29T07:30:04.871112+00:00",
-    "qa": "2026-11-29T07:30:05.263594+00:00",
-    "el": "2026-11-29T07:30:05.440663+00:00",
-    "cafcl": "2026-11-29T07:30:05.624222+00:00",
-    "afcelite": "2026-11-29T07:30:05.800813+00:00",
-    "nations": "2026-11-29T07:30:06.175434+00:00",
-    "euro": "2026-11-29T07:30:06.350298+00:00"
+    "cl": "2026-11-29T13:16:09.430988+00:00",
+    "en": "2026-11-29T13:16:09.430988+00:00",
+    "es": "2026-11-29T13:16:09.430988+00:00",
+    "de": "2026-11-29T13:16:09.430988+00:00",
+    "it": "2026-11-29T13:16:09.430988+00:00",
+    "fr": "2026-11-29T13:16:09.430988+00:00",
+    "br": "2026-11-29T13:16:09.430988+00:00",
+    "nl": "2026-11-29T13:16:09.430988+00:00",
+    "pt": "2026-11-29T13:16:09.430988+00:00",
+    "eng2": "2026-11-29T13:16:09.430988+00:00",
+    "sa": "2026-11-29T13:17:23.797914+00:00",
+    "sd": "2026-11-29T13:17:23.931971+00:00",
+    "rw": "2026-11-29T13:17:24.080935+00:00",
+    "qa": "2026-11-29T13:17:24.212906+00:00",
+    "el": "2026-11-29T13:17:24.351661+00:00",
+    "cafcl": "2026-11-29T13:17:24.476231+00:00",
+    "afcelite": "2026-11-29T13:17:24.601137+00:00",
+    "nations": "2026-11-29T13:17:24.723739+00:00",
+    "euro": "2026-11-29T13:17:24.849406+00:00"
   },
   "leagueSource": {
     "cl": "football-data.org",

@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-30T13:36:27.991540+00:00",
+  "updated": "2026-11-30T19:20:49.609662+00:00",
   "leagues": {
     "cl": [
       {
@@ -1248,6 +1248,18 @@
       },
       {
         "rank": 10,
+        "team": "Atalanta BC",
+        "crest": "https://crests.football-data.org/102.png",
+        "played": 13,
+        "won": 5,
+        "draw": 3,
+        "lost": 5,
+        "gd": -2,
+        "points": 18,
+        "form": null
+      },
+      {
+        "rank": 11,
         "team": "Genoa CFC",
         "crest": "https://crests.football-data.org/107.png",
         "played": 13,
@@ -1259,7 +1271,7 @@
         "form": null
       },
       {
-        "rank": 11,
+        "rank": 12,
         "team": "Cagliari Calcio",
         "crest": "https://crests.football-data.org/104.png",
         "played": 12,
@@ -1268,18 +1280,6 @@
         "lost": 6,
         "gd": -7,
         "points": 16,
-        "form": null
-      },
-      {
-        "rank": 12,
-        "team": "Atalanta BC",
-        "crest": "https://crests.football-data.org/102.png",
-        "played": 12,
-        "won": 4,
-        "draw": 3,
-        "lost": 5,
-        "gd": -3,
-        "points": 15,
         "form": null
       },
       {
@@ -1310,11 +1310,11 @@
         "rank": 15,
         "team": "US Lecce",
         "crest": "https://crests.football-data.org/5890.png",
-        "played": 12,
+        "played": 13,
         "won": 3,
         "draw": 1,
-        "lost": 8,
-        "gd": -13,
+        "lost": 9,
+        "gd": -14,
         "points": 10,
         "form": null
       },
@@ -3589,18 +3589,54 @@
         "rows": [
           {
             "rank": 1,
-            "team": "Al Shorta Club Al Qadarif",
-            "crest": "https://img.thesports.com/football/team/55e8601d10f37d8cb2cc785cccf1a933.png",
+            "team": "Al Gash SC Kassala",
+            "crest": "https://img.thesports.com/football/team/0eef745056a584db15200a9588984b67.png",
+            "played": 2,
+            "won": 1,
+            "draw": 1,
+            "lost": 0,
+            "gd": 1,
+            "points": 4,
+            "form": "DW"
+          },
+          {
+            "rank": 2,
+            "team": "Al Merrikh Kh. El Girba",
+            "crest": "https://img.thesports.com/football/team/bd6dd98f4a79855af509ce564147bc78.png",
+            "played": 2,
+            "won": 1,
+            "draw": 1,
+            "lost": 0,
+            "gd": 1,
+            "points": 4,
+            "form": "DW"
+          },
+          {
+            "rank": 3,
+            "team": "El Merreikh SC El Obied",
+            "crest": "https://img.thesports.com/football/team/fbdea7efcb3bf46d51772028edeafd9c.png",
             "played": 1,
             "won": 1,
             "draw": 0,
             "lost": 0,
             "gd": 1,
             "points": 3,
-            "form": "DLDWW"
+            "form": "LLLDW"
           },
           {
-            "rank": 2,
+            "rank": 4,
+            "team": "Al Shorta Club Al Qadarif",
+            "crest": "https://img.thesports.com/football/team/55e8601d10f37d8cb2cc785cccf1a933.png",
+            "played": 2,
+            "won": 1,
+            "draw": 0,
+            "lost": 1,
+            "gd": 0,
+            "points": 3,
+            "form": "LDWWL"
+          },
+          {
+            "rank": 5,
             "team": "Al Hilal ESC El Fasher",
             "crest": "https://img.thesports.com/football/team/031e8821f8a7ddbf69c2a7c86af84f26.png",
             "played": 1,
@@ -3612,7 +3648,7 @@
             "form": "LWLDD"
           },
           {
-            "rank": 3,
+            "rank": 6,
             "team": "Al Taqadom",
             "crest": "https://img.thesports.com/football/team/80104b51a228baba855093cc23f48f3f.png",
             "played": 1,
@@ -3624,31 +3660,7 @@
             "form": "DDLLD"
           },
           {
-            "rank": 4,
-            "team": "Al Gash SC Kassala",
-            "crest": "https://img.thesports.com/football/team/0eef745056a584db15200a9588984b67.png",
-            "played": 1,
-            "won": 0,
-            "draw": 1,
-            "lost": 0,
-            "gd": 0,
-            "points": 1,
-            "form": "D"
-          },
-          {
-            "rank": 5,
-            "team": "Al Merrikh Kh. El Girba",
-            "crest": "https://img.thesports.com/football/team/bd6dd98f4a79855af509ce564147bc78.png",
-            "played": 1,
-            "won": 0,
-            "draw": 1,
-            "lost": 0,
-            "gd": 0,
-            "points": 1,
-            "form": "D"
-          },
-          {
-            "rank": 6,
+            "rank": 7,
             "team": "Dabarosa SC New Halfa",
             "crest": "https://img.thesports.com/football/team/fa6e96a28070f2d1dc0835d3beebb374.png",
             "played": 1,
@@ -3660,40 +3672,28 @@
             "form": "D"
           },
           {
-            "rank": 7,
+            "rank": 8,
             "team": "Merreikh Al Thagher",
             "crest": "https://img.thesports.com/football/team/be9ff65a2f3b43cd0a1caf1676f802e8.png",
-            "played": 1,
+            "played": 2,
             "won": 0,
             "draw": 1,
-            "lost": 0,
-            "gd": 0,
+            "lost": 1,
+            "gd": -1,
             "points": 1,
-            "form": "D"
-          },
-          {
-            "rank": 8,
-            "team": "El Merreikh SC El Obied",
-            "crest": "https://img.thesports.com/football/team/fbdea7efcb3bf46d51772028edeafd9c.png",
-            "played": 0,
-            "won": 0,
-            "draw": 0,
-            "lost": 0,
-            "gd": 0,
-            "points": 0,
-            "form": "LLLLD"
+            "form": "DL"
           },
           {
             "rank": 9,
             "team": "Shabab Al Managil",
             "crest": "https://img.thesports.com/football/team/3124d51a40203a8c426627060cd84358.png",
-            "played": 0,
+            "played": 1,
             "won": 0,
             "draw": 0,
-            "lost": 0,
-            "gd": 0,
+            "lost": 1,
+            "gd": -1,
             "points": 0,
-            "form": "D"
+            "form": "DL"
           },
           {
             "rank": 10,
@@ -3726,6 +3726,18 @@
           },
           {
             "rank": 2,
+            "team": "Al Ahli El Obeid Club",
+            "crest": "https://img.thesports.com/football/team/7994c4dde3a685782973c9a1510f1336.png",
+            "played": 2,
+            "won": 1,
+            "draw": 1,
+            "lost": 0,
+            "gd": 1,
+            "points": 4,
+            "form": "DW"
+          },
+          {
+            "rank": 3,
             "team": "Al Kober SC Khartoum Bahri",
             "crest": "https://img.thesports.com/football/team/f05358502b0f5c3bc81fefa133f29e6c.png",
             "played": 2,
@@ -3737,7 +3749,7 @@
             "form": "DWLLW"
           },
           {
-            "rank": 3,
+            "rank": 4,
             "team": "Hilal El Fasher",
             "crest": "https://img.thesports.com/football/team/463c09081a4a2b6f31d54587aec3788a.png",
             "played": 1,
@@ -3749,52 +3761,40 @@
             "form": "LWLDW"
           },
           {
-            "rank": 4,
+            "rank": 5,
             "team": "Al-Ahli Khartoum",
             "crest": "https://img.thesports.com/football/team/13861d4fc988f5f066bb8c13131a2eb5.png",
-            "played": 1,
+            "played": 2,
             "won": 0,
-            "draw": 1,
+            "draw": 2,
             "lost": 0,
             "gd": 0,
-            "points": 1,
-            "form": "WLLDD"
-          },
-          {
-            "rank": 5,
-            "team": "Hay Al Wadi SC",
-            "crest": "https://img.thesports.com/football/team/8ab986208ae8e36cf7e34a087022e6e3.png",
-            "played": 1,
-            "won": 0,
-            "draw": 1,
-            "lost": 0,
-            "gd": 0,
-            "points": 1,
-            "form": "DLWDD"
+            "points": 2,
+            "form": "LLDDD"
           },
           {
             "rank": 6,
             "team": "Al Fajr",
             "crest": "https://img.thesports.com/football/team/4864c10dc13b15b7ecb080b7c3c161b3.png",
-            "played": 1,
+            "played": 2,
             "won": 0,
-            "draw": 1,
+            "draw": 2,
             "lost": 0,
             "gd": 0,
-            "points": 1,
-            "form": "LWDLD"
+            "points": 2,
+            "form": "WDLDD"
           },
           {
             "rank": 7,
-            "team": "Al Ahli El Obeid Club",
-            "crest": "https://img.thesports.com/football/team/7994c4dde3a685782973c9a1510f1336.png",
-            "played": 1,
+            "team": "Hay Al Wadi SC",
+            "crest": "https://img.thesports.com/football/team/8ab986208ae8e36cf7e34a087022e6e3.png",
+            "played": 2,
             "won": 0,
             "draw": 1,
-            "lost": 0,
-            "gd": 0,
+            "lost": 1,
+            "gd": -1,
             "points": 1,
-            "form": "D"
+            "form": "LWDDL"
           },
           {
             "rank": 8,
@@ -3839,18 +3839,6 @@
           },
           {
             "rank": 2,
-            "team": "Al Saham SC",
-            "crest": "https://img.thesports.com/football/team/fe063b9a125f1e18f58dd3c29fc1e302.png",
-            "played": 1,
-            "won": 1,
-            "draw": 0,
-            "lost": 0,
-            "gd": 3,
-            "points": 3,
-            "form": "DDDLW"
-          },
-          {
-            "rank": 3,
             "team": "Al Amal SC Atbarah",
             "crest": "https://img.thesports.com/football/team/0787b40698759282bfe57fe51be16938.png",
             "played": 1,
@@ -3860,6 +3848,18 @@
             "gd": 2,
             "points": 3,
             "form": "DDLDW"
+          },
+          {
+            "rank": 3,
+            "team": "Al Saham SC",
+            "crest": "https://img.thesports.com/football/team/fe063b9a125f1e18f58dd3c29fc1e302.png",
+            "played": 2,
+            "won": 1,
+            "draw": 0,
+            "lost": 1,
+            "gd": 2,
+            "points": 3,
+            "form": "DDLWL"
           },
           {
             "rank": 4,
@@ -3877,13 +3877,13 @@
             "rank": 5,
             "team": "Al Ahli Merowe",
             "crest": "https://img.thesports.com/football/team/140f781fde6eddcbb307130706554c51.png",
-            "played": 1,
-            "won": 0,
+            "played": 2,
+            "won": 1,
             "draw": 0,
             "lost": 1,
-            "gd": -1,
-            "points": 0,
-            "form": "DDDLL"
+            "gd": 0,
+            "points": 3,
+            "form": "DDLLW"
           },
           {
             "rank": 6,
@@ -3928,15 +3928,15 @@
         "rows": [
           {
             "rank": 1,
-            "team": "Al Zamala SC Umm Ruwaba",
-            "crest": "https://img.thesports.com/football/team/728c0a72c70f7725198a8f7cef2a5f3f.png",
-            "played": 1,
+            "team": "Al Hilal SC Al Managil",
+            "crest": "https://img.thesports.com/football/team/845ef7f3fa1637ed22f3f194fcd2b92f.png",
+            "played": 2,
             "won": 1,
-            "draw": 0,
+            "draw": 1,
             "lost": 0,
             "gd": 2,
-            "points": 3,
-            "form": "WDLWW"
+            "points": 4,
+            "form": "LDDDW"
           },
           {
             "rank": 2,
@@ -3952,6 +3952,18 @@
           },
           {
             "rank": 3,
+            "team": "Al Zamala SC Umm Ruwaba",
+            "crest": "https://img.thesports.com/football/team/728c0a72c70f7725198a8f7cef2a5f3f.png",
+            "played": 2,
+            "won": 1,
+            "draw": 0,
+            "lost": 1,
+            "gd": 1,
+            "points": 3,
+            "form": "DLWWL"
+          },
+          {
+            "rank": 4,
             "team": "Merikh Kosti",
             "crest": "https://img.thesports.com/football/team/267ab1282bb83c96da7763f9e2e72dd0.png",
             "played": 2,
@@ -3963,19 +3975,19 @@
             "form": "WLLLW"
           },
           {
-            "rank": 4,
-            "team": "Al Hilal SC Al Managil",
-            "crest": "https://img.thesports.com/football/team/845ef7f3fa1637ed22f3f194fcd2b92f.png",
-            "played": 1,
-            "won": 0,
-            "draw": 1,
-            "lost": 0,
-            "gd": 0,
-            "points": 1,
-            "form": "DLDDD"
+            "rank": 5,
+            "team": "Rabita Kosti",
+            "crest": "https://img.thesports.com/football/team/40079c71837de6217942bdb2d876ad38.png",
+            "played": 2,
+            "won": 1,
+            "draw": 0,
+            "lost": 1,
+            "gd": -1,
+            "points": 3,
+            "form": "LDLLW"
           },
           {
-            "rank": 5,
+            "rank": 6,
             "team": "El Merreikh SC El Obied",
             "crest": "https://img.thesports.com/football/team/fbdea7efcb3bf46d51772028edeafd9c.png",
             "played": 1,
@@ -3984,19 +3996,7 @@
             "lost": 0,
             "gd": 0,
             "points": 1,
-            "form": "LLLLD"
-          },
-          {
-            "rank": 6,
-            "team": "Umm Maghd CSSC",
-            "crest": "https://img.thesports.com/football/team/77953b4249b37609c9f0a9e163bc70ec.png",
-            "played": 1,
-            "won": 0,
-            "draw": 1,
-            "lost": 0,
-            "gd": 0,
-            "points": 1,
-            "form": "WLLWD"
+            "form": "LLLDW"
           },
           {
             "rank": 7,
@@ -4008,19 +4008,19 @@
             "lost": 0,
             "gd": 0,
             "points": 1,
-            "form": "D"
+            "form": "DL"
           },
           {
             "rank": 8,
-            "team": "Rabita Kosti",
-            "crest": "https://img.thesports.com/football/team/40079c71837de6217942bdb2d876ad38.png",
-            "played": 1,
+            "team": "Umm Maghd CSSC",
+            "crest": "https://img.thesports.com/football/team/77953b4249b37609c9f0a9e163bc70ec.png",
+            "played": 2,
             "won": 0,
-            "draw": 0,
+            "draw": 1,
             "lost": 1,
             "gd": -2,
-            "points": 0,
-            "form": "LLDLL"
+            "points": 1,
+            "form": "LLWDL"
           }
         ]
       }
@@ -4031,18 +4031,6 @@
         "rows": [
           {
             "rank": 1,
-            "team": "Esperance Sportive de Tunis",
-            "crest": "https://img.thesports.com/football/team/75678cb8494b4ed5c17f0a51df203020.png",
-            "played": 1,
-            "won": 1,
-            "draw": 0,
-            "lost": 0,
-            "gd": 3,
-            "points": 3,
-            "form": "LLLWW"
-          },
-          {
-            "rank": 2,
             "team": "Petro Atletico de Luanda",
             "crest": "https://img.thesports.com/football/team/85b684b7d01522e4e40006800fd9f159.png",
             "played": 1,
@@ -4054,7 +4042,7 @@
             "form": "WDLWD"
           },
           {
-            "rank": 3,
+            "rank": 2,
             "team": "F.C. Nouadhibou",
             "crest": "https://img.thesports.com/football/team/67256285f216103ea32ac92ea66cc6e3.jfif",
             "played": 1,
@@ -4066,16 +4054,28 @@
             "form": "DDLWD"
           },
           {
-            "rank": 4,
+            "rank": 3,
             "team": "Wiliete",
             "crest": "https://img.thesports.com/football/team/c88b4a2957b5dc0156663c9e5a685c02.png",
-            "played": 1,
+            "played": 0,
             "won": 0,
             "draw": 0,
-            "lost": 1,
-            "gd": -3,
+            "lost": 0,
+            "gd": 0,
             "points": 0,
             "form": "WWDDL"
+          },
+          {
+            "rank": 4,
+            "team": "Esperance Sportive de Tunis",
+            "crest": "https://img.thesports.com/football/team/75678cb8494b4ed5c17f0a51df203020.png",
+            "played": 0,
+            "won": 0,
+            "draw": 0,
+            "lost": 0,
+            "gd": 0,
+            "points": 0,
+            "form": "LLLWW"
           }
         ]
       },
@@ -4137,18 +4137,6 @@
         "rows": [
           {
             "rank": 1,
-            "team": "Renaissance de Berkane",
-            "crest": "https://img.thesports.com/football/team/643cec02806b6e82d15d0570d39febca.png",
-            "played": 1,
-            "won": 1,
-            "draw": 0,
-            "lost": 0,
-            "gd": 3,
-            "points": 3,
-            "form": "LWWWW"
-          },
-          {
-            "rank": 2,
             "team": "Simba Sports Club",
             "crest": "https://img.thesports.com/football/team/73e1362b951b013e2551d2e012041800.png",
             "played": 1,
@@ -4160,7 +4148,7 @@
             "form": "WWWWD"
           },
           {
-            "rank": 3,
+            "rank": 2,
             "team": "Orlando Pirates",
             "crest": "https://img.thesports.com/football/team/2e8e6c87d106649ed8f888a6da0422ba.png",
             "played": 1,
@@ -4172,14 +4160,26 @@
             "form": "DWWWD"
           },
           {
+            "rank": 3,
+            "team": "Renaissance de Berkane",
+            "crest": "https://img.thesports.com/football/team/643cec02806b6e82d15d0570d39febca.png",
+            "played": 0,
+            "won": 0,
+            "draw": 0,
+            "lost": 0,
+            "gd": 0,
+            "points": 0,
+            "form": "LWWWW"
+          },
+          {
             "rank": 4,
             "team": "Colombe du Dja et Lobo",
             "crest": "https://img.thesports.com/football/team/1e84c2034c8aee35e786ccc1abfe1ded.png",
-            "played": 1,
+            "played": 0,
             "won": 0,
             "draw": 0,
-            "lost": 1,
-            "gd": -3,
+            "lost": 0,
+            "gd": 0,
             "points": 0,
             "form": "DDWWL"
           }
@@ -5677,25 +5677,25 @@
     ]
   },
   "leagueUpdated": {
-    "cl": "2026-11-30T13:36:27.991540+00:00",
-    "en": "2026-11-30T13:36:27.991540+00:00",
-    "es": "2026-11-30T13:36:27.991540+00:00",
-    "de": "2026-11-30T13:36:27.991540+00:00",
-    "it": "2026-11-30T13:36:27.991540+00:00",
-    "fr": "2026-11-30T13:36:27.991540+00:00",
-    "br": "2026-11-30T13:36:27.991540+00:00",
-    "nl": "2026-11-30T13:36:27.991540+00:00",
-    "pt": "2026-11-30T13:36:27.991540+00:00",
-    "eng2": "2026-11-30T13:36:27.991540+00:00",
-    "sa": "2026-11-30T13:37:43.371480+00:00",
-    "sd": "2026-11-30T13:37:43.541809+00:00",
-    "rw": "2026-11-30T13:37:43.703075+00:00",
-    "qa": "2026-11-30T13:37:43.859418+00:00",
-    "el": "2026-11-30T13:37:44.007599+00:00",
-    "cafcl": "2026-11-30T13:37:44.164185+00:00",
-    "afcelite": "2026-11-30T13:37:44.317273+00:00",
-    "nations": "2026-11-30T13:37:44.487002+00:00",
-    "euro": "2026-11-30T13:37:44.654831+00:00"
+    "cl": "2026-11-30T19:20:49.609662+00:00",
+    "en": "2026-11-30T19:20:49.609662+00:00",
+    "es": "2026-11-30T19:20:49.609662+00:00",
+    "de": "2026-11-30T19:20:49.609662+00:00",
+    "it": "2026-11-30T19:20:49.609662+00:00",
+    "fr": "2026-11-30T19:20:49.609662+00:00",
+    "br": "2026-11-30T19:20:49.609662+00:00",
+    "nl": "2026-11-30T19:20:49.609662+00:00",
+    "pt": "2026-11-30T19:20:49.609662+00:00",
+    "eng2": "2026-11-30T19:20:49.609662+00:00",
+    "sa": "2026-11-30T19:22:04.225119+00:00",
+    "sd": "2026-11-30T19:22:04.606489+00:00",
+    "rw": "2026-11-30T19:22:04.775155+00:00",
+    "qa": "2026-11-30T19:22:04.954460+00:00",
+    "el": "2026-11-30T19:22:05.354116+00:00",
+    "cafcl": "2026-11-30T19:22:05.528885+00:00",
+    "afcelite": "2026-11-30T19:22:05.703847+00:00",
+    "nations": "2026-11-30T19:22:05.877308+00:00",
+    "euro": "2026-11-30T19:22:06.261696+00:00"
   },
   "leagueSource": {
     "cl": "football-data.org",

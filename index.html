@@ -1072,10 +1072,10 @@ const summary=KoraMatchFeed.dailySummary(games,today);const metrics=document.get
 }
 
 function kzSettingsRoute(){return document.documentElement.classList.contains("kz-settings-route")}
-function kzOpenSettings(anchor){const url=new URL("./",location.href);url.searchParams.set("settings","1");url.searchParams.set("v","42");if(anchor)url.searchParams.set("section",anchor);location.assign(url.href)}
+function kzOpenSettings(anchor){const url=new URL("./",location.href);url.searchParams.set("settings","1");url.searchParams.set("v","43");if(anchor)url.searchParams.set("section",anchor);location.assign(url.href)}
 function showTab(id,button){
  if(id==="settings"&&!kzSettingsRoute()){kzOpenSettings();return}
- if(id!=="settings"&&kzSettingsRoute()){const url=new URL("./",location.href);url.searchParams.set("v","42");if(id!=="kzHome")url.searchParams.set("tab",id);location.assign(url.href);return}
+ if(id!=="settings"&&kzSettingsRoute()){const url=new URL("./",location.href);url.searchParams.set("v","43");if(id!=="kzHome")url.searchParams.set("tab",id);location.assign(url.href);return}
  const destination=document.getElementById(id);if(!destination)return;
  document.documentElement.classList.toggle("kz-settings-open",id==="settings");
  document.querySelectorAll("main > section").forEach(s=>{
@@ -1140,7 +1140,7 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&navigator
 </script>
 <script src="./notifications-custom-v1.js"></script><script src="./account-v1.js"></script><script src="./push-client-v5.js"></script>
 
-<script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=stadium20261129v43').catch(e=>console.warn('PWA service worker:',e)));}</script></body>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=stadium20261201v43r1').catch(e=>console.warn('PWA service worker:',e)));}</script></body>
 </html>
 <!-- CORAZOL navigation fix v3 -->
 

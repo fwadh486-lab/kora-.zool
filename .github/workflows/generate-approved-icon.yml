@@ -1,0 +1,40 @@
+name: Generate approved Kora Zol icons
+on:
+  push:
+    branches: [brand-icon-assets-20261201]
+    paths: ['.github/workflows/generate-approved-icon.yml']
+permissions:
+  contents: write
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install Pillow
+      - name: Resize exact approved uploaded art
+        run: |
+          python - <<'PY'
+          from PIL import Image, ImageOps
+          from pathlib import Path
+          source = Path("file_00000000a9c48208bca0bc07517f834b.webp")
+          with Image.open(source) as im:
+              im.load()
+              assert im.width == im.height and im.width >= 512
+              for size in (192, 512):
+                  result = im.convert("RGB").resize((size, size), Image.Resampling.LANCZOS)
+                  path = Path(f"kora-zol-icon-{size}.png")
+                  result.save(path, optimize=True)
+                  with Image.open(path) as check:
+                      assert check.size == (size, size) and check.format == "PNG"
+                  print(path, result.size, path.stat().st_size)
+          PY
+      - name: Save verified images on asset branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add kora-zol-icon-192.png kora-zol-icon-512.png
+          git commit -m "Resize approved purple and cyan icon without altering artwork"
+          git push origin HEAD:brand-icon-assets-20261201

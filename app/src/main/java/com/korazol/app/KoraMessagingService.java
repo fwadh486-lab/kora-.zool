@@ -34,13 +34,27 @@ public class KoraMessagingService extends FirebaseMessagingService {
         Notification.Builder builder=Build.VERSION.SDK_INT>=26
             ?new Notification.Builder(this,NotificationSounds.channelId(eventType))
             :new Notification.Builder(this);
-        builder.setSmallIcon(R.drawable.ic_notification).setContentTitle(title).setContentText(body).setStyle(new Notification.BigTextStyle().bigText(body)).setContentIntent(pending).setAutoCancel(true).setCategory(Notification.CATEGORY_EVENT).setColor(0xff14c78b);
-        Bitmap image=fetchIcon(data.get("image"));
-        if(image!=null)builder.setLargeIcon(image);
+        // Keep the score visible in the collapsed notification, and the full
+        // scorer / assist details when expanded.
+        String[] lines=body.split("\\n",3);
+        String compact=lines.length>1?lines[0]+" · "+lines[1]:body;
+        builder.setSmallIcon(R.drawable.ic_notification).setContentTitle(title).setContentText(compact).setStyle(new Notification.BigTextStyle().bigText(body)).setContentIntent(pending).setAutoCancel(true).setCategory(Notification.CATEGORY_EVENT).setColor(0xffb096ff);
+        if(eventType!=null&&!eventType.equals("test")&&data.get("url")!=null){
+            boolean arabic=title.matches(".*[\\u0600-\\u06ff].*");
+            builder.addAction(new Notification.Action.Builder(android.graphics.drawable.Icon.createWithResource(this,R.drawable.ic_notification),arabic?"عرض تفاصيل المباراة":"Match details",pending).build());
+        }
         if(Build.VERSION.SDK_INT<26)builder.setSound(NotificationSounds.soundUri(this,eventType))
             .setDefaults(Notification.DEFAULT_VIBRATE|Notification.DEFAULT_LIGHTS)
             .setPriority(Notification.PRIORITY_HIGH);
-        getSystemService(NotificationManager.class).notify(tag,1,builder.build());
+        NotificationManager manager=getSystemService(NotificationManager.class);
+        // Deliver text and sound immediately. A late image updates the same
+        // notification silently; it never creates a second alert.
+        try{manager.notify(tag,1,builder.build());}catch(SecurityException ignored){return;}
+        Bitmap image=fetchIcon(data.get("image"));
+        if(image!=null&&NativePush.allowed(this)&&NativePush.prefs(this).getBoolean("enabled",false)){
+            builder.setLargeIcon(image).setOnlyAlertOnce(true);
+            try{manager.notify(tag,1,builder.build());}catch(SecurityException ignored){}
+        }
     }
     // A missing or slow portrait must never stop an alert from appearing.
     private Bitmap fetchIcon(String value){

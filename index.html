@@ -826,7 +826,7 @@ let historyEvents=[],historyLoading=false,historyPartial=false,historyUpdated=0;
 try{const saved=JSON.parse(localStorage.getItem(historyCacheKey)||'null');if(Array.isArray(saved?.events)){historyEvents=saved.events;historyUpdated=Number(saved.updated)||0;historyPartial=Boolean(saved.partial)}}catch{}
 function allCachedMatches(){return KoraMatchFeed.mergeMatches(KoraMatchFeed.mergeMatches(window.upcomingEvents||[],historyEvents),liveEvents)}
 async function loadResultHistory(force=false){if(historyLoading||(!force&&Date.now()-historyUpdated<600000))return;historyLoading=true;renderLive();try{const now=new Date(),data=await KoraMatchFeed.fetchResultHistory(now,3);if(data.successCount){historyEvents=KoraMatchFeed.completedResults(KoraMatchFeed.mergeMatches(historyEvents,data.events),KoraMatchFeed.resultDays(now,3));historyUpdated=Date.now();historyPartial=data.partial;try{localStorage.setItem(historyCacheKey,JSON.stringify({events:historyEvents,updated:historyUpdated,partial:historyPartial}))}catch{}}else historyPartial=true}catch{historyPartial=true}finally{historyLoading=false;renderLive()}}
-function restoreCachedScores(){try{const saved=JSON.parse(localStorage.getItem(scoreCacheKey)||'null');if(saved&&Array.isArray(saved.events)){liveEvents=saved.events;const updated=new Date(saved.updated);if(!Number.isNaN(updated.getTime()))lastUpdated=updated;updateNotice();renderLive();}}catch(e){}}
+function restoreCachedScores(){try{const saved=JSON.parse(localStorage.getItem(scoreCacheKey)||'null');if(saved&&Array.isArray(saved.events)){const today=selectedDate().toISOString().slice(0,10);liveEvents=saved.events.filter(e=>KoraMatchFeed.visibleOnDay(e,today,dayOffset===0));providerPartial=true;const updated=new Date(saved.updated);if(!Number.isNaN(updated.getTime()))lastUpdated=updated;updateNotice();renderLive();}}catch(e){}}
 let audioContext=null;let soundEnabled=localStorage.getItem("korazol_sound")==="yes";let observedScores=new Map();
 function updateSoundBell(){const b=document.getElementById("soundBell");if(!b)return;b.textContent=soundEnabled?"🔔":"🔕";b.setAttribute("aria-pressed",String(soundEnabled));b.setAttribute("aria-label",soundEnabled?"إيقاف تنبيهات الأهداف":"تشغيل تنبيهات الأهداف");b.title=b.getAttribute("aria-label")}
 function setSoundAlerts(enabled){soundEnabled=enabled;localStorage.setItem("korazol_sound",enabled?"yes":"no");if(enabled){try{audioContext=audioContext||new (window.AudioContext||window.webkitAudioContext)();audioContext.resume()}catch(e){soundEnabled=false;localStorage.setItem("korazol_sound","no")}}updateSoundBell()}
@@ -841,14 +841,14 @@ function isFollowedGoal(e){if(getFavorites().includes(e.id))return true;const te
 function notifyGoal(e,side,score){if(window.KoraPush?.ownsLiveAlerts())return;if(!goalNotificationsEnabled||!("Notification" in window)||Notification.permission!=="granted"||!isFollowedGoal(e))return;const scorer=side==="home"?e.home:e.away;try{const title=localized("⚽ هدف! "+scorer,"⚽ GOAL! "+scorer);const body=e.home+" "+score+" "+e.away;if(navigator.serviceWorker?.controller){navigator.serviceWorker.ready.then(reg=>reg.showNotification(title,{body,tag:"korazol-goal-"+e.id+"-"+score,icon:"./kora-zol-icon-192.png",data:{url:"./match-details.html?id="+encodeURIComponent(e.id)}})).catch(()=>{if(!document.hidden)new Notification(title,{body})})}else if(!document.hidden)new Notification(title,{body})}catch(err){console.warn("Notification unavailable",err)}}
 function checkGoals(events){if(dayOffset!==0)return;const now=Date.now();for(const [id,v] of zootEvents){if(v.until<=now)zootEvents.delete(id)}for(const e of events){const previous=observedScores.get(e.id),current=e.score;if(e.live&&previous&&previous!==current&&/^\d+ - \d+$/.test(previous)&&/^\d+ - \d+$/.test(current)){const a=previous.split(" - ").map(Number),b=current.split(" - ").map(Number);const side=b[0]>a[0]&&b[1]===a[1]?"home":b[1]>a[1]&&b[0]===a[0]?"away":null;if(side){const until=Date.now()+5000;zootEvents.set(e.id,{side,until});playNetSound();notifyGoal(e,side,current);setTimeout(()=>{const active=zootEvents.get(e.id);if(active&&active.until===until){zootEvents.delete(e.id);renderLive()}},5000)}}observedScores.set(e.id,current)}}
 function selectedDate(){const now=new Date();return new Date(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate()+dayOffset))}
-function setSelectedDay(offset){offset=Math.max(-30,Math.min(30,Number(offset)||0));if(dayOffset===offset)return;dayOffset=offset;loadingScores=true;lastUpdated=null;const notice=document.getElementById("feedNotice");if(notice)notice.hidden=true;renderLive();refreshScores();if(offset===0&&(matchView==="results"||homeResultsTab==="mine"))loadResultHistory()}
+function setSelectedDay(offset){offset=Math.max(-30,Math.min(30,Number(offset)||0));if(dayOffset===offset)return;dayOffset=offset;loadingScores=true;lastUpdated=null;providerAvailable=false;providerPartial=false;feedFailures=[];const notice=document.getElementById("feedNotice");if(notice)notice.hidden=true;renderLive();refreshScores();if(offset===0&&(matchView==="results"||homeResultsTab==="mine"))loadResultHistory()}
 function shiftDay(n){setSelectedDay(dayOffset+n)}
 function goToday(){setSelectedDay(0)}
 function showDate(){const d=selectedDate();document.getElementById("matchDate").textContent=d.toLocaleDateString(language==="ar"?"ar-SA":"en-GB",{timeZone:"UTC",weekday:"short",day:"numeric",month:"short"});}
 function localized(ar,en){return language==="ar"?ar:en}
 function updateNotice(){
  const n=document.getElementById("feedNotice");
- if(n){n.hidden=false;const offline=!navigator.onLine;const time=lastUpdated?lastUpdated.toLocaleTimeString(language==='ar'?'ar-SA':'en-US',{hour:'2-digit',minute:'2-digit'}):"";const failed=!providerAvailable&&feedFailures.length===Object.keys(feeds).length;n.textContent=offline||failed?localized("تعذر الاتصال · "+(time?"آخر بيانات محفوظة "+time:"لا توجد بيانات محفوظة"),"Connection unavailable · "+(time?"Last cached "+time:"No cached data")):time?localized("آخر تحديث: ","Last updated: ")+time:localized("جاري الاتصال بمصدر المباريات…","Connecting to match provider…");}
+ if(n){n.hidden=false;const offline=!navigator.onLine;const time=lastUpdated?lastUpdated.toLocaleTimeString(language==='ar'?'ar-SA':'en-US',{hour:'2-digit',minute:'2-digit'}):"";const failed=!providerAvailable&&feedFailures.length===Object.keys(feeds).length;n.textContent=offline||failed?localized("تعذر الاتصال · "+(time?"آخر بيانات محفوظة "+time:"لا توجد بيانات محفوظة"),"Connection unavailable · "+(time?"Last cached "+time:"No cached data")):providerPartial?localized("بيانات جزئية أو محفوظة","Partial or cached data")+(time?" · "+time:""):time?localized("آخر تحديث: ","Last updated: ")+time:localized("جاري الاتصال بمصدر المباريات…","Connecting to match provider…");}
 }
 let matchView="all";
 function setMatchView(view){matchView=view;document.querySelectorAll("[data-match-view]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.matchView===view)));renderLive();if(view==="results"&&dayOffset===0)loadResultHistory()}
@@ -993,7 +993,16 @@ function renderGoalRows(box,goals){
 }
 let friendlySnapshot=[];
 async function loadFriendlySnapshot(){try{const response=await fetch("./data/friendlies.json?v="+Math.floor(Date.now()/120000),{cache:"no-store",signal:AbortSignal.timeout(10000)});if(!response.ok)return;const data=await response.json();if(!Array.isArray(data.matches)||!data.updated)return;const age=Date.now()-new Date(data.updated).getTime();if(!Number.isFinite(age)||age<0||age>3*3600000)return;friendlySnapshot=data.matches.filter(e=>e&&e.id&&e.date);const selected=selectedDate().toISOString().slice(0,10);const matches=friendlySnapshot.filter(e=>KoraMatchFeed.visibleOnDay(e,selected,dayOffset===0));liveEvents=KoraMatchFeed.mergeMatches(liveEvents,matches);checkGoals(liveEvents);renderLive()}catch(e){console.warn("Friendly snapshot unavailable",e)}}
-async function refreshScores(){
+let scoreRefresh=null,scoreRefreshDay=null,scoreRefreshAt=0;
+function refreshScores(){
+ const day=dayOffset;
+ if(scoreRefresh&&scoreRefreshDay===day)return scoreRefresh;
+ if(!navigator.onLine){loadingScores=false;providerPartial=true;updateNotice();renderLive();return Promise.resolve()}
+ scoreRefreshDay=day;
+ const task=refreshScoresNow();scoreRefresh=task;scoreRefreshAt=Date.now();
+ const clear=()=>{if(scoreRefresh===task)scoreRefresh=null};task.then(clear,clear);return task;
+}
+async function refreshScoresNow(){
  
  const sequence=++requestSequence;showDate();updateReferenceDaybar();const requestedDay=dayOffset,now=new Date();const days=KoraMatchFeed.fixtureDays(requestedDay,now);const date=[days[0],...(days.length>1?[days.at(-1)]:[])].map(d=>d.replaceAll("-","")).join("-");const provider=KoraMatchFeed.fetchFixtures(requestedDay,now).catch(()=>({events:[],successCount:0,partial:true}));
  const result=await Promise.allSettled(Object.entries(feeds).map(async ([league,code])=>{
@@ -1016,13 +1025,13 @@ async function refreshScores(){
  const previousByLeague=new Map();for(const e of liveEvents){if(!previousByLeague.has(e.league))previousByLeague.set(e.league,[]);previousByLeague.get(e.league).push(e)}
  const combined=[];const entries=Object.entries(feeds);let successCount=0;
  result.forEach((r,i)=>{const league=entries[i][0];if(r.status==="fulfilled"){combined.push(...r.value);successCount++}else combined.push(...(previousByLeague.get(league)||[]))});
- providerPartial=Boolean(sport.partial);providerAvailable=Boolean(sport.successCount);if(providerAvailable)successCount++;if(successCount){const selectedKey=selectedDate().toISOString().slice(0,10);const oldFinal=liveEvents.filter(e=>KoraMatchFeed.phaseOf(e)==="finished"&&KoraMatchFeed.localDay(e.date)===selectedKey);liveEvents=KoraMatchFeed.mergeMatches(oldFinal,KoraMatchFeed.mergeMatches([...combined,...friendlySnapshot.filter(e=>KoraMatchFeed.visibleOnDay(e,selectedKey,requestedDay===0))],sport.events));try{localStorage.setItem(scoreCacheKey,JSON.stringify({events:liveEvents,updated:new Date().toISOString()}));}catch(e){}}
+ providerPartial=Boolean(sport.partial)||result.some(r=>r.status==='rejected');providerAvailable=Boolean(sport.successCount);if(providerAvailable)successCount++;if(successCount){const selectedKey=selectedDate().toISOString().slice(0,10);const oldFinal=liveEvents.filter(e=>KoraMatchFeed.phaseOf(e)==="finished"&&KoraMatchFeed.localDay(e.date)===selectedKey);const cachedPartial=providerPartial?liveEvents.filter(e=>KoraMatchFeed.visibleOnDay(e,selectedKey,requestedDay===0)):[];liveEvents=KoraMatchFeed.mergeMatches(KoraMatchFeed.mergeMatches(oldFinal,cachedPartial),KoraMatchFeed.mergeMatches([...combined,...friendlySnapshot.filter(e=>KoraMatchFeed.visibleOnDay(e,selectedKey,requestedDay===0))],sport.events)).filter(e=>KoraMatchFeed.visibleOnDay(e,selectedKey,requestedDay===0));try{localStorage.setItem(scoreCacheKey,JSON.stringify({events:liveEvents,updated:new Date().toISOString()}));}catch(e){}}
  checkGoals(liveEvents);
  feedFailures=result.map((r,i)=>r.status==="rejected"?Object.keys(feeds)[i]:null).filter(Boolean);
  if(successCount)lastUpdated=new Date();updateNotice();renderLive();
 }
 let upcomingRequest=0;
-async function loadSnapshotFixtures(){const old=Array.isArray(window.upcomingEvents)?window.upcomingEvents:[];const merged=new Map(old.map(e=>[e.id,e]));let loaded=0;for(const file of ["fixtures.json","sportscore-fixtures.json"]){try{const res=await fetch("./data/"+file+"?v="+Math.floor(Date.now()/180000),{cache:"no-store"});if(!res.ok)continue;const data=await res.json();if(!Array.isArray(data.matches))continue;for(const e of data.matches){if(e.date&&new Date(e.date).getTime()>Date.now()-120*86400000){merged.set(e.id,e);loaded++}}}catch(e){console.warn("Snapshot unavailable:",file,e)}}if(loaded){window.upcomingEvents=[...merged.values()].sort((a,b)=>new Date(a.date)-new Date(b.date));localStorage.setItem("korazol_upcoming_v1",JSON.stringify(window.upcomingEvents));renderLive()}}
+async function loadSnapshotFixtures(){const old=Array.isArray(window.upcomingEvents)?window.upcomingEvents:[];const merged=new Map(old.map(e=>[e.id,e]));let loaded=0;for(const file of ["fixtures.json","sportscore-fixtures.json"]){try{const res=await fetch("./data/"+file+"?v="+Math.floor(Date.now()/180000),{cache:"no-store",signal:AbortSignal.timeout(10000)});if(!res.ok)continue;const data=await res.json();if(!Array.isArray(data.matches))continue;for(const e of data.matches){if(e.date&&new Date(e.date).getTime()>Date.now()-120*86400000){merged.set(e.id,e);loaded++}}}catch(e){console.warn("Snapshot unavailable:",file,e)}}if(loaded){window.upcomingEvents=[...merged.values()].sort((a,b)=>new Date(a.date)-new Date(b.date));try{localStorage.setItem("korazol_upcoming_v1",JSON.stringify(window.upcomingEvents))}catch{}renderLive()}}
 
 async function loadUpcoming(){
  const sequence=++upcomingRequest,now=new Date();
@@ -1110,7 +1119,7 @@ if(kzSettingsRoute()){
  // Display the route and settings controls without fetching sports data or rendering hidden tabs.
  document.querySelectorAll("main > section").forEach(el=>el.classList.toggle("active",el.id==="settings"));
  document.querySelectorAll("nav button").forEach(b=>{const active=b.dataset.icon==="⚙";b.classList.toggle("active",active);if(active)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
- try{const saved=JSON.parse(localStorage.getItem(scoreCacheKey)||"null");if(Array.isArray(saved?.events))liveEvents=saved.events}catch{}
+ restoreCachedScores();
  try{applyLang()}catch(e){console.warn("Settings translation:",e)}
  updateSoundBell();
  const anchor=new URLSearchParams(location.search).get("section");
@@ -1135,12 +1144,12 @@ setInterval(()=>{if(!document.hidden&&navigator.onLine)loadFriendlySnapshot()},1
 window.addEventListener('online',()=>{refreshScores();loadResultHistory();scheduleLiveRefresh()});
 window.addEventListener('offline',()=>{updateNotice();updateDataHealth()});
 window.addEventListener('online',updateDataHealth);
-document.addEventListener("visibilitychange",()=>{if(!document.hidden&&navigator.onLine)refreshScores();scheduleLiveRefresh()});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&navigator.onLine&&Date.now()-scoreRefreshAt>15000)refreshScores();scheduleLiveRefresh()});
 }
 </script>
 <script src="./notifications-custom-v1.js"></script><script src="./account-v1.js"></script><script src="./push-client-v5.js"></script>
 
-<script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=stadium20261201v43brand').catch(e=>console.warn('PWA service worker:',e)));}</script></body>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=stadium20261201v44').catch(e=>console.warn('PWA service worker:',e)));}</script></body>
 </html>
 <!-- CORAZOL navigation fix v3 -->
 

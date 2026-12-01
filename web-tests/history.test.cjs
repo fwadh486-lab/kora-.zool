@@ -55,3 +55,10 @@ test('Commons fallback requires exact footballer identity and a reusable attribu
  global.fetch=async url=>{const u=new URL(url),action=u.searchParams.get('action');let body={};if(action==='wbsearchentities'){const name=u.searchParams.get('search');body={search:[{id:'Q123',label:name,description:'German footballer'},...(name==='Ambiguous Name'?[{id:'Q456',label:name,description:'Brazilian footballer'}]:[])]}}else if(action==='wbgetentities')body={entities:{Q123:{claims:{P31:[claim({id:'Q5'})],P106:[claim({id:'Q937857'})],P18:[claim('Player.jpg')]}}}};else body={query:{pages:[{imageinfo:[{thumburl:'https://thumb.wikimedia.org/wikipedia/commons/thumb/Player.jpg',descriptionurl:'https://commons.wikimedia.org/wiki/File:Player.jpg',extmetadata:{LicenseShortName:{value:'CC BY-SA 4.0'},Artist:{value:'<a>Photo Author</a>'}}}]}]}};return{ok:true,json:async()=>body}};
  try{const result=await detail.commonsPortrait('Example Footballer');assert.equal(result.author,'Photo Author');assert.equal(result.license,'CC BY-SA 4.0');assert.equal(result.source,'Wikimedia Commons');assert.equal(await detail.commonsPortrait('Ambiguous Name'),null)}finally{global.fetch=original}
 });
+
+test('history loads bounded parallel requests and preserves the available results',async()=>{
+ let active=0,peak=0;const result=await feed.fetchResultHistory(now,5,async url=>{
+  active++;peak=Math.max(peak,active);const date=new URL(url).searchParams.get('date');await new Promise(resolve=>setImmediate(resolve));active--;
+  if(date==='2026-11-18')throw Error('offline');return {ok:true,json:async()=>({matches:date==='2026-11-20'?[old]:[]})};
+ });assert.ok(peak>1&&peak<=3);assert.equal(result.partial,true);assert.equal(result.events[0].id,old.id);
+});

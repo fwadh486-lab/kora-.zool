@@ -6,7 +6,7 @@
 const ACCOUNT_KEY='korazol_account_refresh_v1',BASE='https://korazol-push.fwadh486.workers.dev';
 const $=id=>document.getElementById(id),tr=(ar,en)=>document.documentElement.lang==='en'?en:ar;
 const current={idToken:'',refreshToken:'',expires:0,uid:'',email:''};
-let config=null,busy=false,restoring=false,timer=0,lastUploaded='',activeUid='';
+let config=null,busy=false,restoring=false,timer=0,lastUploaded='',activeUid='',cloudQueue=Promise.resolve();
 const pendingKey=uid=>'korazol_account_pending_v1_'+uid;
 function read(key){try{return localStorage.getItem(key)}catch{return null}}
 function store(key,value){try{if(value==null)localStorage.removeItem(key);else localStorage.setItem(key,value);return true}catch{return false}}
@@ -122,7 +122,9 @@ function apply(data){
   window.KoraPush?.sync?.();
  }finally{restoring=false}
 }
-async function restore(show=true){
+function queueCloud(fn){const uid=current.uid;const task=cloudQueue.catch(()=>{}).then(()=>{if(!uid||current.uid!==uid)return;return fn()});cloudQueue=task;return task}
+function restore(show=true){return queueCloud(()=>restoreNow(show))}
+async function restoreNow(show=true){
  if(!current.uid)return;
  clearTimeout(timer);
  const uid=current.uid;
@@ -138,16 +140,17 @@ async function restore(show=true){
  const result=await account('GET');
  if(current.uid!==uid)return;
  // A preference may change while a cloud request is in flight. Do not overwrite it.
- if(read(pendingKey(uid))){await save(false);return;}
+ if(read(pendingKey(uid))){await saveNow(false);return;}
  if(result.found&&result.data){
   apply(result.data);lastUploaded=JSON.stringify(snapshot());
   if(show)status('✓ رجعنا مفضلاتك واختيارات الإشعارات من حسابك.','✓ Favorites and notification preferences restored.');
  }else if(show)status('الحساب جديد ومافي مفضلات محفوظة. اضغط حفظ مفضلات الجهاز لرفع الموجود.','This account has no saved favorites yet. Tap Back up device favorites to upload your data.');
 }
-async function save(show=false){
+function save(show=false){return queueCloud(()=>saveNow(show))}
+async function saveNow(show=false){
  if(!current.uid||restoring)return;
  const data=snapshot(),fingerprint=JSON.stringify(data);
- if(fingerprint===lastUploaded){if(show)status('✓ المفضلات محفوظة ومتزامنة.','✓ Favorites are already backed up.');return}
+ if(fingerprint===lastUploaded){if(read(pendingKey(current.uid))===fingerprint)store(pendingKey(current.uid),null);if(show)status('✓ المفضلات محفوظة ومتزامنة.','✓ Favorites are already backed up.');return}
  const uid=current.uid;
  await account('PUT',data);
  if(current.uid!==uid)return;
@@ -214,6 +217,7 @@ function init(){
  $('koraAccountRestore')?.addEventListener('click',()=>runSafe(()=>restore(true)));
  $('koraAccountSignout')?.addEventListener('click',signout);
  document.addEventListener('korazol:preferences-changed',queueLocalChange);
+ window.addEventListener?.('online',()=>{if(current.uid&&read(pendingKey(current.uid)))save(false).catch(()=>{})});
  const cached=read(ACCOUNT_KEY);if(cached){try{
   const data=JSON.parse(cached);
   if(data?.refreshToken&&data?.uid){current.refreshToken=data.refreshToken;current.uid=data.uid;current.email=data.email||'';activeUid=data.uid;

@@ -90,12 +90,19 @@
     // Fetch each UTC calendar date once. Historical days do not need continuous polling.
     const dates=[...new Set(Array.from({length:count-1},(_,i)=>fixtureDays(-i-1,now)).flat())];
     let events=[],successCount=0,partial=false;
-    for(const date of dates){try{
-      const response=await fetcher('https://korazol-push.fwadh486.workers.dev/fixtures?date='+date,{cache:'no-store',signal:AbortSignal.timeout(22000)});
-      if(!response.ok)throw Error('Fixture history HTTP '+response.status);
-      const data=await response.json();if(!Array.isArray(data.matches))throw Error('Invalid fixture history');
-      events=mergeMatches(events,data.matches);successCount++;partial=partial||Boolean(data.partial);
-    }catch{partial=true}}
+    // Only three requests at once; preserve deterministic merge order and partial results.
+    for(let i=0;i<dates.length;i+=3){
+      const batch=await Promise.allSettled(dates.slice(i,i+3).map(async date=>{
+        const response=await fetcher('https://korazol-push.fwadh486.workers.dev/fixtures?date='+date,{cache:'no-store',signal:AbortSignal.timeout(22000)});
+        if(!response.ok)throw Error('Fixture history HTTP '+response.status);
+        const data=await response.json();if(!Array.isArray(data.matches))throw Error('Invalid fixture history');
+        return data;
+      }));
+      for(const result of batch){
+        if(result.status==='rejected'){partial=true;continue}
+        const data=result.value;events=mergeMatches(events,data.matches);successCount++;partial=partial||Boolean(data.partial);
+      }
+    }
     return {events:completedResults(events,resultDays(now,count)),successCount,partial};
   }
   function detailUrl(match,options={}){

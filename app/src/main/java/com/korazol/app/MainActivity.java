@@ -21,12 +21,13 @@ import java.util.Collections;
 
 public class MainActivity extends Activity {
     private static final String HOME = "https://fwadh486-lab.github.io/kora-.zool/";
-    private static final int BACKGROUND = Color.rgb(16,24,39);
-    private static final int ACCENT = Color.rgb(32,227,154);
+    private static final int BACKGROUND = Color.rgb(6,17,38);
+    private static final int ACCENT = Color.rgb(176,150,255);
     private WebView webView;
     private ProgressBar progress;
     private LinearLayout errorPanel;
     private boolean pageFailed;
+    private String retryUrl = HOME;
     private Runnable permissionGranted;
     private Runnable permissionDenied;
 
@@ -49,15 +50,15 @@ public class MainActivity extends Activity {
         ImageView logo = new ImageView(this);
         logo.setImageResource(com.korazol.app.R.drawable.korazol_icon);
         logo.setContentDescription("كورة زول");
-        toolbar.addView(logo,new LinearLayout.LayoutParams(dp(34),dp(34)));
+        toolbar.addView(logo,new LinearLayout.LayoutParams(dp(38),dp(38)));
         TextView title = new TextView(this);
-        title.setText("كورة زول"); title.setTextColor(Color.WHITE); title.setTextSize(18);
+        title.setText("كورة زول"); title.setTextColor(Color.WHITE); title.setTextSize(17);
         title.setPadding(dp(8),0,dp(8),0);
         toolbar.addView(title,new LinearLayout.LayoutParams(0,dp(48),1));
         title.setGravity(Gravity.CENTER_VERTICAL);
         Button alerts = new Button(this,null,android.R.attr.borderlessButtonStyle);
         alerts.setText("🔔 الإشعارات"); alerts.setTextColor(ACCENT); alerts.setTextSize(12);
-        alerts.setOnClickListener(v -> webView.loadUrl(HOME+"?settings=1"));
+        alerts.setOnClickListener(v -> {if(webView!=null)webView.loadUrl(HOME+"?settings=1&v=43");});
         toolbar.addView(alerts,new LinearLayout.LayoutParams(-2,dp(48)));
         root.addView(toolbar,new LinearLayout.LayoutParams(-1,dp(48)));
         progress = new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);
@@ -74,13 +75,14 @@ public class MainActivity extends Activity {
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(false);
-        settings.setUserAgentString(settings.getUserAgentString()+" KoraZolAndroid/0.8.0");
+        settings.setUserAgentString(settings.getUserAgentString()+" KoraZolAndroid/0.10.0");
         if(WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)){
             WebViewCompat.addWebMessageListener(webView,"KoraNative",Collections.singleton("https://fwadh486-lab.github.io"),(view,message,sourceOrigin,isMainFrame,reply)->{
                 if(isMainFrame&&isAppUrl(Uri.parse(view.getUrl()==null?HOME:view.getUrl())))handleNativeMessage(message.getData(),reply);
             });
         }
         if (Build.VERSION.SDK_INT >= 26) settings.setSafeBrowsingEnabled(true);
+        settings.setMediaPlaybackRequiresUserGesture(true);
         webView.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 if (!request.isForMainFrame()) return false;
@@ -90,6 +92,7 @@ public class MainActivity extends Activity {
                 return true;
             }
             @Override public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
+                if(isAppUrl(Uri.parse(url)))retryUrl=url;
                 pageFailed=false;errorPanel.setVisibility(View.GONE);progress.setVisibility(View.VISIBLE);
             }
             @Override public void onPageFinished(WebView view,String url) {
@@ -98,6 +101,16 @@ public class MainActivity extends Activity {
             }
             @Override public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
                 if (request.isForMainFrame()) showError();
+            }
+            @Override public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
+                if(webView==view){
+                    android.view.ViewParent parent=view.getParent();
+                    if(parent instanceof android.view.ViewGroup)((android.view.ViewGroup)parent).removeView(view);
+                    webView=null;
+                    view.destroy();
+                    showError();
+                }
+                return true;
             }
             @Override public void onReceivedHttpError(WebView view, WebResourceRequest request, WebResourceResponse response) {
                 if (request.isForMainFrame()) showError();
@@ -112,7 +125,7 @@ public class MainActivity extends Activity {
         errorPanel.setPadding(dp(24),dp(24),dp(24),dp(24)); errorPanel.setBackgroundColor(BACKGROUND);
         TextView error = new TextView(this);error.setText("تعذر الاتصال بكورة زول\nتأكد من الإنترنت وحاول مرة أخرى.");error.setTextColor(Color.WHITE);error.setTextSize(17);error.setGravity(Gravity.CENTER);
         errorPanel.addView(error,new LinearLayout.LayoutParams(-1,-2));
-        Button retry = new Button(this);retry.setText("إعادة المحاولة");retry.setOnClickListener(v -> {errorPanel.setVisibility(View.GONE);webView.loadUrl(HOME);});
+        Button retry = new Button(this);retry.setText("إعادة المحاولة");retry.setOnClickListener(v -> {errorPanel.setVisibility(View.GONE);if(webView==null){recreate();return;}webView.loadUrl(retryUrl);});
         errorPanel.addView(retry,new LinearLayout.LayoutParams(-2,dp(52)));
         errorPanel.setVisibility(View.GONE);content.addView(errorPanel,new FrameLayout.LayoutParams(-1,-1));
         setContentView(root);
@@ -131,7 +144,7 @@ public class MainActivity extends Activity {
         }
     }
     private void openLaunchUrl(Intent intent){String url=intent==null?null:intent.getStringExtra("url");webView.loadUrl(url!=null&&isAppUrl(Uri.parse(url))?url:HOME);}
-    @Override protected void onNewIntent(Intent intent){super.onNewIntent(intent);setIntent(intent);if(intent.getStringExtra("url")!=null)openLaunchUrl(intent);}
+    @Override protected void onNewIntent(Intent intent){super.onNewIntent(intent);setIntent(intent);if(intent.getStringExtra("url")!=null){if(webView!=null)openLaunchUrl(intent);else recreate();}}
     private void respond(JavaScriptReplyProxy reply,String id,JSONObject result){runOnUiThread(()->{try{if(!isFinishing()&&webView!=null)reply.postMessage(result.put("id",id).toString());}catch(Exception ignored){}});}
     private void handleNativeMessage(String raw,JavaScriptReplyProxy reply){
         if(raw==null||raw.length()>65536)return;

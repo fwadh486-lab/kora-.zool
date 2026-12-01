@@ -48,3 +48,11 @@ test('real referee whistles and recorded stadium cheers back the new sound pack'
   assert.match(credits,/Gregor Quendel/);
   assert.match(credits,/Creative Commons Attribution 4.0/);
 });
+
+test('native alert delivers before remote portrait and updates without repeated sound',()=>{
+ const receiver=fs.readFileSync(path.join(root,'app/src/main/java/com/korazol/app/KoraMessagingService.java'),'utf8');
+ assert.ok(receiver.indexOf('manager.notify(tag,1,builder.build())')<receiver.indexOf('Bitmap image=fetchIcon'));
+ assert.match(receiver,/setLargeIcon\(image\)\.setOnlyAlertOnce\(true\)/);assert.match(receiver,/setContentText\(compact\)/);
+ const native=fs.readFileSync(path.join(root,'app/src/main/java/com/korazol/app/NativePush.java'),'utf8');
+ assert.ok(native.indexOf('putBoolean("enabled",false)')<native.indexOf('request("unsubscribe"'));
+});

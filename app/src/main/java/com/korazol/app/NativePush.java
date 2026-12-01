@@ -68,11 +68,14 @@ final class NativePush {
                         break;
                     case "disable":
                         String old=p.getString("token","");
-                        if(enabled&&!old.isEmpty())request("unsubscribe",body(p,old));
+                        // Disable local delivery even when the network is down.
+                        // Retain no active subscription locally; best-effort remote cleanup.
                         p.edit().putBoolean("enabled",false).remove("token").remove("preferences").commit();
                         FirebaseMessaging.getInstance().setAutoInitEnabled(false);
+                        boolean serverUnsubscribed=!enabled||old.isEmpty();
+                        try{if(!serverUnsubscribed){request("unsubscribe",body(p,old));serverUnsubscribed=true;}}catch(Exception ignored){}
                         FirebaseMessaging.getInstance().deleteToken();
-                        r=new JSONObject().put("subscribed",false);break;
+                        r=new JSONObject().put("subscribed",false).put("serverUnsubscribed",serverUnsubscribed);break;
                     case "test": case "test-status":
                         if(!enabled)throw new Exception("not_subscribed");
                         if(!allowed(app))throw new Exception("not_allowed");

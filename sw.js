@@ -1,4 +1,4 @@
-const CACHE='korazol-shell-v43brand';
+const CACHE='korazol-shell-v44';
 const DATA_CACHE='korazol-data-v1';
 const SHELL=['./','./stadium-theme-v1.css','./stadium-preview.html','./push-client-v5.js','./notifications-custom-v1.js','./account-v1.js','./account-config.json','./match-feed-v2.js','./match-detail-feed-v2.js','./match-extras-v1.js','./match-pulse-v1.js','./match-center-v1.js','./team-feed-v1.js','./league-feed-v1.js','./index.html','./fixtures.html','./match-details.html','./team-details.html','./champions.html','./league-details.html','./lineup-v2.html','./manifest.webmanifest','./kora-zol-icon-192.png','./kora-zol-icon-512.png'];
 const shellPage=path=>['stadium-preview.html','match-details.html','team-details.html','champions.html','league-details.html','fixtures.html','lineup-v2.html'].find(page=>path.endsWith('/'+page))||'index.html';
@@ -33,6 +33,7 @@ self.addEventListener('fetch',event=>{
    try{
     const response=await fetch(request,{cache:'no-cache'});
     if(response.ok){const cache=await caches.open(CACHE);event.waitUntil(cache.put('./'+shellPage(url.pathname),response.clone()));}
+    if(response.status>=500)throw Error('Temporary server failure');
     return response;
    }catch(e){
     const cache=await caches.open(CACHE);

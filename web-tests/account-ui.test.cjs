@@ -29,3 +29,11 @@ test('secondary pages queue favorite and team edits for cloud sync even without 
   const source=fs.readFileSync(require.resolve('../'+name),'utf8');assert.match(source,/account-v1\.js/);assert.match(source,/korazol:preferences-changed/);
  }
 });
+
+test('cloud operations are serialized and pending account changes retry on reconnect',()=>{
+ const account=fs.readFileSync(require.resolve('../account-v1.js'),'utf8');
+ assert.match(account,/cloudQueue\.catch\(\(\)=>\{\}\)\.then/);
+ assert.match(account,/function restore\(show=true\)\{return queueCloud/);
+ assert.match(account,/function save\(show=false\)\{return queueCloud/);
+ assert.match(account,/addEventListener\?\.\('online'/);
+});

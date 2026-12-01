@@ -95,3 +95,5 @@ jobs:
 # V43: retain the verified native FCM worker, fix league-only polling and stale fixture fallback.
 
 # Release: selected player-first notification layout, minute in heading and score below the verified player.
+
+# V43: verify player-first body and event-minute heading across provider regression tests.

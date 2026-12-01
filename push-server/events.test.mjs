@@ -22,8 +22,8 @@ test('preferences and Arabic / English payload',()=>{
   assert.equal(preferenceAllows({teams:['Bayern'],matches:[],types:['goal']},event),true);
   assert.equal(preferenceAllows({teams:['Bayern'],matches:[],types:['fulltime']},event),false);
   const message=notificationFor(event,'ar','https://fwadh486-lab.github.io/kora-.zool/');
-  assert.equal(message.title,'بايرن ميونخ - كولن');
-  assert.match(message.body,/هدف/);
+  assert.equal(message.title,'⚽ هدف | 18′');
+  assert.match(message.body,/بايرن ميونخ/);
   assert.match(message.body,/1 - 0/);
   assert.match(message.url,/team=Bayern\+Munich/);
 });
@@ -49,18 +49,18 @@ test('new card identity ignores time corrections and distinguishes cards for dif
   assert.equal(newCards(first,next).length,1);
   const card=newCards(first,next)[0];
   const notification=notificationFor({id:'card',type:card.type,card,match:next},'ar','https://example.com/');
-  assert.match(notification.body,/بطاقة صفراء/);assert.match(notification.body,/لاعب الثاني/);
+  assert.match(notification.title,/بطاقة صفراء/);assert.match(notification.body,/لاعب الثاني/);
 });
 test('rich match notifications select only the exact scorer, score and safe image',()=>{
   const logo='https://img.thesports.com/football/team/club.png',photo='https://img.thesports.com/football/player/player.png';
   const event={id:'goal',type:'goal-home',match:{...match,homeScore:1,awayScore:0,homeLogo:logo,goals:[{side:'home',homeScore:1,awayScore:0,player:'Nathaniel Brown',minute:37,photo}]}};
   const message=notificationFor(event,'ar','https://example.com/');
-  assert.equal(message.title,'بايرن ميونخ - كولن');assert.match(message.body,/37′.*هدف.*1 - 0.*\nالمسجل: ناثانييل براون\nالصانع: غير متاح حالياً/);assert.equal(message.image,photo);
-  event.match.goals[0].assist='Player Two';assert.match(notificationFor(event,'ar','https://example.com/').body,/الصانع: لاعب الثاني/);
-  assert.match(notificationFor(event,'en','https://example.com/').body,/Scorer: Nathaniel Brown\nAssist: Player Two/);
+  assert.equal(message.title,'⚽ هدف | 37′');assert.match(message.body,/^ناثانييل براون\nبايرن ميونخ .*1 - 0.* كولن\nصناعة: غير متاحة حالياً$/);assert.equal(message.image,photo);
+  event.match.goals[0].assist='Player Two';assert.match(notificationFor(event,'ar','https://example.com/').body,/صناعة: لاعب الثاني/);
+  assert.match(notificationFor(event,'en','https://example.com/').body,/^Nathaniel Brown\nBayern Munich .*1 - 0.* FC Köln\nAssist: Player Two$/);
   event.match.goals[0].homeScore=2;
   const fallback=notificationFor(event,'ar','https://example.com/');assert.doesNotMatch(fallback.body,/Nathaniel/);assert.equal(fallback.image,logo);
-  assert.equal(notificationFor(event,'en','https://example.com/').title,'Bayern Munich - FC Köln');
+  assert.match(notificationFor(event,'en','https://example.com/').title,/GOAL/);assert.match(fallback.body,/بايرن ميونخ/);
   event.match.id='ss:abc123';event.match.slug='bayern-vs-koln';const link=new URL(notificationFor(event,'ar','https://example.com/app/').url);assert.equal(link.pathname,'/app/match-details.html');assert.equal(link.searchParams.get('slug'),'bayern-vs-koln');assert.equal(link.searchParams.get('sport'),'ss:abc123');
 });
 
@@ -85,18 +85,18 @@ test('Unknown club names are legibly Arabic-script without changing exact identi
   assert.equal(displayTeam('Al Najma',true),'النجمة');
   assert.equal(arabicScript('Nathaniel Brown'),'ناثانييل براون');
   const alert=notificationFor({id:'next',type:'goal-home',match:{...match,home:unknown,away:'Real Madrid',homeScore:2,awayScore:0}},'ar','https://example.com/app/');
-  assert.match(alert.title,/ريال مدريد/);assert.doesNotMatch(alert.title,/[a-z]/i);
+  assert.match(alert.body,/ريال مدريد/);assert.doesNotMatch(alert.title,/[a-z]/i);
   assert.doesNotMatch(alert.body,/[a-z]/i);
   assert.equal(new URL(alert.url).searchParams.get('team'),unknown);
 });
 test('FCM and browser payload share the same Arabic team and scorer names; English remains unchanged',()=>{
  const event={id:'fixture',type:'goal-away',match:{...match,home:'Real Madrid',away:'FC Barcelona',homeScore:0,awayScore:1,goals:[{side:'away',homeScore:0,awayScore:1,player:'Harry Kane',assist:'Mohamed Salah',minute:56}]}};
  const ar=notificationFor(event,'ar','https://example.com/app/'),en=notificationFor(event,'en','https://example.com/app/');
- assert.equal(ar.title,'ريال مدريد - برشلونة');
- assert.match(ar.body,/المسجل: هاري كين/);
- assert.match(ar.body,/الصانع: محمد صلاح/);
- assert.equal(en.title,'Real Madrid - FC Barcelona');
- assert.match(en.body,/Scorer: Harry Kane/);
+ assert.equal(ar.title,'⚽ هدف | 56′');assert.match(ar.body,/ريال مدريد .*0 - 1.* برشلونة/);
+ assert.match(ar.body,/^هاري كين\n/);
+ assert.match(ar.body,/صناعة: محمد صلاح/);
+ assert.equal(en.title,'⚽ GOAL | 56′');assert.match(en.body,/Real Madrid .*0 - 1.* FC Barcelona/);
+ assert.match(en.body,/^Harry Kane\n/);
  assert.match(en.body,/Assist: Mohamed Salah/);
 });
 
@@ -111,8 +111,8 @@ test('delayed verified scorer enriches the original 0-1 alert after score reache
  const merged=attachVerifiedScorer(event,newer);
  assert.equal(verifiedGoalScorer(merged).player,'Scorer One');
  const body=notificationFor(merged,'ar','https://example.com/').body;
- assert.match(body,/المسجل: .*الأول/);
- assert.doesNotMatch(body,/المسجل: .*الثاني/);
+ assert.match(body,/^.*الأول\n/);
+ assert.doesNotMatch(body,/^.*الثاني\n/);
  assert.equal(merged.match.awayScore,1);
  assert.equal(event.match.goals,null);
  const next={id:'ss:fixture:score:0:2:goal-away',type:'goal-away',match:{...oldMatch,awayScore:2}};
@@ -128,7 +128,7 @@ test('reject cross-match goals, mismatched teams, incomplete score and ambiguous
 
 test('goals without verified scorers state the limitation instead of displaying a guessed name',()=>{const alert=notificationFor({id:'unknown',type:'goal-away',match:{...match,homeScore:0,awayScore:1,goals:null,source:'SportScore'}},'ar','https://example.com/');assert.match(alert.body,/اسم المسجل لم يتأكد من المصدر بعد/);assert.doesNotMatch(alert.body,/المسجل: لاعب/);});
 
-test('score notifications from Bugesera against Rayon Sports use Arabic club names',()=>{const goal={id:'rw-goal',type:'goal-away',match:{id:'ss:rwanda',home:'Bugesera',away:'Rayon Sports FC',status:'1H',homeScore:0,awayScore:2,minute:42,date:'2026-11-24T13:00:00Z',source:'SportScore'}};const message=notificationFor(goal,'ar','https://example.org/');assert.equal(message.title,'بوغيسيرا - رايون سبورتس');assert.match(message.body,/اسم المسجل لم يتأكد/);const en=notificationFor(goal,'en','https://example.org/');assert.equal(en.title,'Bugesera - Rayon Sports FC');});
+test('score notifications from Bugesera against Rayon Sports use Arabic club names',()=>{const goal={id:'rw-goal',type:'goal-away',match:{id:'ss:rwanda',home:'Bugesera',away:'Rayon Sports FC',status:'1H',homeScore:0,awayScore:2,minute:42,date:'2026-11-24T13:00:00Z',source:'SportScore'}};const message=notificationFor(goal,'ar','https://example.org/');assert.match(message.body,/بوغيسيرا .*0 - 2.* رايون سبورتس/);assert.match(message.body,/اسم المسجل لم يتأكد/);const en=notificationFor(goal,'en','https://example.org/');assert.match(en.body,/Bugesera .*0 - 2.* Rayon Sports FC/);});
 
 test('competition-only, team-only, combined and intersection notification filtering',()=>{
  const m={id:'321',home:'Al Hilal',away:'Al Ain',league:'afcelite',date:'2026-11-24T20:00:00Z'};
@@ -146,3 +146,11 @@ test('competition-only, team-only, combined and intersection notification filter
 });
 
 test('favorite match notifications can be disabled independently of saved favorites',()=>{const m={id:'42',home:'Al Hilal',away:'Al Ain',date:'2026-11-24T20:00:00Z',league:'afcelite'};const p={teams:[],leagues:[],matches:[{id:'42',home:m.home,away:m.away,date:m.date}],allLive:false,types:['goal']};assert.equal(selectedBy(p,m),true);assert.equal(selectedBy({...p,favoriteMatchesEnabled:false},m),false);assert.equal(selectedBy({...p,favoriteMatchesEnabled:false,leagues:['afcelite']},m),true);});
+
+test('event-first notification layout for kickoff, halftime, final and cards',()=>{
+ const m={...match,home:'Real Madrid',away:'FC Barcelona',homeScore:2,awayScore:1};
+ for(const [type,label] of [['kickoff','بداية المباراة'],['secondhalf','بداية الشوط الثاني'],['halftime','نهاية الشوط الأول'],['fulltime','نهاية المباراة'],['yellow','بطاقة صفراء'],['red','بطاقة حمراء']]){
+  const msg=notificationFor({id:type,type,match:m},'ar','https://example.com/');
+  assert.ok(msg.title.includes(label));assert.match(msg.body,/ريال مدريد .*2 - 1.* برشلونة/);assert.equal(msg.type,type);
+ }
+});

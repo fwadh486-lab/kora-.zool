@@ -188,13 +188,17 @@ export function notificationFor(event, language, appUrl) {
   const incident=card||scorer;
   const score=Number.isInteger(match.homeScore)&&Number.isInteger(match.awayScore)?'\u2066'+match.homeScore+' - '+match.awayScore+'\u2069':'';
   const minute=incident?.minute??match.minute;
-  const clock=Number.isInteger(minute)&&(goal||card)?minute+(incident?.extra?'+'+incident.extra:'')+'′ ':'';
-  const label=goal?(ar?'⚽ هدف!':'⚽ Goal!'):event.type==='kickoff'?(ar?'⚽ بداية المباراة':'⚽ Kickoff'):event.type==='secondhalf'?(ar?'⏱ بداية الشوط الثاني':'⏱ Second half'):event.type==='halftime'?(ar?'⏸ نهاية الشوط الأول':'⏸ Half time'):event.type==='yellow'?(ar?'🟨 بطاقة صفراء':'🟨 Yellow card'):event.type==='red'?(ar?'🟥 بطاقة حمراء':'🟥 Red card'):(ar?'🏁 نهاية المباراة':'🏁 Full time');
+  const clock=Number.isInteger(minute)&&(goal||card)?minute+(incident?.extra?'+'+incident.extra:'')+'′':'';
+  const label=goal?(ar?'⚽ هدف':'⚽ GOAL'):event.type==='kickoff'?(ar?'⚽ بداية المباراة':'⚽ Kickoff'):event.type==='secondhalf'?(ar?'⏱ بداية الشوط الثاني':'⏱ Second half'):event.type==='halftime'?(ar?'⏸ نهاية الشوط الأول':'⏸ Half time'):event.type==='yellow'?(ar?'🟨 بطاقة صفراء':'🟨 Yellow card'):event.type==='red'?(ar?'🟥 بطاقة حمراء':'🟥 Red card'):(ar?'🏁 نهاية المباراة':'🏁 Full time');
   const player=ar?arabicScript(incident?.player||''):(incident?.player||'');
-  const actor=player||(goal?(side==='home'?home:away):'');
-  const title=home+' - '+away;
-  const summary=[clock+label,score,goal?(side==='home'?home:away):actor].filter(Boolean).join(' · ');
-  const body=goal?(player?[summary,(ar?'المسجل: ':'Scorer: ')+player,(ar?'الصانع: ':'Assist: ')+(scorer?.assist?(ar?arabicScript(scorer.assist):scorer.assist):(ar?'غير متاح حالياً':'Not available yet'))].join('\n'):[summary,ar?'اسم المسجل لم يتأكد من المصدر بعد':'Scorer not confirmed by provider yet'].join('\n')):summary;
+  const team=side==='away'?away:home;
+  const title=label+(clock?' | '+clock:'');
+  const scoreboard=home+(score?' '+score+' ':' × ')+away;
+  const assist=scorer?.assist?(ar?arabicScript(scorer.assist):scorer.assist):'';
+  const body=goal
+    ?[player||team,scoreboard,player?(ar?'صناعة: ':'Assist: ')+(assist||(ar?'غير متاحة حالياً':'Not available yet')):(ar?'اسم المسجل لم يتأكد من المصدر بعد':'Scorer not confirmed by provider yet')].join('\n')
+    :[card&&player?player+' · '+team:'',scoreboard].filter(Boolean).join('\n');
+  // Only a verified incident may supply a player's portrait. Fall back to the relevant club crest.
   const image=notificationImage(incident?.photo)||notificationImage(side==='away'?match.awayLogo:match.homeLogo)||notificationImage(match.awayLogo);
   const supportedDetail=String(match.id).startsWith('ss:')&&/^[a-z0-9-]{1,200}$/i.test(match.slug||'');
   const url=supportedDetail?new URL('match-details.html',appUrl):new URL(appUrl);

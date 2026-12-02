@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-02T14:28:04.453274+00:00",
+  "updated": "2026-12-02T20:10:29.633580+00:00",
   "leagues": {
     "cl": [
       {
@@ -452,16 +452,28 @@
         "rank": 2,
         "team": "Manchester City FC",
         "crest": "https://crests.football-data.org/65.png",
-        "played": 12,
-        "won": 7,
+        "played": 13,
+        "won": 8,
         "draw": 2,
         "lost": 3,
+        "gd": 9,
+        "points": 26,
+        "form": null
+      },
+      {
+        "rank": 3,
+        "team": "Liverpool FC",
+        "crest": "https://crests.football-data.org/64.png",
+        "played": 13,
+        "won": 6,
+        "draw": 5,
+        "lost": 2,
         "gd": 8,
         "points": 23,
         "form": null
       },
       {
-        "rank": 3,
+        "rank": 4,
         "team": "Brighton & Hove Albion FC",
         "crest": "https://crests.football-data.org/397.png",
         "played": 12,
@@ -469,18 +481,6 @@
         "draw": 1,
         "lost": 4,
         "gd": 16,
-        "points": 22,
-        "form": null
-      },
-      {
-        "rank": 4,
-        "team": "Liverpool FC",
-        "crest": "https://crests.football-data.org/64.png",
-        "played": 12,
-        "won": 6,
-        "draw": 4,
-        "lost": 2,
-        "gd": 8,
         "points": 22,
         "form": null
       },
@@ -512,16 +512,28 @@
         "rank": 7,
         "team": "Leeds United FC",
         "crest": "https://crests.football-data.org/341.png",
-        "played": 12,
+        "played": 13,
         "won": 5,
         "draw": 5,
-        "lost": 2,
-        "gd": 8,
+        "lost": 3,
+        "gd": 7,
         "points": 20,
         "form": null
       },
       {
         "rank": 8,
+        "team": "Hull City AFC",
+        "crest": "https://crests.football-data.org/322.png",
+        "played": 13,
+        "won": 4,
+        "draw": 6,
+        "lost": 3,
+        "gd": 3,
+        "points": 18,
+        "form": null
+      },
+      {
+        "rank": 9,
         "team": "Tottenham Hotspur FC",
         "crest": "https://crests.football-data.org/73.png",
         "played": 12,
@@ -533,19 +545,19 @@
         "form": null
       },
       {
-        "rank": 9,
-        "team": "Hull City AFC",
-        "crest": "https://crests.football-data.org/322.png",
-        "played": 12,
-        "won": 4,
-        "draw": 5,
-        "lost": 3,
-        "gd": 3,
+        "rank": 10,
+        "team": "Chelsea FC",
+        "crest": "https://crests.football-data.org/61.png",
+        "played": 13,
+        "won": 5,
+        "draw": 2,
+        "lost": 6,
+        "gd": -1,
         "points": 17,
         "form": null
       },
       {
-        "rank": 10,
+        "rank": 11,
         "team": "Everton FC",
         "crest": "https://crests.football-data.org/62.png",
         "played": 12,
@@ -554,18 +566,6 @@
         "lost": 3,
         "gd": -2,
         "points": 17,
-        "form": null
-      },
-      {
-        "rank": 11,
-        "team": "Chelsea FC",
-        "crest": "https://crests.football-data.org/61.png",
-        "played": 12,
-        "won": 5,
-        "draw": 1,
-        "lost": 6,
-        "gd": -1,
-        "points": 16,
         "form": null
       },
       {
@@ -608,12 +608,12 @@
         "rank": 15,
         "team": "Nottingham Forest FC",
         "crest": "https://crests.football-data.org/351.png",
-        "played": 12,
+        "played": 13,
         "won": 3,
-        "draw": 3,
+        "draw": 4,
         "lost": 6,
         "gd": -5,
-        "points": 12,
+        "points": 13,
         "form": null
       },
       {
@@ -644,12 +644,12 @@
         "rank": 18,
         "team": "Sunderland AFC",
         "crest": "https://crests.football-data.org/71.png",
-        "played": 12,
+        "played": 13,
         "won": 2,
-        "draw": 3,
+        "draw": 4,
         "lost": 7,
         "gd": -11,
-        "points": 9,
+        "points": 10,
         "form": null
       },
       {
@@ -668,12 +668,12 @@
         "rank": 20,
         "team": "Crystal Palace FC",
         "crest": "https://crests.football-data.org/354.png",
-        "played": 12,
+        "played": 13,
         "won": 2,
-        "draw": 1,
+        "draw": 2,
         "lost": 9,
         "gd": -16,
-        "points": 7,
+        "points": 8,
         "form": null
       }
     ],
@@ -692,6 +692,18 @@
       },
       {
         "rank": 2,
+        "team": "Real Madrid CF",
+        "crest": "https://crests.football-data.org/86.png",
+        "played": 15,
+        "won": 12,
+        "draw": 0,
+        "lost": 3,
+        "gd": 25,
+        "points": 36,
+        "form": null
+      },
+      {
+        "rank": 3,
         "team": "Club Atlético de Madrid",
         "crest": "https://crests.football-data.org/78.png",
         "played": 14,
@@ -700,18 +712,6 @@
         "lost": 2,
         "gd": 17,
         "points": 34,
-        "form": null
-      },
-      {
-        "rank": 3,
-        "team": "Real Madrid CF",
-        "crest": "https://crests.football-data.org/86.png",
-        "played": 14,
-        "won": 11,
-        "draw": 0,
-        "lost": 3,
-        "gd": 21,
-        "points": 33,
         "form": null
       },
       {
@@ -742,11 +742,11 @@
         "rank": 6,
         "team": "Real Sociedad de Fútbol",
         "crest": "https://crests.football-data.org/92.png",
-        "played": 14,
+        "played": 15,
         "won": 7,
         "draw": 1,
-        "lost": 6,
-        "gd": -2,
+        "lost": 7,
+        "gd": -6,
         "points": 22,
         "form": null
       },
@@ -1527,7 +1527,7 @@
       {
         "rank": 13,
         "team": "Le Mans FC",
-        "crest": "https://crests.football-data.org/535.png",
+        "crest": "https://upload.wikimedia.org/wikipedia/en/5/57/Le_Mans_FC_logo.svg",
         "played": 12,
         "won": 3,
         "draw": 5,
@@ -2788,16 +2788,28 @@
         "rank": 1,
         "team": "Gicumbi FC",
         "crest": "https://img.thesports.com/football/team/945ea50ea5ae71c772d788a5a10d4929.png",
-        "played": 9,
+        "played": 10,
         "won": 6,
         "draw": 1,
-        "lost": 2,
-        "gd": 4,
+        "lost": 3,
+        "gd": 3,
         "points": 19,
         "form": ""
       },
       {
         "rank": 2,
+        "team": "Al Merreikh",
+        "crest": "https://img.thesports.com/football/team/8d91d8a9d0bad26ee122319e68d005f4.png",
+        "played": 9,
+        "won": 4,
+        "draw": 5,
+        "lost": 0,
+        "gd": 7,
+        "points": 17,
+        "form": ""
+      },
+      {
+        "rank": 3,
         "team": "Marines FC",
         "crest": "https://img.thesports.com/football/team/299d09ade5c58df2b8ba15166e37cbc4.png",
         "played": 10,
@@ -2809,7 +2821,7 @@
         "form": ""
       },
       {
-        "rank": 3,
+        "rank": 4,
         "team": "Mukura Victory Sports",
         "crest": "https://img.thesports.com/football/team/c215d0f854307dbbb6884cd842038d96.png",
         "played": 9,
@@ -2821,7 +2833,7 @@
         "form": ""
       },
       {
-        "rank": 4,
+        "rank": 5,
         "team": "Rayon Sports FC",
         "crest": "https://img.thesports.com/football/team/7c860f3dc3dabf1f765e22b5925f840f.png",
         "played": 8,
@@ -2833,7 +2845,7 @@
         "form": ""
       },
       {
-        "rank": 5,
+        "rank": 6,
         "team": "APR FC",
         "crest": "https://img.thesports.com/football/team/5c3095c0b6846235ed53eca20544d5c9.png",
         "played": 6,
@@ -2841,18 +2853,6 @@
         "draw": 2,
         "lost": 0,
         "gd": 10,
-        "points": 14,
-        "form": ""
-      },
-      {
-        "rank": 6,
-        "team": "Al Merreikh",
-        "crest": "https://img.thesports.com/football/team/8d91d8a9d0bad26ee122319e68d005f4.png",
-        "played": 8,
-        "won": 3,
-        "draw": 5,
-        "lost": 0,
-        "gd": 6,
         "points": 14,
         "form": ""
       },
@@ -5677,25 +5677,25 @@
     ]
   },
   "leagueUpdated": {
-    "cl": "2026-12-02T14:28:04.453274+00:00",
-    "en": "2026-12-02T14:28:04.453274+00:00",
-    "es": "2026-12-02T14:28:04.453274+00:00",
-    "de": "2026-12-02T14:28:04.453274+00:00",
-    "it": "2026-12-02T14:28:04.453274+00:00",
-    "fr": "2026-12-02T14:28:04.453274+00:00",
-    "br": "2026-12-02T14:28:04.453274+00:00",
-    "nl": "2026-12-02T14:28:04.453274+00:00",
-    "pt": "2026-12-02T14:28:04.453274+00:00",
-    "eng2": "2026-12-02T14:28:04.453274+00:00",
-    "sa": "2026-12-02T14:29:20.372905+00:00",
-    "sd": "2026-12-02T14:29:20.543151+00:00",
-    "rw": "2026-12-02T14:29:20.707913+00:00",
-    "qa": "2026-12-02T14:29:20.889126+00:00",
-    "el": "2026-12-02T14:29:21.071144+00:00",
-    "cafcl": "2026-12-02T14:29:21.252891+00:00",
-    "afcelite": "2026-12-02T14:29:21.431367+00:00",
-    "nations": "2026-12-02T14:29:21.603126+00:00",
-    "euro": "2026-12-02T14:29:21.776413+00:00"
+    "cl": "2026-12-02T20:10:29.633580+00:00",
+    "en": "2026-12-02T20:10:29.633580+00:00",
+    "es": "2026-12-02T20:10:29.633580+00:00",
+    "de": "2026-12-02T20:10:29.633580+00:00",
+    "it": "2026-12-02T20:10:29.633580+00:00",
+    "fr": "2026-12-02T20:10:29.633580+00:00",
+    "br": "2026-12-02T20:10:29.633580+00:00",
+    "nl": "2026-12-02T20:10:29.633580+00:00",
+    "pt": "2026-12-02T20:10:29.633580+00:00",
+    "eng2": "2026-12-02T20:10:29.633580+00:00",
+    "sa": "2026-12-02T20:11:43.625162+00:00",
+    "sd": "2026-12-02T20:11:43.733854+00:00",
+    "rw": "2026-12-02T20:11:43.835760+00:00",
+    "qa": "2026-12-02T20:11:43.949681+00:00",
+    "el": "2026-12-02T20:11:44.052504+00:00",
+    "cafcl": "2026-12-02T20:11:44.166851+00:00",
+    "afcelite": "2026-12-02T20:11:44.267683+00:00",
+    "nations": "2026-12-02T20:11:44.391731+00:00",
+    "euro": "2026-12-02T20:11:44.491830+00:00"
   },
   "leagueSource": {
     "cl": "football-data.org",

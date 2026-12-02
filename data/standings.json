@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-02T08:43:05.650374+00:00",
+  "updated": "2026-12-02T14:28:04.453274+00:00",
   "leagues": {
     "cl": [
       {
@@ -4456,13 +4456,13 @@
             "rank": 2,
             "team": "Kashima Antlers",
             "crest": "https://img.thesports.com/football/team/90ca524b1b1c17911b1bf8e425c8d96d.png",
-            "played": 5,
+            "played": 6,
             "won": 4,
-            "draw": 1,
+            "draw": 2,
             "lost": 0,
             "gd": 13,
-            "points": 13,
-            "form": "WWWDW"
+            "points": 14,
+            "form": "WWDWD"
           },
           {
             "rank": 3,
@@ -4480,13 +4480,13 @@
             "rank": 4,
             "team": "Gamba Osaka",
             "crest": "https://img.thesports.com/football/team/91008a96b5de8c75376d17057f89890e.png",
-            "played": 5,
+            "played": 6,
             "won": 3,
             "draw": 2,
-            "lost": 0,
-            "gd": 7,
+            "lost": 1,
+            "gd": 6,
             "points": 11,
-            "form": "WWDDW"
+            "form": "WDDWL"
           },
           {
             "rank": 5,
@@ -4526,6 +4526,18 @@
           },
           {
             "rank": 8,
+            "team": "Jeonbuk Hyundai Motors",
+            "crest": "https://img.thesports.com/football/team/ee2117f952745163fecfa4b74a6a2bea.png",
+            "played": 6,
+            "won": 3,
+            "draw": 1,
+            "lost": 2,
+            "gd": -1,
+            "points": 10,
+            "form": "LDWLW"
+          },
+          {
+            "rank": 9,
             "team": "Beijing Guoan",
             "crest": "https://img.thesports.com/football/team/f9f803b7f492448da2201101b8f98d13.png",
             "played": 6,
@@ -4535,18 +4547,6 @@
             "gd": -2,
             "points": 7,
             "form": "WDLLL"
-          },
-          {
-            "rank": 9,
-            "team": "Jeonbuk Hyundai Motors",
-            "crest": "https://img.thesports.com/football/team/ee2117f952745163fecfa4b74a6a2bea.png",
-            "played": 5,
-            "won": 2,
-            "draw": 1,
-            "lost": 2,
-            "gd": -2,
-            "points": 7,
-            "form": "WLDWL"
           },
           {
             "rank": 10,
@@ -4598,6 +4598,18 @@
           },
           {
             "rank": 14,
+            "team": "Port FC",
+            "crest": "https://img.thesports.com/football/team/fb00f7ae0bf4530e86baf7bec110f69f.png",
+            "played": 6,
+            "won": 1,
+            "draw": 1,
+            "lost": 4,
+            "gd": -7,
+            "points": 4,
+            "form": "LLWLD"
+          },
+          {
+            "rank": 15,
             "team": "Pohang Steelers",
             "crest": "https://img.thesports.com/football/team/6f05c460789939ac83282bd0686446f1.png",
             "played": 6,
@@ -4607,18 +4619,6 @@
             "gd": -7,
             "points": 4,
             "form": "LLDLW"
-          },
-          {
-            "rank": 15,
-            "team": "Port FC",
-            "crest": "https://img.thesports.com/football/team/fb00f7ae0bf4530e86baf7bec110f69f.png",
-            "played": 5,
-            "won": 1,
-            "draw": 0,
-            "lost": 4,
-            "gd": -7,
-            "points": 3,
-            "form": "LLLWL"
           },
           {
             "rank": 16,
@@ -5677,25 +5677,25 @@
     ]
   },
   "leagueUpdated": {
-    "cl": "2026-12-02T08:43:05.650374+00:00",
-    "en": "2026-12-02T08:43:05.650374+00:00",
-    "es": "2026-12-02T08:43:05.650374+00:00",
-    "de": "2026-12-02T08:43:05.650374+00:00",
-    "it": "2026-12-02T08:43:05.650374+00:00",
-    "fr": "2026-12-02T08:43:05.650374+00:00",
-    "br": "2026-12-02T08:43:05.650374+00:00",
-    "nl": "2026-12-02T08:43:05.650374+00:00",
-    "pt": "2026-12-02T08:43:05.650374+00:00",
-    "eng2": "2026-12-02T08:43:05.650374+00:00",
-    "sa": "2026-12-02T08:44:20.215266+00:00",
-    "sd": "2026-12-02T08:44:20.546002+00:00",
-    "rw": "2026-12-02T08:44:20.680234+00:00",
-    "qa": "2026-12-02T08:44:20.818798+00:00",
-    "el": "2026-12-02T08:44:20.948225+00:00",
-    "cafcl": "2026-12-02T08:44:21.097732+00:00",
-    "afcelite": "2026-12-02T08:44:21.224210+00:00",
-    "nations": "2026-12-02T08:44:21.361238+00:00",
-    "euro": "2026-12-02T08:44:21.497315+00:00"
+    "cl": "2026-12-02T14:28:04.453274+00:00",
+    "en": "2026-12-02T14:28:04.453274+00:00",
+    "es": "2026-12-02T14:28:04.453274+00:00",
+    "de": "2026-12-02T14:28:04.453274+00:00",
+    "it": "2026-12-02T14:28:04.453274+00:00",
+    "fr": "2026-12-02T14:28:04.453274+00:00",
+    "br": "2026-12-02T14:28:04.453274+00:00",
+    "nl": "2026-12-02T14:28:04.453274+00:00",
+    "pt": "2026-12-02T14:28:04.453274+00:00",
+    "eng2": "2026-12-02T14:28:04.453274+00:00",
+    "sa": "2026-12-02T14:29:20.372905+00:00",
+    "sd": "2026-12-02T14:29:20.543151+00:00",
+    "rw": "2026-12-02T14:29:20.707913+00:00",
+    "qa": "2026-12-02T14:29:20.889126+00:00",
+    "el": "2026-12-02T14:29:21.071144+00:00",
+    "cafcl": "2026-12-02T14:29:21.252891+00:00",
+    "afcelite": "2026-12-02T14:29:21.431367+00:00",
+    "nations": "2026-12-02T14:29:21.603126+00:00",
+    "euro": "2026-12-02T14:29:21.776413+00:00"
   },
   "leagueSource": {
     "cl": "football-data.org",

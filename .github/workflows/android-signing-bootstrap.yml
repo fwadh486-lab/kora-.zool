@@ -1,0 +1,49 @@
+name: Initialize permanent Android signing
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: write
+concurrency:
+  group: android-signing-bootstrap
+  cancel-in-progress: false
+jobs:
+  initialize:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create and store signing material without exposing it
+        env:
+          GH_TOKEN: ${{ secrets.KORAZOL_SIGNING_BOOTSTRAP_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$GH_TOKEN"
+          umask 077
+          keydir="$(mktemp -d)"
+          trap 'rm -rf "$keydir"' EXIT
+          existing="$(gh secret list --repo "$GH_REPO" --json name --jq '.[].name')"
+          required=(KORAZOL_KEYSTORE_BASE64 KORAZOL_STORE_PASSWORD KORAZOL_KEY_ALIAS KORAZOL_KEY_PASSWORD)
+          for name in "${required[@]}"; do
+            if grep -Fxq "$name" <<< "$existing"; then
+              echo "::error::Existing signing secret detected. Refusing to rotate or overwrite signing material."
+              exit 1
+            fi
+          done
+          export STORE_PASS="$(openssl rand -hex 32)"
+          echo "::add-mask::$STORE_PASS"
+          keytool -genkeypair -keystore "$keydir/korazol.p12" -storetype PKCS12 -storepass:env STORE_PASS -keypass:env STORE_PASS -alias korazol -keyalg RSA -keysize 3072 -validity 10000 -dname "CN=Kora Zol Android Release" >/dev/null 2>&1
+          keytool -list -keystore "$keydir/korazol.p12" -storepass:env STORE_PASS -alias korazol >/dev/null
+          base64 -w0 "$keydir/korazol.p12" | gh secret set KORAZOL_KEYSTORE_BASE64 --repo "$GH_REPO"
+          printf '%s' "$STORE_PASS" | gh secret set KORAZOL_STORE_PASSWORD --repo "$GH_REPO"
+          printf '%s' "$STORE_PASS" | gh secret set KORAZOL_KEY_PASSWORD --repo "$GH_REPO"
+          printf '%s' korazol | gh secret set KORAZOL_KEY_ALIAS --repo "$GH_REPO"
+          existing="$(gh secret list --repo "$GH_REPO" --json name --jq '.[].name')"
+          for name in "${required[@]}"; do grep -Fxq "$name" <<< "$existing"; done
+          gh secret delete KORAZOL_SIGNING_BOOTSTRAP_TOKEN --repo "$GH_REPO"
+          echo 'Permanent signing secrets initialized; bootstrap secret removed.' >> "$GITHUB_STEP_SUMMARY"
+      - name: Start signed release verification
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh workflow run android-release-check.yml --repo "$GH_REPO" --ref main

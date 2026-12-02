@@ -66,16 +66,19 @@ jobs:
           path: apk-dist/
           if-no-files-found: error
           retention-days: 30
+      - name: Explain missing permanent signing configuration
+        if: env.SIGNING_MODE == 'debug'
+        run: |
+          echo '::warning::Permanent signing secrets are missing. Debug APK is retained as a CI artifact only; no public release will be created.'
+          echo '### Public release withheld: permanent signing secrets are missing.' >> "$GITHUB_STEP_SUMMARY"
       - name: Publish verified APK for direct download
+        if: env.SIGNING_MODE == 'release'
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -euo pipefail
           TAG="android-0.10.0-${GITHUB_RUN_ID}"
-          if [[ "$SIGNING_MODE" == debug ]]; then
-            NOTES='Test APK signed with a temporary debug key. Not a Play Store release. Native Firebase notifications require server configuration and an on-device test.'
-          else
-            NOTES='Test APK signed with the configured release key. Native Firebase notifications require server configuration and an on-device test.'
-          fi
+          test "$SIGNING_MODE" = release
+          NOTES='APK signed with the configured permanent release key. Native Firebase notifications require server configuration and an on-device test.'
           gh release create "$TAG" apk-dist/KoraZol-0.10.0.apk apk-dist/SHA256SUMS.txt --target "$GITHUB_SHA" --title 'Kora Zol Android 0.10.0' --notes "$NOTES" --prerelease

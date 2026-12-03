@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-03T02:17:17.201064+00:00",
+  "updated": "2026-12-03T05:09:11.901512+00:00",
   "matches": [
     {
       "events": [],
@@ -15417,8 +15417,8 @@
       "awayLogo": "https://crests.football-data.org/1776.png",
       "date": "2026-12-03T00:30:00Z",
       "score": "1 - 1",
-      "status": "IN_PLAY",
-      "live": true,
+      "status": "FINISHED",
+      "live": false,
       "source": "football-data.org"
     },
     {
@@ -15437,8 +15437,8 @@
       "awayLogo": "https://crests.football-data.org/1766.png",
       "date": "2026-12-03T00:30:00Z",
       "score": "2 - 1",
-      "status": "IN_PLAY",
-      "live": true,
+      "status": "FINISHED",
+      "live": false,
       "source": "football-data.org"
     },
     {
@@ -15456,9 +15456,9 @@
       "homeLogo": "https://crests.football-data.org/4286.png",
       "awayLogo": "https://crests.football-data.org/1765.png",
       "date": "2026-12-03T00:30:00Z",
-      "score": "2 - 0",
-      "status": "IN_PLAY",
-      "live": true,
+      "score": "2 - 1",
+      "status": "FINISHED",
+      "live": false,
       "source": "football-data.org"
     },
     {
@@ -15476,9 +15476,9 @@
       "homeLogo": "https://crests.football-data.org/1771.png",
       "awayLogo": "https://crests.football-data.org/6684.png",
       "date": "2026-12-03T00:30:00Z",
-      "score": "2 - 1",
-      "status": "IN_PLAY",
-      "live": true,
+      "score": "3 - 2",
+      "status": "FINISHED",
+      "live": false,
       "source": "football-data.org"
     },
     {
@@ -15497,8 +15497,8 @@
       "awayLogo": "https://crests.football-data.org/1772_large.png",
       "date": "2026-12-03T00:30:00Z",
       "score": "0 - 0",
-      "status": "IN_PLAY",
-      "live": true,
+      "status": "FINISHED",
+      "live": false,
       "source": "football-data.org"
     },
     {
@@ -15517,8 +15517,8 @@
       "awayLogo": "https://crests.football-data.org/4364.png",
       "date": "2026-12-03T00:30:00Z",
       "score": "1 - 0",
-      "status": "IN_PLAY",
-      "live": true,
+      "status": "FINISHED",
+      "live": false,
       "source": "football-data.org"
     },
     {
@@ -15536,9 +15536,9 @@
       "homeLogo": "https://crests.football-data.org/1769.png",
       "awayLogo": "https://crests.football-data.org/4241.png",
       "date": "2026-12-03T00:30:00Z",
-      "score": "0 - 0",
-      "status": "IN_PLAY",
-      "live": true,
+      "score": "1 - 1",
+      "status": "FINISHED",
+      "live": false,
       "source": "football-data.org"
     },
     {
@@ -15556,9 +15556,9 @@
       "homeLogo": "https://crests.football-data.org/4287.png",
       "awayLogo": "https://crests.football-data.org/1779.png",
       "date": "2026-12-03T00:30:00Z",
-      "score": "0 - 2",
-      "status": "IN_PLAY",
-      "live": true,
+      "score": "0 - 3",
+      "status": "FINISHED",
+      "live": false,
       "source": "football-data.org"
     },
     {
@@ -15576,9 +15576,9 @@
       "homeLogo": "https://crests.football-data.org/6685.png",
       "awayLogo": "https://crests.football-data.org/1770.png",
       "date": "2026-12-03T00:30:00Z",
-      "score": "3 - 0",
-      "status": "IN_PLAY",
-      "live": true,
+      "score": "4 - 0",
+      "status": "FINISHED",
+      "live": false,
       "source": "football-data.org"
     },
     {
@@ -15597,8 +15597,8 @@
       "awayLogo": "https://crests.football-data.org/1782.png",
       "date": "2026-12-03T00:30:00Z",
       "score": "3 - 0",
-      "status": "IN_PLAY",
-      "live": true,
+      "status": "FINISHED",
+      "live": false,
       "source": "football-data.org"
     },
     {

@@ -1,8 +1,24 @@
 {
-  "updated": "2026-12-02T23:59:11.518402+00:00",
-  "date": "2026-12-02",
+  "updated": "2026-12-03T02:24:34.284833+00:00",
+  "date": "2026-12-03",
   "source": "ESPN",
   "partial": true,
   "missingLeagues": [],
-  "matches": []
+  "matches": [
+    {
+      "id": "clubfriendly:401937533",
+      "eventId": "401937533",
+      "league": "clubfriendly",
+      "home": "KuPS Kuopio",
+      "away": "Kauno Zalgiris",
+      "homeLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/8169.png",
+      "awayLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/20028.png",
+      "date": "2026-12-03T12:00Z",
+      "score": "— : —",
+      "status": "Scheduled",
+      "phase": "upcoming",
+      "live": false,
+      "source": "ESPN"
+    }
+  ]
 }

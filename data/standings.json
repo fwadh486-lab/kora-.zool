@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-05T07:28:52.982783+00:00",
+  "updated": "2026-12-05T13:20:20.872004+00:00",
   "leagues": {
     "cl": [
       {
@@ -464,11 +464,11 @@
         "rank": 3,
         "team": "Liverpool FC",
         "crest": "https://crests.football-data.org/64.png",
-        "played": 13,
+        "played": 14,
         "won": 7,
         "draw": 4,
-        "lost": 2,
-        "gd": 9,
+        "lost": 3,
+        "gd": 8,
         "points": 25,
         "form": null
       },
@@ -498,6 +498,18 @@
       },
       {
         "rank": 6,
+        "team": "Chelsea FC",
+        "crest": "https://crests.football-data.org/61.png",
+        "played": 14,
+        "won": 7,
+        "draw": 1,
+        "lost": 6,
+        "gd": 1,
+        "points": 22,
+        "form": null
+      },
+      {
+        "rank": 7,
         "team": "Brentford FC",
         "crest": "https://crests.football-data.org/402.png",
         "played": 13,
@@ -509,7 +521,7 @@
         "form": null
       },
       {
-        "rank": 7,
+        "rank": 8,
         "team": "Leeds United FC",
         "crest": "https://crests.football-data.org/341.png",
         "played": 13,
@@ -521,7 +533,7 @@
         "form": null
       },
       {
-        "rank": 8,
+        "rank": 9,
         "team": "Tottenham Hotspur FC",
         "crest": "https://crests.football-data.org/73.png",
         "played": 13,
@@ -529,18 +541,6 @@
         "draw": 4,
         "lost": 4,
         "gd": 3,
-        "points": 19,
-        "form": null
-      },
-      {
-        "rank": 9,
-        "team": "Chelsea FC",
-        "crest": "https://crests.football-data.org/61.png",
-        "played": 13,
-        "won": 6,
-        "draw": 1,
-        "lost": 6,
-        "gd": 0,
         "points": 19,
         "form": null
       },
@@ -752,6 +752,18 @@
       },
       {
         "rank": 7,
+        "team": "Real Racing Club de Santander",
+        "crest": "https://crests.football-data.org/5335.png",
+        "played": 15,
+        "won": 6,
+        "draw": 3,
+        "lost": 6,
+        "gd": -10,
+        "points": 21,
+        "form": null
+      },
+      {
+        "rank": 8,
         "team": "Deportivo Alavés",
         "crest": "https://crests.football-data.org/263.png",
         "played": 15,
@@ -759,18 +771,6 @@
         "draw": 5,
         "lost": 5,
         "gd": 1,
-        "points": 20,
-        "form": null
-      },
-      {
-        "rank": 8,
-        "team": "Real Racing Club de Santander",
-        "crest": "https://crests.football-data.org/5335.png",
-        "played": 14,
-        "won": 6,
-        "draw": 2,
-        "lost": 6,
-        "gd": -10,
         "points": 20,
         "form": null
       },
@@ -812,6 +812,18 @@
       },
       {
         "rank": 12,
+        "team": "RC Deportivo La Coruña",
+        "crest": "https://crests.football-data.org/560.png",
+        "played": 15,
+        "won": 3,
+        "draw": 7,
+        "lost": 5,
+        "gd": -5,
+        "points": 16,
+        "form": null
+      },
+      {
+        "rank": 13,
         "team": "CA Osasuna",
         "crest": "https://crests.football-data.org/79.png",
         "played": 14,
@@ -820,18 +832,6 @@
         "lost": 6,
         "gd": -10,
         "points": 16,
-        "form": null
-      },
-      {
-        "rank": 13,
-        "team": "RC Deportivo La Coruña",
-        "crest": "https://crests.football-data.org/560.png",
-        "played": 14,
-        "won": 3,
-        "draw": 6,
-        "lost": 5,
-        "gd": -5,
-        "points": 15,
         "form": null
       },
       {
@@ -5677,25 +5677,25 @@
     ]
   },
   "leagueUpdated": {
-    "cl": "2026-12-05T07:28:52.982783+00:00",
-    "en": "2026-12-05T07:28:52.982783+00:00",
-    "es": "2026-12-05T07:28:52.982783+00:00",
-    "de": "2026-12-05T07:28:52.982783+00:00",
-    "it": "2026-12-05T07:28:52.982783+00:00",
-    "fr": "2026-12-05T07:28:52.982783+00:00",
-    "br": "2026-12-05T07:28:52.982783+00:00",
-    "nl": "2026-12-05T07:28:52.982783+00:00",
-    "pt": "2026-12-05T07:28:52.982783+00:00",
-    "eng2": "2026-12-05T07:28:52.982783+00:00",
-    "sa": "2026-12-05T07:30:07.181143+00:00",
-    "sd": "2026-12-05T07:30:07.318086+00:00",
-    "rw": "2026-12-05T07:30:07.459437+00:00",
-    "qa": "2026-12-05T07:30:07.596846+00:00",
-    "el": "2026-12-05T07:30:07.746759+00:00",
-    "cafcl": "2026-12-05T07:30:07.902974+00:00",
-    "afcelite": "2026-12-05T07:30:08.222040+00:00",
-    "nations": "2026-12-05T07:30:08.355925+00:00",
-    "euro": "2026-12-05T07:30:08.484497+00:00"
+    "cl": "2026-12-05T13:20:20.872004+00:00",
+    "en": "2026-12-05T13:20:20.872004+00:00",
+    "es": "2026-12-05T13:20:20.872004+00:00",
+    "de": "2026-12-05T13:20:20.872004+00:00",
+    "it": "2026-12-05T13:20:20.872004+00:00",
+    "fr": "2026-12-05T13:20:20.872004+00:00",
+    "br": "2026-12-05T13:20:20.872004+00:00",
+    "nl": "2026-12-05T13:20:20.872004+00:00",
+    "pt": "2026-12-05T13:20:20.872004+00:00",
+    "eng2": "2026-12-05T13:20:20.872004+00:00",
+    "sa": "2026-12-05T13:21:37.856420+00:00",
+    "sd": "2026-12-05T13:21:38.027813+00:00",
+    "rw": "2026-12-05T13:21:38.204850+00:00",
+    "qa": "2026-12-05T13:21:38.381053+00:00",
+    "el": "2026-12-05T13:21:38.545843+00:00",
+    "cafcl": "2026-12-05T13:21:38.717557+00:00",
+    "afcelite": "2026-12-05T13:21:38.883960+00:00",
+    "nations": "2026-12-05T13:21:39.058958+00:00",
+    "euro": "2026-12-05T13:21:39.229507+00:00"
   },
   "leagueSource": {
     "cl": "football-data.org",

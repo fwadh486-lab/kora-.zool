@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-05T09:54:59.920958+00:00",
+  "updated": "2026-12-05T12:59:58.802928+00:00",
   "matches": [
     {
       "events": [],
@@ -15756,9 +15756,9 @@
       "homeLogo": "https://crests.football-data.org/61.png",
       "awayLogo": "https://crests.football-data.org/64.png",
       "date": "2026-12-05T12:30:00Z",
-      "score": "— : —",
-      "status": "TIMED",
-      "live": false,
+      "score": "1 - 0",
+      "status": "IN_PLAY",
+      "live": true,
       "source": "football-data.org"
     },
     {
@@ -15776,9 +15776,9 @@
       "homeLogo": "https://crests.football-data.org/387.png",
       "awayLogo": "https://crests.football-data.org/72.png",
       "date": "2026-12-05T12:30:00Z",
-      "score": "— : —",
-      "status": "SCHEDULED",
-      "live": false,
+      "score": "1 - 1",
+      "status": "IN_PLAY",
+      "live": true,
       "source": "football-data.org"
     },
     {
@@ -15796,9 +15796,9 @@
       "homeLogo": "https://crests.football-data.org/60.png",
       "awayLogo": "https://crests.football-data.org/59.png",
       "date": "2026-12-05T12:30:00Z",
-      "score": "— : —",
-      "status": "SCHEDULED",
-      "live": false,
+      "score": "1 - 0",
+      "status": "IN_PLAY",
+      "live": true,
       "source": "football-data.org"
     },
     {
@@ -15816,9 +15816,9 @@
       "homeLogo": "https://crests.football-data.org/346.png",
       "awayLogo": "https://crests.football-data.org/384.png",
       "date": "2026-12-05T12:30:00Z",
-      "score": "— : —",
-      "status": "SCHEDULED",
-      "live": false,
+      "score": "1 - 0",
+      "status": "IN_PLAY",
+      "live": true,
       "source": "football-data.org"
     },
     {
@@ -15836,9 +15836,9 @@
       "homeLogo": "https://crests.football-data.org/343.png",
       "awayLogo": "https://crests.football-data.org/342.png",
       "date": "2026-12-05T12:30:00Z",
-      "score": "— : —",
-      "status": "SCHEDULED",
-      "live": false,
+      "score": "0 - 1",
+      "status": "IN_PLAY",
+      "live": true,
       "source": "football-data.org"
     },
     {

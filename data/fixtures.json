@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-04T21:52:51.157621+00:00",
+  "updated": "2026-12-05T01:21:27.476903+00:00",
   "matches": [
     {
       "events": [],
@@ -10323,26 +10323,6 @@
     },
     {
       "events": [],
-      "matchday": 11,
-      "stage": "REGULAR_SEASON",
-      "halfTime": {
-        "home": null,
-        "away": null
-      },
-      "id": "fd:567348",
-      "league": "pt",
-      "home": "Estoril Praia",
-      "away": "Marítimo",
-      "homeLogo": "https://crests.football-data.org/582.png",
-      "awayLogo": "https://crests.football-data.org/5575.png",
-      "date": "2026-11-08T00:00:00Z",
-      "score": "— : —",
-      "status": "POSTPONED",
-      "live": false,
-      "source": "football-data.org"
-    },
-    {
-      "events": [],
       "matchday": 12,
       "stage": "REGULAR_SEASON",
       "halfTime": {
@@ -15706,8 +15686,8 @@
       "matchday": 15,
       "stage": "REGULAR_SEASON",
       "halfTime": {
-        "home": null,
-        "away": null
+        "home": 1,
+        "away": 1
       },
       "id": "fd:564770",
       "league": "es",
@@ -15716,8 +15696,8 @@
       "homeLogo": "https://crests.football-data.org/263.png",
       "awayLogo": "https://crests.football-data.org/80.png",
       "date": "2026-12-04T20:00:00Z",
-      "score": "— : —",
-      "status": "TIMED",
+      "score": "2 - 2",
+      "status": "FINISHED",
       "live": false,
       "source": "football-data.org"
     },
@@ -15737,8 +15717,8 @@
       "awayLogo": "https://crests.football-data.org/563.png",
       "date": "2026-12-04T20:00:00Z",
       "score": "1 - 1",
-      "status": "IN_PLAY",
-      "live": true,
+      "status": "FINISHED",
+      "live": false,
       "source": "football-data.org"
     },
     {
@@ -15746,8 +15726,8 @@
       "matchday": 13,
       "stage": "REGULAR_SEASON",
       "halfTime": {
-        "home": null,
-        "away": null
+        "home": 1,
+        "away": 2
       },
       "id": "fd:567365",
       "league": "pt",
@@ -15756,8 +15736,8 @@
       "homeLogo": "https://crests.football-data.org/498.png",
       "awayLogo": "https://crests.football-data.org/5575.png",
       "date": "2026-12-04T20:15:00Z",
-      "score": "— : —",
-      "status": "TIMED",
+      "score": "3 - 2",
+      "status": "FINISHED",
       "live": false,
       "source": "football-data.org"
     },
@@ -20109,26 +20089,6 @@
         "home": null,
         "away": null
       },
-      "id": "fd:564789",
-      "league": "es",
-      "home": "Getafe",
-      "away": "Levante",
-      "homeLogo": "https://crests.football-data.org/82.png",
-      "awayLogo": "https://crests.football-data.org/88.png",
-      "date": "2026-12-20T00:00:00Z",
-      "score": "— : —",
-      "status": "SCHEDULED",
-      "live": false,
-      "source": "football-data.org"
-    },
-    {
-      "events": [],
-      "matchday": 17,
-      "stage": "REGULAR_SEASON",
-      "halfTime": {
-        "home": null,
-        "away": null
-      },
       "id": "fd:558798",
       "league": "nl",
       "home": "NEC",
@@ -20456,6 +20416,26 @@
       "homeLogo": "https://crests.football-data.org/107.png",
       "awayLogo": "https://crests.football-data.org/115.png",
       "date": "2026-12-20T17:00:00Z",
+      "score": "— : —",
+      "status": "TIMED",
+      "live": false,
+      "source": "football-data.org"
+    },
+    {
+      "events": [],
+      "matchday": 17,
+      "stage": "REGULAR_SEASON",
+      "halfTime": {
+        "home": null,
+        "away": null
+      },
+      "id": "fd:564789",
+      "league": "es",
+      "home": "Getafe",
+      "away": "Levante",
+      "homeLogo": "https://crests.football-data.org/82.png",
+      "awayLogo": "https://crests.football-data.org/88.png",
+      "date": "2026-12-20T17:30:00Z",
       "score": "— : —",
       "status": "TIMED",
       "live": false,
@@ -22816,6 +22796,26 @@
       "homeLogo": "https://crests.football-data.org/5543.png",
       "awayLogo": "https://crests.football-data.org/496.png",
       "date": "2027-01-03T20:30:00Z",
+      "score": "— : —",
+      "status": "TIMED",
+      "live": false,
+      "source": "football-data.org"
+    },
+    {
+      "events": [],
+      "matchday": 11,
+      "stage": "REGULAR_SEASON",
+      "halfTime": {
+        "home": null,
+        "away": null
+      },
+      "id": "fd:567348",
+      "league": "pt",
+      "home": "Estoril Praia",
+      "away": "Marítimo",
+      "homeLogo": "https://crests.football-data.org/582.png",
+      "awayLogo": "https://crests.football-data.org/5575.png",
+      "date": "2027-01-04T20:15:00Z",
       "score": "— : —",
       "status": "TIMED",
       "live": false,

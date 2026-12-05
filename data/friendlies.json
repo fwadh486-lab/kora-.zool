@@ -1,22 +1,22 @@
 {
-  "updated": "2026-12-04T23:58:16.599452+00:00",
-  "date": "2026-12-04",
+  "updated": "2026-12-05T01:27:54.350081+00:00",
+  "date": "2026-12-05",
   "source": "ESPN",
   "partial": true,
   "missingLeagues": [],
   "matches": [
     {
-      "id": "clubfriendly:401937734",
-      "eventId": "401937734",
+      "id": "clubfriendly:401936393",
+      "eventId": "401936393",
       "league": "clubfriendly",
-      "home": "FC Sellier & Bellot Vla'im",
-      "away": "Dukla Prague II",
+      "home": "FC Haka",
+      "away": "Vantaan Jalkapalloseura",
       "homeLogo": "",
       "awayLogo": "",
-      "date": "2026-12-04T10:00Z",
-      "score": "4 - 3",
-      "status": "FT",
-      "phase": "finished",
+      "date": "2026-12-05T14:30Z",
+      "score": "— : —",
+      "status": "Scheduled",
+      "phase": "upcoming",
       "live": false,
       "source": "ESPN"
     }

@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-05T09:31:06.841534+00:00",
+  "updated": "2026-12-05T18:23:50.875151+00:00",
   "date": "2026-12-05",
   "source": "ESPN",
   "partial": true,
@@ -14,9 +14,9 @@
       "homeLogo": "",
       "awayLogo": "",
       "date": "2026-12-05T14:30Z",
-      "score": "— : —",
-      "status": "Scheduled",
-      "phase": "upcoming",
+      "score": "4 - 3",
+      "status": "FT",
+      "phase": "finished",
       "live": false,
       "source": "ESPN"
     }

@@ -1,24 +1,8 @@
 {
-  "updated": "2026-12-06T23:17:21.573888+00:00",
-  "date": "2026-12-06",
+  "updated": "2026-12-07T04:34:51.065046+00:00",
+  "date": "2026-12-07",
   "source": "ESPN",
   "partial": true,
   "missingLeagues": [],
-  "matches": [
-    {
-      "id": "clubfriendly:401937990",
-      "eventId": "401937990",
-      "league": "clubfriendly",
-      "home": "Oita Trinita",
-      "away": "Roasso Kumamoto",
-      "homeLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/7105.png",
-      "awayLogo": "",
-      "date": "2026-12-07T02:00Z",
-      "score": "— : —",
-      "status": "Scheduled",
-      "phase": "upcoming",
-      "live": false,
-      "source": "ESPN"
-    }
-  ]
+  "matches": []
 }

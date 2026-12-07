@@ -17,3 +17,20 @@ test('push event runs without a window and restricts notification links to the a
   await pending;
   assert.equal(shown[1].options.data.url,self.registration.scope+'?team=Arsenal');
 });
+
+test('snapshot fetch serves its saved copy on upstream error without masking a 404',async()=>{
+  const handlers={},writes=[];
+  const url='https://example.com/kora/data/fixtures.json';
+  const saved=new Response('{"matches":[]}');
+  const cache={match:async request=>request.url===url?saved:undefined,put:async(...args)=>writes.push(args)};
+  let upstream=new Response('temporary failure',{status:503});
+  const self={addEventListener:(name,handler)=>handlers[name]=handler,registration:{scope:'https://example.com/kora/'},location:{origin:'https://example.com'}};
+  vm.runInNewContext(readFileSync(new URL('../sw.js',import.meta.url),'utf8'),{self,URL,Request,Response,caches:{open:async()=>cache},fetch:async()=>upstream});
+  const checked=()=>new Promise(response=>handlers.fetch({request:new Request(url+'?v=45'),respondWith:response,waitUntil:()=>{}}));
+  assert.equal(await checked(),saved);
+  upstream=new Response(null,{status:404});assert.equal((await checked()).status,404);
+  assert.equal(writes.length,0);
+  let handled=false;
+  handlers.fetch({request:{url:'https://example.com/kora/mistyped.html',method:'GET',mode:'navigate'},respondWith:()=>handled=true});
+  assert.equal(handled,false);
+});

@@ -1,0 +1,29 @@
+/* Shared, low-cost polish for the app and its detail pages. */
+:root{--kz-focus-ring:#7bdcff;--kz-soft-text:#d5dff2}
+button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible{
+ outline:2px solid var(--kz-focus-ring)!important;outline-offset:3px
+}
+[hidden].kz-filter-reset,[hidden].kz-personal{display:none!important}
+.kz-personal,.kz-settings-overview{
+ display:grid;gap:8px;margin:12px 0 16px;padding:12px 14px;
+ border:1px solid #5f6595;border-radius:16px;
+ background:linear-gradient(115deg,#28224b,#102a43);color:var(--kz-soft-text)
+}
+.kz-personal h2,.kz-settings-overview h3{margin:0;color:#fff;font-size:16px}
+.kz-personal p,.kz-settings-overview p{margin:0;font-size:13px;line-height:1.65;overflow-wrap:anywhere}
+.kz-personal-actions,.kz-overview-actions,.kz-match-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.kz-personal button,.kz-settings-overview button,.kz-filter-reset{
+ min-height:44px;padding:6px 12px;border-radius:10px;border:1px solid #847ab4;
+ background:#292d55;color:#fff;font:inherit;font-size:12px;font-weight:700;cursor:pointer
+}
+.kz-match-toolbar{justify-content:space-between;min-height:44px}
+.kz-match-toolbar #matchCount{margin:0;color:var(--kz-soft-text);font-size:13px}
+#matches .date-arrow,#matches .matchday-refresh,#matches .reference-fav{min-width:44px;min-height:44px}
+#matches .match-filters summary{min-height:44px;display:flex;align-items:center}
+#settings [id]{scroll-margin-block-start:92px}
+.kz-stadium-subpage .match-tools,.kz-stadium-subpage .center-actions,.kz-stadium-subpage .date-controls{flex-wrap:wrap}
+.kz-stadium-subpage .match-tools button,.kz-stadium-subpage .match-tools a.calendar-entry,.kz-stadium-subpage .center-actions button{min-height:44px}
+.kz-stadium-subpage .item,.kz-stadium-subpage .metric,.kz-stadium-subpage .center-event,.kz-stadium-subpage .lineup-bench-row{overflow-wrap:anywhere}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}

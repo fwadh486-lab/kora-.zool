@@ -1,10 +1,10 @@
-const CACHE='korazol-shell-v44';
+const CACHE='korazol-shell-v45';
 const DATA_CACHE='korazol-data-v1';
-const SHELL=['./','./stadium-theme-v1.css','./stadium-preview.html','./push-client-v5.js','./notifications-custom-v1.js','./account-v1.js','./account-config.json','./match-feed-v2.js','./match-detail-feed-v2.js','./match-extras-v1.js','./match-pulse-v1.js','./match-center-v1.js','./team-feed-v1.js','./league-feed-v1.js','./index.html','./fixtures.html','./match-details.html','./team-details.html','./champions.html','./league-details.html','./lineup-v2.html','./manifest.webmanifest','./kora-zol-icon-192.png','./kora-zol-icon-512.png'];
-const shellPage=path=>['stadium-preview.html','match-details.html','team-details.html','champions.html','league-details.html','fixtures.html','lineup-v2.html'].find(page=>path.endsWith('/'+page))||'index.html';
+const SHELL=['./','./stadium-theme-v1.css','./kz-refresh-v1.css','./push-config.json','./stadium-preview.html','./push-client-v5.js','./notifications-custom-v1.js','./account-v1.js','./account-config.json','./match-feed-v2.js','./match-detail-feed-v2.js','./match-extras-v1.js','./match-pulse-v1.js','./match-center-v1.js','./team-feed-v1.js','./league-feed-v1.js','./index.html','./fixtures.html','./match-details.html','./team-details.html','./champions.html','./league-details.html','./lineup-v2.html','./manifest.webmanifest','./kora-zol-icon-192.png','./kora-zol-icon-512.png'];
+const mirroredPage=path=>['stadium-preview.html','match-details.html','team-details.html','champions.html','league-details.html','fixtures.html','lineup-v2.html'].find(page=>path.endsWith('/'+page));
+const shellPage=url=>{const scope=new URL(self.registration.scope);if(url.pathname===scope.pathname||url.pathname===scope.pathname+'index.html')return 'index.html';return mirroredPage(url.pathname);};
 self.addEventListener('install',event=>{
- event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(SHELL)));
- self.skipWaiting();
+ event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(SHELL)).then(()=>self.skipWaiting()));
 });
 self.addEventListener('activate',event=>{
  event.waitUntil((async()=>{
@@ -29,16 +29,17 @@ self.addEventListener('fetch',event=>{
   return;
  }
  if(request.mode==='navigate'){
+  const page=shellPage(url);
+  if(!page)return;
   event.respondWith((async()=>{
    try{
     const response=await fetch(request,{cache:'no-cache'});
-    if(response.ok){const cache=await caches.open(CACHE);event.waitUntil(cache.put('./'+shellPage(url.pathname),response.clone()));}
+    if(response.ok){const cache=await caches.open(CACHE);event.waitUntil(cache.put('./'+page,response.clone()));}
     if(response.status>=500)throw Error('Temporary server failure');
     return response;
    }catch(e){
     const cache=await caches.open(CACHE);
-    const page='./'+shellPage(url.pathname);
-    return await cache.match(page)||Response.error();
+    return await cache.match('./'+page)||Response.error();
    }
   })());
   return;
@@ -50,6 +51,7 @@ self.addEventListener('fetch',event=>{
    try{
     const response=await fetch(request);
     if(response.ok)event.waitUntil(cache.put(key,response.clone()));
+    if(response.status>=500)return await cache.match(key)||response;
     return response;
    }catch(e){return await cache.match(key)||Response.error()}
   })());

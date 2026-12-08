@@ -49,7 +49,7 @@ test('goal incident and exact same-team lineup photo are preserved',()=>{
   const photo='https://img.thesports.com/football/player/p.png';
   const raw={...base,home_score:'2',incidents:[{side:'home',player:'Player One',is_goal:true,home_score:2,away_score:1,time:55}],lineups:{home_xi:[{name:'Player One',photo}],away_xi:[{name:'Player One',photo:'https://img.thesports.com/football/player/wrong.png'}]}};
   const match=fromSportScore(raw);assert.equal(match.goals[0].photo,photo);
-  const message=notificationFor({id:'goal',type:'goal-home',match},'ar','https://example.org/');assert.match(message.title,/55′/);assert.match(message.body,/^لاعب الأول\n/);assert.equal(message.image,photo);
+  const message=notificationFor({id:'goal',type:'goal-home',match},'ar','https://example.org/');assert.match(message.title,/55′/);assert.match(message.body,/^لاعب الأول · الأهلي\n/);assert.equal(message.image,photo);
 });
 
 test('assist enrichment requires the same team, exact score, minute, scorer and explicit assist',()=>{

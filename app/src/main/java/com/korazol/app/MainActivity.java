@@ -31,6 +31,7 @@ public class MainActivity extends Activity {
     private boolean returningToHome;
     private boolean readingExitLanguage;
     private Dialog exitDialog;
+    private LaunchIntroView launchIntro;
     private android.window.OnBackInvokedCallback systemBackCallback;
     private String retryUrl = HOME;
     private Runnable permissionGranted;
@@ -137,13 +138,41 @@ public class MainActivity extends Activity {
         Button retry = new Button(this);retry.setText("إعادة المحاولة");retry.setOnClickListener(v -> {errorPanel.setVisibility(View.GONE);if(webView==null){recreate();return;}webView.loadUrl(retryUrl);});
         errorPanel.addView(retry,new LinearLayout.LayoutParams(-2,dp(52)));
         errorPanel.setVisibility(View.GONE);content.addView(errorPanel,new FrameLayout.LayoutParams(-1,-1));
-        setContentView(root);
+        showContent(root, savedInstanceState);
         if (Build.VERSION.SDK_INT >= 33) {
             systemBackCallback = this::navigateBack;
             getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
                 android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, systemBackCallback);
         }
         if (savedInstanceState==null || webView.restoreState(savedInstanceState)==null) openLaunchUrl(getIntent());
+    }
+
+    private void showContent(View root, Bundle savedInstanceState) {
+        Intent intent = getIntent();
+        boolean freshLauncherOpen = savedInstanceState == null && intent != null &&
+            Intent.ACTION_MAIN.equals(intent.getAction()) &&
+            intent.getStringExtra("url") == null;
+        if (!freshLauncherOpen || !LaunchIntroView.motionEnabled(this)) {
+            setContentView(root);
+            return;
+        }
+        FrameLayout layers = new FrameLayout(this);
+        layers.setBackgroundColor(BACKGROUND);
+        layers.addView(root, new FrameLayout.LayoutParams(-1, -1));
+        int originalAccessibility = root.getImportantForAccessibility();
+        root.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+        launchIntro = new LaunchIntroView(this, () -> {
+            if (launchIntro != null) layers.removeView(launchIntro);
+            launchIntro = null;
+            root.setImportantForAccessibility(originalAccessibility);
+        });
+        layers.addView(launchIntro, new FrameLayout.LayoutParams(-1, -1));
+        setContentView(layers);
+        // onCreate continues into the existing WebView load immediately behind the animation.
+    }
+
+    private void dismissLaunchIntro() {
+        if (launchIntro != null) launchIntro.dismiss();
     }
 
     private int dp(float value) {return Math.round(value*getResources().getDisplayMetrics().density);}
@@ -158,7 +187,14 @@ public class MainActivity extends Activity {
         }
     }
     private void openLaunchUrl(Intent intent){String url=intent==null?null:intent.getStringExtra("url");webView.loadUrl(url!=null&&isAppUrl(Uri.parse(url))?url:HOME);}
-    @Override protected void onNewIntent(Intent intent){super.onNewIntent(intent);setIntent(intent);if(intent.getStringExtra("url")!=null){if(webView!=null)openLaunchUrl(intent);else recreate();}}
+    @Override protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        if (intent.getStringExtra("url") != null) {
+            dismissLaunchIntro();
+            if (webView != null) openLaunchUrl(intent); else recreate();
+        }
+    }
     private void respond(JavaScriptReplyProxy reply,String id,JSONObject result){runOnUiThread(()->{try{if(!isFinishing()&&webView!=null)reply.postMessage(result.put("id",id).toString());}catch(Exception ignored){}});}
     private void handleNativeMessage(String raw,JavaScriptReplyProxy reply){
         if(raw==null||raw.length()>65536)return;
@@ -191,6 +227,7 @@ public class MainActivity extends Activity {
     @Override public void onRequestPermissionsResult(int code,String[] permissions,int[] results){super.onRequestPermissionsResult(code,permissions,results);if(code==71){Runnable next=results.length>0&&results[0]==PackageManager.PERMISSION_GRANTED?permissionGranted:permissionDenied;permissionGranted=null;permissionDenied=null;if(next!=null)next.run();}}
     @Override public void onBackPressed(){navigateBack();}
     private void navigateBack(){
+        if (launchIntro != null) { dismissLaunchIntro(); return; }
         if (isFinishing() || returningToHome || readingExitLanguage ||
             (exitDialog != null && exitDialog.isShowing())) return;
         if (webView != null && webView.canGoBack()) {
@@ -231,7 +268,12 @@ public class MainActivity extends Activity {
         ExitConfirmDialog.applyWidth(this, exitDialog);
     }
     @Override protected void onSaveInstanceState(Bundle outState){if(webView!=null)webView.saveState(outState);super.onSaveInstanceState(outState);}
+    @Override protected void onStop() {
+        dismissLaunchIntro();
+        super.onStop();
+    }
     @Override protected void onDestroy(){
+        dismissLaunchIntro();
         if (Build.VERSION.SDK_INT >= 33 && systemBackCallback != null)
             getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback(systemBackCallback);
         if (exitDialog != null) exitDialog.dismiss();

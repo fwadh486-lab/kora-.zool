@@ -42,6 +42,9 @@
       if(i===undefined&&pair&&Number.isFinite(stamp))i=[...(byTeams.get(pair)||[])].find(j=>pairKey(result[j])===pair&&Math.abs(Date.parse(result[j].date)-stamp)<=3*hour);
       if(i===undefined){index(fresh,result.length);result.push(fresh);continue;}
       const old = result[i], chosen = preserveId ? old : fresh;
+      // A changed side order cannot safely inherit an earlier score, lineup, or crest.
+      const oldHome=teamKey(old.home),oldAway=teamKey(old.away);
+      if(oldHome&&oldAway&&oldHome!==oldAway&&oldHome===teamKey(fresh.away)&&oldAway===teamKey(fresh.home))continue;
       const protect = (phaseOf(old)==='finished'&&phaseOf(fresh)!=='finished')||(phaseOf(old)==='live'&&phaseOf(fresh)==='upcoming');
       const scoreState=protect?{score:old.score,status:old.status,live:old.live,phase:phaseOf(old),minute:old.minute,homeScore:old.homeScore,awayScore:old.awayScore}:{phase:phaseOf(fresh)};
       result[i] = {...old,...fresh,...scoreState,id:chosen.id,eventId:chosen.eventId || old.eventId || fresh.eventId,
@@ -51,6 +54,19 @@
       index(result[i],i);if(fresh.id!=null)byId.set(String(fresh.id),i);
     }
     return result;
+  }
+  function scorePair(value) {
+    const bits=String(value??'').match(/^\s*([0-9]+)\s*[-:–−]\s*([0-9]+)\s*$/);
+    return bits ? {home:Number(bits[1]),away:Number(bits[2])} : null;
+  }
+  function paintScore(target,value,dir=target.ownerDocument.documentElement.dir) {
+    const pair=scorePair(value);
+    if(!pair){target.textContent=value??'—';return;}
+    const part=(tag,text)=>{const n=target.ownerDocument.createElement(tag);n.textContent=text;return n};
+    const row=part('span','');row.className='kz-score-pair';row.dir=dir==='rtl'?'rtl':'ltr';
+    const h=part('bdi',pair.home),a=part('bdi',pair.away);h.dataset.scoreSide='home';a.dataset.scoreSide='away';
+    h.dir=a.dir='ltr';const separator=part('span',' - ');separator.setAttribute('aria-hidden','true');
+    row.append(h,separator,a);target.replaceChildren(row);
   }
   function dailySummary(matches, day) {
     const games=mergeMatches([],matches).filter(m=>localDay(m.date)===day);
@@ -118,6 +134,6 @@
     const logo=match[side+'Logo'];if(typeof logo==='string'&&/^https:\/\//.test(logo))p.set('crest',logo);
     return './team-details.html?'+p.toString();
   }
-  root.KoraMatchFeed = {localDay,phaseOf,visibleOnDay,mergeMatches,dailySummary,fixtureDays,fetchFixtures,resultDays,completedResults,fetchResultHistory,detailUrl,teamKey,teamUrl};
+  root.KoraMatchFeed = {localDay,phaseOf,visibleOnDay,mergeMatches,scorePair,paintScore,dailySummary,fixtureDays,fetchFixtures,resultDays,completedResults,fetchResultHistory,detailUrl,teamKey,teamUrl};
 })(globalThis);
 

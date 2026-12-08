@@ -60,5 +60,22 @@ const server=http.createServer((req,res)=>{let p=new URL(req.url,'http://localho
   await page.locator('header .lang').click();
   await summary.getByText(/Teams followed: 1.*Starred matches: 1/).waitFor();
   console.log('PASS: followed-team shortcut, reset filters, localized preferences, narrow settings');
+  for(const lang of ['ar','en']){
+    const sample={...first,id:'side-test',home:'Real Madrid',away:'Barcelona',date:'2026-11-21T09:00:00Z',score:'2 - 1',phase:'live',status:'2H',live:true};
+    await context.route('**/data/*.json*',r=>r.fulfill({contentType:'application/json',body:JSON.stringify({matches:[sample]})}));
+    await page.evaluate(lang=>localStorage.setItem('corazol_lang',lang),lang);
+    await page.goto(base+'/index.html');
+    const card=page.locator('#kzHomeMatches .kz-home-card').filter({hasText:'Real Madrid'}).first();
+    await card.waitFor();assert.equal(await card.locator('[data-score-side=home]').innerText(),'2');
+    assert.equal(await card.locator('[data-score-side=away]').innerText(),'1');
+    assert.equal(await card.evaluate(el=>{
+      const left=n=>n.getBoundingClientRect().left;
+      return Math.sign(left(el.querySelector('[data-score-side=away]'))-left(el.querySelector('[data-score-side=home]')))==Math.sign(left(el.querySelectorAll('.kz-card-team')[1])-left(el.querySelectorAll('.kz-card-team')[0]));
+    }),true);
+    await page.goto(base+'/match-details.html?id='+encodeURIComponent(first.id)+'&sport='+encodeURIComponent(first.id)+'&tab=events');
+    await page.locator('.scoreboard [data-score-side=home]').waitFor();
+    assert.equal(await page.locator('html').getAttribute('lang'),lang);
+  }
+  console.log('PASS: asymmetric live score matches the correct team in Arabic and English');
   assert.deepEqual(errors,[]);console.log('PASS: no JavaScript page exceptions');
 }finally{await browser.close();server.close()}})().catch(e=>{console.error(e);server.close();process.exitCode=1});

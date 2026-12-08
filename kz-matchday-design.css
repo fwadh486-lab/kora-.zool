@@ -1,0 +1,59 @@
+/* Matchday design candidate. Loaded after the existing theme. */
+:root{--md-canvas:#080e1b;--md-panel:#111a2b;--md-line:#26344a;--md-text:#f4f7ff;--md-muted:#becce0;--md-ice:#9cecff;--md-lav:#c3b1ff}
+html:has(body){background:var(--md-canvas)}
+body:not(.kz-stadium-subpage),body.kz-stadium-subpage.match-page{background:var(--md-canvas)!important;color:var(--md-text)}
+body:not(.kz-stadium-subpage)>header,body.match-page>header{
+ background:#0d1524!important;border-bottom:1px solid var(--md-line)!important;box-shadow:none!important
+}
+#kzHome .kz-stadium{
+ display:block;height:10px!important;min-height:0!important;margin:0 0 14px!important;
+ background:linear-gradient(90deg,var(--md-lav),var(--md-ice))!important;border:0!important;border-radius:30px!important;opacity:.85
+}
+#kzHome .kz-home-heading{align-items:end;margin:8px 0 16px;gap:10px}
+#kzHome .kz-home-heading h1{font-size:clamp(23px,6.8vw,37px);line-height:1.23;margin:0;color:var(--md-text);font-weight:900}
+.md-kicker{color:var(--md-ice);font-size:12px;font-weight:800;letter-spacing:.04em;margin:0 0 4px}
+#kzHome .kz-home-heading button,.kz-dash-link{color:var(--md-ice)!important;text-decoration:underline;text-underline-offset:4px}
+#kzHome .kz-home-matches{gap:10px}
+#kzHome .kz-home-card,#kzHome .kz-dash-panel,#kzHome .kz-personal{
+ border:1px solid var(--md-line);border-radius:16px;box-shadow:none;background:var(--md-panel);color:var(--md-text)
+}
+#kzHome .kz-home-card{padding:12px 14px}
+#kzHome .kz-home-card:first-child{
+ overflow:hidden;padding:16px 15px 13px;border-color:#4a6283;
+ background:radial-gradient(ellipse at 10% 0%,#49396970,transparent 66%),radial-gradient(ellipse at 95% 0%,#1a506180,transparent 68%),#132238
+}
+#kzHome .kz-home-card:first-child .kz-card-head{border-bottom:1px solid #91b4d13b;padding-bottom:9px;margin-bottom:5px}
+#kzHome .kz-home-card:first-child .kz-card-team{font-size:clamp(13px,3.6vw,18px);padding:6px 0;line-height:1.35}
+#kzHome .kz-home-card:first-child .kz-card-team img{width:30px;height:30px;object-fit:contain}
+#kzHome .kz-home-card:first-child .kz-card-score{font-size:clamp(16px,5.4vw,29px);font-variant-numeric:tabular-nums}
+#kzHome .kz-home-card .kz-card-team,#kzHome .kz-home-card .kz-card-head{color:var(--md-text)}
+#kzHome .kz-home-card .kz-card-team{min-width:0;overflow-wrap:anywhere}
+#matches .reference-match{background:var(--md-panel)!important;border-color:var(--md-line)!important;box-shadow:none!important}
+#matches .reference-match[data-phase=live]{border-inline-start:3px solid #fa8091!important}
+#matches .reference-score strong{color:var(--md-text)!important;font-weight:900!important;font-variant-numeric:tabular-nums}
+.kz-stadium-subpage.match-page .hero{
+ background:radial-gradient(ellipse at 88% 0%,#285066ad,transparent 58%),radial-gradient(ellipse at 9% 0%,#634c8e85,transparent 58%),linear-gradient(180deg,#192638,#10182a)!important;
+ margin:12px 12px 0!important;padding:16px 12px!important;border:1px solid #405876!important;border-radius:20px!important;box-shadow:none!important
+}
+.kz-stadium-subpage.match-page .hero .league,.kz-stadium-subpage.match-page .hero .time{font-size:13px!important;color:var(--md-muted)!important}
+.kz-stadium-subpage.match-page .hero .scoreboard{direction:ltr;margin:12px 0!important;min-height:124px!important}
+.kz-stadium-subpage.match-page .hero .score{font-size:clamp(30px,9vw,58px)!important;font-weight:900!important;letter-spacing:-.06em;line-height:1.1;text-shadow:none!important}
+.kz-stadium-subpage.match-page .hero .team{color:var(--md-text)!important;font-size:clamp(13px,3.7vw,18px)!important}
+.kz-stadium-subpage.match-page .hero .team img{object-fit:contain;filter:drop-shadow(0 5px 6px #0005)}
+.kz-stadium-subpage.match-page .hero .center-hero-cta{background:var(--md-ice)!important;color:#092035!important;border-color:var(--md-ice)!important;min-height:47px!important;box-shadow:none!important}
+.kz-stadium-subpage.match-page .tabs{margin:10px 12px!important;background:#10192a!important;border:1px solid var(--md-line)!important}
+.kz-stadium-subpage.match-page .tabs button{font-size:13px!important}
+.kz-stadium-subpage.match-page .tabs button.active,.kz-stadium-subpage.match-page .tabs button[aria-pressed=true]{background:#303454!important;color:#edf2ff!important;border-color:var(--md-lav)!important;box-shadow:none!important}
+.kz-stadium-subpage.match-page .panel,.kz-stadium-subpage.match-page .center-hero{background:var(--md-panel)!important;border:1px solid var(--md-line)!important;box-shadow:none!important}
+.kz-stadium-subpage.match-page .match-tools{padding:8px 0!important;margin:0 12px!important}
+@media(max-width:360px){#kzHome .kz-home-card:first-child{padding-inline:10px}.kz-stadium-subpage.match-page .hero{margin-inline:7px!important}}
+/* Score pieces follow their teammates' visual order, not Unicode punctuation. */
+.kz-score-pair{display:inline-flex;align-items:center;gap:.25em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.kz-score-pair bdi{unicode-bidi:isolate}
+.center-score strong .kz-score-pair,.center-score strong .kz-score-pair span{
+ font:inherit;color:inherit!important;overflow-wrap:normal;flex:none;min-width:auto
+}
+.kz-stadium-subpage:is(.fixtures-page,.team-page,.champions-page,.league-page,.lineup-page) .panel,
+.kz-stadium-subpage:is(.fixtures-page,.team-page,.champions-page,.league-page,.lineup-page) .block{
+ background:var(--md-panel)!important;border-color:var(--md-line)!important;box-shadow:none!important
+}

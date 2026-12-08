@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="exit_title">Exit Kora Zol?</string>
+    <string name="exit_body">Your favorites and settings will stay saved.</string>
+    <string name="exit_stay">Keep browsing</string>
+    <string name="exit_leave">Exit</string>
+</resources>

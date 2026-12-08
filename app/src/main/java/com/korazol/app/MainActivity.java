@@ -1,7 +1,7 @@
 package com.korazol.app;
 
 import android.app.Activity;
-import android.app.AlertDialog;
+import android.app.Dialog;
 import android.Manifest;
 import android.content.pm.PackageManager;
 import android.content.Intent;
@@ -30,7 +30,7 @@ public class MainActivity extends Activity {
     private boolean pageFailed;
     private boolean returningToHome;
     private boolean readingExitLanguage;
-    private AlertDialog exitDialog;
+    private Dialog exitDialog;
     private android.window.OnBackInvokedCallback systemBackCallback;
     private String retryUrl = HOME;
     private Runnable permissionGranted;
@@ -225,14 +225,10 @@ public class MainActivity extends Activity {
     }
     private void showExitDialog(boolean en){
         if (isFinishing() || isDestroyed() || (exitDialog != null && exitDialog.isShowing())) return;
-        exitDialog = new AlertDialog.Builder(this)
-            .setTitle(en ? "Exit Kora Zol?" : "الخروج من كورة زول؟")
-            .setMessage(en ? "Do you want to close the app?" : "عايز تقفل التطبيق؟")
-            .setNegativeButton(en ? "No" : "لا", (dialog, which) -> dialog.dismiss())
-            .setPositiveButton(en ? "Yes" : "نعم", (dialog, which) -> finish())
-            .create();
+        exitDialog = ExitConfirmDialog.create(this, en, this::finish);
         exitDialog.setOnDismissListener(dialog -> exitDialog = null);
         exitDialog.show();
+        ExitConfirmDialog.applyWidth(this, exitDialog);
     }
     @Override protected void onSaveInstanceState(Bundle outState){if(webView!=null)webView.saveState(outState);super.onSaveInstanceState(outState);}
     @Override protected void onDestroy(){

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="exit_title">الخروج من كورة زول؟</string>
+    <string name="exit_body">مفضّلاتك وإعداداتك بتفضل محفوظة.</string>
+    <string name="exit_stay">متابعة المباريات</string>
+    <string name="exit_leave">خروج</string>
+</resources>

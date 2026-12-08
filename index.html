@@ -633,7 +633,39 @@ html.kz-settings-route #settings h2{color:white!important}
 </style><script>if(new URLSearchParams(location.search).get("settings")==="1"){document.documentElement.classList.add("kz-settings-route","kz-settings-open");}</script><meta name="author" content="Hatem Fouad">
 <meta name="copyright" content="© 2026 Kora Zol — Hatem Fouad">
 <style id="kz-ownership-style">.kz-about-card{text-align:center;box-sizing:border-box}.kz-about-identity,.kz-about-owner{display:flex;flex-direction:column;align-items:center;gap:5px;padding:13px 8px}.kz-about-identity img{border-radius:18px;object-fit:contain}.kz-about-identity strong,.kz-about-owner strong{font-size:21px;color:#e4d9ff;line-height:1.6}.kz-about-version,.kz-about-owner span{font-size:12px;color:#c5d0e5}.kz-about-owner{border-top:1px solid #46547d;border-bottom:1px solid #46547d}.kz-about-rights{margin:12px 0 5px;font-size:12px;line-height:1.8}.kz-about-note{margin:4px 0;font-size:11px!important;line-height:1.8}.kz-owner-home{text-align:center;margin:16px 0 12px;padding:12px 8px;color:#c5d0e5;font-size:11px;line-height:1.8}.kz-owner-home button{display:inline-block;background:none;border:0;padding:6px 12px;color:#d4c2ff;font:inherit;cursor:pointer;text-decoration:underline}</style>
-<link rel="stylesheet" href="./kz-refresh-v1.css"><link rel="stylesheet" href="./kz-matchday-design.css"></head>
+<link rel="stylesheet" href="./kz-refresh-v1.css"><link rel="stylesheet" href="./kz-matchday-design.css?v=51">
+<style id="kz-match-geometry">
+#kzHome .kz-card-body,#matches .reference-match-row{
+ --kz-crest:clamp(21px,6vw,31px);
+ grid-template-columns:minmax(0,1fr) clamp(48px,15vw,76px) minmax(0,1fr)!important;
+ min-height:49px!important;gap:clamp(4px,1.3vw,8px)!important;
+ align-items:center!important
+}
+#kzHome .kz-date-group .kz-home-card .kz-card-team,#matches .reference-match .reference-team{
+ display:grid!important;grid-template-columns:minmax(0,1fr) var(--kz-crest);gap:4px!important;
+ align-items:center!important;justify-content:stretch!important;min-width:0;width:100%;
+ min-height:44px!important;padding:3px 0!important;line-height:1.32;
+ color:var(--md-text);text-align:center!important
+}
+#kzHome .kz-date-group .kz-home-card .kz-card-team:last-child,
+#matches .reference-match .reference-team:last-child{
+ grid-template-columns:var(--kz-crest) minmax(0,1fr)
+}
+#kzHome .kz-card-team>.kz-row-label,#matches .reference-team>span:not(.kz-row-crest){
+ display:block!important;min-width:0;width:100%;padding-inline:1px;
+ overflow:visible!important;overflow-wrap:anywhere!important;white-space:normal!important;
+ text-align:center!important;font-size:clamp(11px,3.28vw,14.5px)!important;
+ font-weight:700!important;line-height:1.34!important
+}
+.kz-card-team>.kz-row-crest,#matches .reference-team>.kz-row-crest{
+ position:relative;display:grid!important;place-items:center;flex:none;
+ width:var(--kz-crest);height:var(--kz-crest);font-size:12px!important;line-height:1!important
+}
+@media(max-width:350px){
+ #kzHome .kz-card-body,#matches .reference-match-row{gap:3px!important}
+ #kzHome .kz-date-group .kz-home-card .kz-card-team,#matches .reference-match .reference-team{gap:3px!important}
+}
+</style></head>
 
 <body>
 <header>
@@ -1346,7 +1378,7 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&navigator
 </script>
 <script src="./notifications-custom-v1.js"></script><script src="./account-v1.js"></script><script src="./push-client-v5.js"></script>
 
-<script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=alignment20261208v50').catch(e=>console.warn('PWA service worker:',e)));}</script></body>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=alignment20261208v51',{updateViaCache:'none'}).catch(e=>console.warn('PWA service worker:',e)));}</script></body>
 </html>
 <!-- CORAZOL navigation fix v3 -->
 

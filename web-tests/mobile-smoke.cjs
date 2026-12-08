@@ -28,6 +28,25 @@ const server=http.createServer((req,res)=>{let p=new URL(req.url,'http://localho
   assert.deepEqual(preview,['sa','20:00',true]);
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
   console.log('PASS: Arabic home club labels, competition grouping, and crest/clock alignment');
+  for(const width of [320,393,430]){
+    await page.setViewportSize({width,height:852});
+    const check=await firstRow.evaluate(el=>{
+      const box=n=>n.getBoundingClientRect(),center=r=>(r.left+r.right)/2,midY=r=>(r.top+r.bottom)/2;
+      const home=el.querySelector('[data-team-side=home]'),away=el.querySelector('[data-team-side=away]');
+      const hName=home.querySelector('.kz-row-label'),aName=away.querySelector('.kz-row-label');
+      const original=hName.textContent;hName.textContent='باريس سان جيرمان';
+      const h=box(hName),a=box(aName),time=box(el.querySelector('.kz-card-score'));
+      const hCrest=box(home.querySelector('.kz-row-crest')),aCrest=box(away.querySelector('.kz-row-crest'));
+      const balanced=[Math.abs(h.width-a.width),Math.abs(center(h)+center(a)-2*center(time)),Math.abs(center(hCrest)+center(aCrest)-2*center(time)),Math.abs(midY(h)-midY(a)),Math.abs(midY(hCrest)-midY(aCrest))].every(n=>n<=1);
+      const contained=el.scrollWidth<=el.clientWidth+1&&hName.scrollWidth<=hName.clientWidth+1;
+      hName.textContent=original;
+      return [balanced,contained];
+    });
+    assert.deepEqual(check,[true,true], 'RTL symmetrical labels/crests at '+width+'px');
+  }
+  await page.setViewportSize({width:393,height:852});
+  console.log('PASS: equally sized name columns with asymmetric Arabic names at three mobile widths');
+
 
   await page.locator('[data-kz-tab="matches"]').click();
   await page.locator('#liveMatches').getByText(ar('Arsenal'),{exact:true}).waitFor();
@@ -94,6 +113,13 @@ const server=http.createServer((req,res)=>{let p=new URL(req.url,'http://localho
     await page.locator('[data-kz-tab="matches"]').click();await page.locator('.match-filters summary').click();await page.locator('[data-match-view="live"]').click();
     const card=page.locator('#liveMatches .reference-match').filter({hasText:names.team('Real Madrid',lang)}).first();
     await card.locator('[data-score-side=home]').waitFor();
+    assert.equal(await card.evaluate(el=>{
+      const box=n=>n.getBoundingClientRect(),cx=r=>(r.left+r.right)/2;
+      const [home,away]=el.querySelectorAll('.reference-team');
+      const [h,a,s]=[home.querySelector(':scope > span:not(.kz-row-crest)'),away.querySelector(':scope > span:not(.kz-row-crest)'),el.querySelector('.reference-score')].map(box);
+      return Math.abs(h.width-a.width)<=1&&Math.abs(cx(h)+cx(a)-2*cx(s))<=1;
+    }),true);
+
     assert.deepEqual(await card.evaluate(el=>{
       const left=n=>n.getBoundingClientRect().left;
       const h=el.querySelector('[data-score-side=home]'),a=el.querySelector('[data-score-side=away]');

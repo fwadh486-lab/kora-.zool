@@ -117,24 +117,30 @@ body:not(.kz-stadium-subpage)>header,body.match-page>header{
 #kzHome .kz-date-group .kz-home-competition>.kz-home-card:last-child{border-block-end:0}
 #kzHome .kz-date-group .kz-home-competition>.kz-home-card:hover{background:#18263b}
 #kzHome .kz-card-body,#matches .reference-match-row{
+ --kz-crest:clamp(21px,6vw,31px);
  grid-template-columns:minmax(0,1fr) clamp(48px,15vw,76px) minmax(0,1fr)!important;
- min-height:48px!important;gap:5px!important
+ min-height:49px!important;gap:clamp(4px,1.3vw,8px)!important;
+ align-items:center!important
 }
 #kzHome .kz-date-group .kz-home-card .kz-card-team,#matches .reference-match .reference-team{
- display:flex!important;flex-direction:row!important;gap:5px!important;
- align-items:center!important;min-width:0;min-height:44px!important;padding:2px 0!important;
+ display:grid!important;grid-template-columns:minmax(0,1fr) var(--kz-crest);gap:4px!important;
+ align-items:center!important;justify-content:stretch!important;min-width:0;width:100%;
+ min-height:44px!important;padding:3px 0!important;line-height:1.32;
  color:var(--md-text);text-align:center!important
 }
-#kzHome .kz-card-team:first-child,#matches .reference-team:first-child{justify-content:flex-end!important}
-#kzHome .kz-card-team:last-child,#matches .reference-team:last-child{justify-content:flex-start!important}
+#kzHome .kz-date-group .kz-home-card .kz-card-team:last-child,
+#matches .reference-match .reference-team:last-child{
+ grid-template-columns:var(--kz-crest) minmax(0,1fr)
+}
 #kzHome .kz-card-team>.kz-row-label,#matches .reference-team>span:not(.kz-row-crest){
- display:block!important;min-width:0;overflow:visible!important;overflow-wrap:break-word!important;
- white-space:normal!important;text-align:center!important;font-size:clamp(11px,3.37vw,15px)!important;
- line-height:1.45!important
+ display:block!important;min-width:0;width:100%;padding-inline:1px;
+ overflow:visible!important;overflow-wrap:anywhere!important;white-space:normal!important;
+ text-align:center!important;font-size:clamp(11px,3.28vw,14.5px)!important;
+ font-weight:700!important;line-height:1.34!important
 }
 .kz-card-team>.kz-row-crest,#matches .reference-team>.kz-row-crest{
  position:relative;display:grid!important;place-items:center;flex:none;
- width:clamp(21px,6vw,31px);height:clamp(21px,6vw,31px);font-size:12px!important;line-height:1!important
+ width:var(--kz-crest);height:var(--kz-crest);font-size:12px!important;line-height:1!important
 }
 #kzHome .kz-row-crest img,#matches .reference-team .kz-row-crest img{
  position:absolute;inset:0;width:100%!important;height:100%!important;object-fit:contain

@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-07T22:44:06.026721+00:00",
+  "updated": "2026-12-08T10:47:29.658585+00:00",
   "matches": [
     {
       "events": [],
@@ -23163,6 +23163,66 @@
     },
     {
       "events": [],
+      "matchday": 18,
+      "stage": "REGULAR_SEASON",
+      "halfTime": {
+        "home": null,
+        "away": null
+      },
+      "id": "fd:558460",
+      "league": "it",
+      "home": "Sassuolo",
+      "away": "Udinese",
+      "homeLogo": "https://crests.football-data.org/471.png",
+      "awayLogo": "https://crests.football-data.org/115.png",
+      "date": "2027-01-07T17:30:00Z",
+      "score": "— : —",
+      "status": "TIMED",
+      "live": false,
+      "source": "football-data.org"
+    },
+    {
+      "events": [],
+      "matchday": 18,
+      "stage": "REGULAR_SEASON",
+      "halfTime": {
+        "home": null,
+        "away": null
+      },
+      "id": "fd:558463",
+      "league": "it",
+      "home": "Napoli",
+      "away": "Cagliari",
+      "homeLogo": "https://crests.football-data.org/113.png",
+      "awayLogo": "https://crests.football-data.org/104.png",
+      "date": "2027-01-07T19:45:00Z",
+      "score": "— : —",
+      "status": "TIMED",
+      "live": false,
+      "source": "football-data.org"
+    },
+    {
+      "events": [],
+      "matchday": 20,
+      "stage": "REGULAR_SEASON",
+      "halfTime": {
+        "home": null,
+        "away": null
+      },
+      "id": "fd:560734",
+      "league": "en",
+      "home": "Man United",
+      "away": "Newcastle",
+      "homeLogo": "https://crests.football-data.org/66.png",
+      "awayLogo": "https://crests.football-data.org/67.png",
+      "date": "2027-01-07T20:00:00Z",
+      "score": "— : —",
+      "status": "TIMED",
+      "live": false,
+      "source": "football-data.org"
+    },
+    {
+      "events": [],
       "matchday": 7,
       "stage": "LEAGUE_STAGE",
       "halfTime": {
@@ -23887,13 +23947,13 @@
     "history_days_requested": 45,
     "future_days_requested": 30,
     "retention_days": 120,
-    "matches_total": 1194,
+    "matches_total": 1197,
     "champions_season": 2026,
     "matches_by_league": {
-      "en": 149,
+      "en": 150,
       "es": 113,
       "de": 90,
-      "it": 128,
+      "it": 130,
       "fr": 90,
       "cl": 144,
       "br": 103,

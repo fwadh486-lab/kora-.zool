@@ -94,6 +94,19 @@
     const good = results.filter(r=>r.status==='fulfilled').map(r=>r.value);
     return {events:mergeMatches([],good.flatMap(r=>r.matches)),successCount:good.length,partial:good.length!==results.length||good.some(r=>r.partial)};
   }
+  function upcomingByDay(matches,now=new Date(),days=10){
+    const from=localDay(now);
+    const to=localDay(new Date(now.getFullYear(),now.getMonth(),now.getDate()+days-1));
+    const groups=new Map();
+    for(const match of mergeMatches([],matches).sort((a,b)=>Date.parse(a.date)-Date.parse(b.date))){
+      if(phaseOf(match)!=="upcoming")continue;
+      const day=localDay(match.date);
+      if(!day||day<from||day>to||Date.parse(match.date)<+now-600000)continue;
+      if(!groups.has(day))groups.set(day,[]);
+      groups.get(day).push(match);
+    }
+    return [...groups.entries()];
+  }
   function resultDays(now=new Date(),count=3,offset=0){
     const days=[];for(let i=0;i<count;i++)days.push(localDay(new Date(now.getFullYear(),now.getMonth(),now.getDate()+offset-i)));
     return days;
@@ -134,6 +147,6 @@
     const logo=match[side+'Logo'];if(typeof logo==='string'&&/^https:\/\//.test(logo))p.set('crest',logo);
     return './team-details.html?'+p.toString();
   }
-  root.KoraMatchFeed = {localDay,phaseOf,visibleOnDay,mergeMatches,scorePair,paintScore,dailySummary,fixtureDays,fetchFixtures,resultDays,completedResults,fetchResultHistory,detailUrl,teamKey,teamUrl};
+  root.KoraMatchFeed = {localDay,phaseOf,visibleOnDay,mergeMatches,scorePair,paintScore,upcomingByDay,dailySummary,fixtureDays,fetchFixtures,resultDays,completedResults,fetchResultHistory,detailUrl,teamKey,teamUrl};
 })(globalThis);
 

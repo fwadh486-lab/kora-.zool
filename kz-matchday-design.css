@@ -57,3 +57,32 @@ body:not(.kz-stadium-subpage)>header,body.match-page>header{
 .kz-stadium-subpage:is(.fixtures-page,.team-page,.champions-page,.league-page,.lineup-page) .block{
  background:var(--md-panel)!important;border-color:var(--md-line)!important;box-shadow:none!important
 }
+
+/* Simple vertical calendar: ordinary scrolling, no day strip on entry. */
+.kz-simple-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:2px 0 12px}
+.kz-simple-heading h1{margin:0;color:var(--md-text);font:900 clamp(21px,5.8vw,30px)/1.25 Cairo,Tahoma,sans-serif}
+.kz-results-shortcut,.kz-simple-heading .matchday-refresh{
+ min-height:44px;flex:none;background:#18263c;color:var(--md-ice);border:1px solid #3b516e;border-radius:12px
+}
+.kz-date-group{margin-bottom:12px;display:grid;gap:6px}
+.kz-date-head{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 2px}
+.kz-date-head h2{margin:0;font-size:17px;color:#f4f7ff}
+.kz-date-count{border:1px solid #344b65;background:#15243b;color:#bdefff;padding:3px 10px;border-radius:100px;font-size:12px;white-space:nowrap}
+#kzHome .kz-date-group .kz-home-card{
+ background:var(--md-panel);border-color:var(--md-line);padding:9px 12px
+}
+#kzHome .kz-date-group .kz-home-card .kz-card-team{font-size:clamp(13px,3.6vw,16px);line-height:1.35}
+#kzHome .kz-date-group .kz-home-card .kz-card-head{margin:0 0 4px;padding:0;border:0}
+#kzHome .kz-date-group .kz-home-card .kz-card-score{font-size:15px}
+#kzHome .kz-date-group .kz-home-card .kz-card-state{display:none}
+#matches .kz-primary-modes{display:grid!important;grid-template-columns:1fr 1fr;gap:7px;padding:0;margin:8px 0!important}
+#matches .kz-primary-modes button{width:100%;min-height:44px;white-space:normal}
+#matches .kz-extra-modes{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0}
+#matches .match-filters{margin:0 0 10px!important}
+#matches .match-filters summary{min-height:36px}
+#matches .match-filters .home-day-controls,#matches .match-filters .matchday-week{display:none!important}
+#matches .match-filters .reference-follow-note{display:none!important}
+#matches .kz-match-toolbar:has(#kzFilterReset[hidden]){display:none}
+#matches .reference-heading{color:var(--md-text);margin-block:13px 6px;font-size:17px}
+#matches .kz-simple-heading,#matches .kz-primary-modes,#matches .match-filters{margin-inline:12px!important}
+#matches .reference-bottom>span:first-child{visibility:hidden}

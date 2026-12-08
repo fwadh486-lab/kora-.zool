@@ -36,30 +36,39 @@ jobs:
             printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$KORAZOL_KEYSTORE_PATH"
             trap 'rm -f "$KORAZOL_KEYSTORE_PATH"' EXIT
             gradle --no-daemon :app:lintRelease :app:assembleRelease
-            cp app/build/outputs/apk/release/app-release.apk apk-dist/KoraZol-0.10.0.apk
+            cp app/build/outputs/apk/release/app-release.apk apk-dist/KoraZol-0.11.0.apk
             echo 'SIGNING_MODE=release' >> "$GITHUB_ENV"
           else
             gradle --no-daemon :app:lintDebug :app:assembleDebug
-            cp app/build/outputs/apk/debug/app-debug.apk apk-dist/KoraZol-0.10.0.apk
+            cp app/build/outputs/apk/debug/app-debug.apk apk-dist/KoraZol-0.11.0.apk
             echo 'SIGNING_MODE=debug' >> "$GITHUB_ENV"
           fi
       - name: Verify package, launcher, signature and icon
         shell: bash
         run: |
           set -euo pipefail
-          APK=apk-dist/KoraZol-0.10.0.apk
+          APK=apk-dist/KoraZol-0.11.0.apk
           test -s "$APK"
           unzip -t "$APK" >/dev/null
           BT="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
           "$BT/apksigner" verify --verbose --print-certs "$APK"
+          if [[ "$SIGNING_MODE" == release ]]; then
+            PREVIOUS="$RUNNER_TEMP/korazol-previous.apk"
+            curl --fail --location --retry 3 --retry-delay 2 -o "$PREVIOUS" 'https://github.com/fwadh486-lab/kora-.zool/releases/download/android-0.10.0-46901950052/KoraZol-0.10.0.apk'
+            digest() { "$BT/apksigner" verify --print-certs "$1" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p'; }
+            OLD_SIGNER="$(digest "$PREVIOUS")"
+            NEW_SIGNER="$(digest "$APK")"
+            test -n "$OLD_SIGNER" && test "$OLD_SIGNER" = "$NEW_SIGNER"
+            echo 'Install-over upgrade certificate matches the previously published 0.10.0 APK.'
+          fi
           "$BT/aapt" dump badging "$APK" | tee /tmp/korazol-badging.txt
           grep -q "package: name='com.korazol.app'" /tmp/korazol-badging.txt
-          grep -q "versionName='0.10.0'" /tmp/korazol-badging.txt
+          grep -q "versionName='0.11.0'" /tmp/korazol-badging.txt
           grep -q "launchable-activity: name='com.korazol.app.MainActivity'" /tmp/korazol-badging.txt
           grep -q 'application-icon' /tmp/korazol-badging.txt
           echo "Signing: $SIGNING_MODE"
           echo "APK bytes: $(wc -c < "$APK")"
-          (cd apk-dist && sha256sum KoraZol-0.10.0.apk > SHA256SUMS.txt)
+          (cd apk-dist && sha256sum KoraZol-0.11.0.apk > SHA256SUMS.txt)
       - uses: actions/upload-artifact@v4
         with:
           name: KoraZol-Android-APK
@@ -78,7 +87,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          TAG="android-0.10.0-${GITHUB_RUN_ID}"
+          TAG="android-0.11.0-${GITHUB_RUN_ID}"
           test "$SIGNING_MODE" = release
-          NOTES='APK signed with the configured permanent release key. Native Firebase notifications require server configuration and an on-device test.'
-          gh release create "$TAG" apk-dist/KoraZol-0.10.0.apk apk-dist/SHA256SUMS.txt --target "$GITHUB_SHA" --title 'Kora Zol Android 0.10.0' --notes "$NOTES" --prerelease
+          NOTES='Includes the Android back button fix and an exit confirmation on Home. Install this signed update over 0.10.0 without uninstalling.'
+          gh release create "$TAG" apk-dist/KoraZol-0.11.0.apk apk-dist/SHA256SUMS.txt --target "$GITHUB_SHA" --title 'Kora Zol Android 0.11.0' --notes "$NOTES" --prerelease

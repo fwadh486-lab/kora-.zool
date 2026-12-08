@@ -77,5 +77,17 @@ const server=http.createServer((req,res)=>{let p=new URL(req.url,'http://localho
     assert.equal(await page.locator('html').getAttribute('lang'),lang);
   }
   console.log('PASS: asymmetric live score matches the correct team in Arabic and English');
+  await page.goto(base+'/index.html');
+  await page.locator('[data-kz-tab="matches"]').click();
+  await page.locator('[data-kz-tab="standings"]').click();
+  assert.equal(new URL(page.url()).searchParams.get('tab'),'standings');
+  await page.goBack();await page.locator('#matches').waitFor({state:'visible'});
+  await page.goBack();await page.locator('#kzHome').waitFor({state:'visible'});
+  await page.goto(base+'/match-details.html?id='+encodeURIComponent(first.id)+'&sport='+encodeURIComponent(first.id));
+  await page.locator('[data-tab="events"]').click();
+  await page.locator('[data-tab="stats"]').click();
+  await page.goBack();await page.locator('[data-tab="events"][aria-pressed="true"]').waitFor();
+  await page.goBack();await page.locator('[data-tab="details"][aria-pressed="true"]').waitFor();
+  console.log('PASS: Android WebView back history can step through main tabs and match-detail tabs');
   assert.deepEqual(errors,[]);console.log('PASS: no JavaScript page exceptions');
 }finally{await browser.close();server.close()}})().catch(e=>{console.error(e);server.close();process.exitCode=1});

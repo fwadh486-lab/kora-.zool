@@ -1147,10 +1147,33 @@ document.addEventListener("korazol:preferences-changed",kzRefreshSettingsSummary
 document.addEventListener("korazol:language-changed",kzRefreshSettingsSummary);
 function kzSettingsRoute(){return document.documentElement.classList.contains("kz-settings-route")}
 function kzOpenSettings(anchor){const url=new URL("./",location.href);url.searchParams.set("settings","1");url.searchParams.set("v","43");if(anchor)url.searchParams.set("section",anchor);location.assign(url.href)}
+const kzTabs=["kzHome","matches","fixtures","standings","favorites","search","kzCompetitions"];
+let kzTabHistoryReady=false,kzRestoringTab=false;
+function kzSeedTabHistory(){
+ const id=document.querySelector("main > section.active")?.id;
+ if(!kzTabs.includes(id))return;
+ history.replaceState({...history.state,kzTab:id},"");
+ kzTabHistoryReady=true;
+}
+function kzPushTabHistory(id){
+ if(!kzTabHistoryReady||kzRestoringTab||!kzTabs.includes(id)||history.state?.kzTab===id)return;
+ const url=new URL(location.href);
+ for(const key of ["team","match","section","settings"])url.searchParams.delete(key);
+ if(id==="kzHome")url.searchParams.delete("tab");else url.searchParams.set("tab",id);
+ history.pushState({...history.state,kzTab:id},"",url.href);
+}
+window.addEventListener("popstate",event=>{
+ if(kzSettingsRoute()||!kzTabHistoryReady)return;
+ const id=event.state?.kzTab||new URLSearchParams(location.search).get("tab")||"kzHome";
+ if(!kzTabs.includes(id))return;
+ kzRestoringTab=true;
+ try{kzGo(id)}finally{kzRestoringTab=false}
+});
 function showTab(id,button){
  if(id==="settings"&&!kzSettingsRoute()){kzOpenSettings();return}
  if(id!=="settings"&&kzSettingsRoute()){const url=new URL("./",location.href);url.searchParams.set("v","43");if(id!=="kzHome")url.searchParams.set("tab",id);location.assign(url.href);return}
  const destination=document.getElementById(id);if(!destination)return;
+ kzPushTabHistory(id);
  document.documentElement.classList.toggle("kz-settings-open",id==="settings");
  document.querySelectorAll("main > section").forEach(s=>{
   s.classList.remove("active");
@@ -1166,7 +1189,7 @@ function showTab(id,button){
  });
  if(button)button.classList.add("active");
  document.querySelectorAll("nav button").forEach(b=>{if(b.classList.contains("active"))b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
- window.scrollTo(0,0);
+ if(!kzRestoringTab)window.scrollTo(0,0);
  if(id==="settings")kzRevealSettings();
 }
 let kzSettingsFrame=0;
@@ -1202,6 +1225,7 @@ loadFriendlySnapshot();
 let matchdaySecondaryStarted=false;function startSecondaryMatchday(){if(matchdaySecondaryStarted)return;matchdaySecondaryStarted=true;loadUpcoming();loadResultHistory()}
 firstScoreRequest.then(startSecondaryMatchday,startSecondaryMatchday);setTimeout(startSecondaryMatchday,4000);
 const deepLink=new URLSearchParams(location.search);if(!deepLink.has("team")&&!deepLink.has("match")){const requestedTab=deepLink.get("tab");kzGo(["kzHome","matches","fixtures","standings","favorites","search","kzCompetitions"].includes(requestedTab)?requestedTab:"kzHome")}if(deepLink.has("team")){const requested=deepLink.get("team");if(requested&&requested.length<100){const input=document.getElementById("matchSearch");if(input){input.value=requested;setMatchView("all")}setTimeout(()=>openTeamProfile(requested),1400)}}if(deepLink.has("match")&&deepLink.has("league")){const code=deepLink.get("league");const league=Object.keys(feeds).find(k=>feeds[k]===code);const eventId=deepLink.get("match");if(league&&/^[0-9]+$/.test(eventId)){openMatchCenter({id:league+":"+eventId,eventId,league,home:deepLink.get("home")||"الفريق الأول",away:deepLink.get("away")||"الفريق الثاني",score:"—",status:""});}}
+kzSeedTabHistory();
 let refreshTimer=null;
 function scheduleLiveRefresh(){if(refreshTimer)clearTimeout(refreshTimer);const active=liveEvents.some(e=>e.live);const delay=active?30000:180000;refreshTimer=setTimeout(async()=>{if(!document.hidden&&navigator.onLine&&dayOffset===0){try{await refreshScores()}catch(e){console.warn("Score refresh failed",e)}}scheduleLiveRefresh()},delay)}
 scheduleLiveRefresh();
@@ -1214,7 +1238,7 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&navigator
 </script>
 <script src="./notifications-custom-v1.js"></script><script src="./account-v1.js"></script><script src="./push-client-v5.js"></script>
 
-<script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=stadium20261208v46').catch(e=>console.warn('PWA service worker:',e)));}</script></body>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=stadium20261208v47').catch(e=>console.warn('PWA service worker:',e)));}</script></body>
 </html>
 <!-- CORAZOL navigation fix v3 -->
 

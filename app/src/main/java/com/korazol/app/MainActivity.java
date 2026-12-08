@@ -1,6 +1,7 @@
 package com.korazol.app;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.Manifest;
 import android.content.pm.PackageManager;
 import android.content.Intent;
@@ -27,6 +28,10 @@ public class MainActivity extends Activity {
     private ProgressBar progress;
     private LinearLayout errorPanel;
     private boolean pageFailed;
+    private boolean returningToHome;
+    private boolean readingExitLanguage;
+    private AlertDialog exitDialog;
+    private android.window.OnBackInvokedCallback systemBackCallback;
     private String retryUrl = HOME;
     private Runnable permissionGranted;
     private Runnable permissionDenied;
@@ -98,6 +103,10 @@ public class MainActivity extends Activity {
             @Override public void onPageFinished(WebView view,String url) {
                 progress.setVisibility(View.GONE);
                 if (!pageFailed) errorPanel.setVisibility(View.GONE);
+                if (returningToHome && (HOME.equals(url) || pageFailed)) {
+                    returningToHome = false;
+                    view.clearHistory();
+                }
             }
             @Override public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
                 if (request.isForMainFrame()) showError();
@@ -129,6 +138,11 @@ public class MainActivity extends Activity {
         errorPanel.addView(retry,new LinearLayout.LayoutParams(-2,dp(52)));
         errorPanel.setVisibility(View.GONE);content.addView(errorPanel,new FrameLayout.LayoutParams(-1,-1));
         setContentView(root);
+        if (Build.VERSION.SDK_INT >= 33) {
+            systemBackCallback = this::navigateBack;
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, systemBackCallback);
+        }
         if (savedInstanceState==null || webView.restoreState(savedInstanceState)==null) openLaunchUrl(getIntent());
     }
 
@@ -175,7 +189,57 @@ public class MainActivity extends Activity {
         }catch(Exception ignored){}
     }
     @Override public void onRequestPermissionsResult(int code,String[] permissions,int[] results){super.onRequestPermissionsResult(code,permissions,results);if(code==71){Runnable next=results.length>0&&results[0]==PackageManager.PERMISSION_GRANTED?permissionGranted:permissionDenied;permissionGranted=null;permissionDenied=null;if(next!=null)next.run();}}
-    @Override public void onBackPressed(){if(webView!=null&&webView.canGoBack())webView.goBack();else super.onBackPressed();}
+    @Override public void onBackPressed(){navigateBack();}
+    private void navigateBack(){
+        if (isFinishing() || returningToHome || readingExitLanguage ||
+            (exitDialog != null && exitDialog.isShowing())) return;
+        if (webView != null && webView.canGoBack()) {
+            webView.goBack();
+            return;
+        }
+        final String current = webView == null ? null : webView.getUrl();
+        final Uri url = current == null ? null : Uri.parse(current);
+        if (url != null && isAppUrl(url) && !isHomeScreen(url)) {
+            returningToHome = true;
+            webView.loadUrl(HOME);
+            return;
+        }
+        if (url == null || pageFailed || !isAppUrl(url)) {
+            showExitDialog(false);
+            return;
+        }
+        readingExitLanguage = true;
+        webView.evaluateJavascript("document.documentElement.lang === 'en'", english -> {
+            readingExitLanguage = false;
+            if (webView != null && current.equals(webView.getUrl())) showExitDialog("true".equals(english));
+        });
+    }
+    private boolean isHomeScreen(Uri url){
+        String root = Uri.parse(HOME).getPath();
+        String path = url.getPath();
+        if (!(root.equals(path) || (root + "index.html").equals(path))) return false;
+        return !url.getQueryParameterNames().contains("settings") &&
+            !url.getQueryParameterNames().contains("team") &&
+            !url.getQueryParameterNames().contains("match") &&
+            (url.getQueryParameter("tab") == null || "kzHome".equals(url.getQueryParameter("tab")));
+    }
+    private void showExitDialog(boolean en){
+        if (isFinishing() || isDestroyed() || (exitDialog != null && exitDialog.isShowing())) return;
+        exitDialog = new AlertDialog.Builder(this)
+            .setTitle(en ? "Exit Kora Zol?" : "الخروج من كورة زول؟")
+            .setMessage(en ? "Do you want to close the app?" : "عايز تقفل التطبيق؟")
+            .setNegativeButton(en ? "No" : "لا", (dialog, which) -> dialog.dismiss())
+            .setPositiveButton(en ? "Yes" : "نعم", (dialog, which) -> finish())
+            .create();
+        exitDialog.setOnDismissListener(dialog -> exitDialog = null);
+        exitDialog.show();
+    }
     @Override protected void onSaveInstanceState(Bundle outState){if(webView!=null)webView.saveState(outState);super.onSaveInstanceState(outState);}
-    @Override protected void onDestroy(){if(webView!=null){webView.destroy();webView=null;}super.onDestroy();}
+    @Override protected void onDestroy(){
+        if (Build.VERSION.SDK_INT >= 33 && systemBackCallback != null)
+            getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback(systemBackCallback);
+        if (exitDialog != null) exitDialog.dismiss();
+        if (webView != null) {webView.destroy();webView=null;}
+        super.onDestroy();
+    }
 }

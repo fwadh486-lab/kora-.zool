@@ -84,6 +84,11 @@ function teamAvatar(ctx,img,name,x,y){
 }
 async function paint(canvas,match,opts={}){
  const data=model(match,opts);
+ if(typeof opts.displayTeam==='function'){
+   data.home=opts.displayTeam(data.home);data.away=opts.displayTeam(data.away);
+   data.highlights=data.highlights.map(e=>({...e,team:e.team?opts.displayTeam(e.team):''}));
+   data.stars=data.stars.map(p=>({...p,team:opts.displayTeam(p.team)}));
+ }
  canvas.width=1080;canvas.height=1350;
  const ctx=canvas.getContext('2d');
  if(!ctx)throw Error('canvas_unavailable');

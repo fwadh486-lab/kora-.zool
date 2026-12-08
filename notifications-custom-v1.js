@@ -11,6 +11,7 @@ function teams(){if(read(TEAM)===null){try{return typeof getFollowedTeams==='fun
 function leagues(){return [...new Set(array(LEAGUES).filter(x=>ids.has(x)))].slice(0,60)}
 function rule(){return read(RULE)==='both'?'both':'any'}
 function tr(ar,en){return lang()?en:ar}
+function displayTeam(name){return window.KoraArabicLabels?.team(name,lang()?'en':'ar')||name}
 function changed(){
  document.dispatchEvent(new Event('korazol:preferences-changed'));
  window.KoraPush?.sync?.();
@@ -42,9 +43,9 @@ function render(){
    button.onclick=()=>{const next=new Set(leagues());if(next.has(option.value))next.delete(option.value);else next.add(option.value);try{localStorage.setItem(LEAGUES,JSON.stringify([...next]));localStorage.setItem(ALL,'no')}catch{}changed()};
    list.append(button);
  }
- const suggestions=$('notifyTeamChoices');if(suggestions){suggestions.replaceChildren();for(const n of knownTeams().slice(0,250)){const item=document.createElement('option');item.value=n;suggestions.append(item)}}
+ const suggestions=$('notifyTeamChoices');if(suggestions){suggestions.replaceChildren();for(const n of knownTeams().slice(0,250)){const item=document.createElement('option');item.value=n;if(!lang())item.label=displayTeam(n);suggestions.append(item)}}
  const box=$('notifyTeamSelected');if(box){box.replaceChildren();for(const name of chosen){
-  const b=document.createElement('button');b.type='button';b.textContent=name+' ×';b.setAttribute('aria-label',tr('إزالة ','Remove ')+name);
+  const b=document.createElement('button');b.type='button';b.textContent=displayTeam(name)+' ×';b.setAttribute('aria-label',tr('إزالة ','Remove ')+displayTeam(name));
   b.onclick=()=>{try{localStorage.setItem(TEAM,JSON.stringify(teams().filter(x=>x!==name)));localStorage.setItem(ALL,'no')}catch{}changed()};box.append(b);
  }}
  const summary=$('notifyCustomSummary');
@@ -64,7 +65,8 @@ function init(){
  const add=()=>{
   const name=String(input?.value||'').trim().replace(/\s+/g,' ');
   if(!name||name.length>100)return;
-  const proposed=knownTeams().find(n=>n.toLocaleLowerCase()===name.toLocaleLowerCase());
+  const known=knownTeams(),localized=known.filter(n=>displayTeam(n)===name);
+  const proposed=known.find(n=>n.toLocaleLowerCase()===name.toLocaleLowerCase())||(localized.length===1?localized[0]:null);
   if(!proposed){const status=$('notifyCustomSummary');if(status)status.textContent=tr('اختار اسم الفريق من الاقتراحات أو تابع الفريق أولاً.','Choose a team from suggestions or follow it first.');return}
   const values=new Set(teams());if(values.size>=100)return;values.add(proposed);
   try{localStorage.setItem(TEAM,JSON.stringify([...values]));localStorage.setItem(ALL,'no')}catch{}

@@ -1,6 +1,6 @@
-const CACHE='korazol-shell-v48';
+const CACHE='korazol-shell-v49';
 const DATA_CACHE='korazol-data-v1';
-const SHELL=['./','./stadium-theme-v1.css','./kz-refresh-v1.css','./kz-matchday-design.css','./push-config.json','./stadium-preview.html','./push-client-v5.js','./notifications-custom-v1.js','./account-v1.js','./account-config.json','./match-feed-v2.js','./match-detail-feed-v2.js','./match-extras-v1.js','./match-pulse-v1.js','./match-center-v1.js','./team-feed-v1.js','./league-feed-v1.js','./index.html','./fixtures.html','./match-details.html','./team-details.html','./champions.html','./league-details.html','./lineup-v2.html','./manifest.webmanifest','./kora-zol-icon-192.png','./kora-zol-icon-512.png'];
+const SHELL=['./','./stadium-theme-v1.css','./kz-refresh-v1.css','./kz-matchday-design.css','./push-config.json','./stadium-preview.html','./push-client-v5.js','./notifications-custom-v1.js','./account-v1.js','./account-config.json','./match-feed-v2.js','./kz-ar-labels.js','./match-detail-feed-v2.js','./match-extras-v1.js','./match-pulse-v1.js','./match-center-v1.js','./team-feed-v1.js','./league-feed-v1.js','./index.html','./fixtures.html','./match-details.html','./team-details.html','./champions.html','./league-details.html','./lineup-v2.html','./manifest.webmanifest','./kora-zol-icon-192.png','./kora-zol-icon-512.png'];
 const mirroredPage=path=>['stadium-preview.html','match-details.html','team-details.html','champions.html','league-details.html','fixtures.html','lineup-v2.html'].find(page=>path.endsWith('/'+page));
 const shellPage=url=>{const scope=new URL(self.registration.scope);if(url.pathname===scope.pathname||url.pathname===scope.pathname+'index.html')return 'index.html';return mirroredPage(url.pathname);};
 self.addEventListener('install',event=>{
@@ -19,7 +19,7 @@ self.addEventListener('fetch',event=>{
  const url=new URL(request.url);
  if(url.origin!==self.location.origin)return;
  // Notification scripts and configuration must not be pinned to a stale shell.
-  if(/\/(?:push-client|notifications-custom|account|match-feed|match-detail-feed|match-extras|match-pulse|match-center|team-feed|league-feed)(?:-v\d+)?\.js$/.test(url.pathname)||url.pathname.endsWith('/push-config.json')){
+  if(/\/(?:push-client|notifications-custom|account|match-feed|match-detail-feed|match-extras|match-pulse|match-center|team-feed|league-feed|kz-ar-labels)(?:-v\d+)?\.js$/.test(url.pathname)||url.pathname.endsWith('/push-config.json')){
   event.respondWith((async()=>{
    const cache=await caches.open(CACHE);
    try{const response=await fetch(request,{cache:'no-cache'});if(response.ok){event.waitUntil(cache.put(request,response.clone()));return response;}}

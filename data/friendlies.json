@@ -1,8 +1,24 @@
 {
-  "updated": "2026-12-08T17:08:55.118681+00:00",
-  "date": "2026-12-08",
+  "updated": "2026-12-09T02:32:38.776162+00:00",
+  "date": "2026-12-09",
   "source": "ESPN",
   "partial": true,
   "missingLeagues": [],
-  "matches": []
+  "matches": [
+    {
+      "id": "friendly:401936213",
+      "eventId": "401936213",
+      "league": "friendly",
+      "home": "Peru",
+      "away": "Panama",
+      "homeLogo": "https://a.espncdn.com/i/teamlogos/countries/500/per.png",
+      "awayLogo": "https://a.espncdn.com/i/teamlogos/countries/500/pan.png",
+      "date": "2026-12-09T23:00Z",
+      "score": "— : —",
+      "status": "Scheduled",
+      "phase": "upcoming",
+      "live": false,
+      "source": "ESPN"
+    }
+  ]
 }

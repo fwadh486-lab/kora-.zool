@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-08T23:28:01.799879+00:00",
+  "updated": "2026-12-09T11:01:57.983696+00:00",
   "matches": [
     {
       "events": [],
@@ -17166,8 +17166,8 @@
       "matchday": 6,
       "stage": "LEAGUE_STAGE",
       "halfTime": {
-        "home": null,
-        "away": null
+        "home": 2,
+        "away": 1
       },
       "id": "fd:575413",
       "league": "cl",
@@ -17176,8 +17176,8 @@
       "homeLogo": "https://crests.football-data.org/94.png",
       "awayLogo": "https://crests.football-data.org/10233.png",
       "date": "2026-12-08T17:45:00Z",
-      "score": "— : —",
-      "status": "TIMED",
+      "score": "4 - 2",
+      "status": "FINISHED",
       "live": false,
       "source": "football-data.org"
     },
@@ -17186,8 +17186,8 @@
       "matchday": 6,
       "stage": "LEAGUE_STAGE",
       "halfTime": {
-        "home": null,
-        "away": null
+        "home": 2,
+        "away": 1
       },
       "id": "fd:575414",
       "league": "cl",
@@ -17196,8 +17196,8 @@
       "homeLogo": "https://crests.football-data.org/5720.png",
       "awayLogo": "https://crests.football-data.org/675.png",
       "date": "2026-12-08T17:45:00Z",
-      "score": "— : —",
-      "status": "TIMED",
+      "score": "3 - 2",
+      "status": "FINISHED",
       "live": false,
       "source": "football-data.org"
     },
@@ -17326,8 +17326,8 @@
       "matchday": 6,
       "stage": "LEAGUE_STAGE",
       "halfTime": {
-        "home": null,
-        "away": null
+        "home": 1,
+        "away": 0
       },
       "id": "fd:575415",
       "league": "cl",
@@ -17336,8 +17336,8 @@
       "homeLogo": "https://crests.football-data.org/81.png",
       "awayLogo": "https://crests.football-data.org/65.png",
       "date": "2026-12-08T20:00:00Z",
-      "score": "— : —",
-      "status": "TIMED",
+      "score": "2 - 1",
+      "status": "FINISHED",
       "live": false,
       "source": "football-data.org"
     },
@@ -17346,8 +17346,8 @@
       "matchday": 6,
       "stage": "LEAGUE_STAGE",
       "halfTime": {
-        "home": null,
-        "away": null
+        "home": 1,
+        "away": 0
       },
       "id": "fd:575416",
       "league": "cl",
@@ -17356,8 +17356,8 @@
       "homeLogo": "https://crests.football-data.org/58.png",
       "awayLogo": "https://crests.football-data.org/524.png",
       "date": "2026-12-08T20:00:00Z",
-      "score": "— : —",
-      "status": "TIMED",
+      "score": "1 - 1",
+      "status": "FINISHED",
       "live": false,
       "source": "football-data.org"
     },
@@ -17366,8 +17366,8 @@
       "matchday": 6,
       "stage": "LEAGUE_STAGE",
       "halfTime": {
-        "home": null,
-        "away": null
+        "home": 1,
+        "away": 3
       },
       "id": "fd:575417",
       "league": "cl",
@@ -17376,8 +17376,8 @@
       "homeLogo": "https://crests.football-data.org/5.png",
       "awayLogo": "https://crests.football-data.org/930.png",
       "date": "2026-12-08T20:00:00Z",
-      "score": "— : —",
-      "status": "TIMED",
+      "score": "3 - 5",
+      "status": "FINISHED",
       "live": false,
       "source": "football-data.org"
     },
@@ -17386,8 +17386,8 @@
       "matchday": 6,
       "stage": "LEAGUE_STAGE",
       "halfTime": {
-        "home": null,
-        "away": null
+        "home": 1,
+        "away": 1
       },
       "id": "fd:575418",
       "league": "cl",
@@ -17396,8 +17396,8 @@
       "homeLogo": "https://crests.football-data.org/113.png",
       "awayLogo": "https://crests.football-data.org/851.png",
       "date": "2026-12-08T20:00:00Z",
-      "score": "— : —",
-      "status": "TIMED",
+      "score": "2 - 1",
+      "status": "FINISHED",
       "live": false,
       "source": "football-data.org"
     },
@@ -17406,8 +17406,8 @@
       "matchday": 6,
       "stage": "LEAGUE_STAGE",
       "halfTime": {
-        "home": null,
-        "away": null
+        "home": 0,
+        "away": 0
       },
       "id": "fd:575419",
       "league": "cl",
@@ -17416,8 +17416,8 @@
       "homeLogo": "https://crests.football-data.org/100.png",
       "awayLogo": "https://crests.football-data.org/498.png",
       "date": "2026-12-08T20:00:00Z",
-      "score": "— : —",
-      "status": "TIMED",
+      "score": "0 - 0",
+      "status": "FINISHED",
       "live": false,
       "source": "football-data.org"
     },
@@ -17426,8 +17426,8 @@
       "matchday": 6,
       "stage": "LEAGUE_STAGE",
       "halfTime": {
-        "home": null,
-        "away": null
+        "home": 1,
+        "away": 0
       },
       "id": "fd:575420",
       "league": "cl",
@@ -17436,8 +17436,8 @@
       "homeLogo": "https://crests.football-data.org/66.png",
       "awayLogo": "https://crests.football-data.org/721.png",
       "date": "2026-12-08T20:00:00Z",
-      "score": "— : —",
-      "status": "TIMED",
+      "score": "1 - 1",
+      "status": "FINISHED",
       "live": false,
       "source": "football-data.org"
     },
@@ -17446,8 +17446,8 @@
       "matchday": 6,
       "stage": "LEAGUE_STAGE",
       "halfTime": {
-        "home": null,
-        "away": null
+        "home": 1,
+        "away": 1
       },
       "id": "fd:575421",
       "league": "cl",
@@ -17456,8 +17456,8 @@
       "homeLogo": "https://crests.football-data.org/1899.png",
       "awayLogo": "https://crests.football-data.org/610.png",
       "date": "2026-12-08T20:00:00Z",
-      "score": "— : —",
-      "status": "TIMED",
+      "score": "3 - 3",
+      "status": "FINISHED",
       "live": false,
       "source": "football-data.org"
     },
@@ -23223,6 +23223,46 @@
     },
     {
       "events": [],
+      "matchday": 18,
+      "stage": "REGULAR_SEASON",
+      "halfTime": {
+        "home": null,
+        "away": null
+      },
+      "id": "fd:558791",
+      "league": "nl",
+      "home": "Twente",
+      "away": "Sittard",
+      "homeLogo": "https://crests.football-data.org/666.png",
+      "awayLogo": "https://crests.football-data.org/1920.png",
+      "date": "2027-01-08T19:00:00Z",
+      "score": "— : —",
+      "status": "TIMED",
+      "live": false,
+      "source": "football-data.org"
+    },
+    {
+      "events": [],
+      "matchday": 15,
+      "stage": "REGULAR_SEASON",
+      "halfTime": {
+        "home": null,
+        "away": null
+      },
+      "id": "fd:565908",
+      "league": "de",
+      "home": "Dortmund",
+      "away": "Mainz",
+      "homeLogo": "https://crests.football-data.org/4.png",
+      "awayLogo": "https://crests.football-data.org/15.png",
+      "date": "2027-01-08T19:30:00Z",
+      "score": "— : —",
+      "status": "TIMED",
+      "live": false,
+      "source": "football-data.org"
+    },
+    {
+      "events": [],
       "matchday": 7,
       "stage": "LEAGUE_STAGE",
       "halfTime": {
@@ -23947,17 +23987,17 @@
     "history_days_requested": 45,
     "future_days_requested": 30,
     "retention_days": 120,
-    "matches_total": 1197,
+    "matches_total": 1199,
     "champions_season": 2026,
     "matches_by_league": {
       "en": 150,
       "es": 113,
-      "de": 90,
+      "de": 91,
       "it": 130,
       "fr": 90,
       "cl": 144,
       "br": 103,
-      "nl": 89,
+      "nl": 90,
       "pt": 83,
       "eng2": 205
     },

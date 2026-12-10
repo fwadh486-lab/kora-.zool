@@ -59,12 +59,12 @@ jobs:
             printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$KORAZOL_KEYSTORE_PATH"
             trap 'rm -f "$KORAZOL_KEYSTORE_PATH"' EXIT
             gradle --no-daemon :app:lintRelease :app:assembleRelease
-            cp app/build/outputs/apk/release/app-release.apk apk-dist/KoraZol-0.12.0.apk
+            cp app/build/outputs/apk/release/app-release.apk apk-dist/KoraZol-0.12.1.apk
             echo 'SIGNING_MODE=release' >> "$GITHUB_ENV"
             echo 'mode=release' >> "$GITHUB_OUTPUT"
           else
             gradle --no-daemon :app:lintDebug :app:assembleDebug
-            cp app/build/outputs/apk/debug/app-debug.apk apk-dist/KoraZol-0.12.0.apk
+            cp app/build/outputs/apk/debug/app-debug.apk apk-dist/KoraZol-0.12.1.apk
             echo 'SIGNING_MODE=debug' >> "$GITHUB_ENV"
             echo 'mode=debug' >> "$GITHUB_OUTPUT"
           fi
@@ -72,7 +72,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          APK=apk-dist/KoraZol-0.12.0.apk
+          APK=apk-dist/KoraZol-0.12.1.apk
           test -s "$APK"
           unzip -t "$APK" >/dev/null
           BT="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
@@ -82,14 +82,14 @@ jobs:
           fi
           "$BT/aapt" dump badging "$APK" | tee /tmp/korazol-badging.txt
           grep -q "package: name='com.korazol.app'" /tmp/korazol-badging.txt
-          grep -q "versionCode='14'" /tmp/korazol-badging.txt
-          grep -q "versionName='0.12.0'" /tmp/korazol-badging.txt
+          grep -q "versionCode='15'" /tmp/korazol-badging.txt
+          grep -q "versionName='0.12.1'" /tmp/korazol-badging.txt
           grep -q "targetSdkVersion:'36'" /tmp/korazol-badging.txt
           grep -q "launchable-activity: name='com.korazol.app.MainActivity'" /tmp/korazol-badging.txt
           grep -q 'application-icon' /tmp/korazol-badging.txt
           echo "Signing: $SIGNING_MODE"
           echo "APK bytes: $(wc -c < "$APK")"
-          (cd apk-dist && sha256sum KoraZol-0.12.0.apk > SHA256SUMS.txt)
+          (cd apk-dist && sha256sum KoraZol-0.12.1.apk > SHA256SUMS.txt)
       - uses: actions/upload-artifact@v4
         with:
           name: KoraZol-Android-APK
@@ -119,8 +119,8 @@ jobs:
         run: |
           set -euo pipefail
           (cd apk-dist && sha256sum -c SHA256SUMS.txt)
-          TAG="android-0.12.0-${GITHUB_RUN_ID}"
-          gh release create "$TAG" apk-dist/KoraZol-0.12.0.apk apk-dist/SHA256SUMS.txt \
+          TAG="android-0.12.1-${GITHUB_RUN_ID}"
+          gh release create "$TAG" apk-dist/KoraZol-0.12.1.apk apk-dist/SHA256SUMS.txt \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-            --title 'Kora Zol Android 0.12.0' --prerelease \
+            --title 'Kora Zol Android 0.12.1' --prerelease \
             --notes 'Signed Android 16 compatibility update for Kora Zol. Upgrades the previously signed direct-download build without uninstalling.'

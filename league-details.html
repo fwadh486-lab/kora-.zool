@@ -36,7 +36,7 @@ body.kz-stadium-subpage :is(button,a):focus-visible{outline:2px solid var(--kz-n
 'use strict';
 const $=id=>document.getElementById(id),feed=KoraLeagueFeed,code=new URLSearchParams(location.search).get('league')||'';
 const league=feed.valid(code)?feed.catalog[code]:null;
-let lang=localStorage.getItem('corazol_lang')==='en'?'en':'ar',tab='overview',loading=true,standings={},matches=[],updated=null,selectedDay='',dateLoading=false,dateError=false,timer,requestId=0,offline=false;
+let lang=localStorage.getItem('corazol_lang')==='en'?'en':'ar',tab=new URLSearchParams(location.search).get('tab')==='standings'?'standings':'overview',loading=true,standings={},matches=[],updated=null,selectedDay='',dateLoading=false,dateError=false,timer,requestId=0,offline=false;
 const tr=(ar,en)=>lang==='ar'?ar:en,locale=()=>lang==='ar'?'ar-SA-u-ca-gregory':'en-GB';
 const displayTeam=(name,leagueId,arabicName)=>window.KoraArabicLabels?.team(name,lang,{league:leagueId,arabicName})??(name||'—');
 const displayMatchSide=(m,side)=>displayTeam(m[side],m.league,m[side+'Ar']||m[side+'Arabic']);

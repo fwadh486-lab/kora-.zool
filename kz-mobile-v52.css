@@ -1,0 +1,116 @@
+/* Kora Zol: a common palette and a compact, mobile-first match schedule. */
+:root{
+  --kz-next-canvas:#080e1b;--kz-next-raised:#111a2b;--kz-next-line:#293953;
+  --kz-next-text:#f4f7ff;--kz-next-muted:#bdcbe0;--kz-next-ice:#9cecff;
+  --kz-next-violet:#c3b1ff;--kz-next-live:#64e6bb;
+}
+html,body:not(.kz-stadium-subpage){background:var(--kz-next-canvas)!important;color:var(--kz-next-text)}
+html body>header,html body:has(#matches.active)>header{
+  display:flex!important;box-sizing:border-box;align-items:center;justify-content:space-between;gap:8px;
+  width:100%;max-width:760px;margin-inline:auto;min-height:70px!important;padding:10px 12px!important;
+  border-bottom:1px solid var(--kz-next-line)!important;background:#0d1524!important;box-shadow:none!important
+}
+html body>header .logo{display:flex;flex-direction:row-reverse;justify-content:flex-start;gap:6px;min-width:0;align-items:center}
+html body>header .logo .brand-wordmark{font-size:clamp(17px,5.1vw,25px)!important;line-height:1.15!important;color:var(--kz-next-text)!important;text-shadow:none!important;letter-spacing:0!important;white-space:nowrap}
+html body>header .brand-image{width:clamp(29px,10vw,46px)!important;height:clamp(29px,10vw,46px)!important;object-fit:contain}
+html body>header .kz-stadium-actions{
+  position:relative!important;inset:auto!important;transform:none!important;margin:0!important;display:flex!important;
+  align-items:center;justify-content:flex-end;gap:4px;flex:0 0 auto;width:auto!important;min-width:0!important
+}
+html body>header .kz-stadium-actions .lang,html body>header .kz-stadium-actions .sound-bell,
+html body:has(#matches.active)>header .kz-stadium-actions .lang,html body:has(#matches.active)>header .kz-stadium-actions .sound-bell{
+  position:static!important;display:grid!important;place-items:center;margin:0!important;width:44px!important;height:44px!important;
+  min-width:44px!important;min-height:44px!important;padding:0!important;border:1px solid var(--kz-next-line)!important;
+  border-radius:12px!important;background:#151f34!important;color:var(--kz-next-ice)!important;font-size:13px!important
+}
+.kz-more{position:relative;display:block;color:var(--kz-next-text);z-index:24}
+.kz-more>summary{
+  display:grid;place-items:center;list-style:none;min-height:44px;padding:0 8px;cursor:pointer;border:1px solid var(--kz-next-line);
+  border-radius:12px;background:#151f34;color:var(--kz-next-violet);font:800 12px Cairo,Tahoma,sans-serif;white-space:nowrap
+}
+.kz-more>summary::-webkit-details-marker{display:none}
+.kz-more>summary:focus-visible,.kz-more-links button:focus-visible,.kz-sudan-jump:focus-visible{outline:2px solid var(--kz-next-ice);outline-offset:2px}
+.kz-more-links{
+  position:absolute;inset-inline-end:0;top:calc(100% + 8px);display:grid;width:min(220px,calc(100vw - 28px));padding:6px;
+  background:#121d30;border:1px solid var(--kz-next-line);border-radius:14px;box-shadow:0 13px 26px #02050dc9
+}
+.kz-more:not([open]) .kz-more-links{display:none}
+.kz-more-links button{
+  display:block;min-height:44px;text-align:start;padding:8px 10px;background:transparent;color:var(--kz-next-text);
+  font:700 13px Cairo,Tahoma,sans-serif;border-radius:8px
+}
+.kz-more-links button[aria-current="page"]{background:#292041;color:var(--kz-next-violet)}
+html body>.kz-dock,html body:has(#matches.active)>.kz-dock{
+  gap:3px!important;padding:4px 10px max(6px,env(safe-area-inset-bottom))!important;
+  max-width:760px!important;background:#10182a!important;border-top:1px solid var(--kz-next-line)!important;
+  border-radius:18px 18px 0 0!important;box-shadow:0 -8px 20px #02050d55!important
+}
+html body>.kz-dock button,html body:has(#matches.active)>.kz-dock button{
+  position:relative;display:flex!important;min-width:0!important;flex:1 1 0!important;order:0!important;gap:2px!important;
+  min-height:58px!important;padding:4px 0!important;background:transparent!important;color:var(--kz-next-muted)!important;
+  border:0!important;border-radius:10px!important;box-shadow:none!important;font:800 clamp(10px,3.1vw,13px)/1.2 Cairo,Tahoma,sans-serif!important
+}
+html body>.kz-dock button::before,html body>.kz-dock button[data-kz-bottom="home"]::before{content:none!important;display:none!important}
+.kz-dock button>svg{display:block;width:22px;height:22px;flex:none}
+html body>.kz-dock button.active,html body:has(#matches.active)>.kz-dock button.active{background:#211c36!important;color:var(--kz-next-violet)!important;box-shadow:none!important}
+.kz-dock button.active::after{content:"";position:absolute;top:1px;inset-inline:28%;height:2px;border-radius:10px;background:var(--kz-next-violet)}
+html body>main{max-width:760px!important;margin-inline:auto!important;padding-bottom:90px!important}
+html body>main>#kzHome,html body>main>#kzSudan{padding:4px 12px 20px!important}
+#kzHome .kz-simple-heading,#kzSudan .kz-simple-heading{display:flex;gap:10px;justify-content:space-between;align-items:start;margin:10px 0 15px}
+#kzHome .kz-today-heading{display:grid;gap:4px;min-width:0}
+#kzHome .kz-simple-heading h1,#kzSudan .kz-simple-heading h1{margin:0;font-size:clamp(22px,6vw,39px);line-height:1.25;font-weight:900;color:var(--kz-next-text)}
+#kzTodayCount{margin:0;color:var(--kz-next-muted);font-size:12px;font-weight:700}
+.kz-sudan-jump{
+  margin:3px 0 0;padding:0;min-height:30px;text-align:start;font:800 12px Cairo,Tahoma,sans-serif;
+  background:transparent;color:var(--kz-next-ice);border:0;text-decoration:underline;text-underline-offset:3px
+}
+#kzHome .kz-results-shortcut,#kzSudan .kz-results-shortcut{
+  display:grid;place-items:center;min-height:40px;flex:none;padding:5px 9px;text-decoration:none;color:var(--kz-next-ice)!important;
+  background:#10182a!important;border:1px solid var(--kz-next-line)!important;border-radius:11px;white-space:nowrap;font-weight:800;
+  font-size:clamp(10px,3.1vw,13px)
+}
+#kzHome .kz-date-head,#kzSudan .kz-date-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 0 8px}
+#kzHome .kz-date-head h2,#kzSudan .kz-date-head h2{margin:0;font-size:clamp(17px,5vw,24px);color:var(--kz-next-text);font-weight:900}
+#kzHome .kz-date-count,#kzSudan .kz-date-count{color:var(--kz-next-muted);font-size:12px}
+#kzHome .kz-date-group,#kzSudan .kz-date-group{margin:0 0 11px}
+#kzHome .kz-home-competition,#kzSudan .kz-home-competition{display:grid;gap:5px;padding:0;background:transparent!important;border:0!important;box-shadow:none!important}
+#kzHome .kz-home-competition-title,#kzSudan .kz-home-competition-title{
+ display:flex;align-items:center;gap:5px;width:100%;min-height:34px;padding:4px 6px;border:0!important;background:none!important;
+ border-radius:8px;color:var(--kz-next-muted)!important;text-decoration:none;font-size:12px
+}
+.kz-home-league-chevron{margin-inline-start:auto}
+#kzHome .kz-home-card,#kzSudan .kz-home-card{
+  border:1px solid var(--kz-next-line)!important;background:var(--kz-next-raised)!important;border-radius:13px!important;
+  padding:6px 7px!important;box-shadow:none!important;
+}
+#kzHome [data-home-live] .kz-home-competition:first-child .kz-home-card:nth-child(2),
+#kzSudan [data-home-live] .kz-home-competition:first-child .kz-home-card:nth-child(2){
+  background:linear-gradient(125deg,#241e48,#11233a 58%,#112f3b)!important;border-color:#566295!important
+}
+#kzHome [data-home-live] .kz-home-card,#kzSudan [data-home-live] .kz-home-card{border-inline-start:3px solid var(--kz-next-live)!important}
+#kzHome [data-home-live] .kz-date-head h2,#kzSudan [data-home-live] .kz-date-head h2{color:var(--kz-next-live)}
+#kzHome .kz-card-score,#kzSudan .kz-card-score{
+  min-width:0;width:100%;padding:4px 2px;border:1px solid #3d5770;background:#121f34;box-shadow:none;border-radius:9px;
+  color:var(--kz-next-text);font-variant-numeric:tabular-nums
+}
+#kzHome [data-phase="upcoming"] .kz-card-score,#kzSudan [data-phase="upcoming"] .kz-card-score{color:var(--kz-next-ice);font-size:13px}
+#kzHome .kz-home-live-status,#kzSudan .kz-home-live-status{
+  display:block;color:var(--kz-next-live);font:800 clamp(8px,2.4vw,10px)/1.25 Cairo,Tahoma,sans-serif;white-space:normal;text-align:center
+}
+#kzSudan .kz-card-body{
+  --kz-crest:clamp(21px,6vw,31px);grid-template-columns:minmax(0,1fr) clamp(48px,15vw,76px) minmax(0,1fr);
+  align-items:center
+}
+#kzSudan .kz-card-team{display:grid;grid-template-columns:minmax(0,1fr) var(--kz-crest);text-align:center}
+#kzSudan .kz-card-team:last-child{grid-template-columns:var(--kz-crest) minmax(0,1fr);text-align:center}
+.kz-score-hidden{font-size:clamp(9px,2.65vw,12px)!important;color:var(--kz-next-muted)!important;white-space:normal!important}
+#favorites .kz-saved-heading{color:var(--kz-next-text);font-size:15px;margin:15px 0 6px}
+#kzCompetitions .kz-competition-list a,.favorite-game,.settings-backup,.kz-settings-overview,.settings-jump,#matches .reference-league,#matches .reference-match,#standings>.card{
+  background:var(--kz-next-raised)!important;border-color:var(--kz-next-line)!important;box-shadow:none!important
+}
+@media(max-width:350px){
+ html body>header{padding-inline:7px!important;gap:4px}
+ html body>header .logo{gap:4px}
+ html body>header .kz-stadium-actions{gap:2px}
+ .kz-more>summary{padding-inline:6px}
+}

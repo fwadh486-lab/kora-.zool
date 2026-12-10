@@ -665,7 +665,11 @@ html.kz-settings-route #settings h2{color:white!important}
  #kzHome .kz-card-body,#matches .reference-match-row{gap:3px!important}
  #kzHome .kz-date-group .kz-home-card .kz-card-team,#matches .reference-match .reference-team{gap:3px!important}
 }
-</style></head>
+</style><style id="kz-home-live-layout">
+#kzHome [data-home-live] .kz-home-card{border-inline-start:3px solid #fa8091}
+#kzHome [data-home-live] .kz-card-score{display:grid;justify-items:center;gap:2px;padding:4px 1px;min-width:0;width:100%;line-height:1.2}
+#kzHome .kz-home-live-status{color:#ff9aab;font:800 clamp(8px,2.4vw,10px)/1.25 Cairo,Tahoma,sans-serif;white-space:normal;text-align:center}
+</style><link rel="stylesheet" href="./kz-mobile-v52.css?v=52"><link rel="stylesheet" href="./kz-follow-panel.css?v=52"></head>
 
 <body>
 <header>
@@ -676,22 +680,10 @@ html.kz-settings-route #settings h2{color:white!important}
  <button id="testGoal" class="test-goal" type="button" onclick="testZoot()" title="اختبار الهدف">⚽ تجربة</button>
  <button id="soundBell" class="sound-bell" type="button" onclick="setSoundAlerts(!soundEnabled)" aria-label="تشغيل تنبيهات الأهداف" title="تنبيهات الأهداف">🔕</button>
  <button class="lang" onclick="changeLang()" aria-label="تغيير اللغة">EN</button>
-<div class="kz-stadium-actions" id="kzHeaderActions"></div></header><div class="kz-topnav" role="group" aria-label="Main shortcuts"><button type="button" data-kz-tab="kzHome" onclick="kzGo('kzHome')" data-ar="الرئيسية" data-en="Home">الرئيسية</button><button type="button" data-kz-tab="matches" onclick="kzGo('matches')" data-ar="المباريات" data-en="Matches">المباريات</button><button type="button" data-kz-tab="kzCompetitions" onclick="kzGo('kzCompetitions')" data-ar="البطولات" data-en="Leagues">البطولات</button><button type="button" data-kz-tab="standings" onclick="kzGo('standings')" data-ar="الترتيب" data-en="Table">الترتيب</button><button type="button" data-kz-tab="fixtures" onclick="kzGo('fixtures')" data-ar="الجدول" data-en="Fixtures">الجدول</button></div>
+<div class="kz-stadium-actions" id="kzHeaderActions"></div></header><details id="kzMoreMenu" class="kz-more"><summary><span data-ar="الأقسام" data-en="More">الأقسام</span></summary><div class="kz-more-links"><button type="button" data-kz-tab="kzSudan" onclick="kzGo('kzSudan')"><span data-ar="كورة السودان" data-en="Sudan football">كورة السودان</span></button><button type="button" data-kz-tab="matches" onclick="kzGo('matches')"><span data-ar="جدول المباريات" data-en="Match schedule">جدول المباريات</span></button><button type="button" data-kz-tab="kzCompetitions" onclick="kzGo('kzCompetitions')"><span data-ar="البطولات" data-en="Competitions">البطولات</span></button><button type="button" data-kz-tab="standings" onclick="kzGo('standings')"><span data-ar="الترتيب" data-en="Standings">الترتيب</span></button><button type="button" data-kz-tab="fixtures" onclick="kzGo('fixtures')"><span data-ar="الجدول الموسّع" data-en="Full fixtures">الجدول الموسّع</span></button><button type="button" data-kz-tab="settings" onclick="kzGo('settings')"><span data-ar="الإعدادات" data-en="Settings">الإعدادات</span></button></div></details><nav class="kz-dock" aria-label="التنقل الرئيسي"><button type="button" data-kz-dest="kzHome" data-kz-bottom="home" onclick="showTab('kzHome',this)"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-12 5h3m3 0h2"/></svg><span data-ar="اليوم" data-en="Today">اليوم</span></button><button type="button" data-kz-dest="matches" onclick="kzOpenLive(this)"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M8 7a7 7 0 0 0 0 10m8-10a7 7 0 0 1 0 10M5 4a11 11 0 0 0 0 16M19 4a11 11 0 0 1 0 16"/></svg><span data-ar="مباشر" data-en="Live">مباشر</span></button><button type="button" data-kz-dest="favorites" onclick="showTab('favorites',this)"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-2.9-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z"/></svg><span data-ar="متابعتي" data-en="Following">متابعتي</span></button><button type="button" data-kz-dest="search" onclick="showTab('search',this)"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><span data-ar="البحث" data-en="Search">البحث</span></button></nav>
 
-<nav aria-label="التنقل الرئيسي">
- <button class="active" data-icon="▣" onclick="showTab('matches',this)"
- data-ar="المباريات" data-en="Matches">المباريات</button>
- <button data-icon="▦" onclick="showTab('fixtures',this)" data-ar="الجدول" data-en="Fixtures">الجدول</button>
- <button data-icon="⌕" onclick="showTab('search',this)" data-ar="البحث" data-en="Search">🔎 البحث</button>
- <button data-icon="☷" onclick="showTab('standings',this)"
- data-ar="الترتيب" data-en="Standings">الترتيب</button>
- <button data-icon="☆" onclick="showTab('favorites',this)"
- data-ar="المفضلة" data-en="Favorites">المفضلة</button>
- <button data-icon="⚙" onclick="showTab('settings',this)" data-ar="الإعدادات" data-en="Settings">⚙️ الإعدادات</button>
-<button data-kz-bottom="home" onclick="showTab('kzHome',this)" data-ar="الرئيسية" data-en="Home">الرئيسية</button></nav>
-
-<main><section id="kzHome"><div class="kz-simple-heading"><h1 data-ar="المباريات القادمة" data-en="Upcoming matches">المباريات القادمة</h1><button class="kz-results-shortcut" type="button" onclick="kzOpenResults()" data-ar="جميع النتائج" data-en="All results">جميع النتائج</button></div>
-<div id="kzHomeMatches" class="kz-home-matches kz-day-feed"></div><aside id="kzPersonal" class="kz-personal" hidden><h2 data-ar="متابعاتي" data-en="Following">متابعاتي</h2><p id="kzPersonalText"></p><div class="kz-personal-actions"><button type="button" onclick="kzOpenMyScores()" data-ar="مباريات فرقي" data-en="My teams’ matches">مباريات فرقي</button><button type="button" onclick="kzGo('favorites')" data-ar="المفضلة" data-en="Favorites">المفضلة</button></div></aside><div class="kz-owner-home"><span data-ar="© 2026 كورة زول — حاتم فؤاد. جميع الحقوق محفوظة." data-en="© 2026 Kora Zol — Hatem Fouad. All rights reserved.">© 2026 كورة زول — حاتم فؤاد. جميع الحقوق محفوظة.</span><div><button type="button" onclick="kzGo('settings');requestAnimationFrame(()=>jumpSettings('aboutKoraZol'))" data-ar="عن التطبيق" data-en="About the app">عن التطبيق</button></div></div></section><section id="kzCompetitions"><h2 data-ar="البطولات" data-en="Competitions">البطولات</h2><div id="kzCompetitionList" class="kz-competition-list"></div></section>
+<main><section id="kzHome"><div class="kz-simple-heading"><div class="kz-today-heading"><h1 data-ar="مباريات اليوم" data-en="Today’s matches">مباريات اليوم</h1><p id="kzTodayCount" hidden></p><button class="kz-sudan-jump" type="button" onclick="kzGo('kzSudan')" data-ar="كورة السودان" data-en="Sudan football">كورة السودان</button></div><button class="kz-results-shortcut" type="button" onclick="kzOpenResults()" data-ar="جميع النتائج" data-en="All results">جميع النتائج</button></div>
+<div id="kzHomeMatches" class="kz-home-matches kz-day-feed"></div><aside id="kzPersonal" class="kz-personal" hidden><h2 data-ar="متابعاتي" data-en="Following">متابعاتي</h2><p id="kzPersonalText"></p><div class="kz-personal-actions"><button type="button" onclick="kzOpenMyScores()" data-ar="مباريات فرقي" data-en="My teams’ matches">مباريات فرقي</button><button type="button" onclick="kzGo('favorites')" data-ar="المفضلة" data-en="Favorites">المفضلة</button></div></aside><div class="kz-owner-home"><span data-ar="© 2026 كورة زول — حاتم فؤاد. جميع الحقوق محفوظة." data-en="© 2026 Kora Zol — Hatem Fouad. All rights reserved.">© 2026 كورة زول — حاتم فؤاد. جميع الحقوق محفوظة.</span><div><button type="button" onclick="kzGo('settings');requestAnimationFrame(()=>jumpSettings('aboutKoraZol'))" data-ar="عن التطبيق" data-en="About the app">عن التطبيق</button></div></div></section><section id="kzSudan"><div class="kz-simple-heading"><h1 data-ar="كورة السودان" data-en="Sudan football">كورة السودان</h1><a class="kz-results-shortcut" href="./league-details.html?league=sd" data-ar="الدوري السوداني" data-en="Sudan Premier League">الدوري السوداني</a></div><div id="kzSudanMatches" class="kz-home-matches kz-day-feed"></div></section><section id="kzCompetitions"><h2 data-ar="البطولات" data-en="Competitions">البطولات</h2><div id="kzCompetitionList" class="kz-competition-list"></div></section>
 <section id="matches" class="active"><div class="kz-simple-heading"><h1 data-ar="المباريات" data-en="Matches">المباريات</h1><button id="matchdayRefresh" class="matchday-refresh" type="button" onclick="refreshMatchday(this)" aria-label="Refresh scores">↻</button></div><div class="match-quickbar kz-primary-modes" role="group" aria-label="Match views"><button type="button" data-match-view="upcoming" aria-pressed="true" onclick="goToday();setMatchView('upcoming')" data-ar="المباريات القادمة" data-en="Upcoming">المباريات القادمة</button><button type="button" data-match-view="results" aria-pressed="false" onclick="goToday();setMatchView('results')" data-ar="جميع النتائج" data-en="All results">جميع النتائج</button></div><details class="match-filters"><summary data-ar="⚙ الدوري والبحث" data-en="⚙ League and search">⚙ الدوري والبحث</summary><div class="kz-extra-modes"><button type="button" data-match-view="live" aria-pressed="false" onclick="setMatchView('live')">🔴 مباشر</button><button type="button" data-match-view="favorites" aria-pressed="false" onclick="setMatchView('favorites')">★ المفضلة</button><button type="button" data-match-view="all" aria-pressed="true" onclick="setMatchView('all')">⚽ الكل</button></div><div class="reference-top-tabs" role="group" aria-label="نتائج المباريات"><button type="button" id="tabMine" aria-pressed="false" onclick="setHomeResultsTab('mine')" data-ar="نتائجي" data-en="My scores">نتائجي</button><button type="button" id="tabAll" class="selected" aria-pressed="true" onclick="setHomeResultsTab('all')" data-ar="جميع الفرق" data-en="All teams">جميع الفرق</button></div><div class="home-day-controls"><button class="date-arrow" type="button" onclick="shiftDay(-1)" aria-label="Previous day">‹</button><div class="reference-daybar" id="referenceDaybar" aria-live="polite">اليوم</div><button class="date-arrow" type="button" onclick="shiftDay(1)" aria-label="Next day">›</button><button type="button" onclick="goToday()" data-ar="اليوم" data-en="Today">اليوم</button></div><div id="matchdayWeek" class="matchday-week" role="group" aria-label="Match dates"></div><div id="pinnedCompetitions"></div><div class="reference-follow-note" id="referenceFollowNote">قريباً - الفرق والمباريات الخاصة بي</div><div class="notice" id="feedNotice" role="status" data-ar="جاري تحميل نتائج المباريات من المصدر المباشر..." data-en="Loading live match data from the provider..." hidden>جاري تحميل نتائج المباريات من المصدر المباشر...</div>
 <div id="dataHealth" class="data-health" role="status"></div><div id="advancedResultDate"></div><label for="leagueFilter" data-ar="تصفية حسب الدوري" data-en="Filter by league">تصفية حسب الدوري</label>
 <select id="leagueFilter" onchange="filterMatches()"><option value="all" data-ar="كل الدوريات" data-en="All leagues">كل الدوريات</option><option value="es" data-ar="الدوري الإسباني" data-en="La Liga">الدوري الإسباني</option><option value="en" data-ar="الدوري الإنجليزي" data-en="Premier League">الدوري الإنجليزي</option><option value="sd" data-ar="الدوري السوداني" data-en="Sudan Premier League">الدوري السوداني</option><option value="sa" data-ar="الدوري السعودي" data-en="Saudi Pro League">الدوري السعودي</option><option value="de" data-ar="الدوري الألماني" data-en="Bundesliga">الدوري الألماني</option><option value="it" data-ar="الدوري الإيطالي" data-en="Serie A">الدوري الإيطالي</option><option value="fr" data-ar="الدوري الفرنسي" data-en="Ligue 1">الدوري الفرنسي</option><option value="cl" data-ar="دوري أبطال أوروبا" data-en="Champions League">دوري أبطال أوروبا</option><option value="br" data-ar="الدوري البرازيلي" data-en="Brazilian Série A">الدوري البرازيلي</option><option value="nl" data-ar="الدوري الهولندي" data-en="Eredivisie">الدوري الهولندي</option><option value="pt" data-ar="الدوري البرتغالي" data-en="Primeira Liga">الدوري البرتغالي</option><option value="eng2" data-ar="تشامبيونشيب الإنجليزي" data-en="English Championship">تشامبيونشيب الإنجليزي</option><option value="friendly" data-ar="وديات المنتخبات" data-en="International friendlies">وديات المنتخبات</option><option value="clubfriendly" data-ar="وديات الأندية" data-en="Club friendlies">وديات الأندية</option><option value="nonfifa" data-ar="وديات أخرى" data-en="Other friendlies">وديات أخرى</option><option value="sd" data-ar="الدوري السوداني" data-en="Sudanese League">الدوري السوداني</option></select><input class="match-search" id="matchSearch" type="search" placeholder="ابحث بالعربي أو الإنجليزي عن فريق أو دوري..." aria-label="Search matches by team or league" oninput="debounceMatchSearch()"><span id="matchDate" hidden></span></details><div class="kz-match-toolbar"><div id="matchCount" class="match-count" aria-live="polite"></div><button id="kzFilterReset" class="kz-filter-reset" type="button" hidden onclick="kzResetMatchFilters()" data-ar="مسح التصفية" data-en="Clear filters">مسح التصفية</button></div><div id="followedTeams"></div><div id="teamSearchResults" aria-live="polite"></div><div id="teamProfile" aria-live="polite"></div><div id="liveMatches"><div class="home-loading" role="status"><strong data-ar="جاري تحميل المباريات…" data-en="Loading matches…">جاري تحميل المباريات…</strong><div class="home-skeleton"></div><div class="home-skeleton"></div></div></div>
@@ -731,8 +723,7 @@ data-en="🏆 League Standings">
 <div id="globalTeamProfile"></div>
 </section>
 <section id="favorites">
-<h2 data-ar="⭐ المفضلة" data-en="⭐ Favorites">
-⭐ المفضلة</h2>
+<h2 data-ar="متابعتي" data-en="Following">متابعتي</h2><div id="kzFollowPanel"></div><h3 class="kz-saved-heading" data-ar="المباريات المحفوظة" data-en="Saved matches">المباريات المحفوظة</h3>
 <div class="favorites-tools" role="group" aria-label="Favorite match filters"><button type="button" data-fav-filter="all" aria-pressed="true" onclick="setFavoriteFilter('all')">الكل</button><button type="button" data-fav-filter="live" aria-pressed="false" onclick="setFavoriteFilter('live')">🔴 مباشر</button><button type="button" data-fav-filter="upcoming" aria-pressed="false" onclick="setFavoriteFilter('upcoming')">📅 القادمة</button><button type="button" data-fav-filter="results" aria-pressed="false" onclick="setFavoriteFilter('results')">🏁 النتائج</button></div><div id="favoriteMatches"></div>
 </section>
 <section id="settings"><h2 data-ar="الإعدادات" data-en="Settings">الإعدادات</h2><div class="kz-settings-overview"><h3 data-ar="إعداداتك في لمحة" data-en="Your settings at a glance">إعداداتك في لمحة</h3><p id="kzSettingsSummary"></p><div class="kz-overview-actions"><button type="button" onclick="jumpSettings('notifyCustomCard')" data-ar="تخصيص الإشعارات" data-en="Customize alerts">تخصيص الإشعارات</button><button type="button" onclick="jumpSettings('backupSettings')" data-ar="النسخة الاحتياطية" data-en="Backup">النسخة الاحتياطية</button></div></div><div class="settings-jump" role="group" aria-label="Settings shortcuts"><button type="button" onclick="jumpSettings('pinSettings')" data-ar="★ البطولات المثبتة" data-en="★ Pinned competitions">★ البطولات المثبتة</button><button type="button" onclick="jumpSettings('goalAlertsSettings')" data-ar="⚽ تنبيهات الأهداف" data-en="⚽ Goal alerts">⚽ تنبيهات الأهداف</button><button type="button" onclick="jumpSettings('koraAccount')" data-ar="◉ الحساب والمزامنة" data-en="◉ Account & sync">◉ الحساب والمزامنة</button><button type="button" onclick="jumpSettings('notifyCustomCard')" data-ar="◎ تخصيص التنبيهات" data-en="◎ Alert preferences">◎ تخصيص التنبيهات</button><button type="button" onclick="jumpSettings('phoneAlerts')" data-ar="♧ إشعارات الجوال" data-en="♧ Phone notifications">♧ إشعارات الجوال</button><button type="button" onclick="jumpSettings('backupSettings')" data-ar="↧ النسخ الاحتياطي" data-en="↧ Backup">↧ النسخ الاحتياطي</button><button type="button" onclick="jumpSettings('aboutKoraZol')" data-ar="ⓘ عن التطبيق" data-en="ⓘ About the app">ⓘ عن التطبيق</button></div><div class="settings-backup" id="pinSettings"><h3 data-ar="★ البطولات المثبتة" data-en="★ Pinned competitions">★ البطولات المثبتة</h3><p data-ar="ثبّت بطولاتك لتظهر أولاً في كل مجموعة نتائج. هذا الاختيار محفوظ على جهازك ولا يغيّر الإشعارات." data-en="Pin competitions to show them first in each match group. This preference stays on this device and does not change notifications.">ثبّت بطولاتك لتظهر أولاً في كل مجموعة نتائج. هذا الاختيار محفوظ على جهازك ولا يغيّر الإشعارات.</p><div id="pinManager" class="pin-manage-list"></div><p id="pinStatus" role="status"></p></div><div class="settings-backup" id="notifyCustomCard"><h3 data-ar="🎯 خصّص إشعاراتك" data-en="🎯 Customize notifications">🎯 خصّص إشعاراتك</h3><p data-ar="اختار بطولة بس أو فريق واحد أو الاتنين. لمن تختار فريق وبطولة بتقدر تستقبل تنبيهات الفريق داخل البطولة بس." data-en="Choose leagues, individual teams, or both. You can limit notifications to a team inside a selected competition.">اختار بطولة بس أو فريق واحد أو الاتنين. وحدد الفريق داخل البطولة لو داير.</p><div class="settings-actions" role="group" aria-label="Notification scope"><label><input type="radio" name="notifyScope" value="selected" checked><span data-ar="المحدد فقط" data-en="Selected only">المحدد فقط</span></label><label><input type="radio" name="notifyScope" value="all"><span data-ar="كل المباريات" data-en="All matches">كل المباريات</span></label></div><details open><summary data-ar="🏆 اختار البطولات" data-en="🏆 Competitions">🏆 اختار البطولات</summary><div id="notifyLeagueList" class="notify-chip-list"></div></details><label for="notifyTeamInput" data-ar="⭐ اختار الفرق" data-en="⭐ Teams">⭐ اختار الفرق</label><div class="notify-team-entry"><input type="search" id="notifyTeamInput" list="notifyTeamChoices" maxlength="100" placeholder="اسم الفريق…" aria-label="Team name"><datalist id="notifyTeamChoices"></datalist><button type="button" id="notifyTeamAdd" data-ar="إضافة" data-en="Add">إضافة</button></div><div id="notifyTeamSelected" class="notify-chip-list"></div><fieldset class="notify-rule"><legend data-ar="لو اخترت بطولة وفريق مع بعض" data-en="When you select both">لو اخترت بطولة وفريق مع بعض</legend><label><input type="radio" name="notifyRule" value="any" checked><span data-ar="البطولة أو الفريق" data-en="Competition OR team">البطولة أو الفريق</span></label><label><input type="radio" name="notifyRule" value="both"><span data-ar="الفريق داخل البطولة فقط" data-en="Team WITHIN competition only">الفريق داخل البطولة فقط</span></label></fieldset><label class="notify-fav-switch" style="display:flex;gap:9px;align-items:center;min-height:48px"><input id="notifyFavoriteMatches" type="checkbox" checked><span data-ar="🔔 تنبيهات المباريات المحفوظة في المفضلة" data-en="🔔 Alerts for saved favorite matches">🔔 تنبيهات المباريات المحفوظة في المفضلة</span></label><p id="notifyCustomSummary" role="status" aria-live="polite"></p></div><div class="settings-backup" id="koraAccount"><h3 data-ar="👤 حساب كورة زول" data-en="👤 Kora Zol account">👤 حساب كورة زول</h3><p data-ar="سجّل بالبريد وكلمة مرور لاستعادة الفرق والبطولات والمفضلات بعد حذف التطبيق أو تغيير تلفونك." data-en="Sign up with email and password to restore followed teams, leagues and favorites after reinstalling or switching phones.">احفظ مفضلاتك في حسابك عشان ترجع بعد حذف التطبيق.</p><div id="koraAccountGuest"><form id="koraAccountForm"><label for="koraAccountEmail" data-ar="البريد الإلكتروني" data-en="Email">البريد الإلكتروني</label><input id="koraAccountEmail" type="email" autocomplete="username" required maxlength="254" placeholder="example@email.com" dir="ltr"><label for="koraAccountPassword" data-ar="كلمة المرور" data-en="Password">كلمة المرور</label><input id="koraAccountPassword" type="password" autocomplete="current-password" required minlength="6" maxlength="128" placeholder="••••••••" dir="ltr"><div class="settings-actions"><button type="submit" id="koraAccountLogin" data-ar="دخول" data-en="Sign in">دخول</button><button type="button" id="koraAccountSignup" data-ar="إنشاء حساب" data-en="Create account">إنشاء حساب</button><button type="button" id="koraAccountReset" data-ar="نسيت كلمة المرور" data-en="Forgot password">نسيت كلمة المرور</button></div></form></div><div id="koraAccountSigned" hidden><p id="koraAccountEmailLabel"></p><div class="settings-actions"><button id="koraAccountSync" type="button" data-ar="☁ حفظ مفضلات الجهاز في حسابي" data-en="☁ Back up device favorites">☁ حفظ مفضلات الجهاز في حسابي</button><button id="koraAccountRestore" type="button" data-ar="↙ استرجاع مفضلات الحساب" data-en="↙ Restore account favorites">↙ استرجاع مفضلات الحساب</button><button id="koraAccountSignout" type="button" data-ar="خروج" data-en="Sign out">خروج</button></div></div><p id="koraAccountStatus" role="status" aria-live="polite"></p></div><div class="settings-backup background-push-card" id="phoneAlerts"><h3 data-ar="🔔 إشعارات الجوال" data-en="🔔 Phone notifications">🔔 إشعارات الجوال</h3><p data-ar="استلم إشعارات الفرق المتابعة والمباريات المفضلة حتى عندما يكون كورة زول مقفولاً." data-en="Receive alerts for followed teams and favorite matches even when Kora Zol is closed.">استلم إشعارات الفرق المتابعة والمباريات المفضلة حتى عندما يكون كورة زول مقفولاً.</p><div class="push-preference-list"><label><input type="checkbox" data-push-type="goal" checked><span data-ar="⚽ الأهداف" data-en="⚽ Goals">⚽ الأهداف</span></label><label><input type="checkbox" data-push-type="kickoff" checked><span data-ar="⏱ بداية المباراة والشوط الثاني" data-en="⏱ Kickoff and second half">⏱ بداية المباراة والشوط الثاني</span></label><label><input type="checkbox" data-push-type="yellow" checked><span data-ar="🟨 البطاقات الصفراء" data-en="🟨 Yellow cards">🟨 البطاقات الصفراء</span></label><label><input type="checkbox" data-push-type="red" checked><span data-ar="🟥 البطاقات الحمراء" data-en="🟥 Red cards">🟥 البطاقات الحمراء</span></label><label><input type="checkbox" data-push-type="halftime" checked><span data-ar="⏸ نهاية الشوط الأول" data-en="⏸ Half time">⏸ نهاية الشوط الأول</span></label><label><input type="checkbox" data-push-type="fulltime" checked><span data-ar="🏁 نهاية المباراة" data-en="🏁 Full time">🏁 نهاية المباراة</span></label><label><input type="checkbox" id="pushAllLive"><span data-ar="🔔 كل المباريات الحية في الدوريات المدعومة" data-en="🔔 All live matches in supported leagues">🔔 كل المباريات الحية في الدوريات المدعومة</span></label></div><div class="settings-actions"><button type="button" id="backgroundPushButton" disabled>🔔 تشغيل إشعارات الخلفية</button><button type="button" id="backgroundPushTest" hidden disabled data-ar="إرسال تجربة" data-en="Send test">إرسال تجربة</button></div><div id="nativeSoundPreview" hidden style="margin:14px 0;padding:12px;border:1px solid var(--border,#315248);border-radius:12px">
@@ -762,11 +753,10 @@ data-en="Scores from external sources; standings via football-data.org when avai
 document.addEventListener('click',function(event){
  const button=event.target.closest('nav button');
  if(!button||typeof showTab==='function')return;
- const match=button.getAttribute('onclick')?.match(/showTab\('([^']+)'/);
- if(!match)return;
+ const id=button.dataset.kzDest||button.getAttribute('onclick')?.match(/showTab\('([^']+)'/)?.[1];
+ if(!id)return;
  event.preventDefault();
  event.stopImmediatePropagation();
- const id=match[1];
  document.querySelectorAll('main > section').forEach(section=>section.classList.toggle('active',section.id===id));
  document.querySelectorAll('nav button').forEach(tab=>tab.classList.toggle('active',tab===button));
  if(id==='fixtures'){
@@ -781,7 +771,7 @@ window.addEventListener('error',function(event){
 });
 </script>
 <script src="./kz-ar-labels.js"></script>
-<script src="./match-feed-v2.js"></script>
+<script src="./match-feed-v2.js?v=52"></script>
 <script src="./league-feed-v1.js"></script>
 <script>
 let language=localStorage.getItem("corazol_lang")||"ar";
@@ -840,7 +830,7 @@ function applyLang(){
  document.querySelector("header .lang").textContent=language==="ar"?"EN":"عربي";
  const labels={all:["الكل","All"],live:["مباشر","Live"],upcoming:["القادمة","Upcoming"],results:["جميع النتائج","All results"],favorites:["المفضلة","Favorites"]};
  document.querySelectorAll("[data-match-view]").forEach(b=>b.textContent=labels[b.dataset.matchView]?.[language==="ar"?0:1]||b.textContent);
- renderPinnedCompetitions();renderPinManager();kzRenderHome();if(document.getElementById('kzCompetitions').classList.contains('active'))kzRenderCompetitions();
+ renderPinnedCompetitions();renderPinManager();kzRenderHome();if(document.getElementById('kzCompetitions').classList.contains('active'))kzRenderCompetitions();kzRenderSudan();window.KoraFollowPanel?.render();
  document.getElementById("matchSearch").placeholder=localized("ابحث عن فريق أو دوري...","Search teams or leagues...");window.KoraPush?.render();
 }
 
@@ -874,7 +864,7 @@ function updateNotificationControls(){const button=document.getElementById("noti
 async function toggleGoalNotifications(){if(goalNotificationsEnabled){goalNotificationsEnabled=false;localStorage.setItem("korazol_goal_notifications","no");updateNotificationControls();return}if(!("Notification" in window)){updateNotificationControls();return}try{const permission=await Notification.requestPermission();goalNotificationsEnabled=permission==="granted";localStorage.setItem("korazol_goal_notifications",goalNotificationsEnabled?"yes":"no")}catch(e){goalNotificationsEnabled=false}updateNotificationControls()}
 function isFollowedGoal(e){if(getFavorites().includes(e.id))return true;const teams=getFollowedTeams().map(normalizeTeamSearch);return teams.includes(normalizeTeamSearch(e.home))||teams.includes(normalizeTeamSearch(e.away))}
 function notifyGoal(e,side,score){if(window.KoraPush?.ownsLiveAlerts())return;if(!goalNotificationsEnabled||!("Notification" in window)||Notification.permission!=="granted"||!isFollowedGoal(e))return;const scorer=side==="home"?e.home:e.away;try{const title=localized("⚽ هدف! "+scorer,"⚽ GOAL! "+scorer);const pair=KoraMatchFeed.scorePair(score);const isolate=text=>(language==="en"?"\u2066":"\u2067")+text+"\u2069";const body=pair?[isolate(e.home+": "+pair.home),isolate(e.away+": "+pair.away)].join(" · "):[isolate(e.home),isolate(e.away)].join(" × ");if(navigator.serviceWorker?.controller){navigator.serviceWorker.ready.then(reg=>reg.showNotification(title,{body,tag:"korazol-goal-"+e.id+"-"+score,icon:"./kora-zol-icon-192.png",data:{url:"./match-details.html?id="+encodeURIComponent(e.id)}})).catch(()=>{if(!document.hidden)new Notification(title,{body})})}else if(!document.hidden)new Notification(title,{body})}catch(err){console.warn("Notification unavailable",err)}}
-function checkGoals(events){if(dayOffset!==0)return;const now=Date.now();for(const [id,v] of zootEvents){if(v.until<=now)zootEvents.delete(id)}for(const e of events){const previous=observedScores.get(e.id),current=e.score;if(e.live&&previous&&previous!==current&&/^\d+ - \d+$/.test(previous)&&/^\d+ - \d+$/.test(current)){const a=previous.split(" - ").map(Number),b=current.split(" - ").map(Number);const side=b[0]>a[0]&&b[1]===a[1]?"home":b[1]>a[1]&&b[0]===a[0]?"away":null;if(side){const until=Date.now()+5000;zootEvents.set(e.id,{side,until});playNetSound();notifyGoal(e,side,current);setTimeout(()=>{const active=zootEvents.get(e.id);if(active&&active.until===until){zootEvents.delete(e.id);renderLive()}},5000)}}observedScores.set(e.id,current)}}
+function checkGoals(events){if(dayOffset!==0)return;if(window.KoraFollowPanel?.noSpoilers()||localStorage.getItem("korazol_no_spoilers_v1")==="yes"){for(const e of events)observedScores.set(e.id,e.score);return}const now=Date.now();for(const [id,v] of zootEvents){if(v.until<=now)zootEvents.delete(id)}for(const e of events){const previous=observedScores.get(e.id),current=e.score;if(e.live&&previous&&previous!==current&&/^\d+ - \d+$/.test(previous)&&/^\d+ - \d+$/.test(current)){const a=previous.split(" - ").map(Number),b=current.split(" - ").map(Number);const side=b[0]>a[0]&&b[1]===a[1]?"home":b[1]>a[1]&&b[0]===a[0]?"away":null;if(side){const until=Date.now()+5000;zootEvents.set(e.id,{side,until});playNetSound();notifyGoal(e,side,current);setTimeout(()=>{const active=zootEvents.get(e.id);if(active&&active.until===until){zootEvents.delete(e.id);renderLive()}},5000)}}observedScores.set(e.id,current)}}
 function selectedDate(){const now=new Date();return new Date(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate()+dayOffset))}
 function setSelectedDay(offset){offset=Math.max(-30,Math.min(30,Number(offset)||0));if(dayOffset===offset)return;dayOffset=offset;loadingScores=true;lastUpdated=null;providerAvailable=false;providerPartial=false;feedFailures=[];const notice=document.getElementById("feedNotice");if(notice)notice.hidden=true;renderLive();refreshScores();if(offset===0&&(matchView==="results"||homeResultsTab==="mine"))loadResultHistory()}
 function shiftDay(n){setSelectedDay(dayOffset+n)}
@@ -885,6 +875,10 @@ function kzTeam(name,league,arabicName){return window.KoraArabicLabels?.team(nam
 function kzMatchTeam(m,side){return kzTeam(m[side],m.league,m[side+"Arabic"]||m[side+"Ar"])}
 function kzVersus(m){return kzMatchTeam(m,"home")+" × "+kzMatchTeam(m,"away")}
 function kzKickoff(value){const d=new Date(value);return Number.isFinite(d.getTime())?d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit",hourCycle:"h23"}):"—"}
+function kzScoreHidden(m){
+ try{const preference=window.KoraFollowPanel?.spoilersHidden()??(localStorage.getItem("korazol_no_spoilers_v1")==="yes");return preference&&["live","finished"].includes(KoraMatchFeed.phaseOf(m))}catch{return false}
+}
+function kzScoreDisplay(m){return kzScoreHidden(m)?localized("مخفية","Hidden"):m.score||"—"}
 function kzMatchStatus(m,phase){
  const status=String(m.status||"").toUpperCase();
  if(phase==="live"){
@@ -951,7 +945,7 @@ function updateReferenceDaybar(){renderMatchdayWeek();const d=selectedDate();con
  }
  const refresh=document.getElementById("matchdayRefresh");
  if(refresh){const title=localized("تحديث المباريات","Refresh matches");refresh.title=title;refresh.setAttribute("aria-label",title)}}
-function renderLive(){if(kzSettingsRoute())return;kzRenderHome();updateReferenceDaybar();renderPinnedCompetitions();
+function renderLive(){if(kzSettingsRoute())return;kzRenderHome();kzRenderSudan();updateReferenceDaybar();renderPinnedCompetitions();
  const target=document.getElementById("liveMatches");target.replaceChildren();
  const old=document.getElementById("upcomingMatches");if(old)old.remove();
  const selected=document.getElementById("leagueFilter").value;
@@ -981,7 +975,8 @@ function renderLive(){if(kzSettingsRoute())return;kzRenderHome();updateReference
   }
   const score=kzNode("button","reference-score"),val=kzNode("strong");
   score.type="button";score.setAttribute("aria-label",localized("افتح المباراة: ","Open match: ")+kzVersus(e));
-  KoraMatchFeed.paintScore(val,phase==="upcoming"?kzKickoff(e.date):e.score||"—");
+  KoraMatchFeed.paintScore(val,phase==="upcoming"?kzKickoff(e.date):kzScoreDisplay(e));
+  if(kzScoreHidden(e))val.classList.add("kz-score-hidden");
   score.append(val);
   const status=kzMatchStatus(e,phase);if(status)score.append(kzNode("small",phase==="live"?"reference-live":"",status));
   score.onclick=()=>openReferenceMatch(e);
@@ -1080,8 +1075,9 @@ function renderGoalRows(box,goals){
   box.appendChild(row)
  }
 }
+function noteHomeLive(events,seenAt){return KoraMatchFeed.noteLiveObservation?.(events,seenAt)||events}
 let friendlySnapshot=[];
-async function loadFriendlySnapshot(){try{const response=await fetch("./data/friendlies.json?v="+Math.floor(Date.now()/120000),{cache:"no-store",signal:AbortSignal.timeout(10000)});if(!response.ok)return;const data=await response.json();if(!Array.isArray(data.matches)||!data.updated)return;const age=Date.now()-new Date(data.updated).getTime();if(!Number.isFinite(age)||age<0||age>3*3600000)return;friendlySnapshot=data.matches.filter(e=>e&&e.id&&e.date);const selected=selectedDate().toISOString().slice(0,10);const matches=friendlySnapshot.filter(e=>KoraMatchFeed.visibleOnDay(e,selected,dayOffset===0));liveEvents=KoraMatchFeed.mergeMatches(liveEvents,matches);checkGoals(liveEvents);renderLive()}catch(e){console.warn("Friendly snapshot unavailable",e)}}
+async function loadFriendlySnapshot(){try{const response=await fetch("./data/friendlies.json?v="+Math.floor(Date.now()/120000),{cache:"no-store",signal:AbortSignal.timeout(10000)});if(!response.ok)return;const data=await response.json();if(!Array.isArray(data.matches)||!data.updated)return;const age=Date.now()-new Date(data.updated).getTime();if(!Number.isFinite(age)||age<0||age>3*3600000)return;friendlySnapshot=noteHomeLive(data.matches.filter(e=>e&&e.id&&e.date),Date.parse(data.updated));const selected=selectedDate().toISOString().slice(0,10);const matches=friendlySnapshot.filter(e=>KoraMatchFeed.visibleOnDay(e,selected,dayOffset===0));liveEvents=KoraMatchFeed.mergeMatches(liveEvents,matches);checkGoals(liveEvents);renderLive()}catch(e){console.warn("Friendly snapshot unavailable",e)}}
 let scoreRefresh=null,scoreRefreshDay=null,scoreRefreshAt=0;
 function refreshScores(){
  const day=dayOffset;
@@ -1112,9 +1108,9 @@ async function refreshScoresNow(){
  if(sequence!==requestSequence||requestedDay!==dayOffset)return;
  loadingScores=false;
  const previousByLeague=new Map();for(const e of liveEvents){if(!previousByLeague.has(e.league))previousByLeague.set(e.league,[]);previousByLeague.get(e.league).push(e)}
- const combined=[];const entries=Object.entries(feeds);let successCount=0;
- result.forEach((r,i)=>{const league=entries[i][0];if(r.status==="fulfilled"){combined.push(...r.value);successCount++}else combined.push(...(previousByLeague.get(league)||[]))});
- providerPartial=Boolean(sport.partial)||result.some(r=>r.status==='rejected');providerAvailable=Boolean(sport.successCount);if(providerAvailable)successCount++;if(successCount){const selectedKey=selectedDate().toISOString().slice(0,10);const oldFinal=liveEvents.filter(e=>KoraMatchFeed.phaseOf(e)==="finished"&&KoraMatchFeed.localDay(e.date)===selectedKey);const cachedPartial=providerPartial?liveEvents.filter(e=>KoraMatchFeed.visibleOnDay(e,selectedKey,requestedDay===0)):[];liveEvents=KoraMatchFeed.mergeMatches(KoraMatchFeed.mergeMatches(oldFinal,cachedPartial),KoraMatchFeed.mergeMatches([...combined,...friendlySnapshot.filter(e=>KoraMatchFeed.visibleOnDay(e,selectedKey,requestedDay===0))],sport.events)).filter(e=>KoraMatchFeed.visibleOnDay(e,selectedKey,requestedDay===0));try{localStorage.setItem(scoreCacheKey,JSON.stringify({events:liveEvents,updated:new Date().toISOString()}));}catch(e){}}
+ const combined=[];const entries=Object.entries(feeds),seenAt=Date.now();let successCount=0;
+ result.forEach((r,i)=>{const league=entries[i][0];if(r.status==="fulfilled"){combined.push(...noteHomeLive(r.value,seenAt));successCount++}else combined.push(...(previousByLeague.get(league)||[]))});
+ providerPartial=Boolean(sport.partial)||result.some(r=>r.status==='rejected');providerAvailable=Boolean(sport.successCount);if(providerAvailable)successCount++;if(successCount){const selectedKey=selectedDate().toISOString().slice(0,10);const oldFinal=liveEvents.filter(e=>KoraMatchFeed.phaseOf(e)==="finished"&&KoraMatchFeed.localDay(e.date)===selectedKey);const cachedPartial=providerPartial?liveEvents.filter(e=>KoraMatchFeed.visibleOnDay(e,selectedKey,requestedDay===0)):[];liveEvents=KoraMatchFeed.mergeMatches(KoraMatchFeed.mergeMatches(oldFinal,cachedPartial),KoraMatchFeed.mergeMatches([...combined,...friendlySnapshot.filter(e=>KoraMatchFeed.visibleOnDay(e,selectedKey,requestedDay===0))],noteHomeLive(sport.events,seenAt))).filter(e=>KoraMatchFeed.visibleOnDay(e,selectedKey,requestedDay===0));try{localStorage.setItem(scoreCacheKey,JSON.stringify({events:liveEvents,updated:new Date().toISOString()}));}catch(e){}}
  checkGoals(liveEvents);
  feedFailures=result.map((r,i)=>r.status==="rejected"?Object.keys(feeds)[i]:null).filter(Boolean);
  if(successCount)lastUpdated=new Date();updateNotice();renderLive();
@@ -1175,14 +1171,21 @@ function renderFavorites(){
  const merged=allCachedMatches();
  const matches=merged.filter(e=>favorites.has(e.id)||followed.includes(normalizeTeamSearch(e.home))||followed.includes(normalizeTeamSearch(e.away))).filter(e=>favoriteFilter==="all"||favoriteMatchState(e)===favoriteFilter).sort((a,b)=>{const priority={live:0,upcoming:1,other:2,results:3};const pa=priority[favoriteMatchState(a)],pb=priority[favoriteMatchState(b)];return pa-pb||(pa===1?new Date(a.date)-new Date(b.date):new Date(b.date)-new Date(a.date))});
  if(!matches.length){const empty=document.createElement("div");empty.className="favorites-empty";empty.textContent=localized("ما في مباريات مطابقة. تابع فريق من البحث أو اضغط النجمة بجانب مباراة.","No matching matches. Follow a team from Search or star a match.");const go=document.createElement("button");go.textContent=localized("🔎 البحث عن فريق","🔎 Find a team");go.onclick=()=>showTab("search",document.querySelector('nav button[onclick*="search"]'));empty.append(go);target.append(empty);return}
- for(const e of matches.slice(0,150)){const card=document.createElement("article");card.className="favorite-game";const state=favoriteMatchState(e);const head=document.createElement("div");head.className="favorite-game-head";const league=document.createElement("span");league.textContent=e.league||"⚽";const status=document.createElement("span");status.className=state==="live"?"favorites-live":state==="upcoming"?"favorites-upcoming":"favorites-finished";status.textContent=state==="live"?localized("● مباشر","● LIVE"):state==="upcoming"&&e.date?new Date(e.date).toLocaleString(language==="ar"?"ar-SA":"en-US",{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"}):e.status||localized("النتيجة","Result");head.append(league,status);card.append(head);const open=document.createElement("button");open.type="button";open.className="favorite-game-score";open.setAttribute("aria-label",e.home+" "+e.score+" "+e.away);for(const side of ["home","away"]){const team=document.createElement("span");if(e[side+"Logo"]){const img=document.createElement("img");img.src=e[side+"Logo"];img.alt="";img.loading="lazy";img.onerror=()=>img.remove();team.append(img)}team.append(document.createTextNode(kzMatchTeam(e,side)));if(side==="home")open.append(team);else{const score=document.createElement("strong");KoraMatchFeed.paintScore(score,state==="upcoming"?"VS":e.score||"—");open.append(score,team)}}open.onclick=()=>{if(e.source==="football-data.org")location.href="./match-details.html?id="+encodeURIComponent(e.id);else openMatchCenter(e)};card.append(open);const actions=document.createElement("div");actions.className="favorite-game-actions";const star=document.createElement("button");star.textContent=favorites.has(e.id)?localized("★ إزالة من المفضلة","★ Unstar"):localized("☆ حفظ المباراة","☆ Save match");star.onclick=()=>{let ids=getFavorites();ids=ids.includes(e.id)?ids.filter(id=>id!==e.id):[...ids,e.id];localStorage.setItem("corazol_favorites",JSON.stringify(ids));renderLive()};actions.append(star);card.append(actions);target.append(card)}
+ for(const e of matches.slice(0,150)){const card=document.createElement("article");card.className="favorite-game";const state=favoriteMatchState(e);const head=document.createElement("div");head.className="favorite-game-head";const league=document.createElement("span");league.textContent=e.league||"⚽";const status=document.createElement("span");status.className=state==="live"?"favorites-live":state==="upcoming"?"favorites-upcoming":"favorites-finished";status.textContent=state==="live"?localized("● مباشر","● LIVE"):state==="upcoming"&&e.date?new Date(e.date).toLocaleString(language==="ar"?"ar-SA":"en-US",{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"}):e.status||localized("النتيجة","Result");head.append(league,status);card.append(head);const open=document.createElement("button");open.type="button";open.className="favorite-game-score";open.setAttribute("aria-label",kzVersus(e)+" · "+kzScoreDisplay(e));for(const side of ["home","away"]){const team=document.createElement("span");if(e[side+"Logo"]){const img=document.createElement("img");img.src=e[side+"Logo"];img.alt="";img.loading="lazy";img.onerror=()=>img.remove();team.append(img)}team.append(document.createTextNode(kzMatchTeam(e,side)));if(side==="home")open.append(team);else{const score=document.createElement("strong");KoraMatchFeed.paintScore(score,state==="upcoming"?"VS":kzScoreDisplay(e));open.append(score,team)}}open.onclick=()=>{if(e.source==="football-data.org")location.href="./match-details.html?id="+encodeURIComponent(e.id);else openMatchCenter(e)};card.append(open);const actions=document.createElement("div");actions.className="favorite-game-actions";const star=document.createElement("button");star.textContent=favorites.has(e.id)?localized("★ إزالة من المفضلة","★ Unstar"):localized("☆ حفظ المباراة","☆ Save match");star.onclick=()=>{let ids=getFavorites();ids=ids.includes(e.id)?ids.filter(id=>id!==e.id):[...ids,e.id];localStorage.setItem("corazol_favorites",JSON.stringify(ids));renderLive()};actions.append(star);card.append(actions);target.append(card)}
 }
 function backupStatus(message){const node=document.getElementById("backupMessage");if(node)node.textContent=message}
 function exportUserData(){try{const data={format:"korazol-user-backup",version:1,exportedAt:new Date().toISOString(),followedTeams:getFollowedTeams(),favoriteMatches:getFavorites(),language:language};const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const link=document.createElement("a");link.href=url;link.download="kora-zol-backup-"+new Date().toISOString().slice(0,10)+".json";document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);backupStatus(localized("تم تجهيز النسخة الاحتياطية. احتفظ بالملف في مكان آمن.","Backup created. Keep the file somewhere safe."))}catch(e){backupStatus(localized("تعذر تصدير البيانات.","Could not export your data."))}}
 async function importUserData(input){const file=input.files?.[0];if(!file)return;try{if(file.size>1024*1024)throw Error("File too large");const data=JSON.parse(await file.text());if(data?.format!=="korazol-user-backup"||data.version!==1||!Array.isArray(data.followedTeams)||!Array.isArray(data.favoriteMatches))throw Error("Invalid backup");const valid=arr=>arr.length<=2000&&arr.every(x=>typeof x==="string"&&x.length>0&&x.length<=200);if(!valid(data.followedTeams)||!valid(data.favoriteMatches))throw Error("Invalid values");const followed=[...new Set([...getFollowedTeams(),...data.followedTeams])];const favorites=[...new Set([...getFavorites(),...data.favoriteMatches])];localStorage.setItem("korazol_followed_teams_v1",JSON.stringify(followed));localStorage.setItem("corazol_favorites",JSON.stringify(favorites));document.dispatchEvent(new Event("korazol:preferences-changed"));renderLive();renderFavorites();window.KoraNotifications?.render();backupStatus(localized("تم استرجاع "+data.followedTeams.length+" فريق و"+data.favoriteMatches.length+" مباراة ودمجها مع المحفوظ حالياً.","Restored and merged "+data.followedTeams.length+" teams and "+data.favoriteMatches.length+" matches."))}catch(e){backupStatus(localized("الملف غير صالح أو تعذر قراءته. لم نغيّر المفضلة.","Invalid backup file. Your favorites were not changed."))}finally{input.value=""}}
 
 function kzNode(tag,cls,txt){const n=document.createElement(tag);if(cls)n.className=cls;if(txt!=null)n.textContent=String(txt);return n}
-function kzGo(id,reset=false){if(reset){goToday();document.getElementById('leagueFilter').value='all';setHomeResultsTab('all');setMatchView('upcoming')}const b=id==='kzHome'?document.querySelector('[data-kz-bottom=home]'):Array.from(document.querySelectorAll('body>nav button')).find(x=>x.getAttribute('onclick')?.includes("'"+id+"'"));showTab(id,b)}
+function kzGo(id,reset=false){
+ if(reset){goToday();document.getElementById('leagueFilter').value='all';setHomeResultsTab('all');setMatchView('upcoming')}
+ showTab(id,document.querySelector('nav button[data-kz-dest="'+id+'"]'));
+}
+function kzOpenLive(button){
+ goToday();document.getElementById("leagueFilter").value="all";document.getElementById("matchSearch").value="";
+ showTab("matches",button);setHomeResultsTab("all");setMatchView("live");
+}
 function kzLeague(code){const map={en:['الدوري الإنجليزي الممتاز','Premier League'],es:['الدوري الإسباني','La Liga'],cl:['دوري أبطال أوروبا','Champions League'],sa:['دوري روشن','Saudi Pro League'],sd:['الدوري السوداني','Sudan Premier League'],it:['الدوري الإيطالي','Serie A'],de:['الدوري الألماني','Bundesliga'],fr:['الدوري الفرنسي','Ligue 1'],friendly:['وديات المنتخبات','International friendlies'],afcelite:['أبطال آسيا للنخبة','AFC Champions League Elite']};const pair=map[code];if(pair)return localized(...pair);const option=Array.from(document.querySelectorAll('#leagueFilter option')).find(o=>o.value===code);return option?.textContent||window.KoraArabicLabels?.competition(code,language)||localized('كرة القدم','Football')}
 function kzCrest(url){const box=kzNode('span','kz-row-crest');box.setAttribute('aria-hidden','true');box.append(kzNode('span','kz-crest-placeholder','⚽'));const img=kzLogo(url);if(img)box.append(img);return box}
 function kzLogo(url){if(typeof url!=='string'||!/^https:\/\//i.test(url))return null;const i=kzNode('img');i.src=url;i.alt='';i.loading='lazy';i.decoding='async';i.onerror=()=>i.remove();return i}
@@ -1204,8 +1207,9 @@ function kzOpenResults(){
  kzGo("matches");
  setMatchView("results");
 }
-function kzUpcomingCard(m){
- const a=kzNode("a","kz-home-card");a.dataset.phase=KoraMatchFeed.phaseOf(m);a.href=KoraMatchFeed.detailUrl(m);
+function kzHomeMatchCard(m){
+ const a=kzNode("a","kz-home-card"),phase=KoraMatchFeed.phaseOf(m);
+ a.dataset.phase=phase;a.href=KoraMatchFeed.detailUrl(m);
  a.onclick=()=>{try{sessionStorage.setItem("korazol_match_details",JSON.stringify(m))}catch{}};
  const row=kzNode("div","kz-card-body");
  const team=side=>{
@@ -1214,8 +1218,18 @@ function kzUpcomingCard(m){
   if(side==="home")node.append(label,crest);else node.append(crest,label);
   return node;
  };
- const time=kzKickoff(m.date),tally=kzNode("span","kz-card-score",time);
- tally.dir="ltr";a.setAttribute("aria-label",kzVersus(m)+" · "+time);
+ const time=kzKickoff(m.date),tally=kzNode("span","kz-card-score");
+ if(phase==="live"){
+  const score=kzNode("span","kz-home-live-score");
+  KoraMatchFeed.paintScore(score,kzScoreDisplay(m));
+  if(kzScoreHidden(m))score.classList.add("kz-score-hidden");
+  const status=kzMatchStatus(m,phase),pair=kzScoreHidden(m)?null:KoraMatchFeed.scorePair(m.score);
+  tally.append(score,kzNode("small","kz-home-live-status",status));
+  const sides=pair?kzMatchTeam(m,"home")+" "+pair.home+" × "+kzMatchTeam(m,"away")+" "+pair.away:kzVersus(m);
+  a.setAttribute("aria-label",sides+" · "+status);
+ }else{
+  tally.textContent=time;tally.dir="ltr";a.setAttribute("aria-label",kzVersus(m)+" · "+time);
+ }
  row.append(team("home"),tally,team("away"));a.append(row);return a;
 }
 function kzHomeCompetition(code,games){
@@ -1227,18 +1241,37 @@ function kzHomeCompetition(code,games){
  title.append(icon,kzNode("strong","",kzLeague(code)),cue);
  if(window.KoraLeagueFeed?.valid(code))block.append(title);
  else{const staticTitle=kzNode("div",title.className);staticTitle.append(icon,kzNode("strong","",kzLeague(code)));block.append(staticTitle)}
- for(const m of games)block.append(kzUpcomingCard(m));
+ for(const m of games)block.append(kzHomeMatchCard(m));
  return block;
 }
 function kzRenderHome(){
  const root=document.getElementById("kzHomeMatches");
  if(!root||!document.getElementById("kzHome").classList.contains("active"))return;
  kzRenderPersonal();
- const now=new Date(),groups=KoraMatchFeed.upcomingByDay(allCachedMatches(),now);root.replaceChildren();
- for(const [day,games] of groups){
-  const section=kzNode("section","kz-date-group");section.dataset.day=day;
-  const head=kzNode("div","kz-date-head");
-  head.append(kzNode("h2","",kzDayLabel(day,now)),kzNode("span","kz-date-count",kzMatchCount(games.length)));section.append(head);
+ kzRenderSchedule(root,allCachedMatches(),true);
+}
+function kzRenderSudan(){
+ const box=document.getElementById("kzSudan");
+ if(!box?.classList.contains("active"))return;
+ const match=KoraMatchFeed.isSudanMatch||((m)=>m.league==="sd");
+ kzRenderSchedule(document.getElementById("kzSudanMatches"),allCachedMatches().filter(match),false);
+}
+function kzRenderSchedule(root,matches,home){
+ const now=new Date(),groups=KoraMatchFeed.upcomingByDay(matches,now);
+ const live=navigator.onLine?(KoraMatchFeed.liveNow?.(matches,now)||[]):[];
+ if(home){
+  const count=document.getElementById("kzTodayCount"),today=KoraMatchFeed.localDay(now);
+  const n=(groups.find(([day])=>day===today)?.[1].length||0)+live.filter(m=>KoraMatchFeed.localDay(m.date)===today).length;
+  count.textContent=kzMatchCount(n);count.hidden=!n;
+ }
+ root.replaceChildren();
+ function appendGroup(games,label,day){
+  const section=kzNode("section","kz-date-group");
+  if(day)section.dataset.day=day;
+  else{section.dataset.homeLive="";section.setAttribute("aria-labelledby","kzHomeLiveHeading");}
+  const head=kzNode("div","kz-date-head"),title=kzNode("h2","",label);
+  if(!day)title.id="kzHomeLiveHeading";
+  head.append(title,kzNode("span","kz-date-count",kzMatchCount(games.length)));section.append(head);
   const matches=kzNode("div","kz-home-matches");
   const leagues=new Map();
   for(const m of games){const code=m.league||"";if(!leagues.has(code))leagues.set(code,[]);leagues.get(code).push(m)}
@@ -1248,7 +1281,9 @@ function kzRenderHome(){
   for(const [code,list] of [...leagues].sort(([a],[b])=>rank(a)-rank(b)))matches.append(kzHomeCompetition(code,list));
   section.append(matches);root.append(section);
  }
- if(!groups.length)root.append(kzNode("p","kz-home-empty",loadingScores?localized("جاري تحميل المباريات…","Loading fixtures…"):localized("ما في مباريات قادمة متاحة من المصدر هسي.","No upcoming fixtures available from the provider right now.")));
+ if(live.length)appendGroup(live,localized("شغالة الآن","Live now"));
+ for(const [day,games] of groups)appendGroup(games,kzDayLabel(day,now),day);
+ if(!groups.length)root.append(kzNode("p","kz-home-empty",loadingScores?localized("جاري تحميل المباريات…","Loading fixtures…"):(home?localized("ما في مباريات قادمة متاحة من المصدر هسي.","No upcoming fixtures available from the provider right now."):localized("جدول المباريات السودانية غير متاح من المصدر هسي.","Sudan fixtures are not available from the provider right now."))));
  const credit=kzNode("p","kz-home-note",localized("بيانات المباريات من SportScore ومصادر أخرى.","Fixture data from SportScore and other providers."));root.append(credit);
 }
 
@@ -1280,11 +1315,12 @@ function kzRenderPersonal(){
  const shown=names.slice(0,3);
  document.getElementById("kzPersonalText").textContent=shown.length?shown.map(name=>kzTeam(name)).join(" · ")+(names.length>3?" +"+(names.length-3):""):localized("مبارياتك المحفوظة في المفضلة","Your saved matches are in Favorites");
 }
-document.addEventListener("korazol:preferences-changed",kzRefreshSettingsSummary);
+document.addEventListener("korazol:preferences-changed",()=>{kzRefreshSettingsSummary();if(!kzSettingsRoute())renderLive()});
 document.addEventListener("korazol:language-changed",kzRefreshSettingsSummary);
+document.addEventListener("korazol:spoiler-display-changed",()=>{if(!kzSettingsRoute())renderLive()});
 function kzSettingsRoute(){return document.documentElement.classList.contains("kz-settings-route")}
 function kzOpenSettings(anchor){const url=new URL("./",location.href);url.searchParams.set("settings","1");url.searchParams.set("v","43");if(anchor)url.searchParams.set("section",anchor);location.assign(url.href)}
-const kzTabs=["kzHome","matches","fixtures","standings","favorites","search","kzCompetitions"];
+const kzTabs=["kzHome","matches","fixtures","standings","favorites","search","kzCompetitions","kzSudan"];
 let kzTabHistoryReady=false,kzRestoringTab=false;
 function kzSeedTabHistory(){
  const id=document.querySelector("main > section.active")?.id;
@@ -1310,6 +1346,7 @@ function showTab(id,button){
  if(id==="settings"&&!kzSettingsRoute()){kzOpenSettings();return}
  if(id!=="settings"&&kzSettingsRoute()){const url=new URL("./",location.href);url.searchParams.set("v","43");if(id!=="kzHome")url.searchParams.set("tab",id);location.assign(url.href);return}
  const destination=document.getElementById(id);if(!destination)return;
+ document.getElementById("kzMoreMenu")?.removeAttribute("open");
  if(id==="matches"&&kzTabHistoryReady&&!kzRestoringTab&&document.getElementById("kzHome").classList.contains("active")){
   goToday();setMatchView("upcoming");
  }
@@ -1319,15 +1356,15 @@ function showTab(id,button){
   s.classList.remove("active");
  });
  destination.classList.add("active");
- if(id==="kzHome"){if(dayOffset!==0)goToday();kzRenderHome()}if(id==="kzCompetitions")kzRenderCompetitions();document.querySelectorAll("[data-kz-tab]").forEach(b=>{if(b.dataset.kzTab===id)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
+ if(id==="kzHome"){if(dayOffset!==0)goToday();kzRenderHome()}if(id==="kzCompetitions")kzRenderCompetitions();if(id==="kzSudan")kzRenderSudan();document.querySelectorAll("[data-kz-tab]").forEach(b=>{if(b.dataset.kzTab===id)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
  if(id==="settings"){try{renderPinManager()}catch(e){console.warn("Settings pins unavailable",e)}}
- if(id==="favorites")loadResultHistory();
+ if(id==="favorites"){window.KoraFollowPanel?.render();renderFavorites();loadResultHistory()}
  if(id==="search"){renderGlobalSearch();document.getElementById("globalSearchInput")?.focus({preventScroll:true})}
  if(id==="fixtures"){const frame=document.getElementById("fixturesFrame");if(frame&&!frame.getAttribute("src"))frame.src=frame.dataset.src;}
  document.querySelectorAll("nav button").forEach(b=>{
   b.classList.remove("active");
  });
- if(button)button.classList.add("active");
+ const activeDock=button||document.querySelector('nav button[data-kz-dest="'+id+'"]');if(activeDock)activeDock.classList.add("active");
  document.querySelectorAll("nav button").forEach(b=>{if(b.classList.contains("active"))b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
  if(!kzRestoringTab)window.scrollTo(0,0);
  if(id==="settings")kzRevealSettings();
@@ -1342,7 +1379,11 @@ function kzRevealSettings(){
  kzSettingsFrame=requestAnimationFrame(()=>{reset();kzSettingsFrame=requestAnimationFrame(reset)});
 }
 window.addEventListener("pageshow",()=>{if(document.getElementById("settings")?.classList.contains("active"))kzRevealSettings()});
-{const actions=document.getElementById('kzHeaderActions');const search=kzNode('button','kz-stadium-search');search.type='button';search.setAttribute('aria-label','Search / البحث');search.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>';search.onclick=()=>kzGo('search');actions.append(document.getElementById('soundBell'),search,document.querySelector('header .lang'));}
+{const actions=document.getElementById('kzHeaderActions'),menu=document.getElementById('kzMoreMenu');
+ actions.append(document.getElementById('soundBell'),document.querySelector('header .lang'),menu);
+ document.addEventListener('pointerdown',event=>{if(menu.open&&!menu.contains(event.target))menu.open=false});
+ menu.addEventListener('keydown',event=>{if(event.key==='Escape'&&menu.open){menu.open=false;menu.querySelector('summary').focus()}});
+}
 if(kzSettingsRoute()){
  // Display the route and settings controls without fetching sports data or rendering hidden tabs.
  document.querySelectorAll("main > section").forEach(el=>el.classList.toggle("active",el.id==="settings"));
@@ -1364,19 +1405,19 @@ loadSnapshotFixtures();
 loadFriendlySnapshot();
 let matchdaySecondaryStarted=false;function startSecondaryMatchday(){if(matchdaySecondaryStarted)return;matchdaySecondaryStarted=true;loadUpcoming()}
 firstScoreRequest.then(startSecondaryMatchday,startSecondaryMatchday);setTimeout(startSecondaryMatchday,4000);
-const deepLink=new URLSearchParams(location.search);if(!deepLink.has("team")&&!deepLink.has("match")){const requestedTab=deepLink.get("tab");kzGo(["kzHome","matches","fixtures","standings","favorites","search","kzCompetitions"].includes(requestedTab)?requestedTab:"kzHome")}if(deepLink.has("team")){const requested=deepLink.get("team");if(requested&&requested.length<100){const input=document.getElementById("matchSearch");if(input){input.value=requested;setMatchView("all")}setTimeout(()=>openTeamProfile(requested),1400)}}if(deepLink.has("match")&&deepLink.has("league")){const code=deepLink.get("league");const league=Object.keys(feeds).find(k=>feeds[k]===code);const eventId=deepLink.get("match");if(league&&/^[0-9]+$/.test(eventId)){openMatchCenter({id:league+":"+eventId,eventId,league,home:deepLink.get("home")||"الفريق الأول",away:deepLink.get("away")||"الفريق الثاني",score:"—",status:""});}}
+const deepLink=new URLSearchParams(location.search);if(!deepLink.has("team")&&!deepLink.has("match")){const requestedTab=deepLink.get("tab");kzGo(kzTabs.includes(requestedTab)?requestedTab:"kzHome")}if(deepLink.has("team")){const requested=deepLink.get("team");if(requested&&requested.length<100){const input=document.getElementById("matchSearch");if(input){input.value=requested;setMatchView("all")}setTimeout(()=>openTeamProfile(requested),1400)}}if(deepLink.has("match")&&deepLink.has("league")){const code=deepLink.get("league");const league=Object.keys(feeds).find(k=>feeds[k]===code);const eventId=deepLink.get("match");if(league&&/^[0-9]+$/.test(eventId)){openMatchCenter({id:league+":"+eventId,eventId,league,home:deepLink.get("home")||"الفريق الأول",away:deepLink.get("away")||"الفريق الثاني",score:"—",status:""});}}
 kzSeedTabHistory();
 let refreshTimer=null;
 function scheduleLiveRefresh(){if(refreshTimer)clearTimeout(refreshTimer);const active=liveEvents.some(e=>e.live);const delay=active?30000:180000;refreshTimer=setTimeout(async()=>{if(!document.hidden&&navigator.onLine&&dayOffset===0){try{await refreshScores()}catch(e){console.warn("Score refresh failed",e)}}scheduleLiveRefresh()},delay)}
 scheduleLiveRefresh();
 setInterval(()=>{if(!document.hidden&&navigator.onLine)loadFriendlySnapshot()},120000);
 window.addEventListener('online',()=>{refreshScores();if(matchView==="results"||document.getElementById("favorites").classList.contains("active"))loadResultHistory();scheduleLiveRefresh()});
-window.addEventListener('offline',()=>{updateNotice();updateDataHealth()});
+window.addEventListener('offline',()=>{updateNotice();updateDataHealth();kzRenderHome();kzRenderSudan()});
 window.addEventListener('online',updateDataHealth);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&navigator.onLine&&Date.now()-scoreRefreshAt>15000)refreshScores();scheduleLiveRefresh()});
 }
 </script>
-<script src="./notifications-custom-v1.js"></script><script src="./account-v1.js"></script><script src="./push-client-v5.js"></script>
+<script src="./notifications-custom-v1.js"></script><script src="./kz-follow-panel.js?v=52"></script><script src="./account-v1.js"></script><script src="./push-client-v5.js"></script>
 
 <script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=alignment20261208v51',{updateViaCache:'none'}).catch(e=>console.warn('PWA service worker:',e)));}</script></body>
 </html>

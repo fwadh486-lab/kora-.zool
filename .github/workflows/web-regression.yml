@@ -2,7 +2,7 @@ name: Kora Zol web regression checks
 on:
   push:
     branches: [main, stability-v42]
-    paths: ['stadium-theme-v1.css','kz-matchday-design.css','kz-ar-labels.js','fixtures.html','lineup-v2.html','scripts/update_friendlies.py','index.html','match-details.html','team-details.html','champions.html','league-details.html','league-feed-v1.js','team-feed-v1.js','match-feed-v2.js','match-detail-feed-v2.js','match-pulse-v1.js','match-center-v1.js','sw.js','league-feed-v1.js','scripts/update_sportscore_fixtures.py','scripts/update_standings.py','web-tests/**','push-client-v5.js','notifications-custom-v1.js','account-v1.js','account-config.json','.github/workflows/web-regression.yml']
+    paths: ['stadium-theme-v1.css','kz-matchday-design.css','kz-mobile-v52.css','kz-follow-panel.js','kz-follow-panel.css','kz-ar-labels.js','fixtures.html','lineup-v2.html','scripts/update_friendlies.py','index.html','match-details.html','team-details.html','champions.html','league-details.html','league-feed-v1.js','team-feed-v1.js','match-feed-v2.js','match-detail-feed-v2.js','match-pulse-v1.js','match-center-v1.js','sw.js','league-feed-v1.js','scripts/update_sportscore_fixtures.py','scripts/update_standings.py','web-tests/**','push-client-v5.js','notifications-custom-v1.js','account-v1.js','account-config.json','.github/workflows/web-regression.yml']
 permissions:
   contents: read
 jobs:
@@ -23,4 +23,6 @@ jobs:
           npm install --no-save --ignore-scripts playwright@1.62.1
           npx playwright install --with-deps chromium
       - name: Mobile browser regression
-        run: node web-tests/mobile-smoke.cjs
+        run: |
+          node web-tests/mobile-smoke.cjs
+          node web-tests/following-panel-smoke.cjs

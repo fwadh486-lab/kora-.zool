@@ -13,7 +13,7 @@
   if(native)window.KoraNative.onmessage=event=>{try{const r=JSON.parse(event.data),cb=pending.get(r.id);if(cb){pending.delete(r.id);clearTimeout(cb.timer);r.ok?cb.resolve(r):cb.reject(Error(r.error||'native_error'))}}catch{}};
   function bridge(command,preferences){return new Promise((resolve,reject)=>{const id=String(++sequence),timer=setTimeout(()=>{pending.delete(id);reject(Error('native_timeout'))},90000);pending.set(id,{resolve,reject,timer});window.KoraNative.postMessage(JSON.stringify({id,command,preferences}));})}
   const supported = () => native || 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && window.isSecureContext;
-  let endpoint=null, config=null, busy=false, synced=false, fingerprint='', notice='', noticeError=false, syncTimer=null, syncInFlight=false, syncAgain=false, checkingTest=false, preferenceChanged=false;
+  let followRevision='', endpoint=null, config=null, busy=false, synced=false, fingerprint='', notice='', noticeError=false, syncTimer=null, syncInFlight=false, syncAgain=false, checkingTest=false, preferenceChanged=false;
   function notify(ar,en,error=false){notice=tr(ar,en);noticeError=error;render()}
   function types(){const legacy=readJson(PREFS,['goal','kickoff','fulltime']);const defaults=Array.isArray(legacy)&&['goal','kickoff','fulltime'].every(t=>legacy.includes(t))?TYPES:legacy;const existing=readJson(PREFS_V2,defaults);return TYPES.filter(x=>Array.isArray(existing)&&existing.includes(x))}
   function enabled(){return get(KEY)==='yes'}
@@ -27,7 +27,7 @@
     for(const e of all)if(favoriteIds.has(e.id)&&e.date&&e.home&&e.away)matches.set(e.id,{id:e.id,home:e.home,away:e.away,date:e.date});
     const selected=[...matches.values()].sort((a,b)=>String(a.id).localeCompare(String(b.id))).slice(0,100);
     set(SAVED,JSON.stringify(selected));
-    return {teams:[...teams].sort(),matches:selected,leagues:window.KoraNotifications?.leagues?.()||[],selectionRule:window.KoraNotifications?.rule?.()||'any',favoriteMatchesEnabled:window.KoraNotifications?.favoriteMatchesEnabled?.()!==false,types:types(),allLive:get(ALL_LIVE)==='yes',language:document.documentElement.lang==='en'?'en':'ar'};
+    return {teams:[...teams].sort(),matches:selected,leagues:window.KoraNotifications?.leagues?.()||[],selectionRule:window.KoraNotifications?.rule?.()||'any',favoriteMatchesEnabled:window.KoraNotifications?.favoriteMatchesEnabled?.()!==false,types:types(),...(config?.followRulesVersion===1?{teamAlerts:window.KoraFollowPanel?.teamSettings?.()||[],noSpoilers:window.KoraFollowPanel?.noSpoilers?.()===true}:{}),allLive:get(ALL_LIVE)==='yes',language:document.documentElement.lang==='en'?'en':'ar'};
   }
   function render(){
     const button=$('backgroundPushButton'),test=$('backgroundPushTest'),status=$('backgroundPushStatus');
@@ -72,7 +72,14 @@
       config=await api('/config');
       if(native){config.enabled=Boolean(config.nativeEnabled);const state=await bridge('state');set(KEY,state.enabled?'yes':'no');if(!state.permission)synced=false;}
     }catch{config=null}
-    finally{render();if(enabled())scheduleSync()}
+    finally{render();reportFollowCapabilities();if(enabled())scheduleSync()}
+  }
+  function reportFollowCapabilities(){
+    const next=[config?.followRulesVersion===1,enabled(),synced&&!preferenceChanged,fingerprint].join(':');
+    if(next!==followRevision){
+      followRevision=next;
+      if(typeof document.dispatchEvent==='function')document.dispatchEvent(new Event('korazol:follow-capabilities-changed'));
+    }
   }
   async function subscribeExisting(sub,prefs){
     const result=await api('/subscribe',{token:token(),subscription:sub.toJSON(),preferences:prefs});
@@ -95,7 +102,7 @@
       if(noticeError){notice='';noticeError=false}
       refreshTestStatus();
     }catch{synced=false;notify('تعذر مزامنة الإشعارات. افتح الإعدادات وأعد تفعيلها.','Could not sync pushes. Open Settings and re-enable.',true)}
-    finally{syncInFlight=false;render();if(syncAgain){syncAgain=false;scheduleSync()}}
+    finally{syncInFlight=false;render();reportFollowCapabilities();if(syncAgain){syncAgain=false;scheduleSync()}}
   }
   function scheduleSync(){if(syncTimer)clearTimeout(syncTimer);syncTimer=setTimeout(sync,0)}
   function nativeSynced(result,prefs){config.liveEnabled=Boolean(result.liveEnabled);synced=Boolean(result.subscribed);fingerprint=JSON.stringify(prefs);if(synced&&fingerprint===JSON.stringify(preferenceData()))preferenceChanged=false;}
@@ -122,7 +129,7 @@
       await subscribeExisting(sub,preferenceData());
       set(KEY,'yes');notice='';
     }catch(e){synced=false;notify(e.message==='not_allowed'?(native?'اسمح بإشعارات كورة زول في إعدادات الجوال أولاً.':'اسمح بالإشعارات في إعدادات Chrome أولاً.'):'ما قدرنا نربط الجهاز. تأكد من الاتصال وحاول مرة أخرى.',e.message==='not_allowed'?(native?'Allow Kora Zol notifications in Android settings first.':'Allow notifications in Chrome first.'):'Could not connect this device. Check the connection and try again.',true)}
-    finally{busy=false;render()}
+    finally{busy=false;render();reportFollowCapabilities()}
   }
   async function test(){
     if(busy||!synced||!enabled())return;
@@ -133,7 +140,7 @@
       set(LAST_TEST,String(result.requested||Date.now()));
       notify('تمت جدولة التجربة. اقفل التطبيق الآن وانتظر الإشعار؛ ويمكنك مراجعة نتيجة الإرسال هنا عند العودة.','Test scheduled. Close the app now and check the delivery result here when you return.');
     }catch(e){notify(e.message==='test_rate_limited'?'انتظر دقيقة قبل إعادة التجربة.':'تعذرت جدولة الإشعار التجريبي.',e.message==='test_rate_limited'?'Wait one minute before retrying.':'Could not schedule the test notification.',true)}
-    finally{busy=false;render()}
+    finally{busy=false;render();reportFollowCapabilities()}
   }
   async function refreshTestStatus(){
     const last=Number(get(LAST_TEST)||0);
@@ -185,7 +192,7 @@
     setInterval(()=>{if(enabled()&&!document.hidden)loadConfig()},120000);
     render();loadConfig();
   }
-  window.KoraPush={sync:scheduleSync,render:onLanguage,ownsLiveAlerts:()=>enabled()&&synced&&Boolean(config?.liveEnabled),notifyPreferences:preferenceData};
+  window.KoraPush={sync:scheduleSync,render:onLanguage,globalEventTypes:types,supportsFollowRules:()=>config?.followRulesVersion===1,followRulesSync:()=>({enabled:enabled(),synced:synced&&!preferenceChanged&&fingerprint===JSON.stringify(preferenceData())}),ownsLiveAlerts:()=>enabled()&&synced&&Boolean(config?.liveEnabled),notifyPreferences:preferenceData};
   init();
 })();
 

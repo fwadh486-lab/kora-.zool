@@ -1,0 +1,21 @@
+/* Following panels reuse the ink, lavender and ice colors of the matchday skin. */
+#kzFollowPanel{color:var(--md-text,#f4f7ff);display:grid;gap:12px;min-width:0}
+#kzFollowPanel:empty{display:none}
+#kzFollowPanel .kz-follow-description{margin:0;color:var(--md-muted,#becce0)}
+#kzFollowPanel .kz-follow-tabs,#kzFollowPanel .kz-follow-teams{display:grid;gap:8px}
+#kzFollowPanel .kz-follow-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+#kzFollowPanel .kz-follow-tab,#kzFollowPanel .kz-follow-team,#kzFollowPanel .kz-follow-card{background:var(--md-panel,#111a2b);border:1px solid var(--md-line,#26344a);border-radius:14px;color:inherit}
+#kzFollowPanel .kz-follow-tab,#kzFollowPanel .kz-follow-team,#kzFollowPanel .kz-follow-link{min-height:44px;font:700 14px/1.5 Cairo,Tahoma,Arial,sans-serif}
+#kzFollowPanel .kz-follow-tab[aria-pressed=true]{background:var(--md-lav,#c3b1ff);color:#080e1b}
+#kzFollowPanel .kz-follow-team{display:grid;grid-template-columns:32px minmax(0,1fr) 24px;align-items:center;text-align:start;gap:8px;padding:7px 12px;width:100%}
+#kzFollowPanel .kz-follow-team[aria-pressed=true]{border-color:var(--md-ice,#9cecff)}
+#kzFollowPanel .kz-follow-team-name{overflow-wrap:anywhere}
+#kzFollowPanel .kz-row-crest,#kzFollowPanel .kz-row-crest img{width:30px;height:30px;object-fit:contain}
+#kzFollowPanel .kz-follow-card{padding:8px 12px}
+#kzFollowPanel .kz-follow-card h3{margin:3px 0 5px;color:var(--md-ice,#9cecff);font-size:1rem}
+#kzFollowPanel .kz-follow-option{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:46px;padding-block:5px}
+#kzFollowPanel .kz-follow-option+.kz-follow-option{border-top:1px solid var(--md-line,#26344a)}
+#kzFollowPanel .kz-follow-switch{flex:0 0 auto;width:24px;height:24px;accent-color:#9cecff}
+#kzFollowPanel .kz-follow-link{background:transparent;color:var(--md-ice,#9cecff);padding:2px 4px;text-decoration:underline}
+#kzFollowPanel .kz-follow-note{font-size:.84rem;color:var(--md-muted,#becce0);margin:4px 0}
+#kzFollowPanel :focus-visible{outline:2px solid var(--md-ice,#9cecff);outline-offset:2px}

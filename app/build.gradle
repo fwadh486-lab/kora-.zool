@@ -12,13 +12,13 @@ def copyBrand = tasks.register('copyBrand', Copy) {
 
 android {
     namespace 'com.korazol.app'
-    compileSdk 35
+    compileSdk 36
     defaultConfig {
         applicationId 'com.korazol.app'
         minSdk 24
-        targetSdk 35
-        versionCode 13
-        versionName '0.11.2'
+        targetSdk 36
+        versionCode 14
+        versionName '0.12.0'
     }
     sourceSets.main.res.srcDir(generatedBrand)
     signingConfigs {

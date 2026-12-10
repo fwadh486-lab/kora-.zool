@@ -51,6 +51,10 @@
         homeLogo:fresh.homeLogo || old.homeLogo,awayLogo:fresh.awayLogo || old.awayLogo,
         sportScoreId:String(fresh.id||'').startsWith('ss:') ? fresh.id : fresh.sportScoreId || old.sportScoreId,
         slug:fresh.slug||old.slug};
+      // A cached fixture or older snapshot must not erase a more recent live observation.
+      const seen=Math.max(Number(old.liveSeenAt)||0,Number(fresh.liveSeenAt)||0);
+      if(phaseOf(result[i])==='live'&&seen)result[i].liveSeenAt=seen;
+      else delete result[i].liveSeenAt;
       index(result[i],i);if(fresh.id!=null)byId.set(String(fresh.id),i);
     }
     return result;
@@ -67,6 +71,15 @@
     const h=part('bdi',pair.home),a=part('bdi',pair.away);h.dataset.scoreSide='home';a.dataset.scoreSide='away';
     h.dir=a.dir='ltr';const separator=part('span',' - ');separator.setAttribute('aria-hidden','true');
     row.append(h,separator,a);target.replaceChildren(row);
+  }
+  const sudanTeamNames=new Set([
+    'Al Hilal Omdurman','Al-Hilal Omdurman','Al Hilal Sudan','Hilal Omdurman','الهلال السوداني','هلال أم درمان','الهلال أم درمان',
+    'Al Merreikh','Al Merrikh','Al Merikh','Al Merrikh Omdurman','المريخ','المريخ السوداني','مريخ أم درمان',
+    'Sudan','Sudan National Team','السودان','منتخب السودان','Al Ahli Shendi','أهلي شندي'
+  ].map(teamKey));
+  function isSudanMatch(match){
+    if(match.league==='sd')return true;
+    return [match.home,match.away,match.homeArabic,match.awayArabic,match.homeAr,match.awayAr].some(name=>sudanTeamNames.has(teamKey(name)));
   }
   function dailySummary(matches, day) {
     const games=mergeMatches([],matches).filter(m=>localDay(m.date)===day);
@@ -93,6 +106,18 @@
     }));
     const good = results.filter(r=>r.status==='fulfilled').map(r=>r.value);
     return {events:mergeMatches([],good.flatMap(r=>r.matches)),successCount:good.length,partial:good.length!==results.length||good.some(r=>r.partial)};
+  }
+  function noteLiveObservation(matches,observedAt=Date.now()){
+    return matches.map(match=>phaseOf(match)==='live'?{...match,liveSeenAt:observedAt}:match);
+  }
+  function liveNow(matches,now=new Date()){
+    const current=+now;
+    return mergeMatches([],matches).filter(match=>{
+      if(phaseOf(match)!=='live')return false;
+      const age=current-Date.parse(match.date),seen=current-Number(match.liveSeenAt);
+      // Keep a game that crossed local midnight, but never promote a stale cached status.
+      return age>=0&&age<=8*hour&&seen>=0&&seen<=8*60000;
+    }).sort((a,b)=>Date.parse(a.date)-Date.parse(b.date));
   }
   function upcomingByDay(matches,now=new Date(),days=10){
     const from=localDay(now);
@@ -147,6 +172,6 @@
     const logo=match[side+'Logo'];if(typeof logo==='string'&&/^https:\/\//.test(logo))p.set('crest',logo);
     return './team-details.html?'+p.toString();
   }
-  root.KoraMatchFeed = {localDay,phaseOf,visibleOnDay,mergeMatches,scorePair,paintScore,upcomingByDay,dailySummary,fixtureDays,fetchFixtures,resultDays,completedResults,fetchResultHistory,detailUrl,teamKey,teamUrl};
+  root.KoraMatchFeed = {localDay,phaseOf,visibleOnDay,mergeMatches,scorePair,paintScore,upcomingByDay,noteLiveObservation,liveNow,isSudanMatch,dailySummary,fixtureDays,fetchFixtures,resultDays,completedResults,fetchResultHistory,detailUrl,teamKey,teamUrl};
 })(globalThis);
 

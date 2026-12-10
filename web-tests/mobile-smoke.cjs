@@ -155,7 +155,7 @@ const server=http.createServer((req,res)=>{let p=new URL(req.url,'http://localho
   console.log('PASS: Android WebView back history can step through main tabs and match-detail tabs');
   await page.clock.setFixedTime(new Date('2026-12-11T00:24:00+03:00'));
   await page.setViewportSize({width:393,height:852});
-  const ongoing={...first,id:'ss:ongoing',slug:'real-madrid-vs-barcelona',home:'Real Madrid',away:'Barcelona',league:'es',date:'2026-12-10T20:29:00Z',score:'2 - 1',phase:'live',status:'2H',live:true,minute:68};
+  const ongoing={...first,eventId:'123456',id:'ss:ongoing',slug:'real-madrid-vs-barcelona',home:'Real Madrid',away:'Barcelona',league:'es',date:'2026-12-10T20:29:00Z',score:'2 - 1',phase:'live',status:'2H',live:true,minute:68};
   const sudan={...first,id:'ss:sudannext',home:'Al Hilal Omdurman',away:'Al Merreikh',league:'sd',date:'2026-12-11T17:00:00Z',score:'— : —',phase:'upcoming',status:'NS',live:false};
   const tomorrow={...sudan,id:'ss:tomorrow',home:'Al Hilal',away:'Al Nassr',league:'sa',date:'2026-12-12T18:00:00Z'};
   let ended=false;
@@ -182,7 +182,19 @@ const server=http.createServer((req,res)=>{let p=new URL(req.url,'http://localho
     assert.equal(await page.locator('nav.kz-dock button').count(),4);
     assert.match(await current.locator('a.kz-home-card').getAttribute('href'),/match-details\.html\?id=ss%3Aongoing/);
   }
-  await context.route('**/match?*',route=>route.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify({...ongoing,halfTime:{home:1,away:1},events:[{type:'Goal',player:'Test Home Player',team:'Real Madrid',side:'home',minute:68,score:'2 - 1'},{type:'Goal',player:'Test Away Player',team:'Barcelona',side:'away',minute:44,score:'1 - 1'}],updated:'2026-12-10T21:24:00Z'})}));
+  await context.route('https://site.api.espn.com/**/summary?event=123456',route=>route.fulfill({
+    status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify({
+      header:{competitions:[{date:ongoing.date,competitors:[
+        {homeAway:'home',team:{id:'1',displayName:ongoing.home}},
+        {homeAway:'away',team:{id:'2',displayName:ongoing.away}}
+      ]}]},
+      keyEvents:[
+        {team:{id:'1'},type:{text:'Goal'},clock:{displayValue:"68'"},scoringPlay:true,participants:[{athlete:{displayName:'Test Home Player'}}]},
+        {team:{id:'2'},type:{text:'Goal'},clock:{displayValue:"44'"},scoringPlay:true,participants:[{athlete:{displayName:'Unneeded Fallback'}}]}
+      ]
+    })
+  }));
+  await context.route('**/match?*',route=>route.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify({...ongoing,halfTime:{home:1,away:1},events:[{type:'Goal',player:'',team:'Real Madrid',side:'home',minute:68,score:'2 - 1'},{type:'Goal',player:'Test Away Player',team:'Barcelona',side:'away',minute:44,score:'1 - 1'}],updated:'2026-12-10T21:24:00Z'})}));
   const fromHome=page.url();
   await page.locator('#kzHomeMatches [data-home-live] .kz-home-card').click();
   await page.waitForURL('**/match-details.html?**');
@@ -193,13 +205,14 @@ const server=http.createServer((req,res)=>{let p=new URL(req.url,'http://localho
   assert.ok(await page.locator('.kz-match-timeline').first().evaluate(el=>el.getBoundingClientRect().top<320));
   await page.locator('.kz-timeline-event[data-team-side="home"]').getByText('Test Home Player',{exact:true}).waitFor();
   await page.locator('.kz-timeline-event[data-team-side="away"]').getByText('Test Away Player',{exact:true}).waitFor();
+  assert.equal(await page.getByText('Unneeded Fallback',{exact:true}).count(),0);
   assert.deepEqual(await page.locator('.kz-timeline-list>li').evaluateAll(rows=>rows.map(x=>x.dataset.teamSide||'half-time')),['home','half-time','away']);
   assert.equal(await page.locator('.kz-period-marker [data-score-side="home"]').textContent(),'1');
   await page.locator('#tabs [data-tab="stats"]').click();
   await page.locator('#matchBack').click();
   await page.waitForURL(fromHome);
   await page.locator('#kzHomeMatches [data-home-live]').waitFor({state:'visible'});
-  console.log('PASS: opening from Home shows compact timeline first; header back returns to the same source after tab changes');
+  console.log('PASS: opening from Home shows compact timeline and verified scorer fallback; header back returns to the same source after tab changes');
   await page.locator('.kz-sudan-jump').click();
   await page.locator('#kzSudanMatches').getByText('Al Hilal Omdurman',{exact:true}).waitFor();
   assert.equal(await page.locator('#kzSudanMatches').getByText('Al Nassr',{exact:true}).count(),0);

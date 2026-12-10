@@ -123,6 +123,36 @@
     if(players.length===11&&parts.reduce((a,b)=>a+b,0)===10&&sorted.filter(p=>role(p)===0).length===1){const rows=[];let i=0;for(const count of [1,...parts]){rows.push(sorted.slice(i,i+count).sort((a,b)=>flank(a)-flank(b)));i+=count}return rows}
     return [0,1,2,3,4].map(r=>sorted.filter(p=>role(p)===r)).filter(r=>r.length);
   }
-  root.KoraDetailFeed={teamMatch,loadSportDetail,findFixture,photo,commonsPortrait,mountPhoto,mergeStats,groups,statKey,mergeLineups};
+  function eventPlayer(...values){
+    return values.map(v=>typeof v==='string'?v.trim():'').find(v=>v&&v.length<=100&&
+      !/^(?:[-–—?]+|n\/?a|unknown|unknown player|unnamed|player|not available|undefined|null|غير معروف|لاعب)$/i.test(v))||'';
+  }
+  function confirmedGoal(e){
+    const kind=String(e?.type||e?.detail||'').replace(/[_-]+/g,' ');
+    const info=[kind,e?.detail,e?.description].join(' ');
+    if(e?.shootout||e?.cancelled||e?.disallowed||!/\bgoal\b/i.test(kind)||
+      /\b(?:disallow\w*|cancell?ed|overturned|annull?ed|no goal|ruled out|not awarded|miss(?:ed)?|shoot\s*out|goal kick)\b/i.test(info))return '';
+    return /\bown\s+goal\b/i.test(kind)?'own':/\bpenalty\b/i.test(kind)?'penalty':'goal';
+  }
+  function mergeGoalScorers(primary,fallback,match,sideMatcher=teamMatch){
+    if(!Array.isArray(primary)||!primary.length)return Array.isArray(fallback)?fallback:primary;
+    if(!Array.isArray(fallback)||!fallback.length)return primary;
+    const pulse=root.KoraMatchPulse;
+    const key=e=>{
+      const side=pulse.sideOf(e,match,sideMatcher),t=pulse.momentOf(e);
+      return side&&t&&confirmedGoal(e)?side+'|'+t.minute+'|'+t.added:'';
+    };
+    const byKey=items=>{const map=new Map();for(const e of items){const k=key(e);if(k)map.set(k,[...(map.get(k)||[]),e]);}return map};
+    const originals=byKey(primary),alternates=byKey(fallback);
+    return primary.map(e=>{
+      if(eventPlayer(e?.player,e?.playerName))return e;
+      const k=key(e),other=alternates.get(k);
+      if(!k||originals.get(k)?.length!==1||other?.length!==1||confirmedGoal(e)!==confirmedGoal(other[0]))return e;
+      if(e.score&&other[0].score&&String(e.score).replace(/\s/g,'')!==String(other[0].score).replace(/\s/g,''))return e;
+      const player=eventPlayer(other[0].player,other[0].playerName);
+      return player?{...e,player}:e;
+    });
+  }
+  root.KoraDetailFeed={teamMatch,loadSportDetail,findFixture,photo,commonsPortrait,mountPhoto,mergeStats,groups,statKey,mergeLineups,eventPlayer,confirmedGoal,mergeGoalScorers};
 })(globalThis);
 

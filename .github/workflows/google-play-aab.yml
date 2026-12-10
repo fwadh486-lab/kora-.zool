@@ -1,6 +1,9 @@
 name: Kora Zol Google Play AAB
 on:
   workflow_dispatch:
+  push:
+    branches: [ui/kora-android36]
+    paths: ['.github/workflows/google-play-aab.yml']
 permissions:
   contents: read
 jobs:

@@ -98,7 +98,10 @@ public class MainActivity extends Activity {
                 return true;
             }
             @Override public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
-                if(isAppUrl(Uri.parse(url)))retryUrl=url;
+                Uri opened=Uri.parse(url);
+                if(isAppUrl(opened))retryUrl=url;
+                // The match page already presents its own compact navigation.
+                toolbar.setVisibility(isMatchScreen(opened)?View.GONE:View.VISIBLE);
                 pageFailed=false;errorPanel.setVisibility(View.GONE);progress.setVisibility(View.VISIBLE);
             }
             @Override public void onPageFinished(WebView view,String url) {
@@ -179,6 +182,9 @@ public class MainActivity extends Activity {
     private boolean isAppUrl(Uri uri) {
         String path=uri.getPath();
         return "https".equals(uri.getScheme()) && "fwadh486-lab.github.io".equals(uri.getHost()) && path!=null && path.startsWith("/kora-.zool/");
+    }
+    private boolean isMatchScreen(Uri uri) {
+        return isAppUrl(uri) && "/kora-.zool/match-details.html".equals(uri.getPath());
     }
     private void showError(){pageFailed=true;progress.setVisibility(View.GONE);errorPanel.setVisibility(View.VISIBLE);}
     private void openExternal(Uri uri) {

@@ -1,6 +1,6 @@
 # Kora Zol: Android and Google Play release gates
 
-Android package `com.korazol.app`, candidate `0.12.0` (version code 14, min SDK 24, target/compile SDK 36). Build with Java 17, Gradle 8.11.1 and Android Gradle Plugin 8.10.1. The currently installed signed 0.11.2 wrapper loads the same HTTPS site and can receive web improvements without deleting, reinstalling, or clearing data.
+Android package `com.korazol.app`, candidate `0.12.1` (version code 15, min SDK 24, target/compile SDK 36). Build with Java 17, Gradle 8.11.1 and Android Gradle Plugin 8.10.1. The currently installed signed 0.11.2 wrapper loads the same HTTPS site and can receive web improvements without deleting, reinstalling, or clearing data.
 
 ## Test before sharing a native build
 

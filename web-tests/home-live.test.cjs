@@ -35,3 +35,13 @@ test('Sudan section includes verified club and national names, not Saudi namesak
   assert.equal(F.isSudanMatch({league:'sa',home:'Al Hilal',away:'Al Nasr'}),false);
   assert.equal(F.isSudanMatch({league:'friendly',home:'South Sudan'}),false);
 });
+
+test('vertical home archive keeps only scored finals in old-to-new local dates',()=>{
+  const prior=global.KoraMatchFeed.priorResultsByDay;
+  const now=new Date(2026,11,10,21,0);
+  const stamp=d=>new Date(2026,11,d,16,0).toISOString();
+  const m=(id,day,phase,score)=>({id,date:stamp(day),phase,score,league:'cl',home:'Home '+id,away:'Away '+id});
+  const latest=m('today',10,'finished','2 - 1'),yesterday=m('yesterday',9,'finished','3 - 2'),older=m('older',7,'finished','0 - 0');
+  const noise=[m('live',10,'live','2 - 1'),m('future',11,'upcoming','—'),m('missing',8,'finished','—'),m('too-old',3,'finished','1 - 0')];
+  assert.deepEqual(prior([latest,...noise,yesterday,older,latest],now).map(([day,items])=>[day,items.map(m=>m.id)]),[['2026-12-07',['older']],['2026-12-09',['yesterday']],['2026-12-10',['today']]]);
+});

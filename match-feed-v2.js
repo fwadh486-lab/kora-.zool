@@ -140,6 +140,16 @@
     const allowed=new Set(days);
     return mergeMatches([],matches).filter(m=>phaseOf(m)==='finished'&&/^\d+\s*[-:]\s*\d+$/.test(String(m.score))&&allowed.has(localDay(m.date))).sort((a,b)=>Date.parse(b.date)-Date.parse(a.date));
   }
+  function priorResultsByDay(matches,now=new Date(),days=7){
+    // Oldest date at the top: scrolling up from the present walks backward in time.
+    const groups=new Map();
+    for(const match of completedResults(matches,resultDays(now,days)).reverse()){
+      const day=localDay(match.date);
+      if(!groups.has(day))groups.set(day,[]);
+      groups.get(day).push(match);
+    }
+    return [...groups.entries()];
+  }
   async function fetchResultHistory(now=new Date(),count=3,fetcher=fetch){
     // Fetch each UTC calendar date once. Historical days do not need continuous polling.
     const dates=[...new Set(Array.from({length:count-1},(_,i)=>fixtureDays(-i-1,now)).flat())];
@@ -172,6 +182,6 @@
     const logo=match[side+'Logo'];if(typeof logo==='string'&&/^https:\/\//.test(logo))p.set('crest',logo);
     return './team-details.html?'+p.toString();
   }
-  root.KoraMatchFeed = {localDay,phaseOf,visibleOnDay,mergeMatches,scorePair,paintScore,upcomingByDay,noteLiveObservation,liveNow,isSudanMatch,dailySummary,fixtureDays,fetchFixtures,resultDays,completedResults,fetchResultHistory,detailUrl,teamKey,teamUrl};
+  root.KoraMatchFeed = {localDay,phaseOf,visibleOnDay,mergeMatches,scorePair,paintScore,upcomingByDay,noteLiveObservation,liveNow,isSudanMatch,dailySummary,fixtureDays,fetchFixtures,resultDays,completedResults,priorResultsByDay,fetchResultHistory,detailUrl,teamKey,teamUrl};
 })(globalThis);
 

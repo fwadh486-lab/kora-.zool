@@ -18,7 +18,7 @@ printf '%s  %s\n' "$BASE_SHA" "$PREVIOUS" | sha256sum -c - >/dev/null
 signer() {
   local verified
   verified="$("$BT/apksigner" verify --print-certs "$1")"
-  printf '%s\n' "$verified" | sed -n 's/^Signer #[0-9]\+ certificate SHA-256 digest: //p' | sort -u
+  printf '%s\n' "$verified" | sed -nE 's/^(Signer #[0-9]+|V[0-9]+(\.[0-9]+)? Signer( #[0-9]+)?)[: ]+certificate SHA-256 digest: ([[:xdigit:]]{64})$/\4/p' | tr '[:upper:]' '[:lower:]' | sort -u
 }
 badging() { "$BT/aapt" dump badging "$1" | sed -n '/^package: /p'; }
 field() { sed -n "s/.* $2='\([^']*\)'.*/\1/p" <<< "$1"; }

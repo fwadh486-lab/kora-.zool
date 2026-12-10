@@ -1,6 +1,8 @@
 name: Kora Zol Google Play AAB
 on:
   workflow_dispatch:
+permissions:
+  contents: read
 jobs:
   bundle:
     runs-on: ubuntu-latest
@@ -10,9 +12,20 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - name: Ensure Android API 36 is installed
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          test -n "$SDK"
+          if [[ ! -f "$SDK/platforms/android-36/android.jar" ]]; then
+            SDKMANAGER="$(find "$SDK/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n 1)"
+            test -n "$SDKMANAGER"
+            "$SDKMANAGER" 'platforms;android-36'
+          fi
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.11'
+          gradle-version: '8.11.1'
       - name: Build Android App Bundle
         env:
           KEYSTORE_BASE64: ${{ secrets.KORAZOL_KEYSTORE_BASE64 }}
@@ -26,12 +39,15 @@ jobs:
             echo "::error::Configure four KORAZOL signing secrets before producing a Google Play bundle."
             exit 1
           fi
-          echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/korazol-upload.jks"
+          umask 077
           export KORAZOL_KEYSTORE_PATH="$RUNNER_TEMP/korazol-upload.jks"
+          trap 'rm -f "$KORAZOL_KEYSTORE_PATH"' EXIT
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$KORAZOL_KEYSTORE_PATH"
           gradle --no-daemon :app:bundleRelease
           test -s app/build/outputs/bundle/release/app-release.aab
           jarsigner -verify -verbose -certs app/build/outputs/bundle/release/app-release.aab >/dev/null
-          rm -f "$KORAZOL_KEYSTORE_PATH"
+          unzip -tq app/build/outputs/bundle/release/app-release.aab >/dev/null
+          echo 'Signed bundle assembled (not uploaded or approved for Google Play).' >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
           name: KoraZol-GooglePlay-AAB

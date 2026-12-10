@@ -1,5 +1,5 @@
 import {buildPushPayload} from '@block65/webcrypto-web-push';
-import {fromFixture, transitions, newCards, selectedBy, preferenceAllows, notificationFor, isFreshSportScoreKickoff, attachVerifiedScorer, verifiedGoalScorer} from './events.mjs';
+import {fromFixture, transitions, newCards, selectedBy, preferenceAllows, notificationFor, isFreshSportScoreKickoff, attachVerifiedScorer, verifiedGoalScorer, normalizedName} from './events.mjs';
 import {collectSportScore,publicFixtures,publicMatchDetails,publicPlayerPhoto,verifiedGoalDetails} from './sportscore.mjs';
 import {nativeConfigured,nativeConfigStatus,probeNativeAuthorization,sendNative} from './fcm.mjs';
 import {accountRoute} from './account.mjs';
@@ -64,7 +64,7 @@ function validSubscription(sub) {
     return typeof p === 'string' && p.length === 87 && base64Pattern.test(p) && typeof a === 'string' && a.length === 22 && base64Pattern.test(a);
   } catch { return false; }
 }
-function cleanPreferences(raw) {
+function cleanPreferences(raw, prior) {
   const teams = Array.isArray(raw?.teams) ? [...new Set(raw.teams.slice(0,100).map(x=>cleanText(x,100)).filter(Boolean))] : [];
   const matches = Array.isArray(raw?.matches) ? raw.matches.slice(0,100).flatMap(x=>{
     const id=cleanText(x?.id,100),home=cleanText(x?.home,100),away=cleanText(x?.away,100),date=cleanText(x?.date,45);
@@ -73,7 +73,15 @@ function cleanPreferences(raw) {
   const types = Array.isArray(raw?.types) ? eventTypes.filter(t=>raw.types.includes(t)) : [];
   const validLeagues=new Set(['en','es','sa','sd','de','it','fr','cl','afcelite','eng2','pt','nl','br','rw','qa','el','cafcl','euro','nations','friendly','clubfriendly','nonfifa']);
   const leagues=Array.isArray(raw?.leagues)?[...new Set(raw.leagues.filter(v=>validLeagues.has(v)))].slice(0,60):[];
-  return {teams,matches,leagues,selectionRule:raw?.selectionRule==='both'?'both':'any',favoriteMatchesEnabled:raw?.favoriteMatchesEnabled!==false,types,allLive:raw?.allLive===true,language:raw?.language==='en'?'en':'ar'};
+  const selectedTeamKeys=new Set(teams.map(normalizedName)), teamAlerts=[], seen=new Set();
+  const teamRules=Array.isArray(raw?.teamAlerts)?raw.teamAlerts:prior?.teamAlerts;
+  if(Array.isArray(teamRules))for(const entry of teamRules.slice(0,60)){
+    const team=cleanText(entry?.team,100),key=normalizedName(team);
+    if(!key||!selectedTeamKeys.has(key)||seen.has(key)||!Array.isArray(entry?.types))continue;
+    seen.add(key);
+    teamAlerts.push({team,types:['goal','kickoff','fulltime'].filter(t=>entry.types.includes(t))});
+  }
+  return {teams,matches,leagues,teamAlerts,noSpoilers:typeof raw?.noSpoilers==='boolean'?raw.noSpoilers:prior?.noSpoilers===true,selectionRule:raw?.selectionRule==='both'?'both':'any',favoriteMatchesEnabled:raw?.favoriteMatchesEnabled!==false,types,allLive:raw?.allLive===true,language:raw?.language==='en'?'en':'ar'};
 }
 async function parseRequest(request) {
   const declared=Number(request.headers.get('content-length')||0);
@@ -126,7 +134,7 @@ async function route(request, env, ctx) {
   if(path==='/config' && request.method==='GET') {
     const diagnostic=url.searchParams.get('check')==='native';
     const probe=diagnostic&&env.DB?await env.DB.prepare("SELECT value FROM service_state WHERE key='native_auth_probe_v2'").first():null;
-    return json({enabled:configured(env),nativeEnabled:nativeConfigured(env),...(diagnostic?{nativeStatus:nativeConfigStatus(env),nativeAuthorization:probe?.value||'pending'}:{}),publicKey:configured(env)?env.VAPID_PUBLIC_KEY:null,...await feedStatus(env)});
+    return json({enabled:configured(env),followRulesVersion:1,nativeEnabled:nativeConfigured(env),...(diagnostic?{nativeStatus:nativeConfigStatus(env),nativeAuthorization:probe?.value||'pending'}:{}),publicKey:configured(env)?env.VAPID_PUBLIC_KEY:null,...await feedStatus(env)});
   }
   if(path==='/fixtures'&&request.method==='GET'&&env.SPORTSCORE_ENABLED==='true'){
     const date=url.searchParams.get('date')||'';
@@ -152,11 +160,12 @@ async function route(request, env, ctx) {
   if(native&&path==='/subscribe'&&!nativeConfigured(env))return json({error:'native_not_configured'},503);
   const sub=native?{nativeToken:data.nativeToken,richNotifications:data.richNotifications===true}:{endpoint:data.subscription.endpoint,expirationTime:null,keys:{p256dh:data.subscription.keys.p256dh,auth:data.subscription.keys.auth}};
   const id=await digest(native?'native:'+data.token:sub.endpoint),tokenHash=await digest(data.token);
-  const existing=await env.DB.prepare('SELECT token_hash, subscription, last_test, test_due FROM devices WHERE id=?').bind(id).first();
+  const existing=await env.DB.prepare('SELECT token_hash, subscription, preferences, last_test, test_due FROM devices WHERE id=?').bind(id).first();
   if(existing && existing.token_hash!==tokenHash) return json({error:'device_conflict'},409);
   const now=Date.now();
   if(path==='/subscribe'){
-    const preferences=cleanPreferences(data.preferences);
+    let prior=null;try{if(existing?.preferences)prior=JSON.parse(existing.preferences)}catch{}
+    const preferences=cleanPreferences(data.preferences,prior);
     const result=await env.DB.prepare('INSERT INTO devices(id,token_hash,subscription,preferences,updated) VALUES(?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET subscription=excluded.subscription,preferences=excluded.preferences,updated=excluded.updated WHERE devices.token_hash=excluded.token_hash').bind(id,tokenHash,JSON.stringify(sub),JSON.stringify(preferences),now).run();
     if(result.meta?.changes===0) return json({error:'device_conflict'},409);
     return json({subscribed:true,liveEnabled:await feedHealthy(env)});
@@ -214,7 +223,7 @@ async function fixtures(env, day) {
 }
 async function pollMatches(env, now) {
   const devices=await env.DB.prepare('SELECT id,subscription,preferences,updated FROM devices').all();
-  const active=devices.results.map(row=>({...row,preferences:JSON.parse(row.preferences)})).filter(d=>d.preferences.types.length&&(d.preferences.allLive||(d.preferences.teams||[]).length||(d.preferences.leagues||[]).length||(d.preferences.favoriteMatchesEnabled!==false&&(d.preferences.matches||[]).length)));
+  const active=devices.results.map(row=>({...row,preferences:JSON.parse(row.preferences)})).filter(d=>(d.preferences.types.length||(d.preferences.teamAlerts||[]).some(r=>r.types.length))&&(d.preferences.allLive||(d.preferences.teams||[]).length||(d.preferences.leagues||[]).length||(d.preferences.favoriteMatchesEnabled!==false&&(d.preferences.matches||[]).length)));
   const useFree=env.SPORTSCORE_ENABLED==='true';
   if(!active.length&&!useFree) return;
   let freshMatches=new Map();
@@ -283,7 +292,7 @@ async function pollMatches(env, now) {
     for(const d of active){
       if(d.updated>row.created||delivered.has(d.id)||!preferenceAllows(d.preferences,event))continue;
       try{
-        const status=await sendPush(env,JSON.parse(d.subscription),notificationFor(event,d.preferences.language,env.APP_URL));
+        const status=await sendPush(env,JSON.parse(d.subscription),notificationFor(event,d.preferences.language,env.APP_URL,d.preferences.noSpoilers===true));
         if(status>=200&&status<300)await env.DB.prepare('INSERT OR IGNORE INTO deliveries(event_id,device_id,sent) VALUES(?,?,?)').bind(row.id,d.id,now).run();
         else if(status===404||status===410)await env.DB.prepare('DELETE FROM devices WHERE id=?').bind(d.id).run();
       }catch{console.warn('Push provider unavailable; event will retry.')}

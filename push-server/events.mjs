@@ -86,7 +86,13 @@ export function newCards(previous, current) {
 }
 export function preferenceAllows(preferences, event) {
   const key = event.type.startsWith('goal') ? 'goal' : event.type === 'secondhalf' ? 'kickoff' : event.type;
-  return preferences.types.includes(key) && selectedBy(preferences, event.match);
+  if(!selectedBy(preferences,event.match))return false;
+  if(['goal','kickoff','fulltime'].includes(key)&&Array.isArray(preferences.teamAlerts)){
+    const sides=new Set([normalizedName(event.match.home),normalizedName(event.match.away)]);
+    const scoped=preferences.teamAlerts.filter(rule=>sides.has(normalizedName(rule.team)));
+    if(scoped.length)return scoped.some(rule=>rule.types.includes(key));
+  }
+  return preferences.types.includes(key);
 }
 const arabicTeams=new Map(Object.entries({
   bayernmunich:'بايرن ميونخ',cologne:'كولن',arsenal:'أرسنال',liverpool:'ليفربول',manchestercity:'مانشستر سيتي',manchesterunited:'مانشستر يونايتد',chelsea:'تشيلسي',tottenhamhotspur:'توتنهام',newcastleunited:'نيوكاسل',astonvilla:'أستون فيلا',brightonandhovealbion:'برايتون',fulham:'فولهام',brentford:'برينتفورد',everton:'إيفرتون',nottinghamforest:'نوتنغهام فورست',wolverhamptonwanderers:'وولفرهامبتون',westhamunited:'وست هام',crystalpalace:'كريستال بالاس',realmadrid:'ريال مدريد',barcelona:'برشلونة',atleticomadrid:'أتلتيكو مدريد',athleticclub:'أتلتيك بلباو',espanyol:'إسبانيول',espanyoldebarcelona:'إسبانيول',celta:'سيلتا فيغو',celtavigo:'سيلتا فيغو',sevilla:'إشبيلية',valencia:'فالنسيا',realbetis:'ريال بيتيس',realsociedad:'ريال سوسيداد',villarreal:'فياريال',borussiadortmund:'بوروسيا دورتموند',bayerleverkusen:'باير ليفركوزن',rbleipzig:'لايبزيغ',juventus:'يوفنتوس',intermilan:'إنتر ميلان',milan:'ميلان',napoli:'نابولي',roma:'روما',lazio:'لاتسيو',torino:'تورينو',atalanta:'أتالانتا',parissaintgermain:'باريس سان جيرمان',marseille:'مارسيليا',lyon:'ليون',monaco:'موناكو',troyes:'تروا',havreathleticclub:'لوهافر',lehavre:'لوهافر',alnassr:'النصر',alhilal:'الهلال',alittihad:'الاتحاد',alahli:'الأهلي',alahlishaudi:'الأهلي',alshabab:'الشباب',alettifaq:'الاتفاق',alqadsiah:'القادسية',altaawoun:'التعاون',alhilalomdurman:'الهلال السوداني',almerreikh:'المريخ',sudan:'السودان',spain:'إسبانيا',qatar:'قطر',portugal:'البرتغال',england:'إنجلترا',france:'فرنسا',germany:'ألمانيا',brazil:'البرازيل',argentina:'الأرجنتين',saudiarabia:'السعودية'
@@ -179,7 +185,7 @@ export function attachVerifiedScorer(event,latest) {
 export function notificationImage(value){
   return typeof value==='string'&&value.length<=400&&/^https:\/\/img\.thesports\.com\/football\/(?:player|team)\/[a-z0-9._/%-]+$/i.test(value)?value:'';
 }
-export function notificationFor(event, language, appUrl) {
+export function notificationFor(event, language, appUrl, noSpoilers=false) {
   const match=event.match, ar=language!=='en', goal=event.type.startsWith('goal'), card=event.card;
   const home=displayTeam(match.home,ar),away=displayTeam(match.away,ar);
   const side=event.type==='goal-home'?'home':event.type==='goal-away'?'away':card?(normalizedName(card.team)===normalizedName(match.home)?'home':'away'):null;
@@ -206,6 +212,9 @@ export function notificationFor(event, language, appUrl) {
   const supportedDetail=String(match.id).startsWith('ss:')&&/^[a-z0-9-]{1,200}$/i.test(match.slug||'');
   const url=supportedDetail?new URL('match-details.html',appUrl):new URL(appUrl);
   if(supportedDetail){url.searchParams.set('id',match.id);url.searchParams.set('sport',match.id);url.searchParams.set('slug',match.slug);if(Number.isFinite(Date.parse(match.date)))url.searchParams.set('date',new Date(match.date).toISOString().slice(0,10))}else url.searchParams.set('team',match.home);
+  if(noSpoilers)return {title:ar?'كورة زول · تحديث المباراة':'Kora Zol · Match update',
+    body:[isolate(home,ar),isolate(away,ar)].join(' × '),
+    tag:'korazol-hidden-'+String(match.id).replace(/[^a-z0-9:_-]/gi,'').slice(0,100),url:url.href,image:'',type:'general'};
   return {title,body,tag:'korazol-'+event.id,url:url.href,image,source:match.source||'',type:event.type};
 }
 

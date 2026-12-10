@@ -171,3 +171,29 @@ test('real Madrid home goal and Barcelona away goal retain scorer side with both
    assert.equal(fulltime,home+': 2  ·  '+away+': 1');
  }
 });
+
+test('selected team overrides three alerts without changing unrelated, favorite or global filters',()=>{
+  const prefs={teams:['Real Madrid','Barcelona'],matches:[],types:['goal','kickoff','yellow'],teamAlerts:[{team:'Real Madrid',types:['fulltime']},{team:'Barcelona',types:[]}],leagues:['es'],selectionRule:'any'};
+  const match={home:'Real Madrid CF',away:'Barcelona',league:'es'};
+  const check=(type,m=match,p=prefs)=>preferenceAllows(p,{type,match:m});
+  assert.equal(check('goal-home'),false);
+  assert.equal(check('kickoff'),false);
+  assert.equal(check('yellow'),true);
+  assert.equal(check('fulltime'),true);
+  assert.equal(check('goal-away',{home:'Girona',away:'Mallorca',league:'es'}),true);
+  assert.equal(check('fulltime',{...match,league:'cl'},{...prefs,selectionRule:'both'}),false);
+  assert.equal(check('goal-home',match,{...prefs,teamAlerts:[]}),true);
+});
+
+test('no spoilers strips event type, score, scorer, title, image and score-bearing tag but retains link',()=>{
+  const event={type:'goal-home',id:'ss:123:score:2:1:goal-home',
+    match:{id:'ss:123',slug:'real-madrid-vs-barcelona',home:'Real Madrid',away:'Barcelona',homeScore:2,awayScore:1,minute:67,date:'2026-12-10T18:00:00Z'}};
+  for(const language of ['ar','en']){
+    const link='https://fwadh486-lab.github.io/kora-.zool/';
+    const p=notificationFor(event,language,link,true),old=notificationFor(event,language,link);
+    assert.equal(p.type,'general');assert.equal(p.image,'');assert.equal(p.url,old.url);
+    assert.match(p.url,/match-details\.html/);assert.match(p.body,/×/);
+    assert.doesNotMatch(p.title+p.body+p.tag,/goal|هدف|score|2\s*[:\-]\s*1|67/i);
+    assert.match(old.title,/هدف|GOAL/);
+  }
+});

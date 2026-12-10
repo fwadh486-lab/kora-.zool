@@ -22,7 +22,7 @@ test('dashboard-only Worker creates one stable signing key without exposing its 
   const results=await Promise.all([config(),config()]);
   const [a,b]=await Promise.all(results.map(r=>r.json()));
   assert.equal(a.enabled,true);assert.equal(a.publicKey.length,87);assert.equal(a.publicKey,b.publicKey);
-  assert.deepEqual(Object.keys(a).sort(),['enabled','liveEnabled','nativeEnabled','publicKey']);
+  assert.deepEqual(Object.keys(a).sort(),['enabled','followRulesVersion','liveEnabled','nativeEnabled','publicKey']);
   assert.equal(a.nativeEnabled,false);
   const row=await env.DB.prepare('SELECT public_key,private_key FROM push_keys WHERE id=1').first();
   assert.equal(row.public_key,a.publicKey);assert.equal(row.private_key.length,43);
@@ -125,4 +125,26 @@ test('free SportScore worker monitors actual match shape and sends later yellow 
     await tick(now+180000);assert.equal(sends,1);
     const stored=await env.DB.prepare('SELECT event_json FROM events').first();assert.equal(JSON.parse(stored.event_json).card.player,'Player One');
   }finally{globalThis.fetch=original}
+});
+
+test('follow capabilities are explicit and store only scoped, valid per-team overrides',async()=>{
+  const env={DB:makeDb()};
+  const device=createECDH('prime256v1');device.generateKeys();
+  const sub={endpoint:'https://fcm.googleapis.com/fcm/send/scoped-test',keys:{p256dh:device.getPublicKey().toString('base64url'),auth:randomBytes(16).toString('base64url')}};
+  const payload={token:randomUUID()+randomUUID(),subscription:sub,preferences:{teams:['Bayern Munich','Arsenal'],matches:[],leagues:['de'],types:['goal','fulltime'],noSpoilers:true,teamAlerts:[{team:'Bayern',types:['goal','red','goal','invalid']},{team:'Bayern Munich',types:['fulltime']},{team:'Arsenal',types:[]},{team:'Barcelona',types:['fulltime']}]}};
+  const request=(path,data)=>worker.fetch(new Request('https://push.example.org'+path,{method:data?'POST':'GET',headers:{origin:'https://fwadh486-lab.github.io','content-type':'application/json'},body:data?JSON.stringify(data):undefined}),env);
+  assert.equal((await (await request('/config')).json()).followRulesVersion,1);
+  assert.equal((await request('/subscribe',payload)).status,200);
+  const stored=JSON.parse((await env.DB.prepare('SELECT preferences FROM devices').first()).preferences);
+  assert.deepEqual(stored.teamAlerts,[{team:'Bayern',types:['goal']},{team:'Arsenal',types:[]}]);
+  assert.equal(stored.noSpoilers,true);
+  assert.deepEqual(stored.types,['goal','fulltime']);
+  await request('/subscribe',{...payload,preferences:{teams:['Bayern Munich'],types:['goal']}});
+  const legacy=JSON.parse((await env.DB.prepare('SELECT preferences FROM devices').first()).preferences);
+  assert.deepEqual(legacy.teamAlerts,[{team:'Bayern',types:['goal']}]);
+  assert.equal(legacy.noSpoilers,true);
+  await request('/subscribe',{...payload,preferences:{teams:['Bayern Munich'],types:['goal'],teamAlerts:[],noSpoilers:false}});
+  const cleared=JSON.parse((await env.DB.prepare('SELECT preferences FROM devices').first()).preferences);
+  assert.deepEqual(cleared.teamAlerts,[]);
+  assert.equal(cleared.noSpoilers,false);
 });

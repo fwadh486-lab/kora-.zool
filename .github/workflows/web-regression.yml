@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
@@ -21,7 +21,7 @@ jobs:
       - name: Install browser test runner
         run: |
           npm install --no-save --ignore-scripts playwright@1.62.1
-          npx playwright install --with-deps chromium
+          npx playwright install chromium
       - name: Mobile browser regression
         run: |
           node web-tests/mobile-smoke.cjs

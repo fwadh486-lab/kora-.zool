@@ -283,6 +283,31 @@ const server=http.createServer((req,res)=>{let p=new URL(req.url,'http://localho
   const noLive=await landing();assert.ok(Math.abs(noLive.y-noLive.top-8)<4,JSON.stringify(noLive));
   await timeline.locator('#kzHomeJumpPast').click();
   const jumped=await landing();assert.ok(jumped.scroll<noLive.scroll);
+  const disputed={...fixture('sudanexample','Al Ahli El Obeid Club','Al Merreikh B','2026-12-10T12:00:00Z','finished','1 - 4'),league:'sd',slug:'al-ahli-el-obeid-vs-al-merreikh-b',halfTime:{home:0,away:2},events:[
+    {type:'Goal',side:'away',minute:76,score:'0 - 1'},
+    {type:'Goal',side:'home',minute:76,score:'1 - 1'}
+  ]};
+  await timelineContext.route('**/match?*',r=>{
+    const url=new URL(r.request().url());
+    if(url.searchParams.get('id')!==disputed.id)return r.fallback();
+    return r.fulfill({contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify(disputed)});
+  });
+  await timeline.goto(base+'/match-details.html?id='+encodeURIComponent(disputed.id)+'&date=2026-12-10&sport='+encodeURIComponent(disputed.id)+'&slug='+disputed.slug);
+  const coverage=timeline.locator('.kz-timeline-coverage');await coverage.waitFor();
+  assert.match(await coverage.textContent(),/تفاصيل [٢2] من [٥5] أهداف/);
+  assert.match(await coverage.textContent(),/الأرقام المتعارضة/);
+  assert.equal(await timeline.locator('#hero [data-score-side="home"]').textContent(),'1');
+  assert.equal(await timeline.locator('#hero [data-score-side="away"]').textContent(),'4');
+  assert.match(await timeline.locator('#hero').innerText(),/انتهت المباراة/);
+  assert.equal(await timeline.locator('.kz-period-marker, .kz-event-score').count(),0);
+  assert.equal(await timeline.getByText('بين الشوطين',{exact:true}).count(),0);
+  assert.equal(await timeline.locator('.kz-event-title bdi').filter({hasText:/^هدف$/}).count(),2);
+  const type=await timeline.locator('.kz-event-title bdi').first().evaluate(el=>{
+    const style=getComputedStyle(el);return [parseFloat(style.fontSize),Number(style.fontWeight),style.fontFamily];
+  });
+  assert.ok(type[0]<=13&&type[1]<=600&&/Noto Naskh Arabic/.test(type[2]),JSON.stringify(type));
+  await timeline.getByRole('button',{name:'التشكيلة غير متاحة'}).waitFor();
+  console.log('PASS: screenshot scenario shows FT 4–1, incomplete details, no contradictory halftime/event scores, compact Arabic type');
   await timelineContext.close();
   console.log('PASS: chronological swipe-up results, live-first landing, late data position, hidden score, exact back and no-live fallback');
   assert.deepEqual(errors,[]);console.log('PASS: no JavaScript page exceptions');

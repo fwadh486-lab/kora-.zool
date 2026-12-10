@@ -153,6 +153,64 @@
       return player?{...e,player}:e;
     });
   }
-  root.KoraDetailFeed={teamMatch,loadSportDetail,findFixture,photo,commonsPortrait,mountPhoto,mergeStats,groups,statKey,mergeLineups,eventPlayer,confirmedGoal,mergeGoalScorers};
+  function regulationScore(match){
+    // Aggregate or shoot-out/administrative scores must not be counted as match goals.
+    if(!['live','finished'].includes(root.KoraMatchFeed.phaseOf(match))||
+      /(?:shoot[\s_-]*out|after penalties|^P$|^PEN$|^PSO$|awarded|^AWD$|^WO$)/i.test(String(match.status||'')))return null;
+    return root.KoraMatchFeed.scorePair(match.score);
+  }
+  function reviewTimeline(match,teamMatcher=teamMatch){
+    const pulse=root.KoraMatchPulse,scorePair=root.KoraMatchFeed.scorePair;
+    const rows=Array.isArray(match.events)?match.events.filter(e=>e&&typeof e==='object'):[];
+    const score=regulationScore(match);
+    const seen=new Set(),goalRows=[],goals={home:0,away:0},first={home:0,away:0};
+    for(const e of rows){
+      if(!confirmedGoal(e))continue;
+      const side=pulse.sideOf(e,match,teamMatcher),time=pulse.momentOf(e);
+      if(!side)continue;
+      const pair=scorePair(e.score);
+      const key=JSON.stringify([side,time?.label,confirmedGoal(e),pair?.home,pair?.away,eventPlayer(e.player,e.playerName).toLowerCase()]);
+      if(seen.has(key))continue;seen.add(key);
+      goals[side]++;
+      if(time&&time.minute<=45)first[side]++;
+      goalRows.push({event:e,side,time,pair});
+    }
+    const sides=['home','away'];
+    const total=score?score.home+score.away:null;
+    const reported=goalRows.length;
+    const complete=Boolean(score&&sides.every(side=>goals[side]===score[side]));
+    const momentKnown=goalRows.every(g=>Boolean(g.time));
+    const afterFirst=root.KoraMatchFeed.phaseOf(match)==='finished'||
+      /^(HT|PAUSED|HALFTIME|2H|ET|BT|EXTRA_TIME|PENALTY_SHOOTOUT)$/i.test(match.status||'')||
+      Number(match.minute)>45||rows.some(e=>pulse.momentOf(e)?.minute>45);
+    const half=afterFirst&&match.halfTime?.home!=null&&match.halfTime?.away!=null
+      ?scorePair(match.halfTime.home+' - '+match.halfTime.away):null;
+    const againstHalf=Boolean(half&&(score&&sides.some(side=>half[side]>score[side])||
+      complete&&momentKnown&&sides.some(side=>half[side]!==first[side])||
+      goalRows.some(({time,pair})=>time&&pair&&sides.some(side=>time.minute<=45?pair[side]>half[side]:pair[side]<half[side]))));
+    const snapshots=goalRows.filter(g=>g.time&&g.pair).sort((a,b)=>a.time.minute-b.time.minute||a.time.added-b.time.added||
+      a.pair.home+a.pair.away-b.pair.home-b.pair.away);
+    let previous={home:0,away:0},againstSequence=false;
+    for(const {side,pair} of snapshots){
+      if(sides.some(s=>pair[s]<previous[s]||score&&pair[s]>score[s])||pair[side]<=previous[side])againstSequence=true;
+      previous=pair;
+    }
+    const conflict=againstHalf||againstSequence||Boolean(score&&sides.some(side=>goals[side]>score[side]));
+    return {rows,goalRows,half:againstHalf?null:half,complete,total,reported,conflict,momentKnown};
+  }
+  function mergeMatchEvents(primary,fallback,match,alternativeScore,teamMatcher=teamMatch){
+    const merged=mergeGoalScorers(primary,fallback,match,teamMatcher);
+    if(!primary?.length||!fallback?.length)return merged;
+    const main=regulationScore(match),other=root.KoraMatchFeed.scorePair(alternativeScore);
+    if(!main||!other||main.home!==other.home||main.away!==other.away)return merged;
+    const base=reviewTimeline({...match,events:merged},teamMatcher);
+    if(base.complete)return merged;
+    const alt=reviewTimeline({...match,halfTime:null,events:fallback},teamMatcher);
+    if(!alt.complete||!alt.momentKnown||alt.conflict||alt.goalRows.length<=base.goalRows.length)return merged;
+    // Replace incomplete goal rows only when the second feed accounts for the exact score
+    // on both sides with timed goals. Keep the primary cards, substitutions, and other events.
+    return [...merged.filter(e=>!confirmedGoal(e)),...alt.goalRows.map(g=>g.event)];
+  }
+  root.KoraDetailFeed={teamMatch,loadSportDetail,findFixture,photo,commonsPortrait,mountPhoto,mergeStats,groups,statKey,mergeLineups,eventPlayer,confirmedGoal,mergeGoalScorers,reviewTimeline,mergeMatchEvents};
 })(globalThis);
 

@@ -98,3 +98,38 @@ body.match-page #content .kz-timeline-event{
 body.match-page .kz-detail-footer{margin:14px 12px 6px;color:#bdcbe0;text-align:center;font-size:11px}
 body.match-page .kz-detail-footer a{color:inherit}
 @media(max-width:350px){body.match-page #content .kz-timeline-event{column-gap:3px;grid-template-columns:minmax(0,1fr) 42px minmax(0,1fr)}}
+
+/* Lighter match typography, with native Naskh where the device has it. */
+body.kz-stadium-subpage.match-page{--kz-match-type:system-ui,Roboto,"Segoe UI",sans-serif;font-family:var(--kz-match-type)!important}
+html[dir="rtl"] body.kz-stadium-subpage.match-page{
+ --kz-match-type:"Noto Naskh Arabic UI","Noto Naskh Arabic",system-ui,Tahoma,sans-serif
+}
+body.match-page>.kz-match-head #matchHeaderTitle{font:600 clamp(.8125rem,3.75vw,1rem)/1.35 var(--kz-match-type)!important}
+#matchRound{font:500 .6875rem/1.2 var(--kz-match-type)}
+body.match-page .hero .scoreboard .team bdi{font:600 clamp(.75rem,3.2vw,.875rem)/1.35 var(--kz-match-type)}
+body.match-page .hero .score{font-family:system-ui,Roboto,sans-serif!important;font-size:clamp(1.75rem,7.8vw,2.5rem)!important;font-weight:700!important}
+body.match-page .hero .kz-hero-tally .chip{font:600 .75rem/1.35 var(--kz-match-type)!important}
+body.kz-stadium-subpage.match-page #tabs button{font:600 clamp(.6875rem,3vw,.8125rem)/1.25 var(--kz-match-type)!important}
+body.match-page #content .panel>h3{font:650 .875rem/1.35 var(--kz-match-type)!important}
+body.match-page #content .panel{font-size:.8125rem}
+body.match-page #content .badge{font-size:.75rem!important;font-weight:600!important}
+body.match-page .kz-match-timeline h3{padding:8px 12px!important}
+body.match-page #content .kz-timeline-event{
+ min-height:43px;padding:6px 1px!important;grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr);column-gap:5px
+}
+.kz-timeline-event .kz-event-clock{
+ min-width:33px;min-height:24px;padding-inline:3px;font:650 .6875rem/1.15 system-ui,Roboto,sans-serif
+}
+.kz-event-title bdi{font:550 clamp(.6875rem,3.25vw,.8125rem)/1.35 var(--kz-match-type)}
+.kz-event-glyph{font-size:.75rem;line-height:1}
+.kz-event-meta{font:500 .6875rem/1.35 var(--kz-match-type)}
+.kz-event-score{font-weight:650}
+.kz-period-marker>span{font:550 .6875rem/1.25 var(--kz-match-type);min-height:24px}
+.kz-timeline-coverage{
+ margin:0;padding:7px 11px;color:#bfcee3;background:#142136;
+ border-bottom:1px solid #293952;font:500 .75rem/1.5 var(--kz-match-type)
+}
+.kz-timeline-event:not([data-team-side]) .kz-event-content{
+ grid-column:1/-1;grid-row:2;text-align:center;padding-top:4px
+}
+.kz-timeline-event:not([data-team-side]) .kz-event-title{justify-content:center}

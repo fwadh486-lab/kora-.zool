@@ -62,3 +62,41 @@ test('history loads bounded parallel requests and preserves the available result
   if(date==='2026-11-18')throw Error('offline');return {ok:true,json:async()=>({matches:date==='2026-11-20'?[old]:[]})};
  });assert.ok(peak>1&&peak<=3);assert.equal(result.partial,true);assert.equal(result.events[0].id,old.id);
 });
+
+test('verified tactical slots ignore source order and uncertain roles never clump all starters',()=>{
+ const positions=['GK','RB','RCB','LCB','LB','RM','RCM','LCM','LM','ST','ST'];
+ const team=positions.map((position,i)=>({name:'P'+(i+1),position,formationPlace:i+1}));
+ const good=detail.lineupLayout([...team].reverse(),'4-4-2');
+ assert.equal(good.approximate,false);
+ assert.deepEqual(good.rows[1].map(p=>p.position),['LB','LCB','RCB','RB']);
+ const unknown=detail.lineupLayout(team.map(p=>({...p,position:p.formationPlace===1?'GK':''})),null);
+ assert.equal(unknown.approximate,true);
+ assert.equal(unknown.rows.flat().length,11);
+ assert.ok(unknown.rows.every(row=>row.length<=5));
+ const duplicate=team.map((p,i)=>i===10?{...p,formationPlace:10}:p);
+ assert.equal(detail.lineupLayout(duplicate,'4-4-2').approximate,true);
+});
+
+test('lineup images require exact match and athlete; no undated portraits or external lookups',async()=>{
+ const originalFetch=global.fetch,originalDocument=global.document;
+ const calls=[];global.fetch=(...args)=>{calls.push(args);throw Error('unexpected request')};
+ global.document={createElement(){return{style:{},dataset:{},set src(value){this.url=value;queueMicrotask(()=>this.onload())},remove(){}}}};
+ const face=()=>({isConnected:true,dataset:{},children:[],append(img){this.children.push(img)}});
+ const url='https://stitcher.espn.com/sports/soccer/leagues/esp.1/events/42/athletes/9/jersey.png';
+ try{
+  const valid=face(),wrong=face(),generic=face(),placeholder={hidden:false};
+  detail.mountLineupPhoto(valid,{lineupJersey:{url,eventId:42,athleteId:9}},placeholder,{lazy:true});
+  detail.mountLineupPhoto(wrong,{lineupJersey:{url,eventId:41,athleteId:9}},{hidden:false});
+  detail.mountLineupPhoto(generic,{photo:'https://img.thesports.com/football/player/player.png',jerseyPhoto:url},{hidden:false});
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(valid.children[0].url,url);assert.equal(valid.children[0].loading,'lazy');assert.equal(valid.dataset.imageKind,'jersey');
+  assert.equal(placeholder.hidden,true);assert.equal(wrong.children.length,0);assert.equal(generic.children.length,0);assert.deepEqual(calls,[]);
+ }finally{global.fetch=originalFetch;global.document=originalDocument}
+});
+
+test('lineup enrichment cannot replace newer match facts with a regressive snapshot',()=>{
+ const current={phase:'live',updated:'2026-11-21T04:00:00Z'};
+ assert.equal(detail.newerMatchBase(current,{phase:'upcoming'}),false);
+ assert.equal(detail.newerMatchBase(current,{phase:'live',updated:'2026-11-21T03:00:00Z'}),false);
+ assert.equal(detail.newerMatchBase(current,{phase:'finished',updated:'2026-11-21T06:00:00Z'}),true);
+});

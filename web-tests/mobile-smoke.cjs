@@ -310,5 +310,54 @@ const server=http.createServer((req,res)=>{let p=new URL(req.url,'http://localho
   console.log('PASS: screenshot scenario shows FT 4–1, incomplete details, no contradictory halftime/event scores, compact Arabic type');
   await timelineContext.close();
   console.log('PASS: chronological swipe-up results, live-first landing, late data position, hidden score, exact back and no-live fallback');
+  const lineupContext=await browser.newContext({viewport:{width:320,height:720},timezoneId:'Asia/Riyadh',serviceWorkers:'block'});
+  const lineupPage=await lineupContext.newPage(),lineupErrors=[];
+  lineupPage.on('pageerror',e=>lineupErrors.push(e.message));
+  const lineupGame={...first,id:'ss:lineupfast',slug:'fast-lineup-home-away',eventId:'42',phase:'live',status:'2H',live:true,score:'2 - 1',updated:'2026-11-20T20:20:00Z'};
+  const jersey='https://stitcher.espn.com/sports/soccer/leagues/ger.1/events/42/athletes/1/jersey.png';
+  const roles=['GK','RB','RCB','LCB','LB','RM','RCM','LCM','LM','ST','ST'];
+  const roster=roles.map((abbreviation,i)=>({starter:true,formationPlace:i+1,position:{abbreviation},athlete:{id:String(i+1),displayName:'Fast Player '+(i+1),jersey:String(i+1),headshot:{href:'https://a.espncdn.com/i/headshots/soccer/players/old.png'},jerseyImages:i===0?[{href:jersey}]:[]}})).reverse();
+  let releaseSport,sportPending=false;
+  const slow=new Promise(resolve=>{releaseSport=resolve});
+  const photoRequests=[];
+  await lineupContext.addInitScript(game=>{sessionStorage.setItem('korazol_match_details',JSON.stringify(game));localStorage.setItem('corazol_lang','ar')},lineupGame);
+  await lineupContext.route('https://**/*',async r=>{
+    const url=new URL(r.request().url()),headers={'access-control-allow-origin':'*'};
+    if(url.hostname.includes('workers.dev')&&url.pathname==='/match'){
+      sportPending=true;await slow;sportPending=false;
+      return r.fulfill({headers,json:{...lineupGame,phase:'upcoming',status:'NS',score:'— : —',live:false,updated:'2026-11-20T19:00:00Z'}});
+    }
+    if(url.hostname==='site.api.espn.com'&&url.pathname.endsWith('/summary'))return r.fulfill({headers,json:{
+      header:{id:'42',competitions:[{date:lineupGame.date,competitors:[{homeAway:'home',score:'2',team:{displayName:lineupGame.home}},{homeAway:'away',score:'1',team:{displayName:lineupGame.away}}]}]},
+      rosters:[{team:{displayName:lineupGame.home},formation:'4-4-2',roster},{homeAway:'away',team:{displayName:'Not the opponent'},formation:'4-4-2',roster}],
+      boxscore:{teams:[{homeAway:'home',team:{displayName:lineupGame.home},statistics:[{name:'possession',displayValue:'52%'}]},{homeAway:'away',team:{displayName:lineupGame.away},statistics:[{name:'possession',displayValue:'48%'}]}]},
+      scoringPlays:[]
+    }});
+    if(r.request().resourceType()==='image'||/(?:player-photo|wikidata|wikimedia)/.test(url.href))photoRequests.push(url.href);
+    if(url.href===jersey)return r.fulfill({status:200,contentType:'image/png',body:fs.readFileSync(path.resolve(__dirname,'../kora-zol-icon-192.png'))});
+    return r.fulfill({headers,status:404,body:''});
+  });
+  try{
+    await lineupPage.goto(base+'/match-details.html?id=ss:lineupfast&tab=lineup');
+    await lineupPage.locator('.lineup-person').first().waitFor({timeout:5000});
+    assert.equal(sportPending,true,'verified ESPN XI must render while SportScore is pending');
+    assert.equal(await lineupPage.locator('.lineup-person').count(),11);
+    assert.deepEqual(await lineupPage.locator('.lineup-row').evaluateAll(rows=>rows.map(r=>r.children.length)),[2,4,4,1]);
+    const defense=await lineupPage.locator('.lineup-row').nth(2).evaluate(row=>[...row.querySelectorAll('button')].map(b=>b.title.split(' · ').at(-1)));
+    assert.deepEqual(defense,['Fast Player 5','Fast Player 4','Fast Player 3','Fast Player 2']);
+    await lineupPage.locator('.lineup-face[data-image-kind=jersey]').waitFor();
+    assert.equal(await lineupPage.locator('.lineup-face:not([data-image-kind])').count(),10);
+    assert.equal(photoRequests.filter(x=>/(?:player-photo|wikidata|wikimedia|headshots)/.test(x)).length,0);
+    await lineupPage.locator('.lineup-switch button').nth(1).click();
+    assert.equal(await lineupPage.locator('.lineup-person').count(),0,'an opposing roster with a different team may not be used just because the side matches');
+    await lineupPage.locator('#tabs [data-tab="stats"]').click();
+    await lineupPage.locator('#content').getByText('52%',{exact:true}).waitFor({timeout:5000});
+    assert.equal(sportPending,true,'verified statistics should also be visible before slow enrichment');
+    releaseSport();
+    await lineupPage.locator('#refreshDetail:enabled').waitFor({state:'attached'});
+    assert.deepEqual(await lineupPage.locator('.scoreboard [data-score-side]').allTextContents(),['2','1']);
+    assert.deepEqual(lineupErrors,[]);
+    console.log('PASS: first verified XI and stats before slow source, reject conflicting team, physical flanks in RTL, exact-match jersey, neutral fallback, no portrait searches, newer score untouched');
+  }finally{releaseSport();await lineupContext.close()}
   assert.deepEqual(errors,[]);console.log('PASS: no JavaScript page exceptions');
 }finally{await browser.close();server.close()}})().catch(e=>{console.error(e);server.close();process.exitCode=1});

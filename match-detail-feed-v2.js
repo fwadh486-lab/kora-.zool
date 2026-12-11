@@ -30,6 +30,8 @@
     if(!found)return null;
     const data=await get('/match',{id:found.id,slug:found.slug});
     if(data.id!==found.id)return null;
+    if(match?.home&&match?.away&&(!teamMatch(data.home,match.home)||!teamMatch(data.away,match.away)||
+      !Number.isFinite(Date.parse(data.date))||!Number.isFinite(Date.parse(match.date))||Math.abs(Date.parse(data.date)-Date.parse(match.date))>=3*3600000))return null;
     return data;
   }
   const photoCache=new Map(),queue=[];let active=0;
@@ -91,6 +93,38 @@
     // Wait for the synchronous renderer to attach the face to the document.
     Promise.resolve().then(()=>{if(face.isConnected)photo(player.name,team).then(url=>{if(url)display(url,'portrait',showDirect);else showDirect()})});
   }
+  function lineupJersey(player){
+    const photo=player?.lineupJersey;
+    if(!photo||!/^\d+$/.test(String(photo.eventId||''))||!/^\d+$/.test(String(photo.athleteId||'')))return null;
+    let url;
+    try{url=new URL(photo.url)}catch{return null}
+    if(url.origin!=='https://stitcher.espn.com'||url.username||url.password)return null;
+    const match=url.pathname.match(/^\/sports\/soccer\/leagues\/[a-z0-9.]+\/events\/(\d+)\/athletes\/(\d+)\/jersey\.png$/i);
+    return match&&match[1]===String(photo.eventId)&&match[2]===String(photo.athleteId)?url.href:null;
+  }
+  function mountLineupPhoto(face,player,fallback,{lazy=false,english=false}={}){
+    // Known identity is not proof of the portrait's club or season. Neither current
+    // provider supplies that proof; do not request old photo/Commons searches here.
+    const jersey=lineupJersey(player);
+    if(!jersey)return;
+    Promise.resolve().then(()=>{
+      if(!face.isConnected)return;
+      const img=document.createElement('img');
+      img.alt=english?'Match jersey':'قميص المباراة';img.referrerPolicy='no-referrer';img.decoding='async';
+      if(lazy)img.loading='lazy';
+      img.dataset.imageKind='jersey';
+      img.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:contain;border-radius:50%;';
+      img.onload=()=>{if(fallback)fallback.hidden=true;face.dataset.imageKind='jersey'};
+      img.onerror=()=>img.remove();
+      face.append(img);img.src=jersey;
+    });
+  }
+  function newerMatchBase(old,incoming){
+    const prev=root.KoraMatchFeed.phaseOf(old),next=root.KoraMatchFeed.phaseOf(incoming);
+    if((prev==='live'||prev==='finished')&&next==='upcoming'||prev==='finished'&&next==='live')return false;
+    const prior=Date.parse(old.updated),nextTime=Date.parse(incoming.updated);
+    return !(Number.isFinite(prior)&&Number.isFinite(nextTime)&&prior>nextTime);
+  }
   function statKey(v){const k=norm(v).replace(/ /g,'_');return ({ball_possession:'possession',possession_pct:'possession',shots_on_goal:'shots_on_target',on_goal:'shots_on_target',total_shots:'shots',corner_kicks:'corners',won_corners:'corners',xg:'expected_goals',expected_goals_xg:'expected_goals'})[k]||k}
   function mergeStats(primary,secondary){
     const items=new Map();for(const r of [...(secondary||[]),...(primary||[])])items.set(statKey(r.name),r);return [...items.values()];
@@ -107,7 +141,7 @@
       const mergePlayers=(items,fallback)=>{
         const first=Array.isArray(items)?items:[],other=Array.isArray(fallback)?fallback:[];
         if(!first.length)return other;
-        return first.map(p=>{const same=other.filter(x=>samePlayer(p,x));const match=same.length===1?same[0]:null;if(!match)return p;const tactical=p.formationPlace?p:match.formationPlace?match:p;return {...match,...p,photo:p.photo||match.photo,jerseyPhoto:p.jerseyPhoto||match.jerseyPhoto,position:tactical.position||p.position||match.position,number:p.number??match.number,rating:p.rating??match.rating,formationPlace:tactical.formationPlace,id:p.id||match.id}});
+        return first.map(p=>{const same=other.filter(x=>samePlayer(p,x));const match=same.length===1?same[0]:null;if(!match)return p;const tactical=p.formationPlace?p:match.formationPlace?match:p;return {...match,...p,photo:p.photo||match.photo,jerseyPhoto:p.jerseyPhoto||match.jerseyPhoto,lineupJersey:lineupJersey(p)?p.lineupJersey:norm(p.name)===norm(match.name)&&lineupJersey(match)?match.lineupJersey:undefined,position:tactical.position||p.position||match.position,number:p.number??match.number,rating:p.rating??match.rating,formationPlace:tactical.formationPlace,id:p.id||match.id}});
       };
       // Only use independently verified players from the same side; no guessed XI.
       const chosen=a.players?.length>=11||!b.players?.length?a:b,other=chosen===a?b:a;
@@ -117,12 +151,39 @@
     }
     return output;
   }
-  function groups(players,formation){
-    const parts=String(formation||'').split(/[-–]/).map(Number).filter(n=>Number.isInteger(n)&&n>0);
+  function lineupLayout(players,formation){
+    const parts=String(formation||'').split(/[-–]/).map(Number);
+    const formationValid=parts.length>=2&&parts.length<=5&&parts.every(n=>Number.isInteger(n)&&n>0&&n<=5)&&parts.reduce((a,b)=>a+b,0)===10;
     const sorted=[...players].sort((a,b)=>role(a)-role(b)||flank(a)-flank(b));
-    if(players.length===11&&parts.reduce((a,b)=>a+b,0)===10&&sorted.filter(p=>role(p)===0).length===1){const rows=[];let i=0;for(const count of [1,...parts]){rows.push(sorted.slice(i,i+count).sort((a,b)=>flank(a)-flank(b)));i+=count}return rows}
-    return [0,1,2,3,4].map(r=>sorted.filter(p=>role(p)===r)).filter(r=>r.length);
+    const chunks=(values,counts)=>{let i=0;return counts.map(n=>{const row=values.slice(i,i+n).sort((a,b)=>flank(a)-flank(b));i+=n;return row}).filter(r=>r.length)};
+    if(players.length===11&&formationValid&&sorted.filter(p=>role(p)===0).length===1){
+      const tactical=players.map(p=>({p,n:/^(?:[1-9]|1[01])$/.test(String(p.formationPlace))?Number(p.formationPlace):0})).sort((a,b)=>a.n-b.n);
+      if(tactical.every(({n},i)=>n===i+1)&&role(tactical[0].p)===0){
+        const rows=chunks(tactical.map(({p})=>p),[1,...parts]);
+        // Some feeds enumerate display order rather than tactical places. Refuse slot
+        // order where it would put known attackers visibly behind known defenders.
+        const ranks=rows.map(row=>row.filter(p=>p.position).map(role));
+        const consistent=ranks.every((row,i)=>!row.length||!ranks[i+1]?.length||Math.min(...row)<=Math.max(...ranks[i+1]));
+        if(consistent&&rows.slice(1).every(row=>row.every(p=>role(p)!==0))){
+          const positions=tactical.filter(({p})=>p.position).length;
+          // If role-based grouping is clearly better (e.g. numbered source order
+          // contains an explicit striker before attacking midfielders), prefer it.
+          const inversion=ranks.some((row,i)=>row.length&&ranks[i+1]?.length&&Math.max(...row)>Math.min(...ranks[i+1]));
+          if(!inversion||positions<4)return {rows,approximate:false};
+        }
+      }
+      // Keep provider formation even if player placement needs broad-position ordering.
+      return {rows:chunks(sorted,[1,...parts]),approximate:true};
+    }
+    const rows=[];
+    for(let r=0;r<=4;r++){
+      const row=sorted.filter(p=>role(p)===r);
+      const slices=Math.ceil(row.length/5);
+      for(let i=0,j=0;i<slices;i++){const n=Math.ceil((row.length-j)/(slices-i));rows.push(row.slice(j,j+n));j+=n}
+    }
+    return {rows,approximate:true};
   }
+  function groups(players,formation){return lineupLayout(players,formation).rows}
   function eventPlayer(...values){
     return values.map(v=>typeof v==='string'?v.trim():'').find(v=>v&&v.length<=100&&
       !/^(?:[-–—?]+|n\/?a|unknown|unknown player|unnamed|player|not available|undefined|null|غير معروف|لاعب)$/i.test(v))||'';
@@ -211,6 +272,6 @@
     // on both sides with timed goals. Keep the primary cards, substitutions, and other events.
     return [...merged.filter(e=>!confirmedGoal(e)),...alt.goalRows.map(g=>g.event)];
   }
-  root.KoraDetailFeed={teamMatch,loadSportDetail,findFixture,photo,commonsPortrait,mountPhoto,mergeStats,groups,statKey,mergeLineups,eventPlayer,confirmedGoal,mergeGoalScorers,reviewTimeline,mergeMatchEvents};
+  root.KoraDetailFeed={teamMatch,loadSportDetail,findFixture,photo,commonsPortrait,mountPhoto,mountLineupPhoto,lineupJersey,newerMatchBase,mergeStats,groups,lineupLayout,statKey,mergeLineups,eventPlayer,confirmedGoal,mergeGoalScorers,reviewTimeline,mergeMatchEvents};
 })(globalThis);
 

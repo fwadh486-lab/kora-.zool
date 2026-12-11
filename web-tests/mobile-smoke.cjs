@@ -347,6 +347,7 @@ const server=http.createServer((req,res)=>{let p=new URL(req.url,'http://localho
     assert.deepEqual(defense,['Fast Player 5','Fast Player 4','Fast Player 3','Fast Player 2']);
     await lineupPage.locator('.lineup-face[data-image-kind=jersey]').waitFor();
     assert.equal(await lineupPage.locator('.lineup-face:not([data-image-kind])').count(),10);
+    assert.equal(await lineupPage.locator('.lineup-number:visible').count(),1,'neutral faces do not show a duplicate number');
     assert.equal(photoRequests.filter(x=>/(?:player-photo|wikidata|wikimedia|headshots)/.test(x)).length,0);
     await lineupPage.locator('.lineup-switch button').nth(1).click();
     assert.equal(await lineupPage.locator('.lineup-person').count(),0,'an opposing roster with a different team may not be used just because the side matches');

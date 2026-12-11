@@ -168,13 +168,6 @@ async function detail(match){
   if(data.updated&&Date.now()-Date.parse(data.updated)>10*MINUTE)throw Error('sportscore_stale_detail');
   return parsed;
 }
-export async function verifiedGoalDetails(match){
-  if(!match||match.source!=='SportScore'||!/^ss:[a-z0-9]{1,64}$/i.test(match.id||'')||!/^[a-z0-9-]{1,200}$/i.test(match.slug||''))return null;
-  const fresh=await detail(match);
-  if(normalizedName(fresh.home)!==normalizedName(match.home)||normalizedName(fresh.away)!==normalizedName(match.away)||Math.abs(Date.parse(fresh.date)-Date.parse(match.date))>15*MINUTE)throw Error('sportscore_detail_team_mismatch');
-  return fresh;
-}
-const espnLeagues={en:'eng.1',es:'esp.1',de:'ger.1',it:'ita.1',fr:'fra.1',sa:'ksa.1',cl:'uefa.champions',afcelite:'afc.champions',br:'bra.1',nl:'ned.1',pt:'por.1',eng2:'eng.2',nations:'uefa.nations',friendly:'fifa.friendly'};
 function espnTeamMatches(team,name){return [team?.displayName,team?.shortDisplayName,team?.name,team?.location].some(value=>value&&normalizedName(value)===normalizedName(name))}
 export function verifiedAssist(summary,match,scorer){
   const competition=summary?.header?.competitions?.[0],team=competition?.competitors?.find(c=>c.homeAway===scorer.side);
@@ -190,19 +183,7 @@ export function verifiedAssist(summary,match,scorer){
   }
   return assists.size===1?[...assists][0]:'';
 }
-async function enrichAssist(match,scorer){
-  const league=espnLeagues[match.league];if(!league||!Number.isInteger(scorer.minute))return;
-  const base='https://site.api.espn.com/apis/site/v2/sports/soccer/'+league;
-  const get=async url=>{const r=await fetch(url,{headers:{Accept:'application/json'},redirect:'manual',signal:AbortSignal.timeout(5000)});if(!r.ok)throw Error('detail_unavailable');return r.json()};
-  const date=new Date(match.date).toISOString().slice(0,10).replaceAll('-','');
-  const data=await get(base+'/scoreboard?dates='+date);
-  const candidates=(data.events||[]).filter(e=>Math.abs(Date.parse(e.date)-Date.parse(match.date))<=15*MINUTE&&['home','away'].every(side=>espnTeamMatches(e.competitions?.[0]?.competitors?.find(c=>c.homeAway===side)?.team,match[side])));
-  if(candidates.length!==1||!/^\d+$/.test(String(candidates[0].id)))return;
-  const summary=await get(base+'/summary?event='+candidates[0].id);
-  if(String(summary.header?.id)!==String(candidates[0].id))return;
-  scorer.assist=verifiedAssist(summary,match,scorer);
-}
-export async function collectSportScore(now,old,active){
+export async function collectSportScore(now,old,active,onVisible){
   const date=new Date(now),days=[date.toISOString().slice(0,10)];
   if(date.getUTCHours()<4)days.push(new Date(now-86400000).toISOString().slice(0,10));
   // A global live response is capped at 200. Scan the Premier League on
@@ -211,6 +192,7 @@ export async function collectSportScore(now,old,active){
   const rotating=publicLeagues.slice(1);
   const offset=Math.floor(now/MINUTE)*2%rotating.length;
   const leagues=[publicLeagues[0],rotating[offset],rotating[(offset+1)%rotating.length]];
+  const upcomingRequest=date.getUTCMinutes()%5===0&&active.length?list(days[0],'upcoming').catch(()=>[]):Promise.resolve([]);
   const lists=await Promise.allSettled([...days.map(day=>list(day,'live')),...leagues.map(league=>list(days[0],null,league))]);
   if(lists.every(result=>result.status==='rejected'))throw Error('sportscore_live_unavailable');
   const globalLive=lists.slice(0,days.length).flatMap(result=>result.status==='fulfilled'?result.value:[]);
@@ -225,7 +207,10 @@ export async function collectSportScore(now,old,active){
   const allLive=[...observed.values()].filter(match=>live.has(match.status));
   const selected=match=>active.some(device=>selectedBy(device.preferences,match));
   const visible=new Map([...observed.values()].filter(selected).map(match=>[match.id,match]));
-  const upcoming=date.getUTCMinutes()%5===0&&active.length?await list(days[0],'upcoming').catch(()=>[]):[];
+  // Score transitions only need the live summary. Do not gate them on the
+  // optional upcoming list, incident detail, assist or portrait enrichment.
+  if(onVisible)await onVisible(visible);
+  const upcoming=await upcomingRequest;
   for(const match of upcoming)if(match.status==='NS'&&Date.parse(match.date)>=now-10*MINUTE&&Date.parse(match.date)<=now+30*MINUTE&&selected(match)&&!visible.has(match.id))visible.set(match.id,match);
   const candidates=new Map([...visible].filter(([,match])=>live.has(match.status)));
   for(const [id,row] of old){
@@ -239,7 +224,7 @@ export async function collectSportScore(now,old,active){
   const changed=match=>{const row=old.get(match.id);if(!row)return false;const prior=JSON.parse(row.match_json);return Number.isInteger(prior.homeScore)&&Number.isInteger(prior.awayScore)&&(match.homeScore>prior.homeScore||match.awayScore>prior.awayScore)};
   const ordered=[...candidates.values()].sort((a,b)=>(Number(!visible.has(b.id))-Number(!visible.has(a.id)))||Number(changed(b))-Number(changed(a))||age(a)-age(b));
   const detailBudget=6-days.length-leagues.length;
-  const target=ordered.slice(0,ordered.some(changed)?Math.max(1,detailBudget-1):detailBudget);
+  const target=ordered.slice(0,detailBudget);
   // A healthy connection can be verified even before anyone selects a match.
   if(!target.length){const sample=allLive.find(match=>match.league);if(sample)target.push(sample)}
   const results=await Promise.allSettled(target.map(detail));
@@ -254,25 +239,6 @@ export async function collectSportScore(now,old,active){
       // when they disagree rather than creating a false reversal or a second goal.
       visible.set(match.id,{...summary,cards:match.cards,goals:summary.homeScore===match.homeScore&&summary.awayScore===match.awayScore?match.goals:null,minute:summary.status===match.status?(match.minute??summary.minute):summary.minute});
     }else if(finals.has(match.status)||live.has(match.status))visible.set(match.id,match);
-  }
-  // Reserve at most two provider requests for one verified player's portrait.
-  // Enrich at most one newly scored goal using the app's existing ESPN detail source.
-  for(const match of visible.values()){
-    if(!changed(match)||!Array.isArray(match.goals))continue;
-    const scorer=match.goals.find(g=>g.homeScore===match.homeScore&&g.awayScore===match.awayScore&&!g.assist);
-    if(!scorer)continue;
-    try{await enrichAssist(match,scorer)}catch{}
-    break;
-  }
-  // Search + profile are cached; the total per poll remains five requests.
-  if(days.length+leagues.length+target.length<=5&&date.getUTCMinutes()%5!==0){
-    for(const match of visible.values()){
-      if(!changed(match)||!Array.isArray(match.goals))continue;
-      const scorer=match.goals.find(g=>g.homeScore===match.homeScore&&g.awayScore===match.awayScore&&!g.photo);
-      if(!scorer)continue;
-      try{const result=await publicPlayerPhoto(scorer.player,match[scorer.side]);scorer.photo=notificationImage(result.photo)}catch{}
-      break;
-    }
   }
   return {matches:visible,liveCount:allLive.length,detailCount};
 }

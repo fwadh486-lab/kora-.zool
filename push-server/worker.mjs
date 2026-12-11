@@ -1,6 +1,6 @@
 import {buildPushPayload} from '@block65/webcrypto-web-push';
-import {fromFixture, transitions, newCards, selectedBy, preferenceAllows, notificationFor, isFreshSportScoreKickoff, attachVerifiedScorer, verifiedGoalScorer, normalizedName} from './events.mjs';
-import {collectSportScore,publicFixtures,publicMatchDetails,publicPlayerPhoto,verifiedGoalDetails} from './sportscore.mjs';
+import {fromFixture, transitions, newCards, selectedBy, preferenceAllows, notificationFor, isFreshSportScoreKickoff, attachVerifiedScorer, normalizedName} from './events.mjs';
+import {collectSportScore,publicFixtures,publicMatchDetails,publicPlayerPhoto} from './sportscore.mjs';
 import {nativeConfigured,nativeConfigStatus,probeNativeAuthorization,sendNative} from './fcm.mjs';
 import {accountRoute} from './account.mjs';
 
@@ -221,12 +221,48 @@ async function fixtures(env, day) {
   if(!Array.isArray(data.response)||Object.keys(data.errors||{}).length)throw Error('football_provider_error');
   return data.response.map(fromFixture).filter(Boolean);
 }
+const isGoal=kind=>kind==='goal-home'||kind==='goal-away';
+const sameSportFixture=(a,b)=>Boolean(a&&b&&a.id===b.id&&
+  normalizedName(a.home)===normalizedName(b.home)&&normalizedName(a.away)===normalizedName(b.away)&&
+  Math.abs(Date.parse(a.date)-Date.parse(b.date))<=15*MINUTE);
+function insertMatchEvent(env,match,kind,now){
+  const id=match.id+':'+(isGoal(kind)?'score:'+match.homeScore+':'+match.awayScore:kind)+':'+kind;
+  return env.DB.prepare('INSERT OR IGNORE INTO events(id,event_json,created) VALUES(?,?,?)').bind(id,JSON.stringify({id,type:kind,match}),now);
+}
+async function deliverPendingEvents(env,now,active,freshMatches,attempted,goalsOnly=false){
+  const {results:events}=await env.DB.prepare('SELECT id,event_json,created FROM events WHERE created>? ORDER BY created').bind(now-EVENT_TTL).all();
+  for(const row of events){
+    let event=JSON.parse(row.event_json);
+    if(goalsOnly&&!isGoal(event.type))continue;
+    if(event.match?.source==='SportScore'&&isGoal(event.type)){
+      const latest=freshMatches.get(event.match.id);
+      // Do not retry a failed goal push without a fresh observation, or if
+      // the current score no longer contains that goal (e.g. an overturn).
+      if(!sameSportFixture(event.match,latest)||!Number.isInteger(latest.homeScore)||!Number.isInteger(latest.awayScore)||
+        latest.homeScore<event.match.homeScore||latest.awayScore<event.match.awayScore)continue;
+      event=attachVerifiedScorer(event,latest);
+    }
+    const {results:sent}=await env.DB.prepare('SELECT device_id FROM deliveries WHERE event_id=?').bind(row.id).all();
+    const delivered=new Set(sent.map(d=>d.device_id));
+    for(const d of active){
+      const attemptKey=row.id+'\0'+d.id;
+      if(d.updated>row.created||delivered.has(d.id)||attempted.has(attemptKey)||!preferenceAllows(d.preferences,event))continue;
+      attempted.add(attemptKey);
+      try{
+        const status=await sendPush(env,JSON.parse(d.subscription),notificationFor(event,d.preferences.language,env.APP_URL,d.preferences.noSpoilers===true));
+        if(status>=200&&status<300)await env.DB.prepare('INSERT OR IGNORE INTO deliveries(event_id,device_id,sent) VALUES(?,?,?)').bind(row.id,d.id,now).run();
+        else if(status===404||status===410)await env.DB.prepare('DELETE FROM devices WHERE id=?').bind(d.id).run();
+      }catch{console.warn('Push provider unavailable; event will retry.')}
+    }
+  }
+}
 async function pollMatches(env, now) {
   const devices=await env.DB.prepare('SELECT id,subscription,preferences,updated FROM devices').all();
   const active=devices.results.map(row=>({...row,preferences:JSON.parse(row.preferences)})).filter(d=>(d.preferences.types.length||(d.preferences.teamAlerts||[]).some(r=>r.types.length))&&(d.preferences.allLive||(d.preferences.teams||[]).length||(d.preferences.leagues||[]).length||(d.preferences.favoriteMatchesEnabled!==false&&(d.preferences.matches||[]).length)));
   const useFree=env.SPORTSCORE_ENABLED==='true';
   if(!active.length&&!useFree) return;
   let freshMatches=new Map();
+  const attempted=new Set();
   if(env.API_FOOTBALL_KEY||useFree){
     const {results:previous}=await env.DB.prepare('SELECT fixture_id,match_json,revision,updated FROM match_state WHERE updated>?').bind(now-86400000).all();
     const old=new Map(previous.map(r=>[r.fixture_id,r]));
@@ -234,7 +270,19 @@ async function pollMatches(env, now) {
     if(useFree){
       priorFeed=await env.DB.prepare("SELECT value FROM service_state WHERE key='sportscore_last_success'").first();
       try{
-        const result=await collectSportScore(now,old,active);matches=result.matches;
+        const result=await collectSportScore(now,old,active,active.length?async visible=>{
+          // Both phases use the same durable event ID. The scorer is only
+          // included when already supplied for this exact score and side.
+          for(const match of visible.values()){
+            const row=old.get(match.id);
+            if(!row||now-row.updated>EVENT_TTL)continue;
+            const prior=JSON.parse(row.match_json);
+            if(!sameSportFixture(prior,match))continue;
+            const goals=transitions(prior,match).filter(isGoal);
+            if(goals.length)await env.DB.batch(goals.map(kind=>insertMatchEvent(env,match,kind,now)));
+          }
+          await deliverPendingEvents(env,now,active,visible,attempted,true);
+        }:null);matches=result.matches;
         await env.DB.batch([['sportscore_last_success',now],['sportscore_live_count',result.liveCount],['sportscore_detail_count',result.detailCount]].map(([key,value])=>env.DB.prepare('INSERT INTO service_state(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value').bind(key,value)));
         console.info('SportScore live matches: '+result.liveCount+' verified details: '+result.detailCount);
       }catch(error){console.warn('SportScore feed unavailable: '+error.message)}
@@ -256,7 +304,7 @@ async function pollMatches(env, now) {
       if(match.status==='NS'&&Date.parse(match.date)>now+30*MINUTE)continue;
       if(['FT','AET','PEN','AWD','WO'].includes(match.status)&&(!prior||prior.status===match.status))continue;
       const fresh=row&&now-row.updated<=EVENT_TTL;
-      const kinds=fresh?transitions(prior,match):[];
+      const kinds=fresh&&(!useFree||sameSportFixture(prior,match))?transitions(prior,match):[];
       // A new fixture can appear after the upcoming list was truncated. Only report
       // a kickoff if a healthy previous poll and the provider's actual clock confirm it.
       if(useFree&&!row&&priorFeed&&isFreshSportScoreKickoff(match,now,Number(priorFeed.value)))kinds.push('kickoff');
@@ -267,37 +315,13 @@ async function pollMatches(env, now) {
       else if(Array.isArray(prior?.cards))match.cards=[...new Map([...prior.cards,...match.cards].map(card=>[card.id,card])).values()];
       const revision=(row?.revision||0)+(kinds.length||cards.length?1:0);
       const statements=[env.DB.prepare('INSERT INTO match_state(fixture_id,match_json,revision,updated) VALUES(?,?,?,?) ON CONFLICT(fixture_id) DO UPDATE SET match_json=excluded.match_json,revision=excluded.revision,updated=excluded.updated WHERE match_state.updated<excluded.updated').bind(match.id,JSON.stringify(match),revision,now)];
-      for(const kind of kinds){const event={id:match.id+':'+(kind.startsWith('goal')?'score:'+match.homeScore+':'+match.awayScore:kind)+':'+kind,type:kind,match};statements.push(env.DB.prepare('INSERT OR IGNORE INTO events(id,event_json,created) VALUES(?,?,?)').bind(event.id,JSON.stringify(event),now))}
+      for(const kind of kinds)statements.push(insertMatchEvent(env,match,kind,now));
       for(const card of cards){const event={id:match.id+':card:'+card.id,type:card.type,card,match};statements.push(env.DB.prepare('INSERT OR IGNORE INTO events(id,event_json,created) VALUES(?,?,?)').bind(event.id,JSON.stringify(event),now))}
       await env.DB.batch(statements);
     }
   }
   if(!active.length)return;
-  const {results:events}=await env.DB.prepare('SELECT id,event_json,created FROM events WHERE created>? ORDER BY created').bind(now-EVENT_TTL).all();
-  let goalDetailAttempted=false;
-  for(const row of events){
-    let event=JSON.parse(row.event_json);
-    if(event.match?.source==='SportScore'&&event.type.startsWith('goal')){
-      event=attachVerifiedScorer(event,freshMatches.get(event.match.id));
-      if(!verifiedGoalScorer(event)&&!goalDetailAttempted&&now-row.created>=35000&&now-row.created<=150000){
-        goalDetailAttempted=true;
-        try{event=attachVerifiedScorer(event,await verifiedGoalDetails(event.match))}catch{}
-      }
-      // Give the official goal incident one polling cycle to arrive. Without
-      // a verified scorer, the score alert still goes out after this window.
-      if(!verifiedGoalScorer(event)&&now-row.created<45000)continue;
-    }
-    const {results:sent}=await env.DB.prepare('SELECT device_id FROM deliveries WHERE event_id=?').bind(row.id).all();
-    const delivered=new Set(sent.map(d=>d.device_id));
-    for(const d of active){
-      if(d.updated>row.created||delivered.has(d.id)||!preferenceAllows(d.preferences,event))continue;
-      try{
-        const status=await sendPush(env,JSON.parse(d.subscription),notificationFor(event,d.preferences.language,env.APP_URL,d.preferences.noSpoilers===true));
-        if(status>=200&&status<300)await env.DB.prepare('INSERT OR IGNORE INTO deliveries(event_id,device_id,sent) VALUES(?,?,?)').bind(row.id,d.id,now).run();
-        else if(status===404||status===410)await env.DB.prepare('DELETE FROM devices WHERE id=?').bind(d.id).run();
-      }catch{console.warn('Push provider unavailable; event will retry.')}
-    }
-  }
+  await deliverPendingEvents(env,now,active,freshMatches,attempted);
   if(new Date(now).getUTCMinutes()===0)await env.DB.batch([
     env.DB.prepare('DELETE FROM deliveries WHERE sent<?').bind(now-86400000),
     env.DB.prepare('DELETE FROM events WHERE created<?').bind(now-86400000),

@@ -148,3 +148,47 @@ test('follow capabilities are explicit and store only scoped, valid per-team ove
   assert.deepEqual(cleared.teamAlerts,[]);
   assert.equal(cleared.noSpoilers,false);
 });
+
+test('live scores dispatch before details, do not wait for scorer, and never replay when the name appears',async()=>{
+  const env={DB:makeDb(),SPORTSCORE_ENABLED:'true'};
+  const device=createECDH('prime256v1');device.generateKeys();
+  const sub={endpoint:'https://fcm.googleapis.com/fcm/send/fast-goal-test',keys:{p256dh:device.getPublicKey().toString('base64url'),auth:randomBytes(16).toString('base64url')}};
+  const request=(payload)=>worker.fetch(new Request('https://push.example.org/subscribe',{method:'POST',headers:{origin:'https://fwadh486-lab.github.io','content-type':'application/json'},body:JSON.stringify(payload)}),env);
+  assert.equal((await request({token:randomUUID()+randomUUID(),subscription:sub,preferences:{teams:['Bayern Munich'],types:['goal'],language:'ar'}})).status,200);
+  const now=Date.now();
+  const match={home:'Bayern Munich',away:'Arsenal',home_score:0,away_score:0,status:'live',status_text:'2nd half',time:new Date(now-65*60000).toISOString(),competition:'UEFA Champions League',url:'/football/match/bayern-arsenal/fastgoal1/'};
+  const first=Promise.withResolvers();let detailDelay,incidents=[],sends=0,lookups=0,failNext=false;
+  const original=globalThis.fetch;
+  globalThis.fetch=async url=>{
+    const u=new URL(url);
+    if(u.hostname==='fcm.googleapis.com'){
+      sends++;first.resolve();if(failNext){failNext=false;return new Response(null,{status:503})}
+      return new Response(null,{status:201});
+    }
+    if(u.pathname==='/api/v1/fixtures/')return Response.json({sport:'football',matches:u.searchParams.get('status')==='live'?[match]:[]});
+    if(u.pathname==='/api/widget/match/'){
+      if(detailDelay)await detailDelay.promise;
+      return Response.json({sport:'football',match:{...match,incidents,live_minute:70}});
+    }
+    lookups++;throw Error('unexpected enrichment request');
+  };
+  function tick(time){let pending;worker.scheduled({scheduledTime:time},env,{waitUntil:p=>{pending=p}});return pending}
+  let pending,timer;
+  try{
+    await tick(now+60000);assert.equal(sends,0,'first observation is baseline only');
+    match.home_score=1;detailDelay=Promise.withResolvers();
+    pending=tick(now+120000);
+    await Promise.race([first.promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('score notification waited for enrichment')),650)})]);
+    assert.equal(sends,1);
+    detailDelay.resolve();await pending;pending=null;detailDelay=null;
+    incidents=[{time:70,is_goal:true,side:'home',player:'Player One',home_score:1,away_score:0}];
+    await tick(now+180000);assert.equal(sends,1,'name arriving later must not send a second goal');
+    match.home_score=2;failNext=true;
+    await tick(now+240000);assert.equal(sends,2,'transient failure is not retried twice in one poll');
+    match.home_score=1; // disallowed/corrected before the failed delivery is retried
+    await tick(now+300000);assert.equal(sends,2,'dropped score must not be sent as a pending goal');
+    match.away_score=1;
+    await tick(now+360000);assert.equal(sends,3,'other side can still score normally');
+    assert.equal(lookups,0,'no assist or portrait request on the live notification path');
+  }finally{clearTimeout(timer);detailDelay?.resolve();if(pending)await pending;globalThis.fetch=original}
+});

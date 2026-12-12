@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-11T15:10:01.830582+00:00",
+  "updated": "2026-12-12T09:37:24.669402+00:00",
   "leagues": {
     "cl": [
       {
@@ -730,12 +730,12 @@
         "rank": 5,
         "team": "Sevilla FC",
         "crest": "https://crests.football-data.org/559.png",
-        "played": 15,
+        "played": 16,
         "won": 7,
-        "draw": 4,
+        "draw": 5,
         "lost": 4,
         "gd": 5,
-        "points": 25,
+        "points": 26,
         "form": null
       },
       {
@@ -898,12 +898,12 @@
         "rank": 19,
         "team": "Elche CF",
         "crest": "https://crests.football-data.org/285.png",
-        "played": 15,
+        "played": 16,
         "won": 2,
-        "draw": 5,
+        "draw": 6,
         "lost": 8,
         "gd": -9,
-        "points": 11,
+        "points": 12,
         "form": null
       },
       {
@@ -1044,11 +1044,11 @@
         "rank": 11,
         "team": "Hamburger SV",
         "crest": "https://crests.football-data.org/7.png",
-        "played": 12,
+        "played": 13,
         "won": 5,
         "draw": 1,
-        "lost": 6,
-        "gd": -13,
+        "lost": 7,
+        "gd": -15,
         "points": 16,
         "form": null
       },
@@ -1104,12 +1104,12 @@
         "rank": 16,
         "team": "FC Schalke 04",
         "crest": "https://crests.football-data.org/6.png",
-        "played": 12,
-        "won": 1,
+        "played": 13,
+        "won": 2,
         "draw": 4,
         "lost": 7,
-        "gd": -14,
-        "points": 7,
+        "gd": -12,
+        "points": 10,
         "form": null
       },
       {
@@ -1202,12 +1202,12 @@
         "rank": 6,
         "team": "Frosinone Calcio",
         "crest": "https://crests.football-data.org/470.png",
-        "played": 14,
-        "won": 7,
+        "played": 15,
+        "won": 8,
         "draw": 3,
         "lost": 4,
-        "gd": 8,
-        "points": 24,
+        "gd": 9,
+        "points": 27,
         "form": null
       },
       {
@@ -1358,11 +1358,11 @@
         "rank": 19,
         "team": "Udinese Calcio",
         "crest": "https://crests.football-data.org/115.png",
-        "played": 14,
+        "played": 15,
         "won": 2,
         "draw": 3,
-        "lost": 9,
-        "gd": -16,
+        "lost": 10,
+        "gd": -17,
         "points": 9,
         "form": null
       },
@@ -1502,6 +1502,18 @@
       },
       {
         "rank": 11,
+        "team": "Toulouse FC",
+        "crest": "https://crests.football-data.org/511.png",
+        "played": 14,
+        "won": 4,
+        "draw": 6,
+        "lost": 4,
+        "gd": 0,
+        "points": 18,
+        "form": null
+      },
+      {
+        "rank": 12,
         "team": "Racing Club de Lens",
         "crest": "https://crests.football-data.org/546.png",
         "played": 13,
@@ -1509,18 +1521,6 @@
         "draw": 2,
         "lost": 6,
         "gd": 4,
-        "points": 17,
-        "form": null
-      },
-      {
-        "rank": 12,
-        "team": "Toulouse FC",
-        "crest": "https://crests.football-data.org/511.png",
-        "played": 13,
-        "won": 4,
-        "draw": 5,
-        "lost": 4,
-        "gd": 0,
         "points": 17,
         "form": null
       },
@@ -1552,12 +1552,12 @@
         "rank": 15,
         "team": "AJ Auxerre",
         "crest": "https://crests.football-data.org/519.png",
-        "played": 13,
+        "played": 14,
         "won": 3,
-        "draw": 3,
+        "draw": 4,
         "lost": 7,
         "gd": -13,
-        "points": 12,
+        "points": 13,
         "form": null
       },
       {
@@ -2110,12 +2110,12 @@
         "rank": 5,
         "team": "FC Arouca",
         "crest": "https://crests.football-data.org/712.png",
-        "played": 13,
+        "played": 14,
         "won": 6,
-        "draw": 3,
+        "draw": 4,
         "lost": 4,
         "gd": 4,
-        "points": 21,
+        "points": 22,
         "form": null
       },
       {
@@ -2146,12 +2146,12 @@
         "rank": 8,
         "team": "Académico de Viseu FC",
         "crest": "https://crests.football-data.org/5527.png",
-        "played": 13,
+        "played": 14,
         "won": 6,
-        "draw": 2,
+        "draw": 3,
         "lost": 5,
         "gd": -1,
-        "points": 20,
+        "points": 21,
         "form": null
       },
       {
@@ -2362,6 +2362,18 @@
       },
       {
         "rank": 8,
+        "team": "Bolton Wanderers FC",
+        "crest": "https://crests.football-data.org/60.png",
+        "played": 21,
+        "won": 9,
+        "draw": 3,
+        "lost": 9,
+        "gd": -5,
+        "points": 30,
+        "form": null
+      },
+      {
+        "rank": 9,
         "team": "Sheffield United FC",
         "crest": "https://crests.football-data.org/356.png",
         "played": 20,
@@ -2373,7 +2385,7 @@
         "form": null
       },
       {
-        "rank": 9,
+        "rank": 10,
         "team": "Queens Park Rangers FC",
         "crest": "https://crests.football-data.org/69.png",
         "played": 20,
@@ -2385,19 +2397,19 @@
         "form": null
       },
       {
-        "rank": 10,
+        "rank": 11,
         "team": "Wrexham AFC",
         "crest": "https://crests.football-data.org/404.png",
-        "played": 20,
+        "played": 21,
         "won": 7,
         "draw": 8,
-        "lost": 5,
-        "gd": 2,
+        "lost": 6,
+        "gd": 1,
         "points": 29,
         "form": null
       },
       {
-        "rank": 11,
+        "rank": 12,
         "team": "Portsmouth FC",
         "crest": "https://crests.football-data.org/325.png",
         "played": 20,
@@ -2409,7 +2421,7 @@
         "form": null
       },
       {
-        "rank": 12,
+        "rank": 13,
         "team": "Blackburn Rovers FC",
         "crest": "https://crests.football-data.org/59.png",
         "played": 20,
@@ -2421,7 +2433,7 @@
         "form": null
       },
       {
-        "rank": 13,
+        "rank": 14,
         "team": "West Ham United FC",
         "crest": "https://crests.football-data.org/563.png",
         "played": 20,
@@ -2433,7 +2445,7 @@
         "form": null
       },
       {
-        "rank": 14,
+        "rank": 15,
         "team": "Norwich City FC",
         "crest": "https://crests.football-data.org/68.png",
         "played": 20,
@@ -2442,18 +2454,6 @@
         "lost": 8,
         "gd": 9,
         "points": 28,
-        "form": null
-      },
-      {
-        "rank": 15,
-        "team": "Bolton Wanderers FC",
-        "crest": "https://crests.football-data.org/60.png",
-        "played": 20,
-        "won": 8,
-        "draw": 3,
-        "lost": 9,
-        "gd": -6,
-        "points": 27,
         "form": null
       },
       {
@@ -2570,13 +2570,13 @@
         "rank": 1,
         "team": "Al Hilal",
         "crest": "https://img.thesports.com/football/team/07a555616afab7be32e00150eacf4197.png",
-        "played": 13,
+        "played": 14,
         "won": 12,
-        "draw": 0,
+        "draw": 1,
         "lost": 1,
         "gd": 28,
-        "points": 36,
-        "form": "WWWWW"
+        "points": 37,
+        "form": "WWWWD"
       },
       {
         "rank": 2,
@@ -2606,25 +2606,25 @@
         "rank": 4,
         "team": "Al Ahli SC",
         "crest": "https://img.thesports.com/football/team/a0a227a6100628d3213e1fc321acd4f2.png",
-        "played": 14,
+        "played": 15,
         "won": 10,
-        "draw": 0,
+        "draw": 1,
         "lost": 4,
         "gd": 14,
-        "points": 30,
-        "form": "WLWWW"
+        "points": 31,
+        "form": "LWWWD"
       },
       {
         "rank": 5,
         "team": "Al Ittihad",
         "crest": "https://img.thesports.com/football/team/dea986d20115216c05d1a45ba9a6162e.png",
-        "played": 13,
+        "played": 14,
         "won": 8,
-        "draw": 4,
+        "draw": 5,
         "lost": 1,
         "gd": 11,
-        "points": 28,
-        "form": "WWDWD"
+        "points": 29,
+        "form": "WDWDD"
       },
       {
         "rank": 6,
@@ -2652,6 +2652,18 @@
       },
       {
         "rank": 8,
+        "team": "Al Kholood",
+        "crest": "https://img.thesports.com/football/team/068aa9b10aa4d47ab3a8fdbe8b716518.png",
+        "played": 15,
+        "won": 5,
+        "draw": 5,
+        "lost": 5,
+        "gd": -6,
+        "points": 20,
+        "form": "LWWDD"
+      },
+      {
+        "rank": 9,
         "team": "Al Ettifaq",
         "crest": "https://img.thesports.com/football/team/381dd852484f06350b771097612cf08e.png",
         "played": 14,
@@ -2661,18 +2673,6 @@
         "gd": -2,
         "points": 19,
         "form": "LWDLL"
-      },
-      {
-        "rank": 9,
-        "team": "Al Kholood",
-        "crest": "https://img.thesports.com/football/team/068aa9b10aa4d47ab3a8fdbe8b716518.png",
-        "played": 14,
-        "won": 5,
-        "draw": 4,
-        "lost": 5,
-        "gd": -6,
-        "points": 19,
-        "form": "LLWWD"
       },
       {
         "rank": 10,
@@ -3591,13 +3591,13 @@
             "rank": 1,
             "team": "Al Gash SC Kassala",
             "crest": "https://img.thesports.com/football/team/0eef745056a584db15200a9588984b67.png",
-            "played": 3,
-            "won": 2,
+            "played": 4,
+            "won": 3,
             "draw": 1,
             "lost": 0,
-            "gd": 2,
-            "points": 7,
-            "form": "DWW"
+            "gd": 3,
+            "points": 10,
+            "form": "DWWW"
           },
           {
             "rank": 2,
@@ -3613,6 +3613,18 @@
           },
           {
             "rank": 3,
+            "team": "Al Shorta Club Al Qadarif",
+            "crest": "https://img.thesports.com/football/team/55e8601d10f37d8cb2cc785cccf1a933.png",
+            "played": 4,
+            "won": 2,
+            "draw": 0,
+            "lost": 2,
+            "gd": 0,
+            "points": 6,
+            "form": "WWLLW"
+          },
+          {
+            "rank": 4,
             "team": "Al Hilal ESC El Fasher",
             "crest": "https://img.thesports.com/football/team/031e8821f8a7ddbf69c2a7c86af84f26.png",
             "played": 3,
@@ -3624,31 +3636,31 @@
             "form": "WLDDD"
           },
           {
-            "rank": 4,
+            "rank": 5,
             "team": "Al Taqadom",
             "crest": "https://img.thesports.com/football/team/80104b51a228baba855093cc23f48f3f.png",
-            "played": 3,
+            "played": 4,
             "won": 1,
             "draw": 1,
-            "lost": 1,
-            "gd": 0,
+            "lost": 2,
+            "gd": -1,
             "points": 4,
-            "form": "LLDLW"
-          },
-          {
-            "rank": 5,
-            "team": "Al Merrikh Kh. El Girba",
-            "crest": "https://img.thesports.com/football/team/bd6dd98f4a79855af509ce564147bc78.png",
-            "played": 3,
-            "won": 1,
-            "draw": 1,
-            "lost": 1,
-            "gd": 0,
-            "points": 4,
-            "form": "DW"
+            "form": "LDLWL"
           },
           {
             "rank": 6,
+            "team": "Al Merrikh Kh. El Girba",
+            "crest": "https://img.thesports.com/football/team/bd6dd98f4a79855af509ce564147bc78.png",
+            "played": 4,
+            "won": 1,
+            "draw": 1,
+            "lost": 2,
+            "gd": -1,
+            "points": 4,
+            "form": "DWL"
+          },
+          {
+            "rank": 7,
             "team": "El Merreikh SC El Obied",
             "crest": "https://img.thesports.com/football/team/fbdea7efcb3bf46d51772028edeafd9c.png",
             "played": 1,
@@ -3658,18 +3670,6 @@
             "gd": 1,
             "points": 3,
             "form": "LDWLD"
-          },
-          {
-            "rank": 7,
-            "team": "Al Shorta Club Al Qadarif",
-            "crest": "https://img.thesports.com/football/team/55e8601d10f37d8cb2cc785cccf1a933.png",
-            "played": 3,
-            "won": 1,
-            "draw": 0,
-            "lost": 2,
-            "gd": -1,
-            "points": 3,
-            "form": "DWWLL"
           },
           {
             "rank": 8,
@@ -3728,13 +3728,13 @@
             "rank": 2,
             "team": "Hilal El Fasher",
             "crest": "https://img.thesports.com/football/team/463c09081a4a2b6f31d54587aec3788a.png",
-            "played": 2,
-            "won": 2,
+            "played": 3,
+            "won": 3,
             "draw": 0,
             "lost": 0,
-            "gd": 4,
-            "points": 6,
-            "form": "WLDWW"
+            "gd": 5,
+            "points": 9,
+            "form": "LDWWW"
           },
           {
             "rank": 3,
@@ -3800,13 +3800,13 @@
             "rank": 8,
             "team": "Al Fajr",
             "crest": "https://img.thesports.com/football/team/4864c10dc13b15b7ecb080b7c3c161b3.png",
-            "played": 3,
+            "played": 4,
             "won": 0,
             "draw": 2,
-            "lost": 1,
-            "gd": -3,
+            "lost": 2,
+            "gd": -4,
             "points": 2,
-            "form": "DLDDL"
+            "form": "LDDLL"
           },
           {
             "rank": 9,
@@ -3829,28 +3829,40 @@
             "rank": 1,
             "team": "Al-Hilal Omdurman B",
             "crest": "https://img.thesports.com/football/team/e3f6a20f2813f2ecef4312286aa54f23.png",
-            "played": 3,
-            "won": 3,
+            "played": 4,
+            "won": 4,
             "draw": 0,
             "lost": 0,
-            "gd": 6,
-            "points": 9,
+            "gd": 8,
+            "points": 12,
             "form": "WWWWW"
           },
           {
             "rank": 2,
             "team": "Al Falah SC Atbara",
             "crest": "https://img.thesports.com/football/team/a8c079d67e0ea7c0f5cd09965ae04e4f.png",
-            "played": 3,
+            "played": 4,
             "won": 3,
             "draw": 0,
-            "lost": 0,
-            "gd": 5,
+            "lost": 1,
+            "gd": 3,
+            "points": 9,
+            "form": "LWWWL"
+          },
+          {
+            "rank": 3,
+            "team": "Al Ahli Merowe",
+            "crest": "https://img.thesports.com/football/team/140f781fde6eddcbb307130706554c51.png",
+            "played": 4,
+            "won": 3,
+            "draw": 0,
+            "lost": 1,
+            "gd": 3,
             "points": 9,
             "form": "LLWWW"
           },
           {
-            "rank": 3,
+            "rank": 4,
             "team": "Al Saham SC",
             "crest": "https://img.thesports.com/football/team/fe063b9a125f1e18f58dd3c29fc1e302.png",
             "played": 4,
@@ -3862,7 +3874,7 @@
             "form": "LWLLW"
           },
           {
-            "rank": 4,
+            "rank": 5,
             "team": "Al Amal SC Atbarah",
             "crest": "https://img.thesports.com/football/team/0787b40698759282bfe57fe51be16938.png",
             "played": 4,
@@ -3874,28 +3886,16 @@
             "form": "DWWLL"
           },
           {
-            "rank": 5,
-            "team": "Al Ahli Merowe",
-            "crest": "https://img.thesports.com/football/team/140f781fde6eddcbb307130706554c51.png",
-            "played": 3,
-            "won": 2,
-            "draw": 0,
-            "lost": 1,
-            "gd": 1,
-            "points": 6,
-            "form": "DLLWW"
-          },
-          {
             "rank": 6,
             "team": "Al Amir Dongola",
             "crest": "https://img.thesports.com/football/team/0a916135cd0e4abd43ab36221b2108b5.png",
-            "played": 3,
+            "played": 4,
             "won": 1,
             "draw": 0,
-            "lost": 2,
-            "gd": -3,
+            "lost": 3,
+            "gd": -5,
             "points": 3,
-            "form": "LLW"
+            "form": "LLWL"
           },
           {
             "rank": 7,
@@ -5677,25 +5677,25 @@
     ]
   },
   "leagueUpdated": {
-    "cl": "2026-12-11T15:10:01.830582+00:00",
-    "en": "2026-12-11T15:10:01.830582+00:00",
-    "es": "2026-12-11T15:10:01.830582+00:00",
-    "de": "2026-12-11T15:10:01.830582+00:00",
-    "it": "2026-12-11T15:10:01.830582+00:00",
-    "fr": "2026-12-11T15:10:01.830582+00:00",
-    "br": "2026-12-11T15:10:01.830582+00:00",
-    "nl": "2026-12-11T15:10:01.830582+00:00",
-    "pt": "2026-12-11T15:10:01.830582+00:00",
-    "eng2": "2026-12-11T15:10:01.830582+00:00",
-    "sa": "2026-12-11T15:11:16.233830+00:00",
-    "sd": "2026-12-11T15:11:16.370298+00:00",
-    "rw": "2026-12-11T15:11:16.605031+00:00",
-    "qa": "2026-12-11T15:11:16.727405+00:00",
-    "el": "2026-12-11T15:11:16.849697+00:00",
-    "cafcl": "2026-12-11T15:11:17.094513+00:00",
-    "afcelite": "2026-12-11T15:11:17.214928+00:00",
-    "nations": "2026-12-11T15:11:17.674196+00:00",
-    "euro": "2026-12-11T15:11:17.801761+00:00"
+    "cl": "2026-12-12T09:37:24.669402+00:00",
+    "en": "2026-12-12T09:37:24.669402+00:00",
+    "es": "2026-12-12T09:37:24.669402+00:00",
+    "de": "2026-12-12T09:37:24.669402+00:00",
+    "it": "2026-12-12T09:37:24.669402+00:00",
+    "fr": "2026-12-12T09:37:24.669402+00:00",
+    "br": "2026-12-12T09:37:24.669402+00:00",
+    "nl": "2026-12-12T09:37:24.669402+00:00",
+    "pt": "2026-12-12T09:37:24.669402+00:00",
+    "eng2": "2026-12-12T09:37:24.669402+00:00",
+    "sa": "2026-12-12T09:38:39.185614+00:00",
+    "sd": "2026-12-12T09:38:39.510775+00:00",
+    "rw": "2026-12-12T09:38:39.650267+00:00",
+    "qa": "2026-12-12T09:38:39.791162+00:00",
+    "el": "2026-12-12T09:38:39.914197+00:00",
+    "cafcl": "2026-12-12T09:38:40.042106+00:00",
+    "afcelite": "2026-12-12T09:38:40.182676+00:00",
+    "nations": "2026-12-12T09:38:40.330264+00:00",
+    "euro": "2026-12-12T09:38:40.459662+00:00"
   },
   "leagueSource": {
     "cl": "football-data.org",

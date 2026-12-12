@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-12T05:47:21.565601+00:00",
+  "updated": "2026-12-12T21:59:11.885783+00:00",
   "date": "2026-12-12",
   "source": "ESPN",
   "partial": true,
@@ -14,9 +14,9 @@
       "homeLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/3885.png",
       "awayLogo": "",
       "date": "2026-12-12T11:00Z",
-      "score": "— : —",
-      "status": "Scheduled",
-      "phase": "upcoming",
+      "score": "3 - 0",
+      "status": "FT",
+      "phase": "finished",
       "live": false,
       "source": "ESPN"
     },
@@ -29,9 +29,9 @@
       "homeLogo": "",
       "awayLogo": "",
       "date": "2026-12-12T13:00Z",
-      "score": "— : —",
-      "status": "Scheduled",
-      "phase": "upcoming",
+      "score": "4 - 1",
+      "status": "FT",
+      "phase": "finished",
       "live": false,
       "source": "ESPN"
     },
@@ -47,6 +47,21 @@
       "score": "— : —",
       "status": "Scheduled",
       "phase": "upcoming",
+      "live": false,
+      "source": "ESPN"
+    },
+    {
+      "id": "clubfriendly:401939214",
+      "eventId": "401939214",
+      "league": "clubfriendly",
+      "home": "ASA",
+      "away": "Falcon",
+      "homeLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/6196.png",
+      "awayLogo": "",
+      "date": "2026-12-12T18:15Z",
+      "score": "3 - 1",
+      "status": "FT",
+      "phase": "finished",
       "live": false,
       "source": "ESPN"
     }

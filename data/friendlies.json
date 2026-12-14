@@ -1,39 +1,8 @@
 {
-  "updated": "2026-12-13T09:37:47.159672+00:00",
-  "date": "2026-12-13",
+  "updated": "2026-12-14T01:20:00.010526+00:00",
+  "date": "2026-12-14",
   "source": "ESPN",
   "partial": true,
   "missingLeagues": [],
-  "matches": [
-    {
-      "id": "friendly:401930977",
-      "eventId": "401930977",
-      "league": "friendly",
-      "home": "United States",
-      "away": "Jamaica",
-      "homeLogo": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png",
-      "awayLogo": "https://a.espncdn.com/i/teamlogos/countries/500/jam.png",
-      "date": "2026-12-13T20:30Z",
-      "score": "— : —",
-      "status": "Scheduled",
-      "phase": "upcoming",
-      "live": false,
-      "source": "ESPN"
-    },
-    {
-      "id": "clubfriendly:401933124",
-      "eventId": "401933124",
-      "league": "clubfriendly",
-      "home": "Tampere United",
-      "away": "FC Haka",
-      "homeLogo": "",
-      "awayLogo": "",
-      "date": "2026-12-13T12:45Z",
-      "score": "— : —",
-      "status": "Scheduled",
-      "phase": "upcoming",
-      "live": false,
-      "source": "ESPN"
-    }
-  ]
+  "matches": []
 }

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import '../match-feed-v1.js';
+import '../match-feed-v2.js';
 process.env.TZ='Asia/Riyadh';
 const feed=globalThis.KoraMatchFeed;
 const now=new Date('2026-11-20T21:30:00Z');

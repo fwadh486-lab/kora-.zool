@@ -119,3 +119,6 @@ main,section{scroll-margin-top:84px}
   .kz-more-links{background:rgba(255,255,255,.98)!important}
   .kz-more-links button{color:#17203a}
 }
+.settings-jump button:last-child:nth-child(odd){grid-column:1/-1}
+.kz-more-links button{position:relative}
+.kz-more-links button::after{content:"‹";position:absolute;inset-inline-end:12px;top:50%;transform:translateY(-50%);color:#9274e8;font-size:18px;font-weight:800}

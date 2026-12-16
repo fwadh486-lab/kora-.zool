@@ -31,7 +31,7 @@ function render(){
  if(guest)guest.hidden=on;
  if(signed)signed.hidden=!on;
  const email=$('koraAccountEmailLabel');if(email)email.textContent=on?tr('👤 حسابك: ','👤 Account: ')+current.email:'';
- for(const id of ['koraAccountLogin','koraAccountSignup','koraAccountReset','koraAccountSync','koraAccountRestore','koraAccountSignout']){
+ for(const id of ['koraAccountLogin','koraAccountSignup','koraAccountReset','koraAccountSync','koraAccountRestore','koraAccountSignout','koraAccountDelete','koraAccountDeleteConfirm','koraAccountDeleteCancel']){
    const b=$(id);if(b)b.disabled=busy;
  }
 }
@@ -171,6 +171,32 @@ function signout(){
  activeUid='';store(ACCOUNT_KEY,null);render();
  status('تم تسجيل الخروج. مفضلات هذا الجهاز ما انمسحت.','Signed out. Favorites on this device were not deleted.');
 }
+async function deleteAccount(){
+ if(!current.uid||busy)return;
+ const password=String($('koraAccountDeletePassword')?.value||'');
+ if(password.length<6||password.length>128){status('أدخل كلمة المرور الحالية لتأكيد حذف الحساب.','Enter your current password to confirm account deletion.',true);return}
+ if(!confirm(tr('حذف حسابك ونسخة مفضلاتك السحابية نهائياً؟ لا يمكن التراجع عن هذا الإجراء.','Permanently delete your account and cloud favorites backup? This cannot be undone.')))return;
+ busy=true;render();
+ const uid=current.uid;
+ try{
+  // Re-authenticate first: Firebase requires a recent sign-in for deletion,
+  // and this proves the password before anything is erased.
+  const fresh=await firebase('signInWithPassword',{email:current.email,password,returnSecureToken:true});
+  adopt(fresh);
+  if(current.uid!==uid)throw Error('account_mismatch');
+  // Erase the cloud backup before the identity, so a failure here never
+  // orphans server-side data behind a deleted account.
+  await account('DELETE');
+  await firebase('delete',{idToken:current.idToken});
+  store(pendingKey(uid),null);
+  const panel=$('koraAccountDeletePanel');if(panel)panel.hidden=true;
+  const field=$('koraAccountDeletePassword');if(field)field.value='';
+  signout();
+  status('تم حذف حسابك ونسخة مفضلاتك السحابية نهائياً.','Your account and cloud favorites backup have been permanently deleted.');
+ }catch(e){
+  status(e.message==='account_mismatch'?tr('الحساب تغيّر أثناء التأكيد؛ سجّل دخول من جديد وجرّب تاني.','The account changed during confirmation; sign in again and retry.'):e.message&&e.message!=='server_unavailable'?e.message:tr('تعذر حذف الحساب؛ لم يُمسح شيء. تأكد من الإنترنت وجرّب تاني.','Account deletion failed; nothing was erased. Check your connection and retry.'),true);
+ }finally{busy=false;render()}
+}
 async function authenticate(create=false){
  if(busy)return;
  const email=String($('koraAccountEmail')?.value||'').trim().toLowerCase(),
@@ -216,6 +242,9 @@ function init(){
  $('koraAccountSync')?.addEventListener('click',()=>runSafe(()=>save(true)));
  $('koraAccountRestore')?.addEventListener('click',()=>runSafe(()=>restore(true)));
  $('koraAccountSignout')?.addEventListener('click',signout);
+ $('koraAccountDelete')?.addEventListener('click',()=>{const panel=$('koraAccountDeletePanel');if(panel){panel.hidden=!panel.hidden;if(!panel.hidden)$('koraAccountDeletePassword')?.focus()}});
+ $('koraAccountDeleteCancel')?.addEventListener('click',()=>{const panel=$('koraAccountDeletePanel');if(panel)panel.hidden=true;const field=$('koraAccountDeletePassword');if(field)field.value=''});
+ $('koraAccountDeleteConfirm')?.addEventListener('click',deleteAccount);
  document.addEventListener('korazol:preferences-changed',queueLocalChange);
  window.addEventListener?.('online',()=>{if(current.uid&&read(pendingKey(current.uid)))save(false).catch(()=>{})});
  const cached=read(ACCOUNT_KEY);if(cached){try{

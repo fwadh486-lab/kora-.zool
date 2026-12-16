@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-16T06:30:15.463714+00:00",
+  "updated": "2026-12-16T17:33:07.126026+00:00",
   "date": "2026-12-16",
   "source": "ESPN",
   "partial": true,
@@ -13,9 +13,9 @@
       "away": "Atlante",
       "homeLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/15720.png",
       "awayLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/226.png",
-      "date": "2026-12-16T20:00Z",
+      "date": "2026-12-16T22:00Z",
       "score": "— : —",
-      "status": "TBD",
+      "status": "Scheduled",
       "phase": "upcoming",
       "live": false,
       "source": "ESPN"

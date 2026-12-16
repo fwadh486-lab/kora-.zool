@@ -10,7 +10,7 @@ test('new event types stay checked and are persisted even when old preferences e
   const inputs=['goal','kickoff','yellow','red','halftime','fulltime'].map(pushType=>({...element(),dataset:{pushType},checked:false}));
   const document={documentElement:{lang:'ar'},getElementById:id=>byId.get(id),querySelectorAll:()=>inputs,addEventListener(){}};
   const window={addEventListener(){}};
-  vm.runInNewContext(readFileSync(new URL('../push-client.js',import.meta.url),'utf8'),{
+  vm.runInNewContext(readFileSync(new URL('../push-client-v5.js',import.meta.url),'utf8'),{
     document,window,navigator:{},localStorage:{getItem:key=>storage.get(key),setItem:(key,value)=>storage.set(key,value)},
     fetch:async()=>({ok:false}),setInterval(){},setTimeout(){return 1},clearTimeout(){},AbortSignal
   });

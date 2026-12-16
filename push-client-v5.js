@@ -1,6 +1,7 @@
 /* Background notifications: native Android FCM or browser Web Push. */
 (() => {
   const native = typeof window.KoraNative?.postMessage === 'function';
+  const emit = name => { try { document.dispatchEvent(new Event(name)); } catch {} };
   const KEY = native ? 'korazol_native_push_v1' : 'korazol_background_push_v1', TOKEN = 'korazol_push_device_token', PREFS='korazol_push_types_v1', SAVED='korazol_push_saved_matches_v1', LAST_TEST='korazol_push_last_test_v2';
   const PREFS_V2='korazol_push_types_v2', ALL_LIVE='korazol_push_all_live_v1', TYPES=['goal','kickoff','halftime','fulltime','yellow','red'];
   const $ = id => document.getElementById(id);
@@ -78,7 +79,7 @@
     const next=[config?.followRulesVersion===1,enabled(),synced&&!preferenceChanged,fingerprint].join(':');
     if(next!==followRevision){
       followRevision=next;
-      if(typeof document.dispatchEvent==='function')document.dispatchEvent(new Event('korazol:follow-capabilities-changed'));
+      emit('korazol:follow-capabilities-changed');
     }
   }
   async function subscribeExisting(sub,prefs){
@@ -183,9 +184,9 @@
     document.querySelectorAll('[data-push-type]').forEach(input=>input.addEventListener('change',()=>{
       const next=new Set(types());if(input.checked)next.add(input.dataset.pushType);else next.delete(input.dataset.pushType);
       set(PREFS_V2,JSON.stringify(TYPES.filter(type=>next.has(type))));
-      preferenceChanged=true;notice='';noticeError=false;render();scheduleSync();document.dispatchEvent(new Event('korazol:preferences-changed'));
+      preferenceChanged=true;notice='';noticeError=false;render();scheduleSync();emit('korazol:preferences-changed');
     }));
-    $('pushAllLive')?.addEventListener('change',event=>{set(ALL_LIVE,event.target.checked?'yes':'no');preferenceChanged=true;notice='';noticeError=false;render();scheduleSync();window.KoraNotifications?.render?.();document.dispatchEvent(new Event('korazol:preferences-changed'))});
+    $('pushAllLive')?.addEventListener('change',event=>{set(ALL_LIVE,event.target.checked?'yes':'no');preferenceChanged=true;notice='';noticeError=false;render();scheduleSync();window.KoraNotifications?.render?.();emit('korazol:preferences-changed')});
     window.addEventListener('online',()=>{if(!config?.enabled)loadConfig();else scheduleSync()});
     document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(enabled())loadConfig();scheduleSync()}});
     setInterval(()=>{if(!document.hidden)refreshTestStatus()},10000);

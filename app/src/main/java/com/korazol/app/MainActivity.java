@@ -81,7 +81,7 @@ public class MainActivity extends Activity {
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(false);
-        settings.setUserAgentString(settings.getUserAgentString()+" KoraZolAndroid/0.10.0");
+        settings.setUserAgentString(settings.getUserAgentString()+" KoraZolAndroid/"+appVersionName());
         if(WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)){
             WebViewCompat.addWebMessageListener(webView,"KoraNative",Collections.singleton("https://fwadh486-lab.github.io"),(view,message,sourceOrigin,isMainFrame,reply)->{
                 if(isMainFrame&&isAppUrl(Uri.parse(view.getUrl()==null?HOME:view.getUrl())))handleNativeMessage(message.getData(),reply);
@@ -178,6 +178,14 @@ public class MainActivity extends Activity {
         if (launchIntro != null) launchIntro.dismiss();
     }
 
+    private String appVersionName() {
+        try {
+            String version = getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+            return version == null || version.isEmpty() ? "unknown" : version;
+        } catch (PackageManager.NameNotFoundException e) {
+            return "unknown";
+        }
+    }
     private int dp(float value) {return Math.round(value*getResources().getDisplayMetrics().density);}
     private boolean isAppUrl(Uri uri) {
         String path=uri.getPath();
@@ -274,6 +282,14 @@ public class MainActivity extends Activity {
         ExitConfirmDialog.applyWidth(this, exitDialog);
     }
     @Override protected void onSaveInstanceState(Bundle outState){if(webView!=null)webView.saveState(outState);super.onSaveInstanceState(outState);}
+    @Override protected void onPause() {
+        if (webView != null) webView.onPause();
+        super.onPause();
+    }
+    @Override protected void onResume() {
+        super.onResume();
+        if (webView != null) webView.onResume();
+    }
     @Override protected void onStop() {
         dismissLaunchIntro();
         super.onStop();
@@ -283,7 +299,15 @@ public class MainActivity extends Activity {
         if (Build.VERSION.SDK_INT >= 33 && systemBackCallback != null)
             getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback(systemBackCallback);
         if (exitDialog != null) exitDialog.dismiss();
-        if (webView != null) {webView.destroy();webView=null;}
+        if (webView != null) {
+            webView.stopLoading();
+            webView.setWebViewClient(null);
+            webView.setWebChromeClient(null);
+            if (webView.getParent() instanceof android.view.ViewGroup)
+                ((android.view.ViewGroup) webView.getParent()).removeView(webView);
+            webView.destroy();
+            webView = null;
+        }
         super.onDestroy();
     }
 }

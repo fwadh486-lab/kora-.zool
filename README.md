@@ -5,7 +5,7 @@
 وغلاف أندرويد أصلي يعرضها داخل WebView مع إشعارات Firebase.
 
 - الحزمة: `com.korazol.app`
-- الإصدار المرشح: `0.12.2` (versionCode 16)، minSdk 24، target/compile SDK 36
+- الإصدار المرشح: `0.12.1` (versionCode 15)، minSdk 24، target/compile SDK 36
 - الموقع: https://fwadh486-lab.github.io/kora-.zool/
 
 ## بنية المشروع
@@ -42,13 +42,16 @@ python3 -m unittest discover -s scripts -p test_friendlies_fallback.py
 
 ## بناء الأندرويد
 
-يحتاج Java 17 وAndroid SDK 36. البناء عبر Gradle Wrapper المثبّت في المشروع:
+يحتاج Java 17 وAndroid SDK 36 وGradle 8.11.1 (مثبّت في CI عبر setup-gradle):
 
 ```sh
-./gradlew :app:assembleDebug        # نسخة تطوير فقط
-./gradlew :app:lintRelease :app:assembleRelease
-./gradlew :app:bundleRelease        # حزمة Google Play
+gradle :app:assembleDebug        # نسخة تطوير فقط
+gradle :app:lintRelease :app:assembleRelease
+gradle :app:bundleRelease        # حزمة Google Play
 ```
+
+ملحوظة: سكربتات Gradle Wrapper موجودة لكن ملف `gradle-wrapper.jar` لم يُرفع
+بعد؛ شغّل `gradle wrapper --gradle-version 8.11.1` مرة واحدة لتوليده محلياً.
 
 نسخة Release موقّعة تتطلب متغيرات البيئة `KORAZOL_KEYSTORE_PATH` و
 `KORAZOL_STORE_PASSWORD` و`KORAZOL_KEY_ALIAS` و`KORAZOL_KEY_PASSWORD`.

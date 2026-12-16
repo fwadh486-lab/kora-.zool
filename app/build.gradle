@@ -17,8 +17,8 @@ android {
         applicationId 'com.korazol.app'
         minSdk 24
         targetSdk 36
-        versionCode 16
-        versionName '0.12.2'
+        versionCode 15
+        versionName '0.12.1'
     }
     sourceSets.main.res.srcDir(generatedBrand)
     signingConfigs {

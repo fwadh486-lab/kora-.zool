@@ -1,53 +1,55 @@
-/* Kora Zol visual polish layer (v1).
-   Loaded last so it refines the existing layered styles without
-   changing markup or behaviour. The app is dark by default and only
-   lightens under prefers-color-scheme: light, so the dark refinement
-   is the base here and the light block at the end neutralises it. */
+/* Kora Zol visual polish layer.
+   Loaded last. The existing mobile stylesheet styles the real home
+   markup (.kz-home-card, .kz-card-score, .kz-dock) with !important
+   and --kz-next-* variables, so this layer targets those selectors
+   and variables directly. The app is dark by default and only
+   lightens under prefers-color-scheme: light. */
 
-/* --- Layout & rhythm --- */
-body{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
-main,section{scroll-margin-top:84px}
-header{position:sticky;top:0;z-index:40}
-.match-card{border-radius:18px;padding:13px 14px;margin:10px 0}
-.match-card .match{margin:10px 0 8px}
-.match-card .score{border-radius:12px;font-variant-numeric:tabular-nums}
-.match-card img{border-radius:50%;object-fit:contain;background:#f4f6fb;padding:3px;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+body{
+  --kz-next-canvas:radial-gradient(1100px 520px at 85% -120px,rgba(146,116,232,.24),transparent 60%),radial-gradient(900px 460px at 0% -80px,rgba(21,159,196,.15),transparent 55%),#0a0f1e;
+  --kz-next-raised:#151d31;
+  --kz-next-line:rgba(146,116,232,.32);
+  padding-bottom:calc(92px + env(safe-area-inset-bottom,0px));
+}
+body>header{position:sticky!important;top:0;z-index:40;
+  background:rgba(18,24,42,.9)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid rgba(146,116,232,.3)!important}
+.kz-home-card,#kzSudan .kz-home-card{
+  background:linear-gradient(160deg,rgba(255,255,255,.055),rgba(255,255,255,.012)),#151d31!important;
+  border:1px solid rgba(146,116,232,.3)!important;border-radius:16px!important;
+  box-shadow:0 6px 18px rgba(0,0,0,.38)!important;padding:10px!important;margin:8px 0!important}
+.kz-card-score,#kzSudan .kz-card-score{
+  background:#0d1322!important;border:1px solid rgba(146,116,232,.45)!important;
+  color:#d9ceff!important;border-radius:11px!important}
+.kz-home-card img,.kz-card-team img{
+  border-radius:50%!important;object-fit:contain!important;background:#f4f6fb!important;
+  padding:3px!important;box-shadow:0 1px 4px rgba(0,0,0,.45)}
+body>.kz-dock{
+  background:rgba(14,19,34,.94)!important;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border-top:1px solid rgba(146,116,232,.32)!important;box-shadow:0 -8px 24px rgba(0,0,0,.5)!important}
+.kz-dock button{border-radius:14px}
+.match-card{border-radius:18px;padding:13px 14px;margin:10px 0;
+  background:linear-gradient(160deg,rgba(255,255,255,.05),rgba(255,255,255,.012)),#151d31;
+  border:1px solid rgba(146,116,232,.3);box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.match-card:before{background:linear-gradient(180deg,#9274e8,#159fc4)}
+.match-card .score{background:#0d1322;border:1px solid rgba(146,116,232,.45);color:#d9ceff;border-radius:12px}
+.match-card img{border-radius:50%;object-fit:contain;background:#f4f6fb;padding:3px}
+.settings-backup,.card{background:linear-gradient(160deg,rgba(255,255,255,.04),rgba(255,255,255,.01)),#151d31;
+  border:1px solid rgba(146,116,232,.22);border-radius:18px}
 button{transition:transform .15s ease,background-color .15s ease,border-color .15s ease}
 button:active{transform:scale(.97)}
 :focus-visible{outline:2px solid #9274e8;outline-offset:2px}
-.kz-dock{padding-bottom:env(safe-area-inset-bottom,0px)}
-.kz-dock button{border-radius:14px}
+main,section{scroll-margin-top:84px}
 @media (prefers-reduced-motion:reduce){
-  button{transition:none}
-  button:active{transform:none}
-  .match-card{transition:none}
-  .match-card:hover{transform:none}
+  button{transition:none}button:active{transform:none}
+  .match-card{transition:none}.match-card:hover{transform:none}
 }
-
-/* --- Dark refinement (app default theme) --- */
-body{background:
-  radial-gradient(1100px 520px at 85% -120px,rgba(146,116,232,.22),transparent 60%),
-  radial-gradient(900px 460px at 0% -80px,rgba(21,159,196,.14),transparent 55%),
-  #0c101c!important}
-header{background:rgba(20,26,43,.88)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
-  border-bottom:1px solid rgba(146,116,232,.28)!important}
-.match-card{background:linear-gradient(160deg,rgba(255,255,255,.05),rgba(255,255,255,.012)),#171e30;
-  border:1px solid rgba(146,116,232,.28);box-shadow:0 6px 18px rgba(0,0,0,.35)}
-.match-card:before{background:linear-gradient(180deg,#9274e8,#159fc4)}
-.match-card .score{background:#0d1322;border:1px solid rgba(146,116,232,.4);color:#d9ceff}
-.kz-dock{background:rgba(16,21,38,.94)!important;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
-  border-top:1px solid rgba(146,116,232,.3)!important;box-shadow:0 -8px 24px rgba(0,0,0,.45)}
-.settings-backup,.card{background:linear-gradient(160deg,rgba(255,255,255,.04),rgba(255,255,255,.01)),#171e30;
-  border:1px solid rgba(146,116,232,.2);border-radius:18px}
-.league{color:#b096ff}
-
-/* --- Light scheme: hand colours back to the app's light theme --- */
 @media (prefers-color-scheme:light){
-  body{background:#f2f4fa!important}
-  header{background:rgba(255,255,255,.9)!important;border-bottom:1px solid #d8deee!important}
-  .match-card{background:#fff;border:1px solid #d8deee;box-shadow:0 4px 14px rgba(30,40,80,.08)}
+  body{--kz-next-canvas:#f2f4fa;--kz-next-raised:#ffffff;--kz-next-line:#d8deee}
+  body>header{background:rgba(255,255,255,.92)!important;border-bottom:1px solid #d8deee!important}
+  .kz-home-card,#kzSudan .kz-home-card{background:#fff!important;border:1px solid #d8deee!important;box-shadow:0 4px 14px rgba(30,40,80,.08)!important}
+  .kz-card-score,#kzSudan .kz-card-score{background:#eef1fa!important;border:1px solid #c9d2ee!important;color:#332451!important}
+  body>.kz-dock{background:rgba(255,255,255,.95)!important;border-top:1px solid #d8deee!important;box-shadow:0 -6px 18px rgba(30,40,80,.1)!important}
+  .match-card,.settings-backup,.card{background:#fff;border:1px solid #d8deee}
   .match-card .score{background:#eef1fa;border:1px solid #c9d2ee;color:#332451}
-  .kz-dock{background:rgba(255,255,255,.94)!important;border-top:1px solid #d8deee!important;box-shadow:0 -6px 18px rgba(30,40,80,.1)}
-  .settings-backup,.card{background:#fff;border:1px solid #d8deee}
-  .league{color:#6d4fc2}
 }

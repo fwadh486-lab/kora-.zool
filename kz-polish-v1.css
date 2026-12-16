@@ -1,0 +1,46 @@
+/* Kora Zol visual polish layer (v1).
+   Loaded last so it refines the existing layered styles without
+   changing markup or behaviour. Layout rules apply in both themes;
+   colour rules are scoped to the dark theme the app ships with. */
+
+/* --- Layout & rhythm (theme independent) --- */
+body{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+main,section{scroll-margin-top:84px}
+.match-card{border-radius:18px;padding:13px 14px;margin:10px 0}
+.match-card .match{margin:10px 0 8px}
+.match-card .score{border-radius:12px;font-variant-numeric:tabular-nums}
+.match-card img{border-radius:50%;object-fit:contain}
+button{transition:transform .15s ease,background-color .15s ease,border-color .15s ease}
+button:active{transform:scale(.97)}
+:focus-visible{outline:2px solid #9274e8;outline-offset:2px}
+.kz-dock{padding-bottom:env(safe-area-inset-bottom,0px)}
+.kz-dock button{border-radius:14px}
+h1,h2,h3{letter-spacing:0}
+@media (prefers-reduced-motion:reduce){
+  button{transition:none}
+  button:active{transform:none}
+  .match-card{transition:none}
+  .match-card:hover{transform:none}
+}
+
+/* --- Dark theme refinement --- */
+@media (prefers-color-scheme:dark){
+  body{background:
+    radial-gradient(1100px 480px at 85% -120px,rgba(146,116,232,.16),transparent 60%),
+    radial-gradient(900px 420px at 0% -80px,rgba(21,159,196,.10),transparent 55%),
+    #0c101c!important}
+  header{background:rgba(20,26,43,.86)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    border-bottom:1px solid rgba(146,116,232,.22)!important;position:sticky;top:0;z-index:40}
+  .match-card{background:linear-gradient(160deg,rgba(255,255,255,.045),rgba(255,255,255,.012)),#171e30;
+    border:1px solid rgba(146,116,232,.20);box-shadow:0 6px 18px rgba(0,0,0,.35)}
+  .match-card:before{background:linear-gradient(180deg,#9274e8,#159fc4)}
+  .match-card .score{background:#0d1322;border:1px solid rgba(146,116,232,.35);color:#d9ceff}
+  /* Crests sit on a consistent light chip so white-background logos
+     and transparent logos read as one system. */
+  .match-card img{background:#f4f6fb;padding:3px;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+  .kz-dock{background:rgba(16,21,38,.92)!important;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+    border-top:1px solid rgba(146,116,232,.25)!important;box-shadow:0 -8px 24px rgba(0,0,0,.45)}
+  .settings-backup,.card{background:linear-gradient(160deg,rgba(255,255,255,.04),rgba(255,255,255,.01)),#171e30;
+    border:1px solid rgba(146,116,232,.18);border-radius:18px}
+  .league{color:#b096ff}
+}

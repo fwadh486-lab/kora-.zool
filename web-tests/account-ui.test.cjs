@@ -37,3 +37,16 @@ test('cloud operations are serialized and pending account changes retry on recon
  assert.match(account,/function save\(show=false\)\{return queueCloud/);
  assert.match(account,/addEventListener\?\.\('online'/);
 });
+test('account deletion and privacy pages are reachable and wired',()=>{
+ const account=fs.readFileSync(require.resolve('../account-v1.js'),'utf8');
+ for(const id of ['koraAccountDelete','koraAccountDeletePanel','koraAccountDeletePassword','koraAccountDeleteConfirm'])assert.ok(html.includes('id="'+id+'"'));
+ assert.match(html,/privacy\.html/);assert.match(html,/delete-account\.html/);
+ assert.match(account,/account\('DELETE'\)/);
+ assert.match(account,/firebase\('delete',\{idToken:current\.idToken\}\)/);
+ // Cloud backup is erased before the Firebase identity.
+ assert.ok(account.indexOf("account('DELETE')")<account.indexOf("firebase('delete'"));
+ const del=fs.readFileSync(require.resolve('../delete-account.html'),'utf8');
+ assert.match(del,/method:'DELETE'/);assert.match(del,/accounts:/);
+ const privacy=fs.readFileSync(require.resolve('../privacy.html'),'utf8');
+ assert.match(privacy,/delete-account\.html/);
+});

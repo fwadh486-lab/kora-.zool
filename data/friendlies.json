@@ -1,24 +1,8 @@
 {
-  "updated": "2026-12-16T23:32:50.319121+00:00",
-  "date": "2026-12-16",
+  "updated": "2026-12-17T03:30:13.189310+00:00",
+  "date": "2026-12-17",
   "source": "ESPN",
   "partial": true,
   "missingLeagues": [],
-  "matches": [
-    {
-      "id": "clubfriendly:401942558",
-      "eventId": "401942558",
-      "league": "clubfriendly",
-      "home": "Atlético de San Luis",
-      "away": "Atlante",
-      "homeLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/15720.png",
-      "awayLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/226.png",
-      "date": "2026-12-16T22:00Z",
-      "score": "— : —",
-      "status": "Scheduled",
-      "phase": "upcoming",
-      "live": false,
-      "source": "ESPN"
-    }
-  ]
+  "matches": []
 }

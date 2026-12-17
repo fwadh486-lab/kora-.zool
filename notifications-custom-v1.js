@@ -1,4 +1,4 @@
-/* Kora Zol — device-side selection of competitions and individual teams.
+/* 90+ SCORE — device-side selection of competitions and individual teams.
    Explicit "all" is optional, and a saved match can still notify its owner. */
 (()=>{
 'use strict';

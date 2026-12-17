@@ -29,7 +29,7 @@ test('upcoming and calendar times are true UTC, not fixed Riyadh clock',()=>{
 });
 test('calendar link cannot inject newlines into title or description',()=>{
  const url=new URL(x.calendarLink({...upcoming,home:'ABC\nDEF',away:'XY\r\nZ'},Date.parse('2026-12-01T00:00:00Z')));
- assert.equal(url.searchParams.get('text'),'ABC DEF × XY Z | Kora Zol');
+ assert.equal(url.searchParams.get('text'),'ABC DEF × XY Z | 90+ SCORE');
 });
 test('goal scorer filter drops VAR-disallowed or overturned goals',()=>{
  assert.equal(x.isCountedGoal({type:'Goal',player:'A'}),true);

@@ -19,9 +19,9 @@
     if(!Number.isFinite(start)||new Date(start).getUTCFullYear()>2100)return '';
     const url=new URL('https://calendar.google.com/calendar/render');
     url.searchParams.set('action','TEMPLATE');
-    url.searchParams.set('text',cleanName(match.home)+' × '+cleanName(match.away)+' | Kora Zol');
+    url.searchParams.set('text',cleanName(match.home)+' × '+cleanName(match.away)+' | 90+ SCORE');
     url.searchParams.set('dates',utcStamp(start)+'/'+utcStamp(end));
-    url.searchParams.set('details','موعد مباراة من تطبيق كورة زول. التوقيت حسب جهازك؛ راجع الموعد قبل الحفظ.');
+    url.searchParams.set('details','موعد مباراة من تطبيق 90+ SCORE. التوقيت حسب جهازك؛ راجع الموعد قبل الحفظ.');
     return url.href;
   }
   function isCountedGoal(event){

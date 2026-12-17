@@ -1,8 +1,8 @@
-/* Kora Zol: a common palette and a compact, mobile-first match schedule. */
+/* 90+ SCORE: a common palette and a compact, mobile-first match schedule. */
 :root{
-  --kz-next-canvas:#080e1b;--kz-next-raised:#111a2b;--kz-next-line:#293953;
-  --kz-next-text:#f4f7ff;--kz-next-muted:#bdcbe0;--kz-next-ice:#9cecff;
-  --kz-next-violet:#c3b1ff;--kz-next-live:#64e6bb;
+  --kz-next-canvas:#0a0a0a;--kz-next-raised:#111a2b;--kz-next-line:#293953;
+  --kz-next-text:#fbf7ec;--kz-next-muted:#ddd2b8;--kz-next-ice:#f3d27a;
+  --kz-next-violet:#f3d27a;--kz-next-live:#64e6bb;
 }
 html,body:not(.kz-stadium-subpage){background:var(--kz-next-canvas)!important;color:var(--kz-next-text)}
 html body>header,html body:has(#matches.active)>header{
@@ -52,7 +52,7 @@ html body>.kz-dock button,html body:has(#matches.active)>.kz-dock button{
 }
 html body>.kz-dock button::before,html body>.kz-dock button[data-kz-bottom="home"]::before{content:none!important;display:none!important}
 .kz-dock button>svg{display:block;width:22px;height:22px;flex:none}
-html body>.kz-dock button.active,html body:has(#matches.active)>.kz-dock button.active{background:#211c36!important;color:var(--kz-next-violet)!important;box-shadow:none!important}
+html body>.kz-dock button.active,html body:has(#matches.active)>.kz-dock button.active{background:#2a2110!important;color:var(--kz-next-violet)!important;box-shadow:none!important}
 .kz-dock button.active::after{content:"";position:absolute;top:1px;inset-inline:28%;height:2px;border-radius:10px;background:var(--kz-next-violet)}
 html body>main{max-width:760px!important;margin-inline:auto!important;padding-bottom:90px!important}
 html body>main>#kzHome,html body>main>#kzSudan{padding:4px 12px 20px!important}

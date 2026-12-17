@@ -43,7 +43,7 @@
     const prefStatus=$('preferenceSyncStatus');if(prefStatus){const pending=on&&preferenceChanged;prefStatus.textContent=pending?(noticeError?tr('تعذر حفظ الخيارات على السيرفر؛ سنعيد المحاولة عند الاتصال.','Could not sync preferences; will retry when online.'):tr('جاري حفظ اختيارات الإشعارات…','Saving notification preferences…')):on&&synced?tr('✓ اختيارات الإشعارات محفوظة على السيرفر','✓ Notification preferences saved to server'):'';}
     if(notice){status.textContent=notice;status.style.color=noticeError?'#ff9ca0':'';return}
     status.style.color='';
-    if(!canUse)status.textContent=tr('افتح كورة زول في Chrome لتشغيل الإشعارات.','Open Kora Zol in Chrome to use background notifications.');
+    if(!canUse)status.textContent=tr('افتح 90+ SCORE في Chrome لتشغيل الإشعارات.','Open 90+ SCORE in Chrome to use background notifications.');
     else if(!native&&Notification.permission==='denied'&&!on)status.textContent=tr('الإشعارات محظورة. اسمح بها من إعدادات الموقع في Chrome.','Notifications are blocked. Allow them in Chrome site settings.');
     else if(!available)status.textContent=native?tr('ربط سيرفر Firebase غير مكتمل بعد.','Firebase server setup is not complete yet.'):tr('سيرفر إشعارات الخلفية غير متصل حالياً. التنبيهات أثناء فتح التطبيق تظل متاحة.','The background notification server is not connected. In-app alerts are still available.');
     else if(on&&!synced)status.textContent=tr('جاري التحقق من اشتراك الجهاز…','Checking this device’s subscription…');
@@ -129,7 +129,7 @@
       if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
       await subscribeExisting(sub,preferenceData());
       set(KEY,'yes');notice='';
-    }catch(e){synced=false;notify(e.message==='not_allowed'?(native?'اسمح بإشعارات كورة زول في إعدادات الجوال أولاً.':'اسمح بالإشعارات في إعدادات Chrome أولاً.'):'ما قدرنا نربط الجهاز. تأكد من الاتصال وحاول مرة أخرى.',e.message==='not_allowed'?(native?'Allow Kora Zol notifications in Android settings first.':'Allow notifications in Chrome first.'):'Could not connect this device. Check the connection and try again.',true)}
+    }catch(e){synced=false;notify(e.message==='not_allowed'?(native?'اسمح بإشعارات 90+ SCORE في إعدادات الجوال أولاً.':'اسمح بالإشعارات في إعدادات Chrome أولاً.'):'ما قدرنا نربط الجهاز. تأكد من الاتصال وحاول مرة أخرى.',e.message==='not_allowed'?(native?'Allow 90+ SCORE notifications in Android settings first.':'Allow notifications in Chrome first.'):'Could not connect this device. Check the connection and try again.',true)}
     finally{busy=false;render();reportFollowCapabilities()}
   }
   async function test(){
@@ -151,7 +151,7 @@
       let result;if(native)result=await bridge('test-status');else{const sub=await (await registration()).pushManager.getSubscription();if(!sub)return;result=await api('/test-status',{token:token(),subscription:sub.toJSON()});}
       if(Number(get(LAST_TEST))!==last||result.requested&&result.requested<last)return;
       switch(result.state){
-        case 'accepted':notify(native?'تم إرسال الإشعار وقبله Firebase. لو ما ظهر، راجع سماح إشعارات كورة زول في إعدادات الجوال.':'السيرفر أرسل الإشعار وقبله مزود Chrome. لو ما ظهر، راجع سماح الإشعارات في إعدادات الجوال وChrome.',native?'Firebase accepted the notification. Check Android app notification permissions if not shown.':'Push accepted by the browser notification provider. If it did not appear, check phone and browser notification settings.');break;
+        case 'accepted':notify(native?'تم إرسال الإشعار وقبله Firebase. لو ما ظهر، راجع سماح إشعارات 90+ SCORE في إعدادات الجوال.':'السيرفر أرسل الإشعار وقبله مزود Chrome. لو ما ظهر، راجع سماح الإشعارات في إعدادات الجوال وChrome.',native?'Firebase accepted the notification. Check Android app notification permissions if not shown.':'Push accepted by the browser notification provider. If it did not appear, check phone and browser notification settings.');break;
         case 'expired':notify('اشتراك الإشعارات انتهى. أوقف إشعارات الخلفية وشغّلها من جديد.','The subscription expired. Disable and re-enable background push.',true);break;
         case 'rejected':notify('مزود الإشعارات رفض الإرسال (رمز '+result.providerStatus+'). أرسل لنا الرمز للتشخيص.','The push provider rejected the message (code '+result.providerStatus+'). Share this code for diagnosis.',true);break;
         case 'retrying':notify('السيرفر يحاول إرسال الإشعار مرة أخرى (رمز '+result.providerStatus+').','The server is retrying delivery (code '+result.providerStatus+').',true);break;
@@ -173,7 +173,7 @@
         await bridge('preview-sound',{sound:button.dataset.soundPreview});
         if(status)status.textContent=tr('✓ تم تشغيل الصوت. لو ما سمعت، راجع وضع الصامت ومستوى صوت الإشعارات.','✓ Tone played. If silent, check notification volume and silent mode.');
       }catch{
-        if(status)status.textContent=tr('تعذّر تشغيل الصوت. تأكد إنك ثبّت أحدث APK لكورة زول.','Could not play tone. Install the latest Kora Zol APK.');
+        if(status)status.textContent=tr('تعذّر تشغيل الصوت. تأكد إنك ثبّت أحدث APK ل90+ SCORE.','Could not play tone. Install the latest 90+ SCORE APK.');
       }finally{button.disabled=false}
     }));
   }

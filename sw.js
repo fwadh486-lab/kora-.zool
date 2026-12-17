@@ -1,4 +1,4 @@
-const CACHE='korazol-shell-v68';
+const CACHE='korazol-shell-v69';
 const DATA_CACHE='korazol-data-v1';
 const SHELL=['./','./stadium-theme-v1.css','./kz-refresh-v1.css','./kz-matchday-design.css','./kz-mobile-v52.css','./kz-match-entry-v53.css','./kz-follow-panel.css','./kz-follow-panel.js','./push-config.json','./stadium-preview.html','./push-client-v5.js','./notifications-custom-v1.js','./account-v1.js','./account-config.json','./match-feed-v2.js','./kz-ar-labels.js','./match-detail-feed-v2.js','./match-extras-v1.js','./match-pulse-v1.js','./match-center-v1.js','./team-feed-v1.js','./league-feed-v1.js','./index.html','./fixtures.html','./match-details.html','./team-details.html','./champions.html','./league-details.html','./lineup-v2.html','./privacy.html','./delete-account.html','./logo.svg','./kz-polish-v1.css','./manifest.webmanifest','./kora-zol-icon-192.png','./kora-zol-icon-512.png'];
 const mirroredPage=path=>['stadium-preview.html','match-details.html','team-details.html','champions.html','league-details.html','fixtures.html','lineup-v2.html'].find(page=>path.endsWith('/'+page));
@@ -76,8 +76,8 @@ self.addEventListener('push',event=>{
  event.waitUntil((async()=>{
   let message={};
   try{message=event.data?.json()||{}}catch{}
-  const title=typeof message.title==='string'?message.title.slice(0,160):'كورة زول';
-  const body=typeof message.body==='string'?message.body.slice(0,300):'عندك تنبيه جديد من كورة زول';
+  const title=typeof message.title==='string'?message.title.slice(0,160):'90+ SCORE';
+  const body=typeof message.body==='string'?message.body.slice(0,300):'عندك تنبيه جديد من 90+ SCORE';
   const scope=new URL(self.registration.scope);
   let target=scope.href;
   try{const url=new URL(message.url||scope.href,scope);if(url.origin===scope.origin&&url.pathname.startsWith(scope.pathname))target=url.href}catch{}

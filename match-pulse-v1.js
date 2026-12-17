@@ -87,7 +87,7 @@ function shareText(match,analysis,phaseOf){
  const summary=story(match,analysis,phaseOf);
  const top=analysis.events.filter(e=>e.kind==='goal'||e.kind==='red'||e.kind==='disallowed').slice(0,12)
   .map(e=>e.clock+' '+labels[e.kind]+' · '+(e.side==='home'?match.home:match.away)+(e.player?' · '+e.player:''));
- return ['💚 كورة زول | نبض المباراة',String(match.home||'')+' × '+String(match.away||''),summary,...top,'البيانات المعروضة من أحداث المباراة المتاحة فقط.'].join('\n');
+ return ['💚 90+ SCORE | نبض المباراة',String(match.home||'')+' × '+String(match.away||''),summary,...top,'البيانات المعروضة من أحداث المباراة المتاحة فقط.'].join('\n');
 }
 root.KoraMatchPulse={analyze,score,story,shareText,labels,kindOf,momentOf,sideOf};
 })(globalThis);

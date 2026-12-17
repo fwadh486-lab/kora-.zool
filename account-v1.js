@@ -1,4 +1,4 @@
-/* Kora Zol account backup via Firebase Authentication (email/password)
+/* 90+ SCORE account backup via Firebase Authentication (email/password)
  * and server-side D1 snapshots authenticated with signed Firebase ID tokens.
  * No password or service-account key is saved by this application. */
 (()=>{

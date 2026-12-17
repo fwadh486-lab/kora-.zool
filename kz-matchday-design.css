@@ -1,5 +1,5 @@
 /* Matchday design candidate. Loaded after the existing theme. */
-:root{--md-canvas:#080e1b;--md-panel:#111a2b;--md-line:#26344a;--md-text:#f4f7ff;--md-muted:#becce0;--md-ice:#9cecff;--md-lav:#c3b1ff}
+:root{--md-canvas:#0a0a0a;--md-panel:#111a2b;--md-line:#26344a;--md-text:#fbf7ec;--md-muted:#becce0;--md-ice:#f3d27a;--md-lav:#f3d27a}
 html:has(body){background:var(--md-canvas)}
 body:not(.kz-stadium-subpage),body.kz-stadium-subpage.match-page{background:var(--md-canvas)!important;color:var(--md-text)}
 body:not(.kz-stadium-subpage)>header,body.match-page>header{
@@ -66,7 +66,7 @@ body:not(.kz-stadium-subpage)>header,body.match-page>header{
 }
 .kz-date-group{margin-bottom:12px;display:grid;gap:6px}
 .kz-date-head{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 2px}
-.kz-date-head h2{margin:0;font-size:17px;color:#f4f7ff}
+.kz-date-head h2{margin:0;font-size:17px;color:#fbf7ec}
 .kz-date-count{border:1px solid #344b65;background:#15243b;color:#bdefff;padding:3px 10px;border-radius:100px;font-size:12px;white-space:nowrap}
 #kzHome .kz-date-group .kz-home-card{
  background:var(--md-panel);border-color:var(--md-line);padding:9px 12px
@@ -107,7 +107,7 @@ body:not(.kz-stadium-subpage)>header,body.match-page>header{
  text-decoration:none;font-size:clamp(13px,3.45vw,16px)
 }
 .kz-home-competition-title strong{min-width:0;overflow-wrap:anywhere}
-.kz-home-competition-title:focus-visible,.kz-home-competition>.kz-home-card:focus-visible{outline:2px solid #9cecff;outline-offset:-3px}
+.kz-home-competition-title:focus-visible,.kz-home-competition>.kz-home-card:focus-visible{outline:2px solid #f3d27a;outline-offset:-3px}
 .kz-competition-icon,.kz-home-league-chevron{flex:none;color:#9cc9e0}
 .kz-home-league-chevron{margin-inline-start:auto;font-size:20px;line-height:1}
 #kzHome .kz-date-group .kz-home-competition>.kz-home-card{

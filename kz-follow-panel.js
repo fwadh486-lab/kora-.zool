@@ -1,4 +1,4 @@
-/* Kora Zol Following: keeps existing general subscriptions and adds opt-in overrides. */
+/* 90+ SCORE Following: keeps existing general subscriptions and adds opt-in overrides. */
 (()=>{
 'use strict';
 const TEAM='korazol_notify_teams_v1';

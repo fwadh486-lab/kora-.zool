@@ -1,17 +1,17 @@
-/* Compact score-first detail page; Kora Zol palette and a real event timeline. */
-html body.kz-stadium-subpage.match-page{background:#080e1b!important}
+/* Compact score-first detail page; 90+ SCORE palette and a real event timeline. */
+html body.kz-stadium-subpage.match-page{background:#0a0a0a!important}
 body.kz-stadium-subpage.match-page>.kz-match-head{
  position:relative!important;box-sizing:border-box!important;margin:0 auto!important;width:100%!important;max-width:760px;
  display:grid!important;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:7px;
- min-height:59px!important;padding:6px 11px!important;background:#101a2b!important;color:#f4f7ff!important;
+ min-height:59px!important;padding:6px 11px!important;background:#101a2b!important;color:#fbf7ec!important;
  border-bottom:0!important;box-shadow:none!important;z-index:12!important
 }
 .kz-match-league-head{display:grid;justify-items:center;min-width:0;margin:0;text-align:center;gap:3px}
 body.match-page>.kz-match-head #matchHeaderTitle{
- margin:0!important;color:#f4f7ff!important;font:800 clamp(13px,4.2vw,19px)/1.25 Cairo,Tahoma,sans-serif!important;
+ margin:0!important;color:#fbf7ec!important;font:800 clamp(13px,4.2vw,19px)/1.25 Cairo,Tahoma,sans-serif!important;
  overflow-wrap:anywhere;text-align:center!important;
 }
-#matchRound{color:#bdcbe0;font:700 11px Cairo,Tahoma,sans-serif}
+#matchRound{color:#ddd2b8;font:700 11px Cairo,Tahoma,sans-serif}
 #matchRound[hidden]{display:none!important}
 body.match-page>.kz-match-head #matchBack,.kz-match-tools-menu>summary{
  box-sizing:border-box;display:grid!important;place-items:center;list-style:none;width:44px;height:44px;min-height:44px!important;
@@ -31,7 +31,7 @@ body.match-page>.kz-match-head #matchBack,.kz-match-tools-menu>summary{
 .kz-match-actions :is(button,a){
  display:flex!important;align-items:center;justify-content:flex-start;width:100%;margin:0!important;min-height:43px!important;
  white-space:normal;padding:5px 10px!important;background:transparent!important;border:0!important;border-radius:8px!important;
- text-align:start;color:#f4f7ff!important;text-decoration:none;font:700 13px/1.35 Cairo,Tahoma,sans-serif!important;box-shadow:none!important;
+ text-align:start;color:#fbf7ec!important;text-decoration:none;font:700 13px/1.35 Cairo,Tahoma,sans-serif!important;box-shadow:none!important;
 }
 .kz-match-actions :is(button,a)[hidden]{display:none!important}
 .kz-match-actions :is(button,a)[aria-pressed="true"]{background:#292041!important;color:#dacbff!important}
@@ -47,11 +47,11 @@ body.kz-stadium-subpage.match-page .hero .scoreboard{
  margin:0!important;padding:0!important;min-height:0!important;grid-template-columns:minmax(0,1fr) minmax(80px,.82fr) minmax(0,1fr)!important;
 }
 body.match-page .hero .scoreboard .team{grid-template-rows:clamp(45px,14vw,69px) minmax(2.2em,auto);gap:5px}
-body.match-page .hero .scoreboard .team bdi{color:#f4f7ff;font:800 clamp(11px,3.65vw,16px)/1.3 Cairo,Tahoma,sans-serif;overflow-wrap:anywhere}
+body.match-page .hero .scoreboard .team bdi{color:#fbf7ec;font:800 clamp(11px,3.65vw,16px)/1.3 Cairo,Tahoma,sans-serif;overflow-wrap:anywhere}
 body.match-page .hero .score{font-size:clamp(28px,9vw,53px)!important;text-shadow:none!important;letter-spacing:-.03em!important;font-variant-numeric:tabular-nums}
 body.match-page .hero .kz-hero-tally .chip{font-weight:800!important}
 body.match-page .hero .kz-hero-tally[data-live="true"] .chip{color:#64e6bb!important}
-body.match-page .hero .time{color:#bdcbe0!important}
+body.match-page .hero .time{color:#ddd2b8!important}
 body.match-page .hero .kz-reveal-score{
  min-height:42px;margin:8px auto 1px;padding:6px 16px;border:1px solid #765fc1;border-radius:10px;
  background:#2a2340;color:#e4d8ff;font-weight:800;font-size:13px
@@ -72,7 +72,7 @@ body.kz-stadium-subpage.match-page #tabs button{
 body.kz-stadium-subpage.match-page #tabs button.active{background:#202a43!important;border-color:#446487!important;color:#a6ebf9!important}
 body.match-page #content{display:block;margin:10px 10px 0!important}
 body.match-page #content .kz-match-timeline{padding:0 0 9px!important;margin:0 0 12px!important;border-color:#293952!important;border-radius:15px!important;background:#111b2d!important;overflow:hidden}
-body.match-page .kz-match-timeline h3{padding:10px 13px!important;margin:0!important;border-bottom:1px solid #26364d!important;font-size:16px;color:#f4f7ff!important}
+body.match-page .kz-match-timeline h3{padding:10px 13px!important;margin:0!important;border-bottom:1px solid #26364d!important;font-size:16px;color:#fbf7ec!important}
 body.match-page .kz-match-timeline .kz-timeline-list{list-style:none;position:relative;margin:0;padding:4px 7px}
 body.match-page .kz-match-timeline .kz-timeline-list::before{content:"";position:absolute;inset-block:7px;inset-inline-start:50%;width:1px;background:#425773}
 body.match-page #content .kz-timeline-event{
@@ -86,16 +86,16 @@ body.match-page #content .kz-timeline-event{
 .kz-timeline-event .kz-event-content{grid-column:1;grid-row:1;text-align:end;min-width:0}
 .kz-timeline-event[data-team-side="away"] .kz-event-content{grid-column:3;text-align:start}
 .kz-timeline-event:not([data-team-side]) .kz-event-content{opacity:.88}
-.kz-event-title{display:flex;gap:5px;align-items:center;justify-content:flex-end;min-width:0;color:#f4f7ff}
+.kz-event-title{display:flex;gap:5px;align-items:center;justify-content:flex-end;min-width:0;color:#fbf7ec}
 .kz-timeline-event[data-team-side="away"] .kz-event-title{justify-content:flex-start}
 .kz-event-title bdi{overflow-wrap:anywhere;font:800 clamp(10px,3.45vw,15px)/1.3 Cairo,Tahoma,sans-serif}
-.kz-event-glyph{flex:none;color:#9cecff}
-.kz-timeline-event[data-team-side="away"] .kz-event-glyph{color:#c3b1ff}
-.kz-event-meta{font:600 clamp(9px,2.8vw,12px)/1.35 Cairo,Tahoma,sans-serif;color:#bdcbe0;overflow-wrap:anywhere}
+.kz-event-glyph{flex:none;color:#f3d27a}
+.kz-timeline-event[data-team-side="away"] .kz-event-glyph{color:#f3d27a}
+.kz-event-meta{font:600 clamp(9px,2.8vw,12px)/1.35 Cairo,Tahoma,sans-serif;color:#ddd2b8;overflow-wrap:anywhere}
 .kz-event-score{margin-inline-start:3px;display:inline-block;color:#a9e7f6;font-weight:800}
-.kz-period-marker{position:relative;margin:5px auto;text-align:center;color:#f4f7ff}
+.kz-period-marker{position:relative;margin:5px auto;text-align:center;color:#fbf7ec}
 .kz-period-marker>span{display:inline-flex;gap:7px;align-items:center;min-height:29px;padding:3px 9px;border-radius:50px;border:1px solid #4a5f80;background:#19253c;font-size:11px;font-weight:800}
-body.match-page .kz-detail-footer{margin:14px 12px 6px;color:#bdcbe0;text-align:center;font-size:11px}
+body.match-page .kz-detail-footer{margin:14px 12px 6px;color:#ddd2b8;text-align:center;font-size:11px}
 body.match-page .kz-detail-footer a{color:inherit}
 @media(max-width:350px){body.match-page #content .kz-timeline-event{column-gap:3px;grid-template-columns:minmax(0,1fr) 42px minmax(0,1fr)}}
 

@@ -99,10 +99,10 @@ async function paint(canvas,match,opts={}){
  const bg=ctx.createLinearGradient(0,0,1080,1350);bg.addColorStop(0,'#091f20');bg.addColorStop(.55,'#081918');bg.addColorStop(1,'#05120e');ctx.fillStyle=bg;ctx.fillRect(0,0,1080,1350);
  const glow=ctx.createRadialGradient(540,480,50,540,480,650);glow.addColorStop(0,'#1b60442a');glow.addColorStop(1,'#1b604400');ctx.fillStyle=glow;ctx.fillRect(0,100,1080,1050);
  for(let i=0;i<7;i++){ctx.fillStyle='#ffffff08';ctx.fillRect(i*180-200,650,3,450)}
- ctx.fillStyle='#20e39a';ctx.fillRect(0,0,1080,12);
+ ctx.fillStyle='#e8b93e';ctx.fillRect(0,0,1080,12);
  if(brand){const ratio=Math.min(104/(brand.naturalWidth||brand.width),104/(brand.naturalHeight||brand.height));const w=(brand.naturalWidth||brand.width)*ratio,h=(brand.naturalHeight||brand.height)*ratio;ctx.drawImage(brand,950-w/2,90-h/2,w,h)}
- setText(ctx,'كورة زول',850,83,570,53,900,'right');
- setText(ctx,'KORA ZOL · MATCH CENTER',850,133,570,23,600,'right','#9fc3b6');
+ setText(ctx,'90+ SCORE',850,83,570,53,900,'right');
+ setText(ctx,'90+ SCORE · MATCH CENTER',850,133,570,23,600,'right','#9fc3b6');
  ctx.fillStyle='#ffffff20';ctx.fillRect(70,178,940,2);
  setText(ctx,data.league,540,226,860,36,700,'center','#a7e6c7');
  if(data.date)setText(ctx,data.date,540,280,920,26,500,'center','#b7ccca');
@@ -136,7 +136,7 @@ async function paint(canvas,match,opts={}){
    }
  }else setText(ctx,'الإحصائيات غير متوفرة من المصدر',540,1196,850,25,500,'center','#a9c1b7');
  ctx.fillStyle='#ffffff20';ctx.fillRect(70,1271,940,2);
- setText(ctx,'بطاقة من بيانات المباراة المتاحة · كورة زول',540,1310,920,25,650,'center','#9bc8b4');
+ setText(ctx,'بطاقة من بيانات المباراة المتاحة · 90+ SCORE',540,1310,920,25,650,'center','#9bc8b4');
  return data;
 }
 async function png(canvas,match,opts={}){

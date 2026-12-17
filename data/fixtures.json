@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-17T09:36:57.468866+00:00",
+  "updated": "2026-12-17T17:52:28.042639+00:00",
   "matches": [
     {
       "events": [],
@@ -20437,7 +20437,7 @@
       "awayLogo": "https://crests.football-data.org/88.png",
       "date": "2026-12-20T17:30:00Z",
       "score": "— : —",
-      "status": "2026-12-20 16:00:00Z",
+      "status": "TIMED",
       "live": false,
       "source": "football-data.org"
     },

@@ -4,10 +4,38 @@ plugins {
 }
 
 def generatedBrand = layout.buildDirectory.dir('generated/brand/res')
-def copyBrand = tasks.register('copyBrand', Copy) {
-    from(rootProject.file('kora-zol-icon-512.png'))
-    into(generatedBrand.map { it.dir('drawable-nodpi') })
-    rename { 'korazol_icon.png' }
+def copyBrand = tasks.register('copyBrand') {
+    def outFile = generatedBrand.map { it.file('drawable-nodpi/korazol_icon.png') }
+    outputs.file(outFile)
+    doLast {
+        def f = outFile.get().asFile
+        f.parentFile.mkdirs()
+        def img = new java.awt.image.BufferedImage(512, 512, java.awt.image.BufferedImage.TYPE_INT_ARGB)
+        def g = img.createGraphics()
+        g.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING, java.awt.RenderingHints.VALUE_ANTIALIAS_ON)
+        g.setRenderingHint(java.awt.RenderingHints.KEY_TEXT_ANTIALIASING, java.awt.RenderingHints.VALUE_TEXT_ANTIALIAS_ON)
+        g.color = new java.awt.Color(0x11, 0x11, 0x11)
+        g.fillRoundRect(0, 0, 512, 512, 96, 96)
+        def gold = new java.awt.Color(0xE8, 0xB9, 0x3E)
+        g.color = gold
+        g.font = new java.awt.Font('SansSerif', java.awt.Font.BOLD, 190)
+        def fm = g.fontMetrics
+        g.drawString('90', (int) ((300 - fm.stringWidth('90')) / 2), 300)
+        // plus made of pentagon-ish blocks
+        g.fillRect(376, 108, 42, 150)
+        g.fillRect(322, 162, 150, 42)
+        g.color = new java.awt.Color(0x11, 0x11, 0x11)
+        int[] px = [397, 427, 415, 379, 367] as int[]
+        int[] py = [158, 180, 214, 214, 180] as int[]
+        g.fillPolygon(px, py, 5)
+        g.color = gold
+        g.font = new java.awt.Font('SansSerif', java.awt.Font.BOLD, 54)
+        fm = g.fontMetrics
+        def word = 'S C O R E'
+        g.drawString(word, (int) ((512 - fm.stringWidth(word)) / 2), 392)
+        g.dispose()
+        javax.imageio.ImageIO.write(img, 'png', f)
+    }
 }
 
 android {

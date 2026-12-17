@@ -166,3 +166,5 @@ body>.kz-dock button.active{background:rgba(232,185,62,.16)!important;color:#e8b
   .kz-home-card,#kzSudan .kz-home-card{background:#fff!important;border-color:#e3d5ae!important}
   .kz-card-score,#kzSudan .kz-card-score{background:#faf3dd!important;border-color:#d9c27a!important;color:#6e5208!important}
 }
+body>header .brand-wordmark:after{content:"90+ SCORE";color:#e8b93e}
+.kz-home-card.live,.kz-home-card.is-live{background:linear-gradient(150deg,rgba(232,185,62,.22),rgba(20,16,4,.4)),#171410!important;border-color:rgba(232,185,62,.55)!important}

@@ -168,3 +168,5 @@ body>.kz-dock button.active{background:rgba(232,185,62,.16)!important;color:#e8b
 }
 body>header .brand-wordmark:after{content:"90+ SCORE";color:#e8b93e}
 .kz-home-card.live,.kz-home-card.is-live{background:linear-gradient(150deg,rgba(232,185,62,.22),rgba(20,16,4,.4)),#171410!important;border-color:rgba(232,185,62,.55)!important}
+html body>.kz-dock button.active,html body:has(#matches.active)>.kz-dock button.active{background:#2a2110!important;color:#e8b93e!important}
+body>header .brand-wordmark{font-size:19px!important;white-space:nowrap}

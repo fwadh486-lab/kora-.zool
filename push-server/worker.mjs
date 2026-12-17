@@ -276,5 +276,5 @@ export default {
     }
     return response;
   },
-  scheduled(controller,env,ctx){ctx.waitUntil((async()=>{env=await withSigningKeys(withAppDefaults(env));if(configured(env)){await sendTests(env,controller.scheduledTime);await pollMatches(env,controller.scheduledTime)}})().catch(()=>console.error('Push poll failed; saved state retained.')));}
+  scheduled(controller,env,ctx){ctx.waitUntil((async()=>{env=await withSigningKeys(withAppDefaults(env));if(configured(env)){await sendTests(env,controller.scheduledTime);for(let i=0;i<3;i++){await pollMatches(env,controller.scheduledTime+i*20000);if(i<2)await new Promise(r=>setTimeout(r,20000))}}})().catch(()=>console.error('Push poll failed; saved state retained.')));}
 };

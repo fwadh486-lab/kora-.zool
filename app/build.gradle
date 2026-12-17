@@ -15,7 +15,7 @@ def copyBrand = tasks.register('copyBrand') {
         g.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING, java.awt.RenderingHints.VALUE_ANTIALIAS_ON)
         g.setRenderingHint(java.awt.RenderingHints.KEY_TEXT_ANTIALIASING, java.awt.RenderingHints.VALUE_TEXT_ANTIALIAS_ON)
         g.color = new java.awt.Color(0x11, 0x11, 0x11)
-        g.fillRoundRect(0, 0, 512, 512, 96, 96)
+        g.fillRect(0, 0, 512, 512)
         def gold = new java.awt.Color(0xE8, 0xB9, 0x3E)
         g.color = gold
         g.font = new java.awt.Font('SansSerif', java.awt.Font.BOLD, 190)

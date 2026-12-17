@@ -55,10 +55,10 @@ public class MainActivity extends Activity {
         toolbar.setPadding(dp(12),0,dp(8),0);
         ImageView logo = new ImageView(this);
         logo.setImageResource(com.korazol.app.R.drawable.korazol_icon);
-        logo.setContentDescription("كورة زول");
+        logo.setContentDescription("90+ SCORE");
         toolbar.addView(logo,new LinearLayout.LayoutParams(dp(38),dp(38)));
         TextView title = new TextView(this);
-        title.setText("كورة زول"); title.setTextColor(Color.WHITE); title.setTextSize(17);
+        title.setText("90+ SCORE"); title.setTextColor(Color.WHITE); title.setTextSize(17);
         title.setPadding(dp(8),0,dp(8),0);
         toolbar.addView(title,new LinearLayout.LayoutParams(0,dp(48),1));
         title.setGravity(Gravity.CENTER_VERTICAL);
@@ -136,7 +136,7 @@ public class MainActivity extends Activity {
         errorPanel = new LinearLayout(this);
         errorPanel.setOrientation(LinearLayout.VERTICAL); errorPanel.setGravity(Gravity.CENTER);
         errorPanel.setPadding(dp(24),dp(24),dp(24),dp(24)); errorPanel.setBackgroundColor(BACKGROUND);
-        TextView error = new TextView(this);error.setText("تعذر الاتصال بكورة زول\nتأكد من الإنترنت وحاول مرة أخرى.");error.setTextColor(Color.WHITE);error.setTextSize(17);error.setGravity(Gravity.CENTER);
+        TextView error = new TextView(this);error.setText("تعذر الاتصال ب90+ SCORE\nتأكد من الإنترنت وحاول مرة أخرى.");error.setTextColor(Color.WHITE);error.setTextSize(17);error.setGravity(Gravity.CENTER);
         errorPanel.addView(error,new LinearLayout.LayoutParams(-1,-2));
         Button retry = new Button(this);retry.setText("إعادة المحاولة");retry.setOnClickListener(v -> {errorPanel.setVisibility(View.GONE);if(webView==null){recreate();return;}webView.loadUrl(retryUrl);});
         errorPanel.addView(retry,new LinearLayout.LayoutParams(-2,dp(52)));

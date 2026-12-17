@@ -24,7 +24,7 @@ function snapshot(){
 }
 function status(ar,en,error=false){
  const output=$('koraAccountStatus');if(!output)return;
- output.textContent=tr(ar,en);output.style.color=error?'#ff9b99':'var(--accent,#51d49d)';
+ output.textContent=tr(ar,en);output.style.color=error?'#ff9b99':'var(--accent,#d4ab51)';
 }
 function render(){
  const on=Boolean(current.uid),guest=$('koraAccountGuest'),signed=$('koraAccountSigned');

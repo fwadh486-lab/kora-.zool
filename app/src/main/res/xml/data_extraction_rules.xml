@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Kora Zol keeps preferences, follow lists and push state on the device.
+  90+ SCORE keeps preferences, follow lists and push state on the device.
   Nothing is included in cloud backup or device-to-device transfer; the
   optional account backup is an explicit, authenticated in-app action.
 -->

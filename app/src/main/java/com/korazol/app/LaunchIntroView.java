@@ -22,9 +22,9 @@ import android.view.animation.LinearInterpolator;
 
 /** One short, entirely local, launcher-only reveal over the already loading WebView. */
 final class LaunchIntroView extends View {
-    private static final int NAVY = 0xff061126;
-    private static final int ICE = 0xff83dfff;
-    private static final int LAVENDER = 0xffb4a2f8;
+    private static final int NAVY = 0xff261c06;
+    private static final int ICE = 0xffffd983;
+    private static final int LAVENDER = 0xfff8dda2;
     private static final long DURATION_MS = 960L;
     private static final Typeface LABEL_TYPE = Typeface.create("sans-serif-medium", Typeface.NORMAL);
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
@@ -95,7 +95,7 @@ final class LaunchIntroView extends View {
         circleMeasure.setPath(circle, false);
         background = new RadialGradient(centerX, centerY,
             Math.max(dp(1), Math.min(w * .82f, h * .74f)),
-            new int[]{0xff192747, 0xff0c1b35, NAVY}, new float[]{0, .58f, 1f},
+            new int[]{0xff473919, 0xff35280c, NAVY}, new float[]{0, .58f, 1f},
             Shader.TileMode.CLAMP);
     }
 
@@ -111,7 +111,7 @@ final class LaunchIntroView extends View {
         paint.setShader(null);
 
         float lineReveal = ease(clamp(frame / .36f));
-        stroke(0xff6994bd, (int)(54 * lineReveal), dp(1));
+        stroke(0xffbda369, (int)(54 * lineReveal), dp(1));
         canvas.drawPath(pitch, paint);
         stroke(LAVENDER, (int)(46 * lineReveal), dp(1));
         canvas.drawCircle(centerX, centerY, size * .355f, paint);

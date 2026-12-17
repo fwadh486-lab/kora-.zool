@@ -10,9 +10,9 @@
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:Tahoma,Arial,sans-serif;background:#0d0d0d;color:#eef2ff;line-height:1.7}
 main{max-width:560px;margin:auto;padding:24px 20px 48px}h1{color:#e8b93e;font-size:24px}
-.card{background:#171717;border:1px solid #2b3550;border-radius:14px;padding:18px;margin:16px 0}
+.card{background:#171717;border:1px solid #50452b;border-radius:14px;padding:18px;margin:16px 0}
 label{display:block;font-weight:700;margin:12px 0 6px}
-input{width:100%;min-height:48px;background:#10162a;border:1px solid #608577;border-radius:10px;color:inherit;padding:11px}
+input{width:100%;min-height:48px;background:#2a2210;border:1px solid #857a60;border-radius:10px;color:inherit;padding:11px}
 button{min-height:48px;width:100%;margin-top:16px;border:0;border-radius:10px;background:#b3261e;color:#fff;font:700 15px Tahoma,Arial,sans-serif;cursor:pointer}
 button:disabled{opacity:.5;cursor:not-allowed}a{color:#e8b93e}
 #status{min-height:28px}.warn{color:#ffb4ab}
@@ -40,7 +40,7 @@ button:disabled{opacity:.5;cursor:not-allowed}a{color:#e8b93e}
 'use strict';
 const BASE='https://korazol-push.fwadh486.workers.dev';
 const $=id=>document.getElementById(id);
-function status(text,error){const el=$('status');el.textContent=text;el.style.color=error?'#ff9b99':'#51d49d'}
+function status(text,error){const el=$('status');el.textContent=text;el.style.color=error?'#ff9b99':'#d4ab51'}
 async function config(){
  const r=await fetch('./account-config.json',{cache:'no-store',signal:AbortSignal.timeout(9000)});
  if(!r.ok)throw Error('configuration_unavailable');

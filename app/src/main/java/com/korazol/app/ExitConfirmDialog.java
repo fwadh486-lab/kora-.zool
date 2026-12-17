@@ -26,9 +26,9 @@ import java.util.Locale;
 final class ExitConfirmDialog {
     private static final int TEXT = 0xfff5f7ff;
     private static final int MUTED = 0xffc4d1e8;
-    private static final int BORDER = 0xff495d85;
-    private static final int SKY = 0xffa6eaff;
-    private static final int LAVENDER = 0xffc6b4ff;
+    private static final int BORDER = 0xff857249;
+    private static final int SKY = 0xffffe3a6;
+    private static final int LAVENDER = 0xffffe8b4;
 
     private ExitConfirmDialog() {}
 
@@ -46,7 +46,7 @@ final class ExitConfirmDialog {
         card.setLayoutDirection(english ? View.LAYOUT_DIRECTION_LTR : View.LAYOUT_DIRECTION_RTL);
         card.setPadding(dp(activity, 20), dp(activity, 15), dp(activity, 20), dp(activity, 21));
         GradientDrawable surface = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-            new int[]{0xff23223d, 0xff142237, 0xff101929});
+            new int[]{0xff3d3522, 0xff372c14, 0xff292110});
         surface.setCornerRadius(dp(activity, 24));
         surface.setStroke(dp(activity, 1), BORDER);
         card.setBackground(surface);
@@ -136,7 +136,7 @@ final class ExitConfirmDialog {
         button.setText(label);
         button.setTextSize(15);
         button.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
-        button.setTextColor(primary ? 0xff0b2538 : TEXT);
+        button.setTextColor(primary ? 0xff382a0b : TEXT);
         button.setGravity(Gravity.CENTER);
         button.setMinimumHeight(dp(context, 52));
         button.setMinHeight(dp(context, 52));
@@ -145,9 +145,9 @@ final class ExitConfirmDialog {
         button.setBackgroundTintList(null);
         GradientDrawable surface = new GradientDrawable();
         surface.setCornerRadius(dp(context, 13));
-        surface.setColor(primary ? SKY : 0xff202c43);
+        surface.setColor(primary ? SKY : 0xff433820);
         if (!primary) surface.setStroke(dp(context, 1), BORDER);
-        button.setBackground(new RippleDrawable(ColorStateList.valueOf(primary ? 0x3310213e : 0x449cecff), surface, null));
+        button.setBackground(new RippleDrawable(ColorStateList.valueOf(primary ? 0x333e3010 : 0x44ffe09c), surface, null));
         return button;
     }
 

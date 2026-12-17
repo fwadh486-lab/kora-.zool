@@ -6,7 +6,7 @@
    lightens under prefers-color-scheme: light. */
 
 body{
-  --kz-next-canvas:radial-gradient(1100px 520px at 85% -120px,rgba(232,185,62,.24),transparent 60%),radial-gradient(900px 460px at 0% -80px,rgba(184,134,11,.15),transparent 55%),#0a0f1e;
+  --kz-next-canvas:radial-gradient(1100px 520px at 85% -120px,rgba(232,185,62,.24),transparent 60%),radial-gradient(900px 460px at 0% -80px,rgba(184,134,11,.15),transparent 55%),#1e180a;
   --kz-next-raised:#161616;
   --kz-next-line:rgba(232,185,62,.32);
   padding-bottom:calc(92px + env(safe-area-inset-bottom,0px));
@@ -19,7 +19,7 @@ body>header{position:sticky!important;top:0;z-index:40;
   border:1px solid rgba(232,185,62,.3)!important;border-radius:16px!important;
   box-shadow:0 6px 18px rgba(0,0,0,.38)!important;padding:10px!important;margin:8px 0!important}
 .kz-card-score,#kzSudan .kz-card-score{
-  background:#0d1322!important;border:1px solid rgba(232,185,62,.45)!important;
+  background:#221b0d!important;border:1px solid rgba(232,185,62,.45)!important;
   color:#f3d27a!important;border-radius:11px!important}
 .kz-home-card img,.kz-card-team img{
   border-radius:50%!important;object-fit:contain!important;background:#f4f6fb!important;
@@ -32,7 +32,7 @@ body>.kz-dock{
   background:linear-gradient(160deg,rgba(255,255,255,.05),rgba(255,255,255,.012)),#161616;
   border:1px solid rgba(232,185,62,.3);box-shadow:0 6px 18px rgba(0,0,0,.35)}
 .match-card:before{background:linear-gradient(180deg,#e8b93e,#b8860b)}
-.match-card .score{background:#0d1322;border:1px solid rgba(232,185,62,.45);color:#f3d27a;border-radius:12px}
+.match-card .score{background:#221b0d;border:1px solid rgba(232,185,62,.45);color:#f3d27a;border-radius:12px}
 .match-card img{border-radius:50%;object-fit:contain;background:#f4f6fb;padding:3px}
 .settings-backup,.card{background:linear-gradient(160deg,rgba(255,255,255,.04),rgba(255,255,255,.01)),#161616;
   border:1px solid rgba(232,185,62,.22);border-radius:18px}
@@ -48,10 +48,10 @@ main,section{scroll-margin-top:84px}
   body{--kz-next-canvas:#f2f4fa;--kz-next-raised:#ffffff;--kz-next-line:#ece5d3}
   body>header{background:rgba(255,255,255,.92)!important;border-bottom:1px solid #ece5d3!important}
   .kz-home-card,#kzSudan .kz-home-card{background:#fff!important;border:1px solid #ece5d3!important;box-shadow:0 4px 14px rgba(40,34,18,.08)!important}
-  .kz-card-score,#kzSudan .kz-card-score{background:#eef1fa!important;border:1px solid #c9d2ee!important;color:#332451!important}
+  .kz-card-score,#kzSudan .kz-card-score{background:#eef1fa!important;border:1px solid #c9d2ee!important;color:#514324!important}
   body>.kz-dock{background:rgba(255,255,255,.95)!important;border-top:1px solid #ece5d3!important;box-shadow:0 -6px 18px rgba(40,34,18,.1)!important}
   .match-card,.settings-backup,.card{background:#fff;border:1px solid #ece5d3}
-  .match-card .score{background:#eef1fa;border:1px solid #c9d2ee;color:#332451}
+  .match-card .score{background:#eef1fa;border:1px solid #c9d2ee;color:#514324}
 }
 
 /* --- Settings page & menus redesign --- */
@@ -66,33 +66,33 @@ main,section{scroll-margin-top:84px}
 .kz-overview-actions button{flex:1 1 140px;min-height:44px;border-radius:12px;border:1px solid rgba(232,185,62,.5);
   background:rgba(232,185,62,.16);color:#e6defc;font:700 13px Cairo,Tahoma,Arial,sans-serif;cursor:pointer}
 .settings-jump{display:grid!important;grid-template-columns:1fr 1fr;gap:8px;padding:12px!important;
-  border-radius:18px!important;margin:0 0 14px!important;background:#121a2c!important;
+  border-radius:18px!important;margin:0 0 14px!important;background:#2c2412!important;
   border:1px solid rgba(232,185,62,.22)!important}
 .settings-jump button{min-height:46px;border-radius:12px;border:1px solid rgba(232,185,62,.28);
-  background:#182136;color:#eef2ff;font:700 13px Cairo,Tahoma,Arial,sans-serif;cursor:pointer;text-align:start;padding:8px 12px}
-.settings-jump button:active{background:#241d42}
+  background:#362d18;color:#eef2ff;font:700 13px Cairo,Tahoma,Arial,sans-serif;cursor:pointer;text-align:start;padding:8px 12px}
+.settings-jump button:active{background:#42371d}
 #settings .settings-backup{border-radius:18px!important;padding:16px!important;margin:0 0 12px!important;
-  background:linear-gradient(160deg,rgba(255,255,255,.04),rgba(255,255,255,.008)),#141c2f!important;
+  background:linear-gradient(160deg,rgba(255,255,255,.04),rgba(255,255,255,.008)),#2f2714!important;
   border:1px solid rgba(232,185,62,.22)!important;box-shadow:0 6px 18px rgba(0,0,0,.32)!important}
 #settings .settings-backup>h3{font-size:16px;font-weight:800;margin:0 0 8px!important;text-align:start!important;
   padding-inline-start:10px;border-inline-start:3px solid #e8b93e;line-height:1.5}
 #settings .settings-backup>p{color:#b9c6de;font-size:13.5px;line-height:1.75;margin:0 0 10px}
 #settings .settings-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 #settings .settings-actions button{flex:1 1 130px;min-height:46px;border-radius:12px;cursor:pointer;
-  border:1px solid rgba(232,185,62,.55);background:linear-gradient(150deg,#5b439e,#3c5aa8);
+  border:1px solid rgba(232,185,62,.55);background:linear-gradient(150deg,#9e8243,#a8873c);
   color:#fff;font:700 13.5px Cairo,Tahoma,Arial,sans-serif;padding:8px 12px}
 #settings .settings-actions button:disabled{opacity:.45;cursor:not-allowed}
 #settings input[type=email],#settings input[type=password],#settings input[type=search],#settings input[type=text]{
   width:100%;min-height:48px;border-radius:12px;border:1px solid rgba(232,185,62,.35);
-  background:#0d1424;color:#fbf7ec;padding:10px 12px;font:inherit}
+  background:#241d0d;color:#fbf7ec;padding:10px 12px;font:inherit}
 #settings label{font-weight:700;font-size:13.5px}
 #settings .notify-chip-list{display:flex;flex-wrap:wrap;gap:8px}
 #settings .notify-chip-list button{min-height:42px;border-radius:999px;border:1px solid rgba(232,185,62,.4);
-  background:#182136;color:#eef2ff;font:700 12.5px Cairo,Tahoma,Arial,sans-serif;padding:7px 13px;cursor:pointer}
-#settings .notify-chip-list button[aria-pressed=true]{background:linear-gradient(150deg,#5b439e,#3c5aa8);border-color:#e8b93e;color:#fff}
+  background:#362d18;color:#eef2ff;font:700 12.5px Cairo,Tahoma,Arial,sans-serif;padding:7px 13px;cursor:pointer}
+#settings .notify-chip-list button[aria-pressed=true]{background:linear-gradient(150deg,#9e8243,#a8873c);border-color:#e8b93e;color:#fff}
 #settings .push-preference-list{display:grid;gap:8px}
 #settings .push-preference-list label{display:flex;align-items:center;gap:10px;min-height:48px;
-  background:#182136;border:1px solid rgba(232,185,62,.2);border-radius:12px;padding:8px 12px;font-size:13.5px;cursor:pointer}
+  background:#362d18;border:1px solid rgba(232,185,62,.2);border-radius:12px;padding:8px 12px;font-size:13.5px;cursor:pointer}
 #settings input[type=checkbox],#settings input[type=radio]{accent-color:#e8b93e;width:19px;height:19px;flex:none}
 #settings .notify-rule{border:1px solid rgba(232,185,62,.25);border-radius:12px;padding:10px 12px}
 #koraAccountDelete{border-color:rgba(255,120,110,.55)!important;background:rgba(179,38,30,.16)!important;color:#ffb4ab!important}
@@ -104,15 +104,15 @@ main,section{scroll-margin-top:84px}
 .kz-more-links button{min-height:48px!important;padding:10px 12px!important;border-radius:11px!important;
   font-size:14px!important;border-bottom:1px solid rgba(232,185,62,.12)}
 .kz-more-links button:last-child{border-bottom:0}
-.kz-more-links button:active{background:#241d42!important}
+.kz-more-links button:active{background:#42371d!important}
 @media (prefers-color-scheme:light){
   #settings>h2{color:#181818}
   .kz-settings-overview{background:linear-gradient(150deg,rgba(232,185,62,.16),rgba(184,134,11,.08)),#fff!important}
-  .kz-settings-overview p{color:#46536e}
+  .kz-settings-overview p{color:#6e6246}
   .settings-jump{background:#fff!important}
   .settings-jump button{background:#f2f4fa;color:#181818}
   #settings .settings-backup{background:#fff!important;box-shadow:0 4px 14px rgba(40,34,18,.08)!important}
-  #settings .settings-backup>p{color:#46536e}
+  #settings .settings-backup>p{color:#6e6246}
   #settings input[type=email],#settings input[type=password],#settings input[type=search],#settings input[type=text]{background:#f7f8fc;color:#181818}
   #settings .notify-chip-list button{background:#f2f4fa;color:#181818}
   #settings .push-preference-list label{background:#f7f8fc}

@@ -26,7 +26,7 @@ final class NotificationSounds {
         "⚽ الأهداف · هتاف الجمهور", "⏱ البداية · صافرة حكم", "▶ الشوط الثاني · صافرة حكم",
         "⏸ نهاية الشوط · صافرتان", "🏁 نهاية المباراة · ثلاث صافرات",
         "🟨 الكرت الأصفر · صافرة", "🟥 الكرت الأحمر · صافرة وجمهور",
-        "🔔 تنبيهات كورة زول"
+        "🔔 تنبيهات 90+ SCORE"
     };
     private static MediaPlayer currentPreview;
 
@@ -91,7 +91,7 @@ final class NotificationSounds {
                 channelId(TYPES[i]), TITLES[i], NotificationManager.IMPORTANCE_HIGH);
             channel.setSound(soundUri(context, TYPES[i]), attrs);
             channel.enableVibration(true);
-            channel.setDescription("كورة زول: " + TITLES[i] + " — صوت خاص يمكن تغييره أو إيقافه من إعدادات أندرويد");
+            channel.setDescription("90+ SCORE: " + TITLES[i] + " — صوت خاص يمكن تغييره أو إيقافه من إعدادات أندرويد");
             channels.add(channel);
         }
         // Re-creating a channel preserves the user's notification sound/quiet settings.

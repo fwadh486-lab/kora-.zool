@@ -1,20 +1,20 @@
 /* Shared, low-cost polish for the app and its detail pages. */
-:root{--kz-focus-ring:#7bdcff;--kz-soft-text:#d5dff2}
+:root{--kz-focus-ring:#ffd67b;--kz-soft-text:#d5dff2}
 button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible{
  outline:2px solid var(--kz-focus-ring)!important;outline-offset:3px
 }
 [hidden].kz-filter-reset,[hidden].kz-personal{display:none!important}
 .kz-personal,.kz-settings-overview{
  display:grid;gap:8px;margin:12px 0 16px;padding:12px 14px;
- border:1px solid #5f6595;border-radius:16px;
- background:linear-gradient(115deg,#28224b,#102a43);color:var(--kz-soft-text)
+ border:1px solid #95845f;border-radius:16px;
+ background:linear-gradient(115deg,#4b3e22,#433310);color:var(--kz-soft-text)
 }
 .kz-personal h2,.kz-settings-overview h3{margin:0;color:#fff;font-size:16px}
 .kz-personal p,.kz-settings-overview p{margin:0;font-size:13px;line-height:1.65;overflow-wrap:anywhere}
 .kz-personal-actions,.kz-overview-actions,.kz-match-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .kz-personal button,.kz-settings-overview button,.kz-filter-reset{
- min-height:44px;padding:6px 12px;border-radius:10px;border:1px solid #847ab4;
- background:#292d55;color:#fff;font:inherit;font-size:12px;font-weight:700;cursor:pointer
+ min-height:44px;padding:6px 12px;border-radius:10px;border:1px solid #b4a27a;
+ background:#554729;color:#fff;font:inherit;font-size:12px;font-weight:700;cursor:pointer
 }
 .kz-match-toolbar{justify-content:space-between;min-height:44px}
 .kz-match-toolbar #matchCount{margin:0;color:var(--kz-soft-text);font-size:13px}

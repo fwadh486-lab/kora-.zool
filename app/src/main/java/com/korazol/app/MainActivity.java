@@ -22,8 +22,8 @@ import java.util.Collections;
 
 public class MainActivity extends Activity {
     private static final String HOME = "https://fwadh486-lab.github.io/kora-.zool/";
-    private static final int BACKGROUND = Color.rgb(6,17,38);
-    private static final int ACCENT = Color.rgb(176,150,255);
+    private static final int BACKGROUND = Color.rgb(17,17,17);
+    private static final int ACCENT = Color.rgb(232,185,62);
     private WebView webView;
     private ProgressBar progress;
     private LinearLayout errorPanel;

@@ -33,7 +33,7 @@
   }
   function mergeMatches(base, incoming, preserveId = true) {
     const result = [...base], byId=new Map(), byTeams=new Map();
-    const pairKey=m=>{const home=teamKey(m.home),away=teamKey(m.away);return home&&away?JSON.stringify([m.league,home,away]):null};
+    const pairKey=m=>{const home=teamKey(m.home),away=teamKey(m.away);return home&&away?JSON.stringify([home,away]):null};
     const index=(m,i)=>{if(m.id!=null)byId.set(String(m.id),i);const key=pairKey(m);if(key){if(!byTeams.has(key))byTeams.set(key,new Set());byTeams.get(key).add(i)}};
     result.forEach(index);
     for (const fresh of incoming) {

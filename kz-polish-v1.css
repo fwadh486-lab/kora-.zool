@@ -187,3 +187,11 @@ body>header .brand-wordmark:after{content:"Football live";color:#e8b93e}
 /* unify pages */
 body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif!important}
 .panel,.card,.fixture,.group-card,.comparison-card{background:#1c262b!important;border:0!important;border-radius:14px!important;color:#fff!important}
+/* smooth navigation v14 */
+@keyframes kzFadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+body{animation:kzFadeUp .35s ease both}
+.kz-home-card,.match-card{transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease!important}
+.kz-home-card:active,.match-card:active{transform:scale(.985)!important}
+.kz-dock button{transition:transform .18s ease,color .18s ease!important}
+.kz-dock button:active{transform:scale(.92)!important}
+html{scroll-behavior:smooth}

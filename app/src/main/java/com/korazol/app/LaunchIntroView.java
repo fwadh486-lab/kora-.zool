@@ -154,12 +154,12 @@ final class LaunchIntroView extends View {
         if (logo != null) canvas.drawBitmap(logo, null, logoBounds, paint);
 
         float textReveal = ease(clamp((frame - .12f) / .37f));
-        paint.setColor(0xffd3ebf9);
+        paint.setColor(0xffffd983);
         paint.setAlpha((int)(235 * textReveal));
         paint.setTextSize(dp(10));
         paint.setTypeface(LABEL_TYPE);
         paint.setTextAlign(Paint.Align.CENTER);
-        canvas.drawText("K O R A   Z O L", centerX, centerY + size * .48f, paint);
+        canvas.drawText("9 0 +   S C O R E", centerX, centerY + size * .48f, paint);
         stroke(LAVENDER, (int)(200 * textReveal), dp(1.3f));
         canvas.drawLine(centerX - dp(8), centerY + size * .55f,
                 centerX + dp(8), centerY + size * .55f, paint);

@@ -22,7 +22,7 @@ test('do not invent a score, player rating or statistics',()=>{
 test('match center accepts approved crests only and emits safe PNG name',()=>{
  assert.equal(x.model({...fixture,homeLogo:'javascript:alert(1)',awayLogo:'https://evil.tld/crest.png'},options).homeCrest,'');
  assert.equal(x.model({...fixture,awayLogo:'https://evil.tld/crest.png'},options).awayCrest,'');
- assert.equal(x.safeFilename(fixture),'KoraZol-Match-ss-a-test.png');
+ assert.equal(x.safeFilename(fixture),'90plus-score-match-ss-a-test.png');
 });
 test('reject unverified stat values while preserving zero and percent',()=>{
  const m=x.model({...fixture,stats:[{name:'possession',home:'120%',away:'-20%'},{name:'shots',home:0,away:4},{name:'corners',home:null,away:3}]},options);

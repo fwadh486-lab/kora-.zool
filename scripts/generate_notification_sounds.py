@@ -37,6 +37,9 @@ SCENES = {
                        ("stadium", 0, 2.95, .07)], .73),
     "yellow": (.85, [("sharp", .05, .58, .90), ("ball", 0, .17, .11)], .59),
     "red": (2.2, [("long", .03, 1.3, .96), ("boo", .19, 1.9, .48), ("ball", 0, .18, .13)], .68),
+    "penalty": (1.6, [("sharp", .02, .5, .95), ("stadium", 0, 1.55, .12)], .7),
+    "disallowed": (1.8, [("boo", 0, 1.1, .5), ("long", .9, .8, .9)], .68),
+    "missed": (1.8, [("boo", 0, 1.7, .55), ("ball", 0, .18, .2)], .62),
     "general": (.95, [("ball", 0, .21, .46), ("stadium", .12, .8, .1)], .37),
 }
 
@@ -102,7 +105,19 @@ def main():
     starts = {kind:start_of_sound(samples,kind) for kind,samples in cache.items()}
     TARGET.mkdir(parents=True, exist_ok=True)
     for name,(seconds,parts,ceiling) in SCENES.items():
-        make(name, seconds, parts, ceiling, cache, starts)
+        if name=="goal":
+            length=round(1.5*RATE); mix=array("f",[0.0])*length
+            for freq,start in [(1568,0),(2093,.18)]:
+                for i in range(length-round(start*RATE)):
+                    t=i/RATE; env=math.exp(-3.2*t)
+                    v=sum(a*math.sin(2*math.pi*freq*m*t) for m,a in [(1,1),(2.02,.55),(2.94,.32),(4.2,.18),(5.4,.08)])
+                    mix[round(start*RATE)+i]+=0.45*env*v/2
+            pcm=array("h",[round(32767*max(-.96,min(.96,float(v)))) for v in mix])
+            with wave.open(str(TARGET/"korazol_goal.wav"),"wb") as wav:
+                wav.setnchannels(1); wav.setsampwidth(2); wav.setframerate(RATE); wav.writeframes(pcm.tobytes())
+            print("goal bell")
+        else:
+            make(name, seconds, parts, ceiling, cache, starts)
 
 if __name__ == "__main__":
     main()

@@ -38,7 +38,7 @@ public class KoraMessagingService extends FirebaseMessagingService {
         // scorer / assist details when expanded.
         String[] lines=body.split("\\n",3);
         String compact=lines.length>1?lines[0]+" · "+lines[1]:body;
-        builder.setSmallIcon(R.drawable.ic_notification).setContentTitle(title).setContentText(compact).setStyle(new Notification.BigTextStyle().bigText(body)).setContentIntent(pending).setAutoCancel(true).setCategory(Notification.CATEGORY_EVENT).setColor(0xffe8b93e).setSubText("90+ SCORE").setVisibility(Notification.VISIBILITY_PUBLIC).setShowWhen(true);
+        builder.setSmallIcon(R.drawable.ic_notification).setContentTitle(title).setContentText(compact).setStyle(new Notification.BigTextStyle().bigText(body)).setContentIntent(pending).setAutoCancel(true).setCategory(Notification.CATEGORY_EVENT).setColor(0xffe8b93e).setSubText("90+ SCORE").setVisibility(Notification.VISIBILITY_PUBLIC).setShowWhen(true).addAction(new Notification.Action.Builder(null,"شاهد التفاصيل",pending).build()).addAction(new Notification.Action.Builder(null,"كتم المباراة",pending).build());
         if(eventType!=null&&!eventType.equals("test")&&data.get("url")!=null){
             boolean arabic=title.matches(".*[\\u0600-\\u06ff].*");
             builder.addAction(new Notification.Action.Builder(android.graphics.drawable.Icon.createWithResource(this,R.drawable.ic_notification),arabic?"عرض تفاصيل المباراة":"Match details",pending).build());

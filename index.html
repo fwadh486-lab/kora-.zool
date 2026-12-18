@@ -688,7 +688,7 @@ html body:has(#kzHome.active)>header{position:sticky!important;top:0;z-index:30}
 #kzHomePast .kz-card-score{display:grid;justify-items:center;gap:2px;text-align:center}
 #kzHomePast .kz-home-note{margin:3px 0 11px;text-align:start}
 #kzHomeJumpPast:focus-visible,#kzHomePastHeader button:focus-visible{outline:2px solid var(--kz-next-ice);outline-offset:2px}
-</style><link rel="stylesheet" href="./kz-mobile-v52.css?v=54"><link rel="stylesheet" href="./kz-follow-panel.css?v=52"><link rel="stylesheet" href="./kz-polish-v1.css?v=12"></head>
+</style><link rel="stylesheet" href="./kz-mobile-v52.css?v=54"><link rel="stylesheet" href="./kz-follow-panel.css?v=52"><link rel="stylesheet" href="./kz-polish-v1.css?v=13"></head>
 
 <body>
 <header>
@@ -1521,7 +1521,8 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&navigator
 </script>
 <script src="./notifications-custom-v1.js"></script><script src="./kz-follow-panel.js?v=52"></script><script src="./account-v1.js"></script><script src="./push-client-v5.js"></script>
 
-<script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=alignment20261208v51',{updateViaCache:'none'}).catch(e=>console.warn('PWA service worker:',e)));}</script></body>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=alignment20261208v51',{updateViaCache:'none'}).catch(e=>console.warn('PWA service worker:',e)));}</script><script>(function(){if(localStorage.getItem("kz_onboarded"))return;const teams=["الهلال السوداني","المريخ السوداني","الأهلي المصري","الزمالك","الهلال السعودي","النصر","ريال مدريد","برشلونة","ليفربول","مانشستر سيتي","أرسنال","بايرن ميونخ"];const sel=new Set();const d=document.createElement("div");d.style.cssText="position:fixed;inset:0;background:#000;z-index:9999;padding:28px 18px;overflow:auto;font-family:system-ui,sans-serif";d.innerHTML='<div style="color:#e8b93e;font-weight:800;font-size:15px">90+ SCORE</div><h2 style="color:#fff;font-size:26px;margin:14px 0 6px">اختر فرقك المفضلة</h2><p style="color:#9fb0b8;font-size:15px">حنرتب ليك المباريات والإشعارات على فرقك أولاً</p><div id="kzObTeams" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:20px 0"></div><button id="kzObDone" style="width:100%;min-height:56px;border:0;border-radius:14px;background:#e8b93e;color:#111;font-size:17px;font-weight:700">ابدأ المتابعة</button><button id="kzObSkip" style="width:100%;min-height:48px;border:0;background:none;color:#9fb0b8;font-size:15px">تخطي الآن</button>';document.body.appendChild(d);const box=d.querySelector("#kzObTeams");teams.forEach(t=>{const b=document.createElement("button");b.textContent=t;b.style.cssText="min-height:64px;border:1px solid #26333a;border-radius:14px;background:#1c262b;color:#fff;font-size:16px";b.onclick=()=>{sel.has(t)?sel.delete(t):sel.add(t);b.style.borderColor=sel.has(t)?"#e8b93e":"#26333a";b.style.color=sel.has(t)?"#e8b93e":"#fff"};box.appendChild(b)});const finish=()=>{localStorage.setItem("kz_fav_teams",JSON.stringify([...sel]));localStorage.setItem("kz_onboarded","1");d.remove()};d.querySelector("#kzObDone").onclick=finish;d.querySelector("#kzObSkip").onclick=finish;})();</script>
+</body>
 </html>
 <!-- CORAZOL navigation fix v3 -->
 

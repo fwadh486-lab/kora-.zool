@@ -171,3 +171,16 @@ body>header .brand-wordmark:after{content:"90+ SCORE";color:#e8b93e}
 html body>.kz-dock button.active,html body:has(#matches.active)>.kz-dock button.active{background:#2a2110!important;color:#e8b93e!important}
 body>header .brand-wordmark{font-size:19px!important;white-space:nowrap}
 body>header .brand-wordmark:after{content:"Football live";color:#e8b93e}
+/* Settings like 365scores list */
+#settings{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif!important;background:#000!important;padding:14px 14px 110px!important}
+#settings>h2{font-size:22px!important;font-weight:600!important;color:#fff!important;margin:6px 2px 16px!important}
+#settings .kz-settings-overview{display:none!important}
+#settings .settings-jump{display:flex!important;flex-direction:column!important;gap:10px!important;margin:0 0 18px!important}
+#settings .settings-jump button{display:flex!important;align-items:center!important;justify-content:space-between!important;width:100%!important;min-height:64px!important;padding:0 18px!important;background:#1c262b!important;border:0!important;border-radius:14px!important;color:#fff!important;font-size:17px!important;font-weight:500!important;text-align:right!important;box-shadow:none!important}
+#settings .settings-jump button:after{content:"‹";color:#9fb0b8;font-size:26px;line-height:1}
+#settings .settings-backup{background:#1c262b!important;border:0!important;border-radius:14px!important;padding:18px!important;margin:0 0 12px!important;color:#fff!important}
+#settings .settings-backup h3{font-size:17px!important;font-weight:600!important;color:#fff!important;margin:0 0 8px!important}
+#settings .settings-backup p{font-size:14px!important;color:#b8c4ca!important;line-height:1.7!important}
+#settings button,#settings .settings-actions button{background:#26333a!important;color:#e8b93e!important;border:0!important;border-radius:12px!important;font-size:15px!important;min-height:48px!important;padding:10px 16px!important}
+#settings input[type=checkbox]{accent-color:#e8b93e;width:22px;height:22px}
+#settings label{font-size:16px!important;color:#fff!important}

@@ -28,6 +28,7 @@ public class KoraMessagingService extends FirebaseMessagingService {
         if(title==null||body==null)return;
         NativePush.createChannel(this);
         String tag=message.getData().get("tag");if(tag==null)tag="korazol";
+        if(MuteMatchReceiver.isMuted(this,tag))return;
         Intent launch=new Intent(this,MainActivity.class).putExtra("url",message.getData().get("url")).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP|Intent.FLAG_ACTIVITY_SINGLE_TOP);
         PendingIntent pending=PendingIntent.getActivity(this,tag.hashCode(),launch,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
         String eventType=data.get("type");
@@ -38,11 +39,7 @@ public class KoraMessagingService extends FirebaseMessagingService {
         // scorer / assist details when expanded.
         String[] lines=body.split("\\n",3);
         String compact=lines.length>1?lines[0]+" · "+lines[1]:body;
-        builder.setSmallIcon(R.drawable.ic_notification).setContentTitle(title).setContentText(compact).setStyle(new Notification.BigTextStyle().bigText(body)).setContentIntent(pending).setAutoCancel(true).setCategory(Notification.CATEGORY_EVENT).setColor(0xffe8b93e).setSubText("90+ SCORE").setVisibility(Notification.VISIBILITY_PUBLIC).setShowWhen(true).addAction(new Notification.Action.Builder(null,"شاهد التفاصيل",pending).build()).addAction(new Notification.Action.Builder(null,"كتم المباراة",pending).build());
-        if(eventType!=null&&!eventType.equals("test")&&data.get("url")!=null){
-            boolean arabic=title.matches(".*[\\u0600-\\u06ff].*");
-            builder.addAction(new Notification.Action.Builder(android.graphics.drawable.Icon.createWithResource(this,R.drawable.ic_notification),arabic?"عرض تفاصيل المباراة":"Match details",pending).build());
-        }
+        builder.setSmallIcon(R.drawable.ic_notification).setContentTitle(title).setContentText(compact).setStyle(new Notification.BigTextStyle().bigText(body)).setContentIntent(pending).setAutoCancel(true).setCategory(Notification.CATEGORY_EVENT).setColor(0xffe8b93e).setSubText("90+ SCORE").setVisibility(Notification.VISIBILITY_PUBLIC).setShowWhen(true);Intent muteIntent=new Intent(this,MuteMatchReceiver.class).putExtra("tag",tag);PendingIntent mutePending=PendingIntent.getBroadcast(this,tag.hashCode()^0x4d75,muteIntent,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);builder.addAction(new Notification.Action.Builder(null,"شاهد التفاصيل",pending).build()).addAction(new Notification.Action.Builder(null,"كتم المباراة",mutePending).build());
         if(Build.VERSION.SDK_INT<26)builder.setSound(NotificationSounds.soundUri(this,eventType))
             .setDefaults(Notification.DEFAULT_VIBRATE|Notification.DEFAULT_LIGHTS)
             .setPriority(Notification.PRIORITY_HIGH);

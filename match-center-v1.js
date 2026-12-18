@@ -146,7 +146,7 @@ async function png(canvas,match,opts={}){
 }
 function safeFilename(match){
  const id=tidy(match?.id||'',100).replace(/[^a-z0-9_-]/gi,'-').slice(0,54)||'match';
- return 'KoraZol-Match-'+id+'.png';
+ return '90plus-score-match-'+id+'.png';
 }
 root.KoraMatchCenter={model,paint,png,safeFilename};
 })(globalThis);

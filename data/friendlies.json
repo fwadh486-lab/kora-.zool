@@ -1,8 +1,84 @@
 {
-  "updated": "2026-12-17T21:09:59.061003+00:00",
-  "date": "2026-12-17",
+  "updated": "2026-12-18T00:30:04.444091+00:00",
+  "date": "2026-12-18",
   "source": "ESPN",
   "partial": true,
   "missingLeagues": [],
-  "matches": []
+  "matches": [
+    {
+      "id": "clubfriendly:401939315",
+      "eventId": "401939315",
+      "league": "clubfriendly",
+      "home": "ABC",
+      "away": "Retró",
+      "homeLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/9965.png",
+      "awayLogo": "",
+      "date": "2026-12-18T12:00Z",
+      "score": "— : —",
+      "status": "Scheduled",
+      "phase": "upcoming",
+      "live": false,
+      "source": "ESPN"
+    },
+    {
+      "id": "clubfriendly:401945252",
+      "eventId": "401945252",
+      "league": "clubfriendly",
+      "home": "Guingamp",
+      "away": "Caen",
+      "homeLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/171.png",
+      "awayLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/2927.png",
+      "date": "2026-12-18T16:00Z",
+      "score": "— : —",
+      "status": "Scheduled",
+      "phase": "upcoming",
+      "live": false,
+      "source": "ESPN"
+    },
+    {
+      "id": "clubfriendly:401939268",
+      "eventId": "401939268",
+      "league": "clubfriendly",
+      "home": "Caxias do Sul",
+      "away": "Camboriu",
+      "homeLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/17131.png",
+      "awayLogo": "",
+      "date": "2026-12-18T18:30Z",
+      "score": "— : —",
+      "status": "Scheduled",
+      "phase": "upcoming",
+      "live": false,
+      "source": "ESPN"
+    },
+    {
+      "id": "clubfriendly:401945359",
+      "eventId": "401945359",
+      "league": "clubfriendly",
+      "home": "Ypiranga",
+      "away": "TBD Away",
+      "homeLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/4935.png",
+      "awayLogo": "",
+      "date": "2026-12-18T19:00Z",
+      "score": "— : —",
+      "status": "Scheduled",
+      "phase": "upcoming",
+      "live": false,
+      "source": "ESPN"
+    },
+    {
+      "id": "clubfriendly:401942561",
+      "eventId": "401942561",
+      "league": "clubfriendly",
+      "home": "Querétaro",
+      "away": "Puebla",
+      "homeLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/222.png",
+      "awayLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/231.png",
+      "date": "2026-12-18T20:00Z",
+      "score": "— : —",
+      "status": "TBD",
+      "phase": "upcoming",
+      "live": false,
+      "source": "ESPN"
+    }
+  ]
 }

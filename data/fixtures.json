@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-17T21:57:53.177270+00:00",
+  "updated": "2026-12-18T05:03:01.249094+00:00",
   "matches": [
     {
       "events": [],
@@ -25423,6 +25423,386 @@
     },
     {
       "events": [],
+      "matchday": 19,
+      "stage": "REGULAR_SEASON",
+      "halfTime": {
+        "home": null,
+        "away": null
+      },
+      "id": "fd:558782",
+      "league": "nl",
+      "home": "Utrecht",
+      "away": "Twente",
+      "homeLogo": "https://crests.football-data.org/676.png",
+      "awayLogo": "https://crests.football-data.org/666.png",
+      "date": "2027-01-17T11:15:00Z",
+      "score": "— : —",
+      "status": "TIMED",
+      "live": false,
+      "source": "football-data.org"
+    },
+    {
+      "events": [],
+      "matchday": 20,
+      "stage": "REGULAR_SEASON",
+      "halfTime": {
+        "home": null,
+        "away": null
+      },
+      "id": "fd:558442",
+      "league": "it",
+      "home": "Lecce",
+      "away": "Udinese",
+      "homeLogo": "https://crests.football-data.org/5890.png",
+      "awayLogo": "https://crests.football-data.org/115.png",
+      "date": "2027-01-17T11:30:00Z",
+      "score": "— : —",
+      "status": "TIMED",
+      "live": false,
+      "source": "football-data.org"
+    },
+    {
+      "events": [],
+      "matchday": 26,
+      "stage": "REGULAR_SEASON",
+      "halfTime": {
+        "home": null,
+        "away": null
+      },
+      "id": "fd:562062",
+      "league": "eng2",
+      "home": "Charlton",
+      "away": "Watford",
+      "homeLogo": "https://crests.football-data.org/348.png",
+      "awayLogo": "https://crests.football-data.org/346.png",
+      "date": "2027-01-17T12:00:00Z",
+      "score": "— : —",
+      "status": "SCHEDULED",
+      "live": false,
+      "source": "football-data.org"
+    },
+    {
+      "events": [],
+      "matchday": 19,
+      "stage": "REGULAR_SEASON",
+      "halfTime": {
+        "home": null,
+        "away": null
+      },
+      "id": "fd:558774",
+      "league": "nl",
+      "home": "Go Ahead",
+      "away": "AZ",
+      "homeLogo": "https://crests.football-data.org/718.png",
+      "awayLogo": "https://crests.football-data.org/682.png",
+      "date": "2027-01-17T13:30:00Z",
+      "score": "— : —",
+      "status": "TIMED",
+      "live": false,
+      "source": "football-data.org"
+    },
+    {
+      "events": [],
+      "matchday": 19,
+      "stage": "REGULAR_SEASON",
+      "halfTime": {
+        "home": null,
+        "away": null
+      },
+      "id": "fd:558781",
+      "league": "nl",
+      "home": "Ajax",
+      "away": "Groningen",
+      "homeLogo": "https://crests.football-data.org/678.png",
+      "awayLogo": "https://crests.football-data.org/677.png",
+      "date": "2027-01-17T13:30:00Z",
+      "score": "— : —",
+      "status": "TIMED",
+      "live": false,
+      "source": "football-data.org"
+    },
+    {
+      "events": [],
+      "matchday": 21,
+      "stage": "REGULAR_SEASON",
+      "halfTime": {
+        "home": null,
+        "away": null
+      },
+      "id": "fd:560742",
+      "league": "en",
+      "home": "Bournemouth",
+      "away": "Ipswich Town",
+      "homeLogo": "https://crests.football-data.org/bournemouth.png",
+      "awayLogo": "https://crests.football-data.org/349.png",
+      "date": "2027-01-17T14:00:00Z",
+      "score": "— : —",
+      "status": "TIMED",
+      "live": false,
+      "source": "football-data.org"
+    },
+    {
+      "events": [],
+      "matchday": 20,
+      "stage": "REGULAR_SEASON",
+      "halfTime": {
+        "home": null,
+        "away": null
+      },
+      "id": "fd:558444",
+      "league": "it",
+      "home": "Sassuolo",
+      "away": "Monza",
+      "homeLogo": "https://crests.football-data.org/471.png",
+      "awayLogo": "https://crests.football-data.org/5911.png",
+      "date": "2027-01-17T14:00:00Z",
+      "score": "— : —",
+      "status": "TIMED",
+      "live": false,
+      "source": "football-data.org"
+    },
+    {
+      "events": [],
+      "matchday": 16,
+      "stage": "REGULAR_SEASON",
+      "halfTime": {
+        "home": null,
+        "away": null
+      },
+      "id": "fd:559578",
+      "league": "fr",
+      "home": "Paris FC",
+      "away": "Toulouse",
+      "homeLogo": "https://crests.football-data.org/1045.png",
+      "awayLogo": "https://crests.football-data.org/511.png",
+      "date": "2027-01-17T14:00:00Z",
+      "score": "— : —",
+      "status": "TIMED",
+      "live": false,
+      "source": "football-data.org"
+    },
+    {
+      "events": [],
+      "matchday": 17,
+      "stage": "REGULAR_SEASON",
+      "halfTime": {
+        "home": null,
+        "away": null
+      },
+      "id": "fd:565920",
+      "league": "de",
+      "home": "Bremen",
+      "away": "Elversberg",
+      "homeLogo": "https://crests.football-data.org/12.png",
+      "awayLogo": "https://crests.football-data.org/719.png",
+      "date": "2027-01-17T14:30:00Z",
+      "score": "— : —",
+      "status": "TIMED",
+      "live": false,
+      "source": "football-data.org"
+    },
+    {
+      "events": [],
+      "matchday": 18,
+      "stage": "REGULAR_SEASON",
+      "halfTime": {
+        "home": null,
+        "away": null
+      },
+      "id": "fd:567414",
+      "league": "pt",
+      "home": "Casa Pia",
+      "away": "Marítimo",
+      "homeLogo": "https://crests.football-data.org/6618.png",
+      "awayLogo": "https://crests.football-data.org/5575.png",
+      "date": "2027-01-17T15:30:00Z",
+      "score": "— : —",
+      "status": "TIMED",
+      "live": false,
+      "source": "football-data.org"
+    },
+    {
+      "events": [],
+      "matchday": 19,
+      "stage": "REGULAR_SEASON",
+      "halfTime": {
+        "home": null,
+        "away": null
+      },
+      "id": "fd:558775",
+      "league": "nl",
+      "home": "Cambuur",
+      "away": "Willem II",
+      "homeLogo": "https://crests.football-data.org/1909.png",
+      "awayLogo": "https://crests.football-data.org/672.png",
+      "date": "2027-01-17T15:45:00Z",
+      "score": "— : —",
+      "status": "TIMED",
+      "live": false,
+      "source": "football-data.org"
+    },
+    {
+      "events": [],
+      "matchday": 16,
+      "stage": "REGULAR_SEASON",
+      "halfTime": {
+        "home": null,
+        "away": null
+      },
+      "id": "fd:559583",
+      "league": "fr",
+      "home": "Monaco",
+      "away": "Brest",
+      "homeLogo": "https://crests.football-data.org/548.png",
+      "awayLogo": "https://crests.football-data.org/512.png",
+      "date": "2027-01-17T16:15:00Z",
+      "score": "— : —",
+      "status": "TIMED",
+      "live": false,
+      "source": "football-data.org"
+    },
+    {
+      "events": [],
+      "matchday": 21,
+      "stage": "REGULAR_SEASON",
+      "halfTime": {
+        "home": null,
+        "away": null
+      },
+      "id": "fd:560747",
+      "league": "en",
+      "home": "Tottenham",
+      "away": "Leeds United",
+      "homeLogo": "https://crests.football-data.org/73.png",
+      "awayLogo": "https://crests.football-data.org/341.png",
+      "date": "2027-01-17T16:30:00Z",
+      "score": "— : —",
+      "status": "TIMED",
+      "live": false,
+      "source": "football-data.org"
+    },
+    {
+      "events": [],
+      "matchday": 17,
+      "stage": "REGULAR_SEASON",
+      "halfTime": {
+        "home": null,
+        "away": null
+      },
+      "id": "fd:565924",
+      "league": "de",
+      "home": "Leverkusen",
+      "away": "Schalke",
+      "homeLogo": "https://crests.football-data.org/3.png",
+      "awayLogo": "https://crests.football-data.org/6.png",
+      "date": "2027-01-17T16:30:00Z",
+      "score": "— : —",
+      "status": "TIMED",
+      "live": false,
+      "source": "football-data.org"
+    },
+    {
+      "events": [],
+      "matchday": 20,
+      "stage": "REGULAR_SEASON",
+      "halfTime": {
+        "home": null,
+        "away": null
+      },
+      "id": "fd:558439",
+      "league": "it",
+      "home": "Milan",
+      "away": "Torino",
+      "homeLogo": "https://crests.football-data.org/98.png",
+      "awayLogo": "https://crests.football-data.org/586.png",
+      "date": "2027-01-17T17:00:00Z",
+      "score": "— : —",
+      "status": "TIMED",
+      "live": false,
+      "source": "football-data.org"
+    },
+    {
+      "events": [],
+      "matchday": 18,
+      "stage": "REGULAR_SEASON",
+      "halfTime": {
+        "home": null,
+        "away": null
+      },
+      "id": "fd:567417",
+      "league": "pt",
+      "home": "Acad. Viseu",
+      "away": "SL Benfica",
+      "homeLogo": "https://crests.football-data.org/5527.png",
+      "awayLogo": "https://crests.football-data.org/1903.png",
+      "date": "2027-01-17T18:00:00Z",
+      "score": "— : —",
+      "status": "TIMED",
+      "live": false,
+      "source": "football-data.org"
+    },
+    {
+      "events": [],
+      "matchday": 20,
+      "stage": "REGULAR_SEASON",
+      "halfTime": {
+        "home": null,
+        "away": null
+      },
+      "id": "fd:558441",
+      "league": "it",
+      "home": "Juventus",
+      "away": "Genoa",
+      "homeLogo": "https://crests.football-data.org/109.png",
+      "awayLogo": "https://crests.football-data.org/107.png",
+      "date": "2027-01-17T19:45:00Z",
+      "score": "— : —",
+      "status": "TIMED",
+      "live": false,
+      "source": "football-data.org"
+    },
+    {
+      "events": [],
+      "matchday": 16,
+      "stage": "REGULAR_SEASON",
+      "halfTime": {
+        "home": null,
+        "away": null
+      },
+      "id": "fd:559577",
+      "league": "fr",
+      "home": "Olympique Lyon",
+      "away": "Lorient",
+      "homeLogo": "https://crests.football-data.org/523.png",
+      "awayLogo": "https://crests.football-data.org/525.png",
+      "date": "2027-01-17T19:45:00Z",
+      "score": "— : —",
+      "status": "TIMED",
+      "live": false,
+      "source": "football-data.org"
+    },
+    {
+      "events": [],
+      "matchday": 18,
+      "stage": "REGULAR_SEASON",
+      "halfTime": {
+        "home": null,
+        "away": null
+      },
+      "id": "fd:567413",
+      "league": "pt",
+      "home": "Rio Ave",
+      "away": "Gil Vicente",
+      "homeLogo": "https://crests.football-data.org/496.png",
+      "awayLogo": "https://crests.football-data.org/5533.png",
+      "date": "2027-01-17T20:30:00Z",
+      "score": "— : —",
+      "status": "TIMED",
+      "live": false,
+      "source": "football-data.org"
+    },
+    {
+      "events": [],
       "matchday": 7,
       "stage": "LEAGUE_STAGE",
       "halfTime": {
@@ -26147,19 +26527,19 @@
     "history_days_requested": 45,
     "future_days_requested": 30,
     "retention_days": 120,
-    "matches_total": 1307,
+    "matches_total": 1326,
     "champions_season": 2026,
     "matches_by_league": {
-      "en": 157,
+      "en": 159,
       "es": 133,
-      "de": 115,
-      "it": 145,
-      "fr": 96,
+      "de": 117,
+      "it": 149,
+      "fr": 99,
       "cl": 144,
       "br": 103,
-      "nl": 103,
-      "pt": 95,
-      "eng2": 216
+      "nl": 107,
+      "pt": 98,
+      "eng2": 217
     },
     "oldest_match": "2026-09-08T16:45:00Z",
     "newest_match": "2027-01-27T20:00:00Z"

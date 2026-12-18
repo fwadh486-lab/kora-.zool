@@ -184,3 +184,6 @@ body>header .brand-wordmark:after{content:"Football live";color:#e8b93e}
 #settings button,#settings .settings-actions button{background:#26333a!important;color:#e8b93e!important;border:0!important;border-radius:12px!important;font-size:15px!important;min-height:48px!important;padding:10px 16px!important}
 #settings input[type=checkbox]{accent-color:#e8b93e;width:22px;height:22px}
 #settings label{font-size:16px!important;color:#fff!important}
+/* unify pages */
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif!important}
+.panel,.card,.fixture,.group-card,.comparison-card{background:#1c262b!important;border:0!important;border-radius:14px!important;color:#fff!important}

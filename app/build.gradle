@@ -44,7 +44,7 @@ android {
     namespace 'com.korazol.app'
     compileSdk 36
     defaultConfig {
-        applicationId 'com.korazol.app'
+        applicationId 'com.korazol.app.nativepreview'
         minSdk 24
         targetSdk 36
         versionCode 15

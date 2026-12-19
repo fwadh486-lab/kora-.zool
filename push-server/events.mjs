@@ -1,3 +1,4 @@
+import {expandedMessageCopy} from './expanded-alerts.mjs';
 const liveStatuses = new Set(['1H','HT','2H','ET','BT','P','LIVE','INT']);
 const finalStatuses = new Set(['FT','AET','PEN','AWD','WO']);
 const leagueCodes = new Map([[39,'en'],[140,'es'],[78,'de'],[135,'it'],[61,'fr'],[307,'sa'],[2,'cl'],[71,'br'],[88,'nl'],[94,'pt'],[40,'eng2'],[10,'friendly']]);
@@ -215,6 +216,8 @@ export function notificationFor(event, language, appUrl, noSpoilers=false) {
   if(noSpoilers)return {title:ar?'كورة زول · تحديث المباراة':'Kora Zol · Match update',
     body:[isolate(home,ar),isolate(away,ar)].join(' × '),
     tag:'korazol-hidden-'+String(match.id).replace(/[^a-z0-9:_-]/gi,'').slice(0,100),url:url.href,image:'',type:'general'};
+  const expanded=expandedMessageCopy(event,ar,displayTeam,arabicScript);
+  if(expanded)return {...expanded,tag:'korazol-'+event.id,url:url.href,image:'',source:match.source||'',type:event.type};
   return {title,body,tag:'korazol-'+event.id,url:url.href,image,source:match.source||'',type:event.type};
 }
 

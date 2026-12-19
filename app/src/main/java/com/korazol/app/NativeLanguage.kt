@@ -19,6 +19,7 @@ internal enum class NativeLanguage(val tag: String) {
 }
 
 private val savedTeamEnglish = mapOf(
+
     "الهلال السوداني" to "Al Hilal Omdurman","المريخ" to "Al Merrikh","الهلال السعودي" to "Al Hilal",
     "النصر" to "Al Nassr", "الأهلي" to "Al Ahly", "الزمالك" to "Zamalek",
     "ريال مدريد" to "Real Madrid","برشلونة" to "Barcelona","مانشستر سيتي" to "Manchester City",
@@ -37,6 +38,11 @@ private val englishAlias by lazy {
 }
 
  private val nativeEnglish=mapOf(
+    "جرّب أشكال باقي التنبيهات" to "Preview other alert designs",
+    "بداية المباراة" to "Kickoff",
+    "نهاية الشوط الأول" to "Half time",
+    "بداية الشوط الثاني" to "Second half",
+    "نهاية المباراة" to "Full time",
     "تأكيد الخروج" to "Confirm exit", "واصل المتابعة" to "Keep watching",
     "مظهر التطبيق" to "Appearance", "فحمي متوازن" to "Balanced charcoal", "فاتح نهاري" to "Daylight",
     "التنبيه الحي غير مفعّل • معاينة فقط" to "Live alert inactive • preview only",

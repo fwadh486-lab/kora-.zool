@@ -1422,6 +1422,7 @@ private fun SettingsPage(favorites:Set<String>, toggleTeam:(String)->Unit, langu
     var testRequestedAt by rememberSaveable { mutableStateOf(0L) }
     var testTools by rememberSaveable { mutableStateOf(false) }
     var audioTestList by rememberSaveable { mutableStateOf(false) }
+    var displayTestList by rememberSaveable { mutableStateOf(false) }
     var eventTypesOpen by rememberSaveable { mutableStateOf(false) }
     val matchPrefs=remember(ctx) { ctx.getSharedPreferences("kz",0) }
     LaunchedEffect(testRequestedAt) {
@@ -1442,8 +1443,8 @@ private fun SettingsPage(favorites:Set<String>, toggleTeam:(String)->Unit, langu
             if(unavailable) "دي معاينة للصوت؛ التنبيه الحي لسه ما اتفعّل." else ""
         } else "ما قدرنا نشغّل صوت التنبيه."
     }
-    fun showLocalAlert() {
-        result=if(NativeGoalNotification.postDemo(ctx,language,hideResults)) "التنبيه التجريبي وصل للوحة الإشعارات."
+    fun showLocalAlert(event:NativeAlertEvent=NativeAlertEvent.GOAL) {
+        result=if(NativeGoalNotification.postEventDemo(ctx,language,hideResults,event)) "التنبيه التجريبي وصل للوحة الإشعارات."
             else "ما قدرنا نعرض التنبيه. تأكد من إذن الإشعارات."
     }
     fun changePush(action:String) {
@@ -1479,13 +1480,17 @@ private fun SettingsPage(favorites:Set<String>, toggleTeam:(String)->Unit, langu
         val action=requested
         requested=""
         if(!granted) result="ما قدرنا نعرض التنبيه. تأكد من إذن الإشعارات."
-        else if(action=="demo") showLocalAlert() else if(action=="enable") changePush("enable")
+        else if(action=="demo") showLocalAlert() else if(action.startsWith("demo:"))
+            NativeAlertEvent.find(action.substringAfter(':'))?.let { showLocalAlert(it) }
+        else if(action=="enable") changePush("enable")
     }
     fun requestAlert(action:String) {
         if(PreviewMatchNotification.needsPermission(ctx)) {
             requested=action
             permission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
-        } else if(action=="demo") showLocalAlert() else if(action=="enable") changePush("enable")
+        } else if(action=="demo") showLocalAlert() else if(action.startsWith("demo:"))
+            NativeAlertEvent.find(action.substringAfter(':'))?.let { showLocalAlert(it) }
+        else if(action=="enable") changePush("enable")
     }
     LazyColumn(contentPadding=PaddingValues(start=16.dp,end=16.dp,top=10.dp,bottom=22.dp),
         verticalArrangement=Arrangement.spacedBy(14.dp)) {
@@ -1529,12 +1534,16 @@ private fun SettingsPage(favorites:Set<String>, toggleTeam:(String)->Unit, langu
                 PreferenceRow(icon=11,title="أنواع التنبيهات",onClick={eventTypesOpen=!eventTypesOpen}) {
                     PreferenceIcon(if(eventTypesOpen) 12 else 13,Ninety.subtle)
                 }
-                if(eventTypesOpen) NativeAlertEvent.entries.forEach { event ->
+                if(eventTypesOpen) NativeAlertEvent.settings.forEach { event ->
                     val canUse=event.deployed || expandedAlerts
                     PreferenceDivider()
                     val previewAction:(()->Unit)?=if(canUse) null else ({ previewEventSound(event,true) })
                     PreferenceRow(icon=1,title=event.ar,symbol=event.symbol,
-                        hint=if(canUse) null else language.text("التنبيه الحي غير مفعّل • معاينة فقط"),
+                        hint=when {
+                            !canUse -> language.text("التنبيه الحي غير مفعّل • معاينة فقط")
+                            event==NativeAlertEvent.KICKOFF -> if(language.rtl) "بداية المباراة والشوط الثاني" else "Kickoff and second-half start"
+                            else -> null
+                        },
                         onClick=previewAction) {
                         if(canUse) Switch(checked=event.type in alertTypes,
                             modifier=Modifier.semantics { contentDescription=event.label(language) },
@@ -1550,6 +1559,17 @@ private fun SettingsPage(favorites:Set<String>, toggleTeam:(String)->Unit, langu
                     PreferenceDivider()
                     PreferenceRow(icon=1,title="جرّب إشعار هدف",hint=language.text("معاينة على جهازك"),onClick={requestAlert("demo")}) {
                         PreferenceIcon(9,Ninety.subtle)
+                    }
+                    PreferenceDivider()
+                    PreferenceRow(icon=14,title="جرّب أشكال باقي التنبيهات",hint=language.text("معاينة على جهازك"),
+                        onClick={displayTestList=!displayTestList}) {
+                        PreferenceIcon(if(displayTestList) 12 else 13,Ninety.subtle)
+                    }
+                    if(displayTestList) NativeAlertEvent.entries.filterNot { it==NativeAlertEvent.GOAL }.forEach { event ->
+                        PreferenceDivider()
+                        PreferenceRow(icon=1,title=event.ar,symbol=event.symbol,onClick={requestAlert("demo:"+event.type)}) {
+                            PreferenceIcon(9,Ninety.subtle)
+                        }
                     }
                     PreferenceDivider()
                     PreferenceRow(icon=1,title="اسمع صوت الهدف",hint=language.text("نفس صوت تنبيه نسخة الويب"),onClick={

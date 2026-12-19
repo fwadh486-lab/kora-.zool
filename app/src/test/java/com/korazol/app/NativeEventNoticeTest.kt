@@ -33,9 +33,40 @@ class NativeEventNoticeTest {
         }
     }
     @Test fun everyEventUsesASeparateBundledSoundAndGoalStaysUnchanged() {
-        val expected=listOf("goal","yellow","red","disallowed","penalty","substitution","reminder45","lineup")
+        val expected=listOf("goal","yellow","red","disallowed","penalty","substitution","reminder45","lineup","kickoff","halftime","secondhalf","fulltime")
         assertEquals(expected,NativeAlertEvent.entries.map { it.sound })
     }
+    @Test fun betaUsesNativeRendererAndPhaseTagsFollowWorkerContract() {
+        assertTrue(appUsesNativeMatchAlerts("com.ninetyplusscore.beta"))
+        assertTrue(appUsesNativeMatchAlerts("com.korazol.app.nativepreview"))
+        assertFalse(appUsesNativeMatchAlerts("com.korazol.app"))
+        assertFalse(appUsesNativeMatchAlerts("com.fake.nativepreview"))
+        assertEquals("kickoff",nativeAlertPreferenceKey("secondhalf"))
+        assertEquals("goal",nativeAlertPreferenceKey("goal-away"))
+        assertFalse("secondhalf" in NativeAlertEvent.supported)
+        NativeAlertEvent.entries.filter { it.phase }.forEach { event ->
+            val tag="korazol-ss:example:${event.type}"
+            val data=msg(event.type,tag,"Home: 1 · Away: 0")
+            val parsed=parseNativeWorkerEvent(data,NativeLanguage.EN,false)!!
+            assertEquals(event,parsed.copy.event)
+            assertEquals("Home: 1 · Away: 0",nativeEventCardText(parsed.copy,false).fullDetail)
+            assertEquals(event.symbol,nativeEventCardText(parsed.copy,false).badge)
+            assertNull(parseNativeWorkerEvent(data+("tag" to tag+":replay"),NativeLanguage.EN,false))
+            val hidden=parseNativeWorkerEvent(data,NativeLanguage.AR,true)!!.copy
+            assertEquals("90+",nativeEventCardText(hidden,false).badge)
+            assertFalse(hidden.expanded.contains("1"))
+        }
+    }
+
+    @Test fun muteIsScopedToTheExactMatchAndConnectionHasNoScore() {
+        assertEquals("ss:example|20261219",nativeAlertMatchMuteKey(route))
+        assertNotEquals(nativeAlertMatchMuteKey(route),nativeAlertMatchMuteKey(route.replace("example","another")))
+        assertNotEquals(nativeAlertMatchMuteKey(route),nativeAlertMatchMuteKey(route.replace("2026-12-19","2026-12-20")))
+        assertNull(nativeAlertMatchMuteKey(route.replace("fwadh486-lab.github.io","example.org")))
+        val copy=NativeGoalCopy("اختبار الاتصال","وصل الاختبار","وصل الاختبار",false)
+        assertEquals(NativeEventCardText("اختبار الاتصال","وصل الاختبار","وصل الاختبار","✓"),nativeEventCardText(copy,true))
+    }
+
     @Test fun goalAndGenericStayOnTheirOwnParser() {
         assertNull(parseNativeWorkerEvent(msg("goal-away","korazol-ss:example:score:1:2"),NativeLanguage.AR,false))
         assertNull(parseNativeWorkerEvent(msg("general","korazol-hidden-ss:example"),NativeLanguage.AR,false))

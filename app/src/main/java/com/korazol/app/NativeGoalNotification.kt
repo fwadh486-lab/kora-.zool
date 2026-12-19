@@ -53,6 +53,26 @@ internal object NativeGoalNotification {
         return post(context,preview,language,"test:goal",intent,true,headshot)
     }
 
+    fun postEventDemo(context:Context,language:NativeLanguage,hidden:Boolean,event:NativeAlertEvent):Boolean {
+        if(event==NativeAlertEvent.GOAL) return postDemo(context,language,hidden)
+        val ar=language.rtl
+        val demo=if(ar) "تجريبي" else "TEST"
+        val title=if(hidden) (if(ar) "تنبيه تجريبي" else "Test alert") else demo+" · "+event.label(language)
+        val body=if(hidden) (if(ar) "افتح مركز المباراة لعرض التفاصيل." else "Open Match Center for details.") else
+            when(event) {
+                NativeAlertEvent.YELLOW,NativeAlertEvent.RED -> if(ar) "الدقيقة 67′ · لاعب تجريبي" else "67′ · Example player"
+                NativeAlertEvent.SUBSTITUTION -> if(ar) "دخل: لاعب البديل\nخرج: لاعب أساسي" else "On: Example substitute\nOff: Example starter"
+                NativeAlertEvent.CANCELLED -> if(ar) "أُلغي الهدف بعد المراجعة" else "Goal disallowed after review"
+                NativeAlertEvent.PENALTY -> if(ar) "الحكم احتسب ركلة جزاء" else "The referee awarded a penalty"
+                NativeAlertEvent.LINEUP -> if(ar) "التشكيلة الرسمية متاحة في مركز المباراة" else "The confirmed lineup is in Match Center"
+                else -> if(ar) "برينتفورد × نيوكاسل" else "Brentford × Newcastle"
+            }
+        val route=PreviewMatchNotification.routeFor(goalDemoFixture) ?: return false
+        val target=PreviewMatchNotification.cachedIntent(context,goalDemoFixture,route,includeScore=false) ?: return false
+        val copy=NativeGoalCopy(title,body.lineSequence().first(),body,hidden,event=event.takeUnless { hidden })
+        return post(context,copy,language,"test:event",target,true,null)
+    }
+
     // Called only by Firebase's non-exported service after explicit local opt-in.
     @JvmStatic fun receive(context:Context,data:Map<String,String>) {
         if(!nativeGoalPushReady(context) || !NativePush.allowed(context) ||
@@ -61,18 +81,20 @@ internal object NativeGoalNotification {
         val language=NativeLanguage.fromStored(app.getString("appLanguage","ar"))
         val hide=app.getBoolean("hideResultsNative",false)
         if(validNativeGoalServerTest(data)) {
-            val title=if(language.rtl)"90+ SCORE · اختبار الاتصال" else "90+ SCORE · Connection test"
+            val title=if(language.rtl)"اختبار الاتصال" else "Connection test"
             val body=if(language.rtl)"الإشعار ده وصل من السيرفر لجهازك." else "This notification reached your device from the server."
             val target=Intent(context,NativeMainActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-            if(post(context,NativeGoalCopy(title,body,body,true),language,data.getValue("tag"),target,true,null)) {
+            if(post(context,NativeGoalCopy(title,body,body,false),language,data.getValue("tag"),target,true,null,connectionTest=true)) {
                 app.edit().putLong("nativeGoalTestReceivedAt",System.currentTimeMillis()).apply()
             }
             return
         }
-        val kind=NativeAlertEvent.find(data["type"]) ?: if(data["type"]?.startsWith("goal-")==true) NativeAlertEvent.GOAL else null
-        if(kind!=null && kind.type !in app.getStringSet("nativeEventTypes",NativeAlertEvent.default).orEmpty()) return
+        val key=nativeAlertPreferenceKey(data["type"])
+        if(key!=null && key !in app.getStringSet("nativeEventTypes",NativeAlertEvent.default).orEmpty()) return
         val event=parseNativeWorkerGoal(data,language,hide) ?: parseNativeWorkerEvent(data,language,hide) ?: return
+        val matchKey=nativeAlertMatchMuteKey(event.route) ?: return
+        if(MuteMatchReceiver.isNativeMatchMuted(context,matchKey)) return
         synchronized(lock) {
             val p=context.getSharedPreferences("native_goal_delivery_v1",Context.MODE_PRIVATE)
             val seen=runCatching{JSONObject(p.getString("seen","{}") ?: "{}")}.getOrElse{JSONObject()}
@@ -81,7 +103,7 @@ internal object NativeGoalNotification {
             if(event.dedupe in fresh)return
             val intent=Intent(context,NativeMainActivity::class.java).setAction(ACTION).setData(Uri.parse(event.route))
                 .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-            if(post(context,event.copy,language,event.dedupe,intent,false,null)) {
+            if(post(context,event.copy,language,event.dedupe,intent,false,null,matchKey=matchKey)) {
                 val next=JSONObject()
                 fresh.entries.take(179).forEach{next.put(it.key,it.value)}
                 next.put(event.dedupe,now)
@@ -114,7 +136,7 @@ internal object NativeGoalNotification {
     }
 
     private fun post(context:Context,copy:NativeGoalCopy,language:NativeLanguage,tag:String,intent:Intent,
-                     demo:Boolean,portrait:Bitmap?):Boolean {
+                     demo:Boolean,portrait:Bitmap?,connectionTest:Boolean=false,matchKey:String?=null):Boolean {
         if(PreviewMatchNotification.needsPermission(context))return false
         val manager=context.getSystemService(NotificationManager::class.java) ?: return false
         if(!manager.areNotificationsEnabled())return false
@@ -141,11 +163,20 @@ internal object NativeGoalNotification {
             .setContentIntent(target).setAutoCancel(true).setOnlyAlertOnce(true)
             .setVisibility(Notification.VISIBILITY_PRIVATE).setPublicVersion(public)
             .setCategory(Notification.CATEGORY_EVENT).setShowWhen(true)
-        val styled=NativeGoalCards.apply(context,b,copy,language)
+        val styled=if(copy.card!=null) NativeGoalCards.apply(context,b,copy,language)
+            else NativeEventCards.apply(context,b,copy,language,connectionTest)
         if(!copy.hidden && !styled) b.setLargeIcon(portrait ?: copy.event?.let(::eventTile) ?: BitmapFactory.decodeResource(context.resources,R.drawable.korazol_icon))
         if(intent.data!=null) {
             @Suppress("DEPRECATION")
             b.addAction(Notification.Action.Builder(null,if(language.rtl)"افتح المباراة" else "Open match",target).build())
+        }
+        if(matchKey!=null) {
+            val mute=Intent(context,MuteMatchReceiver::class.java).putExtra("tag",tag)
+                .putExtra("nativeMatchKey",matchKey)
+            val muteTarget=PendingIntent.getBroadcast(context,tag.hashCode() xor 0x4d75,mute,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+            @Suppress("DEPRECATION")
+            b.addAction(Notification.Action.Builder(null,if(language.rtl)"كتم المباراة" else "Mute match",muteTarget).build())
         }
         if(Build.VERSION.SDK_INT<26 && !demo && !copy.hidden) b.setSound(NotificationSounds.soundUri(context,sound))
         return try { manager.notify(tag,90032,b.build());true } catch(_:SecurityException){false}

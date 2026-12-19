@@ -20,7 +20,7 @@ public class KoraMessagingService extends FirebaseMessagingService {
     @Override public void onNewToken(String token){NativePush.refresh(this,token);}
     @SuppressLint("MissingPermission")
     @Override public void onMessageReceived(RemoteMessage message){
-        if (getPackageName().endsWith(".nativepreview")) {
+        if (NativeEventNoticeKt.appUsesNativeMatchAlerts(getPackageName())) {
             // Only data messages use the native renderer; never show duplicate system payloads.
             if (message.getNotification() == null) NativeGoalNotification.receive(this,message.getData());
             return;

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="48dp"
+    android:orientation="horizontal" android:layoutDirection="ltr"
+    android:gravity="center_vertical" android:background="@drawable/kora_alert_panel"
+    android:padding="5dp">
+    <TextView android:id="@+id/event_alert_badge" style="@style/KoraGoalBold"
+        android:layout_width="40dp" android:layout_height="34dp" android:gravity="center"
+        android:background="@drawable/kora_alert_score_plate" android:textDirection="ltr"
+        android:textColor="#FFD377" android:textSize="16sp" android:includeFontPadding="false"
+        android:maxLines="1" android:importantForAccessibility="no"/>
+    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+        android:layout_weight="1" android:layout_marginStart="7dp" android:layout_marginEnd="3dp"
+        android:orientation="vertical">
+        
+        <TextView android:id="@+id/event_alert_title" style="@style/KoraGoalBold"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:textDirection="ltr" android:gravity="start" android:textColor="#F4CC6C"
+            android:textSize="13sp" android:includeFontPadding="false"
+            android:ellipsize="end" android:maxLines="1"/>
+        <TextView android:id="@+id/event_alert_detail" style="@style/KoraGoalText"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="2dp" android:textDirection="firstStrong" android:gravity="start"
+            android:textColor="#E0E5ED" android:textSize="11sp" android:includeFontPadding="false"
+            android:ellipsize="end" android:maxLines="1"/>
+    </LinearLayout>
+</LinearLayout>

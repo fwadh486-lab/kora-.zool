@@ -13,13 +13,20 @@ internal enum class NativeAlertEvent(val type:String,val ar:String,val en:String
     PENALTY("penalty","ركلة جزاء","Penalty awarded","◎","penalty"),
     SUBSTITUTION("substitution","تبديل لاعب","Substitution","⇄","substitution"),
     REMINDER("kickoff-45","بداية المباراة بعد 45 دقيقة","Kickoff in 45 minutes","◷","reminder45"),
-    LINEUP("lineup","التشكيلة الرسمية","Confirmed lineup","▤","lineup");
+    LINEUP("lineup","التشكيلة الرسمية","Confirmed lineup","▤","lineup"),
+    KICKOFF("kickoff","بداية المباراة","Kickoff","▶","kickoff"),
+    HALFTIME("halftime","نهاية الشوط الأول","Half time","Ⅱ","halftime"),
+    SECOND_HALF("secondhalf","بداية الشوط الثاني","Second half","▶","secondhalf"),
+    FULLTIME("fulltime","نهاية المباراة","Full time","🏁","fulltime");
 
     fun label(lang:NativeLanguage)=if(lang.rtl) ar else en
-    val deployed get()=this==GOAL || this==YELLOW || this==RED
+    val phase get()=this==KICKOFF || this==HALFTIME || this==SECOND_HALF || this==FULLTIME
+    val deployed get()=this==GOAL || this==YELLOW || this==RED || phase
+    val preferenceKey get()=if(this==SECOND_HALF) KICKOFF.type else type
 
     companion object {
-        val supported=entries.map { it.type }.toSet()
+        val supported=entries.map { it.preferenceKey }.toSet()
+        val settings=entries.filterNot { it==SECOND_HALF }
         val default=setOf(GOAL.type)
         fun find(type:String?)=entries.firstOrNull { it.type==type }
     }
@@ -32,7 +39,11 @@ internal fun parseNativeWorkerEvent(data:Map<String,String>,language:NativeLangu
     if(!link.id.startsWith("ss:") || link.day==null) return null
     val tag=data["tag"] ?: return null
     val legacyCard=kind==NativeAlertEvent.YELLOW || kind==NativeAlertEvent.RED
-    val prefix="korazol-"+link.id+if(legacyCard) ":card:" else ":"+kind.type+":"
+    val prefix="korazol-"+link.id+when {
+        legacyCard -> ":card:"
+        kind.phase -> ":"+kind.type
+        else -> ":"+kind.type+":"
+    }
     if(!tag.startsWith(prefix)) return null
     val tail=tag.removePrefix(prefix)
     if(legacyCard) {
@@ -43,6 +54,8 @@ internal fun parseNativeWorkerEvent(data:Map<String,String>,language:NativeLangu
         val person=arr.opt(2) as? String ?: return null
         if(arr.length()!=3 || arr.opt(0)!=kind.type || arr.opt(1) !in setOf("home","away")
             || person.length>100 || person.any { it.isISOControl() }) return null
+    } else if (kind.phase) {
+        if (tail.isNotEmpty()) return null
     } else if(!tail.matches(Regex("[a-f0-9]{24}"))) return null
     val key="${link.id}|${link.day}|$tag"
     if(hide) {
@@ -81,3 +94,30 @@ internal fun expandedMatchAlertsAvailable():Boolean? {
     } catch(_:Exception) { return null }
     finally { connection.disconnect() }
 }
+
+
+internal fun appUsesNativeMatchAlerts(packageName:String):Boolean =
+    packageName=="com.ninetyplusscore.beta" || packageName=="com.korazol.app.nativepreview"
+
+internal fun nativeAlertPreferenceKey(type:String?):String? = when(type) {
+    "goal-home", "goal-away" -> NativeAlertEvent.GOAL.type
+    else -> NativeAlertEvent.find(type)?.preferenceKey
+}
+
+internal data class NativeEventCardText(val headline:String,val detail:String,val fullDetail:String,val badge:String)
+
+internal fun nativeEventCardText(copy:NativeGoalCopy, connectionTest:Boolean):NativeEventCardText {
+    // A neutral no-spoilers card must never reuse an event's icon or category.
+    val badge=when {
+        connectionTest -> "✓"
+        copy.hidden -> "90+"
+        else -> copy.event?.symbol ?: "90+"
+    }
+    return NativeEventCardText(copy.title,copy.compact,copy.expanded,badge)
+}
+
+
+internal fun nativeAlertMatchMuteKey(route:String):String? =
+    parseNativeMatchLink(route)?.let { link ->
+        link.day?.let { day -> "${link.id}|${day}" }?.takeIf { link.id.startsWith("ss:") }
+    }

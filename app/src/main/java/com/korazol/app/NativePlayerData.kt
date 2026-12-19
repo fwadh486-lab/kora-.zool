@@ -38,9 +38,7 @@ internal fun parsePlayerFacts(expected:Player,id:String,doc:JSONObject?):NativeP
     if(expected.name.isBlank() || listOf(first,full).none{playerNameKey(it)==playerNameKey(expected.name)}) return null
     val team=a.optJSONObject("team")
     val position=a.optJSONObject("position")?.attr("displayName").orEmpty()
-    val photo=a.optJSONObject("headshot")?.attr("href")?.takeIf { url ->
-        runCatching { val u=URI(url); u.scheme=="https" && u.host=="a.espncdn.com" && u.path.substringAfterLast('/').substringBefore('.')==id }.getOrDefault(false)
-    }.orEmpty()
+    val photo=nativePortraitUrl(a.optJSONObject("headshot")?.attr("href").orEmpty(),id)
     val inches=Regex("^([3-7])'\\s*([0-9]{1,2})\"?$").matchEntire(a.attr("displayHeight"))
     val cm=inches?.let { ((it.groupValues[1].toInt()*12+it.groupValues[2].toInt())*2.54+.5).toInt() }?.takeIf{it in 145..220}
     val pounds=Regex("^([0-9]{2,3}) lbs$").matchEntire(a.attr("displayWeight"))?.groupValues?.get(1)?.toIntOrNull()

@@ -290,7 +290,8 @@ private fun parseMatchDetails(m:Match,data:JSONObject): MatchDetails? {
             val jersey=a.optJSONArray("jerseyImages")?.optJSONObject(0)?.optString("href").orEmpty()
                 .takeIf { it.startsWith("https://stitcher.espn.com/") && it.contains("/events/${m.id}/athletes/${a.optString("id")}/") }.orEmpty()
             Player(playerName,slot.optString("jersey"),jersey,slot.optJSONObject("position")?.optString("abbreviation").orEmpty(),
-                slot.optString("formationPlace").toIntOrNull(),validPlayerId(a.optString("id")).orEmpty())
+                slot.optString("formationPlace").toIntOrNull(),validPlayerId(a.optString("id")).orEmpty(),
+                nativePortraitUrl(a.optJSONObject("headshot")?.optString("href").orEmpty(),a.optString("id")))
         }.takeIf { it.size==11 } ?: emptyList()
     }
     val statsTeams=data.optJSONObject("boxscore")?.optJSONArray("teams")
@@ -951,6 +952,18 @@ private fun MatchPage(m:Match, favorites:Set<String>, toggleTeam:(String)->Unit,
         }
     }
     val matchDetails=details
+    val selectedTeam=if(homeSide) NativeTeamRef(m.home,m.homeLogo,m.code) else NativeTeamRef(m.away,m.awayLogo,m.code)
+    val lineup=if(homeSide)matchDetails?.homeXI.orEmpty() else matchDetails?.awayXI.orEmpty()
+    // An archived XI must not inherit a portrait from a present-day squad.
+    val fixtureAge=kickoff(m)?.let { System.currentTimeMillis()-it.time }
+    val needsRoster=tab==1 && lineup.size==11 && lineup.any{it.portrait.isBlank()} &&
+        fixtureAge!=null && fixtureAge in -3L*86_400_000L..14L*86_400_000L
+    val squads=remember(m.id,m.code) { mutableStateMapOf<NativeTeamRef,List<NativeSquadPlayer>>() }
+    LaunchedEffect(m.id,selectedTeam,needsRoster) {
+        if(needsRoster && selectedTeam !in squads) squads[selectedTeam]=fetchLineupSquad(selectedTeam)
+    }
+    val selectedSquad=squads[selectedTeam].orEmpty()
+    val shownLineup=remember(lineup,selectedSquad) { lineup.map { enrichLineupPortrait(it,selectedSquad) } }
     val muted=Ninety.subtle
     LazyColumn(contentPadding=PaddingValues(14.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
         item {
@@ -1004,7 +1017,7 @@ private fun MatchPage(m:Match, favorites:Set<String>, toggleTeam:(String)->Unit,
                         LText(moment.minute,color=Gold,fontWeight=FontWeight.Bold,modifier=Modifier.width(44.dp))
                         Column(Modifier.weight(1f)) {
                             Text(language.text(moment.type) + when {
-                                moment.person.isNotBlank() -> " · "+moment.person
+                                moment.person.isNotBlank() -> " · "+language.player(moment.person)
                                 moment.type=="هدف" -> " · "+language.text("اسم المسجّل غير متاح")
                                 else -> ""
                             },color=Color.White,fontSize=13.sp)
@@ -1024,8 +1037,8 @@ private fun MatchPage(m:Match, favorites:Set<String>, toggleTeam:(String)->Unit,
                 }
             }
             1 -> {
-                val players=if(homeSide)matchDetails?.homeXI.orEmpty() else matchDetails?.awayXI.orEmpty()
-                val ref=if(homeSide) NativeTeamRef(m.home,m.homeLogo,m.code) else NativeTeamRef(m.away,m.awayLogo,m.code)
+                val players=shownLineup
+                val ref=selectedTeam
                 val formation=if(homeSide)matchDetails?.homeFormation.orEmpty() else matchDetails?.awayFormation.orEmpty()
                 item {
                     Row(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
@@ -1052,10 +1065,9 @@ private fun MatchPage(m:Match, favorites:Set<String>, toggleTeam:(String)->Unit,
                         Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Card)
                             .clickable { openPlayer(NativePlayerRef(player,ref)) }.padding(8.dp),
                             verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
-                            if(player.photo.isNotBlank())
-                                AsyncImage(player.photo,null,Modifier.size(34.dp))
-                            LText(player.number,color=Gold,modifier=Modifier.width(25.dp))
-                            LText(player.name,color=Color.White,fontSize=13.sp)
+                            NativeLineupAvatar(player.portrait,player.photo,player.number,38.dp)
+                            Text(language.player(player.name),color=Ninety.ink,fontSize=13.sp,modifier=Modifier.weight(1f))
+                            Text(prettyPlayerRole(player.pos,language),color=muted,fontSize=11.sp)
                         }
                     }
                 } else item { LText(if(loading) "جاري تحميل التشكيلة…" else "التشكيلة المؤكدة لسه ما متاحة.",color=muted) }
@@ -1148,11 +1160,11 @@ private fun NativeTeamPage(team:NativeTeamRef,matches:List<Match>,favorites:Set<
                         color=Ninety.gold,fontWeight=FontWeight.Bold) }
                     items(members,key={it.id}) { member ->
                         Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Ninety.panel).clickable {
-                            onPlayer(NativePlayerRef(Player(member.name,member.shirt,"",member.position,athleteId=member.id),team))
+                            onPlayer(NativePlayerRef(Player(member.name,member.shirt,"",member.position,athleteId=member.id,portrait=member.photo),team))
                         }.padding(horizontal=10.dp,vertical=7.dp),verticalAlignment=Alignment.CenterVertically) {
-                            if(member.photo.isNotBlank()) AsyncImage(member.photo,null,Modifier.size(29.dp))
+                            NativeLineupAvatar(member.photo,diameter=32.dp)
                             Column(Modifier.weight(1f).padding(horizontal=6.dp)){
-                                Text(member.name,color=Ninety.ink,fontSize=13.sp,fontWeight=FontWeight.Bold)
+                                Text(language.player(member.name),color=Ninety.ink,fontSize=13.sp,fontWeight=FontWeight.Bold)
                                 Text(prettyPlayerRole(member.position,language),color=muted,fontSize=11.sp)
                             }
                             Text(member.shirt.ifBlank{"—"},color=Ninety.gold,fontWeight=FontWeight.Bold)
@@ -1166,14 +1178,16 @@ private fun NativeTeamPage(team:NativeTeamRef,matches:List<Match>,favorites:Set<
 
 @Composable
 private fun NativePitch(rows:List<List<Player>>,onPlayer:(Player)->Unit) {
+    val language=LocalNativeLanguage.current
     // The physical pitch stays oriented the same way under Arabic and English UI.
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-        Box(Modifier.fillMaxWidth().height(if(rows.size>4) 405.dp else 360.dp)
+        Box(Modifier.fillMaxWidth().height(maxOf(335,rows.size*81+12).dp)
             .clip(RoundedCornerShape(18.dp))
-            .background(Brush.verticalGradient(listOf(Color(0xFF18382F),Color(0xFF102820))))) {
+            .background(Brush.verticalGradient(listOf(Color(0xFF205E41),Color(0xFF153F2E))))) {
             Canvas(Modifier.fillMaxSize().padding(10.dp)) {
                 val w=size.width; val h=size.height
-                val ink=Color(0xFFB7E3CA).copy(alpha=.33f)
+                val ink=Color(0xFFB7E3CA).copy(alpha=.54f)
+                for(i in 0..7 step 2) drawRect(Color.White.copy(alpha=.035f),Offset(0f,i*h/8),Size(w,h/8))
                 val stroke=1.2.dp.toPx()
                 drawRect(ink,topLeft=Offset(stroke,stroke),size=Size(w-2*stroke,h-2*stroke),style=Stroke(stroke))
                 drawLine(ink,Offset(stroke,h/2),Offset(w-stroke,h/2),stroke)
@@ -1183,18 +1197,21 @@ private fun NativePitch(rows:List<List<Player>>,onPlayer:(Player)->Unit) {
             }
             Column(Modifier.fillMaxSize().padding(vertical=6.dp,horizontal=4.dp),verticalArrangement=Arrangement.SpaceEvenly) {
                 rows.asReversed().forEach { line ->
-                    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.Center) {
-                        line.forEach { player ->
-                            Column(Modifier.weight(1f).clickable{onPlayer(player)},horizontalAlignment=Alignment.CenterHorizontally) {
-                                Box(Modifier.size(36.dp).clip(CircleShape).background(Color(0xFF0C231C)),
-                                    contentAlignment=Alignment.Center) {
-                                    if(player.photo.isNotBlank()) AsyncImage(player.photo,null,Modifier.size(30.dp))
-                                    Text(player.number,color=Color.White,fontSize=10.sp,fontWeight=FontWeight.Black,
-                                        modifier=Modifier.align(Alignment.BottomEnd).clip(CircleShape)
-                                            .background(Color(0xFF141A16)).padding(horizontal=3.dp))
+                    BoxWithConstraints(Modifier.fillMaxWidth()) {
+                        val cellWidth=maxWidth/maxOf(line.size,3)
+                        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceEvenly) {
+                            line.forEach { player ->
+                                key(player.athleteId.ifBlank{player.name}) {
+                                    Column(Modifier.width(cellWidth).height(78.dp).clip(RoundedCornerShape(10.dp))
+                                        .clickable{onPlayer(player)}.padding(horizontal=2.dp),
+                                        horizontalAlignment=Alignment.CenterHorizontally,
+                                        verticalArrangement=Arrangement.Center) {
+                                        NativeLineupAvatar(player.portrait,player.photo,player.number,if(line.size>=5) 41.dp else 47.dp)
+                                        Text(language.player(player.name),color=Color.White,fontSize=10.sp,lineHeight=13.sp,
+                                            textAlign=TextAlign.Center,maxLines=2,overflow=androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                                            modifier=Modifier.height(29.dp).padding(top=3.dp))
+                                    }
                                 }
-                                Text(player.name.substringAfterLast(' '),color=Color.White,fontSize=10.sp,
-                                    textAlign=TextAlign.Center,maxLines=1,overflow=androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                             }
                         }
                     }

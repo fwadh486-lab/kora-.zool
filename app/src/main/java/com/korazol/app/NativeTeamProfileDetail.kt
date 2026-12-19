@@ -62,7 +62,7 @@ internal fun parseNativeTeamSquad(doc:JSONObject?,expectedId:String,team:NativeT
         val group=p?.field("abbreviation")?.takeIf{it in groups} ?: "?"
         val shirt=player.field("jersey").takeIf{it.matches(Regex("[0-9]{1,3}"))}.orEmpty()
         val raw=player.optJSONObject("headshot")?.field("href").orEmpty()
-        val photo=runCatching{URI(raw).let{u->raw.takeIf{u.scheme=="https"&&u.host=="a.espncdn.com"&&u.path.substringAfterLast('/').substringBefore('.')==id}}}.getOrNull().orEmpty()
+        val photo=nativePortraitUrl(raw,id)
         NativeSquadPlayer(id,name,shirt,p?.field("displayName").orEmpty(),group,photo)
     }.distinctBy{it.id}.sortedWith(compareBy({groups.indexOf(it.positionGroup)},{it.shirt.toIntOrNull() ?: Int.MAX_VALUE},{it.name}))
 }
@@ -83,6 +83,15 @@ internal suspend fun requestPublicSoccerJson(host:String,path:String):JSONObject
     finally{c.disconnect()}
 }
 
+// Keep portrait enrichment off the fixture refresh path; one team-level request, never eleven player requests.
+internal suspend fun fetchLineupSquad(team:NativeTeamRef):List<NativeSquadPlayer> {
+    val code=validPlayerLeague(team.league) ?: return emptyList()
+    val id=espnNativeCrestId(team.crest) ?: nativeStandingIdentity(
+        requestPublicSoccerJson("site.api.espn.com","/apis/v2/sports/soccer/$code/standings"),team
+    )?.id ?: return emptyList()
+    val doc=requestPublicSoccerJson("site.api.espn.com","/apis/site/v2/sports/soccer/$code/teams/$id/roster")
+    return parseNativeTeamSquad(doc,id,team)
+}
 internal suspend fun fetchNativeTeamDetail(team:NativeTeamRef):NativeTeamDetail {
     val code=validPlayerLeague(team.league) ?: return NativeTeamDetail(loading=false)
     val espnId=espnNativeCrestId(team.crest)

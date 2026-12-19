@@ -8,6 +8,7 @@ internal enum class NativeLanguage(val tag: String) {
     val locale: Locale get() = Locale.forLanguageTag(tag)
     fun text(arabic: String): String = if (rtl) arabic else nativeEnglish[arabic] ?: arabic
     fun team(sourceName: String): String = if (rtl) arTeam(sourceName) else savedTeamEnglish[sourceName] ?: sourceName
+    fun player(sourceName:String):String = if (rtl) arabicPlayerName(sourceName) else sourceName
     fun favorite(saved: String): String = if (rtl) saved else savedTeamEnglish[saved] ?: englishAlias[saved] ?: saved
     fun matchCount(count: Int): String =
         if (rtl) "$count مباراة" else if (count == 1) "1 match" else "$count matches"

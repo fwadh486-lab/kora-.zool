@@ -14,7 +14,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import coil.compose.AsyncImage
 
 internal fun prettyPlayerRole(raw:String,language:NativeLanguage):String {
     val text=when(raw.trim().lowercase()){
@@ -58,13 +57,8 @@ internal fun NativePlayerPage(ref:NativePlayerRef,language:NativeLanguage,back:(
             TextButton(onClick=back){Text(language.text("رجوع"))}
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Ninety.leaguePanel).padding(14.dp),
                 horizontalAlignment=Alignment.CenterHorizontally, verticalArrangement=Arrangement.spacedBy(6.dp)) {
-                Box(Modifier.size(64.dp).clip(RoundedCornerShape(14.dp)).background(Ninety.scorePlate),
-                    contentAlignment=Alignment.Center){
-                    val portrait=facts?.photo.orEmpty()
-                    if(portrait.isNotBlank()) AsyncImage(portrait,null,Modifier.fillMaxSize())
-                    else if(jersey.isNotBlank()) Text(jersey,color=Ninety.gold,fontSize=26.sp,fontWeight=FontWeight.Black)
-                }
-                Text(name,color=Ninety.ink,fontSize=21.sp,fontWeight=FontWeight.Black,textAlign=TextAlign.Center)
+                NativeLineupAvatar(facts?.photo.orEmpty().ifBlank{ref.player.portrait},diameter=68.dp)
+                Text(language.player(name),color=Ninety.ink,fontSize=21.sp,fontWeight=FontWeight.Black,textAlign=TextAlign.Center)
                 if(role.isNotBlank()) Text(role,color=Ninety.gold,fontSize=13.sp)
                 Text(language.team(club),color=Ninety.subtle,fontSize=12.sp)
             }

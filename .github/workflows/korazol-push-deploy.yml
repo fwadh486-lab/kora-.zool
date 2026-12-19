@@ -37,7 +37,7 @@ jobs:
           npx --yes wrangler@4.165.0 deploy --keep-vars
       - name: Verify notification endpoint
         run: |
-          node --input-type=module -e 'const fs=await import("node:fs");const before=JSON.parse(fs.readFileSync("/tmp/korazol-before.json","utf8"));const r=await fetch("https://korazol-push.fwadh486.workers.dev/config",{headers:{Origin:"https://fwadh486-lab.github.io"}});const j=await r.json();if(!r.ok||!j.enabled||!j.nativeEnabled||j.publicKey!==before.publicKey||j.liveEnabled!==before.liveEnabled||j.followRulesVersion!==1)throw Error("Push configuration changed or not ready");console.log("Web Push key preserved; Android FCM enabled; follow rules verified; live feed: "+j.liveEnabled);'
+          node --input-type=module -e 'const fs=await import("node:fs");const before=JSON.parse(fs.readFileSync("/tmp/korazol-before.json","utf8"));const r=await fetch("https://korazol-push.fwadh486.workers.dev/config",{headers:{Origin:"https://fwadh486-lab.github.io"}});const j=await r.json();if(!r.ok||!j.enabled||!j.nativeEnabled||j.publicKey!==before.publicKey||j.liveEnabled!==before.liveEnabled||j.followRulesVersion!==1||j.expandedAlertTypesVersion!==1)throw Error("Push configuration changed or not ready");console.log("Web Push key preserved; Android FCM enabled; follow rules verified; expanded alert categories enabled; live feed: "+j.liveEnabled);'
 
 # Release: delivery status and fast test retry.
 

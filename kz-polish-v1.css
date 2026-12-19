@@ -195,3 +195,10 @@ body{animation:kzFadeUp .35s ease both}
 .kz-dock button{transition:transform .18s ease,color .18s ease!important}
 .kz-dock button:active{transform:scale(.92)!important}
 html{scroll-behavior:smooth}
+
+@view-transition{navigation:auto}
+::view-transition-old(root){animation:kzOut .18s ease both}
+::view-transition-new(root){animation:kzIn .22s ease both}
+@keyframes kzOut{to{opacity:0;transform:translateX(14px)}}
+@keyframes kzIn{from{opacity:0;transform:translateX(-14px)}}
+.kz-home-card,.match-card{content-visibility:auto;contain-intrinsic-size:auto 92px}

@@ -6,7 +6,21 @@ internal data class NativeGoalEvent(
     val id:String,val home:Boolean,val minute:String,val homeScore:Int,val awayScore:Int,
     val scorer:String="",val assist:String="",val scorerId:String=""
 )
-internal data class NativeGoalCopy(val title:String,val compact:String,val expanded:String,val hidden:Boolean)
+internal data class NativeGoalSide(val name:String,val score:Int,val short:String)
+internal data class NativeGoalCard(val line:String,val minute:String,val left:NativeGoalSide,val right:NativeGoalSide,
+    val scorer:String,val assist:String,val demo:Boolean)
+internal data class NativeGoalCopy(val title:String,val compact:String,val expanded:String,val hidden:Boolean,val card:NativeGoalCard?=null)
+private val goalTeamAbbr=mapOf(
+    "brentford" to "BRE","برينتفورد" to "BRE","برنتفورد" to "BRE",
+    "newcastleunited" to "NEW","newcastle" to "NEW","نيوكاسليونايتد" to "NEW","نيوكاسل" to "NEW",
+    "realmadrid" to "RMA","ريالمدريد" to "RMA","barcelona" to "BAR","برشلونة" to "BAR",
+    "manchestercity" to "MCI","مانشسترسيتي" to "MCI","manchesterunited" to "MUN","مانشستريونايتد" to "MUN",
+    "arsenal" to "ARS","أرسنال" to "ARS","liverpool" to "LIV","ليفربول" to "LIV","chelsea" to "CHE","تشيلسي" to "CHE"
+)
+private fun goalSide(name:String,show:String,score:Int):NativeGoalSide {
+    val short=goalTeamAbbr[playerNameKey(name)] ?: goalTeamAbbr[playerNameKey(show)]
+    return NativeGoalSide(show,score,short.orEmpty())
+}
 
 private val browserBidi=Regex("[\\u202A-\\u202E\\u2066-\\u2069\\u200E\\u200F]")
 private fun goalText(text:String, limit:Int):String = text.replace(browserBidi,"").replace(Regex("[\\p{Cc}\\p{Cf}]")," ")
@@ -28,8 +42,9 @@ internal fun goalNoticeCopy(match:Match,event:NativeGoalEvent,language:NativeLan
     val home=language.team(match.home); val away=language.team(match.away)
     val clock=event.minute.replace("'","′")
     val team=if(event.home)home else away
+    val validClock=clock.takeIf(goalMinute::matches).orEmpty()
     val title=(if(demo)review+" · " else "")+(if(rtl)"⚽ هدف" else "⚽ GOAL")+" · "+team+
-        if(goalMinute.matches(clock)) "  "+isolate(clock,false) else ""
+        if(validClock.isNotBlank()) "  "+isolate(validClock,false) else ""
     val score=scoreWithNamedSides(home,event.homeScore,away,event.awayScore,rtl)
     val scorer=language.player(goalText(event.scorer,85))
     val assist=language.player(goalText(event.assist,85))
@@ -37,7 +52,12 @@ internal fun goalNoticeCopy(match:Match,event:NativeGoalEvent,language:NativeLan
     val helper=if(scorer.isBlank()||assist.isBlank()) "" else (if(rtl)"الصانع: " else "Assist: ")+assist
     val expanded=listOf(score,who,helper).filter(String::isNotBlank).joinToString("\n")
     val compact=listOf(who,helper).filter(String::isNotBlank).joinToString(" · ").ifBlank{score}
-    return NativeGoalCopy(title,compact,expanded,false)
+    val h=goalSide(match.home,home,event.homeScore)
+    val a=goalSide(match.away,away,event.awayScore)
+    val line=if(rtl)"هدف · $team" else "GOAL · $team"
+    val card=NativeGoalCard(line,validClock,if(rtl)a else h,if(rtl)h else a,scorer,
+        assist.takeIf{scorer.isNotBlank()}.orEmpty(),demo)
+    return NativeGoalCopy(title,compact,expanded,false,card)
 }
 
 internal fun verifiedEspnGoalEvents(match:Match,data:JSONObject):List<NativeGoalEvent> {

@@ -53,6 +53,21 @@ class NativeGoalNoticeTest {
         assertFalse(shown.copy.expanded.contains("Brentford"))
         assertNull(parseNativeWorkerGoal(redacted+("tag" to "korazol-test"),NativeLanguage.EN,true))
     }
+    @Test fun approvedCardMovesNamesAndScoresTogetherInArabicAndEnglish() {
+        val ar=requireNotNull(goalNoticeCopy(goalDemoFixture,goalDemoEvent,NativeLanguage.AR,false,true).card)
+        val en=requireNotNull(goalNoticeCopy(goalDemoFixture,goalDemoEvent,NativeLanguage.EN,false,true).card)
+        assertEquals(1,ar.right.score);assertEquals("BRE",ar.right.short)
+        assertEquals(0,ar.left.score);assertEquals("NEW",ar.left.short)
+        assertEquals(1,en.left.score);assertEquals("Brentford",en.left.name)
+        assertEquals(0,en.right.score);assertEquals("Newcastle United",en.right.name)
+        assertEquals("إيغور تياغو",ar.assist)
+        val away=parseNativeWorkerGoal(englishPayload,NativeLanguage.EN,false)?.copy?.card
+        assertEquals("Newcastle United",away?.right?.name)
+        assertEquals(3,away?.right?.score)
+        val unknown=goalNoticeCopy(goalDemoFixture,goalDemoEvent.copy(scorer=""),NativeLanguage.EN,false,true).card
+        assertEquals("",unknown?.assist)
+        assertNull(goalNoticeCopy(goalDemoFixture,goalDemoEvent,NativeLanguage.AR,true,true).card)
+    }
     @Test fun serverTestAcceptsOnlyTheKnownNonNavigatingSignal() {
         val test=mapOf("type" to "test","tag" to "korazol-test-1797700000000",
             "url" to "https://fwadh486-lab.github.io/kora-.zool/")

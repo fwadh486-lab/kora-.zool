@@ -112,7 +112,8 @@ internal object NativeGoalNotification {
             .setContentIntent(target).setAutoCancel(true).setOnlyAlertOnce(true)
             .setVisibility(Notification.VISIBILITY_PRIVATE).setPublicVersion(public)
             .setCategory(Notification.CATEGORY_EVENT).setShowWhen(true)
-        if(!copy.hidden) b.setLargeIcon(portrait ?: BitmapFactory.decodeResource(context.resources,R.drawable.korazol_icon))
+        val styled=NativeGoalCards.apply(context,b,copy,language)
+        if(!copy.hidden && !styled) b.setLargeIcon(portrait ?: BitmapFactory.decodeResource(context.resources,R.drawable.korazol_icon))
         if(intent.data!=null) {
             @Suppress("DEPRECATION")
             b.addAction(Notification.Action.Builder(null,if(language.rtl)"افتح المباراة" else "Open match",target).build())

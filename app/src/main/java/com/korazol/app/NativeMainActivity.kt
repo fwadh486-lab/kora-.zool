@@ -215,9 +215,7 @@ fun MatchPage(m:Match, back:()->Unit) {
             }
         }
         Spacer(Modifier.height(20.dp)); Text(m.status, color=Gold)
-        val remain = try { val t=SimpleDateFormat("yyyy-MM-dd'T'HH:mm'Z'",Locale.US).apply{timeZone=TimeZone.getTimeZone("UTC")}.parse(m.date)!!.time-System.currentTimeMillis(); if(t>0) String.format("%02d:%02d:%02d",t/3600000,(t/60000)%60,(t/1000)%60) else "" } catch(_:Exception){""}
-        if (remain.isNotEmpty()) Text(remain, color=Color.White, fontSize=28.sp, fontWeight=FontWeight.Black)
-        Spacer(Modifier.height(30.dp))
+                Spacer(Modifier.height(30.dp))
         var mtab by remember { mutableStateOf(1) }
         var side by remember { mutableStateOf(true) }
         var players by remember { mutableStateOf<List<Player>>(emptyList()) }

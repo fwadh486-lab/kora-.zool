@@ -30,7 +30,17 @@ internal enum class FootballNewsSource(val feed: String, val page: String) {
     }
 }
 
-internal data class FootballHeadline(val title: String, val url: String)
+internal data class FootballHeadline(val title: String, val url: String, val thumbnail: String? = null)
+
+internal fun skyNewsThumbnail(url: String): String? {
+    val uri = try { URI(url.trim()) } catch (_: Exception) { return null }
+    return uri.toASCIIString().takeIf {
+        uri.scheme == "https" && uri.host == "images.skynewsarabia.com" && uri.userInfo == null &&
+            uri.port in listOf(-1, 443) && uri.path.orEmpty().startsWith("/images/v1/") &&
+            uri.path.orEmpty().substringAfterLast('.').lowercase() in setOf("jpg", "jpeg", "png", "webp") &&
+            uri.rawQuery == null && uri.rawFragment == null
+    }
+}
 
 internal const val FOOTBALL_NEWS_MAX_BYTES = 512 * 1024
 
@@ -46,10 +56,15 @@ internal fun readFootballNewsBody(input: InputStream): String {
     return output.toString("UTF-8")
 }
 
-internal fun parseFootballHeadlines(xml: String, source: FootballNewsSource): List<FootballHeadline> {
+internal fun mediaXmlReader(xml: String): org.xml.sax.XMLReader {
     require(xml.length <= FOOTBALL_NEWS_MAX_BYTES && !xml.contains("<!DOCTYPE")) { "Unexpected RSS format" }
     val reader = SAXParserFactory.newInstance().newSAXParser().xmlReader
     reader.entityResolver = org.xml.sax.EntityResolver { _, _ -> throw SAXException("External entities disabled") }
+    return reader
+}
+
+internal fun parseFootballHeadlines(xml: String, source: FootballNewsSource): List<FootballHeadline> {
+    val reader = mediaXmlReader(xml)
     val headlines = linkedMapOf<String, FootballHeadline>()
     reader.contentHandler = object : DefaultHandler() {
         private var depth = 0
@@ -57,6 +72,7 @@ internal fun parseFootballHeadlines(xml: String, source: FootballNewsSource): Li
         private var field: String? = null
         private var title = ""
         private var link = ""
+        private var thumbnail: String? = null
         private var rootIsRss = false
         private val value = StringBuilder()
 
@@ -67,6 +83,11 @@ internal fun parseFootballHeadlines(xml: String, source: FootballNewsSource): Li
                 itemDepth = depth
                 title = ""
                 link = ""
+                thumbnail = null
+            } else if (itemDepth > 0 && depth == itemDepth + 1 && qName == "enclosure" &&
+                source == FootballNewsSource.ARABIC && thumbnail == null && attributes?.getValue("type") in
+                    setOf("image/jpeg", "image/png", "image/webp")) {
+                thumbnail = skyNewsThumbnail(attributes?.getValue("url").orEmpty())
             } else if (itemDepth > 0 && depth == itemDepth + 1 && qName in setOf("title", "link")) {
                 value.setLength(0)
                 field = qName
@@ -86,7 +107,7 @@ internal fun parseFootballHeadlines(xml: String, source: FootballNewsSource): Li
                 val safeLink = source.articleUrl(link)
                 if (title.isNotBlank() && safeLink != null && headlines.size < 24) {
                     val key = safeLink.substringBefore('?').substringBefore('#')
-                    if (key !in headlines) headlines[key] = FootballHeadline(title, safeLink)
+                    if (key !in headlines) headlines[key] = FootballHeadline(title, safeLink, thumbnail)
                 }
                 itemDepth = 0
             }
@@ -101,16 +122,19 @@ internal fun parseFootballHeadlines(xml: String, source: FootballNewsSource): Li
     return headlines.values.toList()
 }
 
-internal fun fetchFootballHeadlines(source: FootballNewsSource): List<FootballHeadline> {
-    val connection = URL(source.feed).openConnection() as HttpsURLConnection
+internal fun fetchPublicMediaXml(feed: String): String {
+    val connection = URL(feed).openConnection() as HttpsURLConnection
     connection.instanceFollowRedirects = false
     connection.connectTimeout = 4500
     connection.readTimeout = 5500
-    connection.setRequestProperty("Accept", "application/rss+xml, application/xml, text/xml")
+    connection.setRequestProperty("Accept", "application/rss+xml, application/atom+xml, application/xml, text/xml")
     try {
         if (connection.responseCode != 200) throw java.io.IOException("RSS unavailable")
-        return connection.inputStream.use { parseFootballHeadlines(readFootballNewsBody(it), source) }
+        return connection.inputStream.use(::readFootballNewsBody)
     } finally {
         connection.disconnect()
     }
 }
+
+internal fun fetchFootballHeadlines(source: FootballNewsSource): List<FootballHeadline> =
+    parseFootballHeadlines(fetchPublicMediaXml(source.feed), source)

@@ -111,7 +111,7 @@ fun App() {
                 AnimatedContent(targetState = selected, transitionSpec = {
                     slideInHorizontally { it/3 } + fadeIn() togetherWith slideOutHorizontally { -it/3 } + fadeOut()
                 }, label="nav") { m ->
-                    if (m==null) Home(tab) { selected=it } else MatchPage(m) { selected=null }
+                    if (m!=null) MatchPage(m) { selected=null } else when(tab){4->SettingsPage();3->NewsPage();else->Home(tab){selected=it}}
                 }
             }
         }
@@ -205,6 +205,48 @@ fun Pitch(players:List<Player>) {
                             Text(p.name.substringAfterLast(" "), color=Color.White, fontSize=11.sp, textAlign=TextAlign.Center, maxLines=1)
                         }
                     }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun SettingsPage() {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement=Arrangement.spacedBy(10.dp)) {
+        Text("الإعدادات", color=Color.White, fontSize=24.sp, fontWeight=FontWeight.Black)
+        listOf("goal" to "⚽ اسمع الهدف","lineup" to "👥 نزول التشكيلة","kickoff" to "⏱ بداية المباراة","fulltime" to "🏁 نهاية المباراة","red" to "🟥 كرت أحمر","penalty" to "🎯 ركلة جزاء").forEach { (type,label) ->
+            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Card).clickable{ NotificationSounds.preview(ctx,type) }.padding(18.dp)) {
+                Text(label, color=Color.White, fontSize=16.sp)
+            }
+        }
+        Text("90+ SCORE · النسخة الأصلية", color=Color.Gray)
+    }
+}
+
+@Composable
+fun NewsPage() {
+    var items by remember { mutableStateOf<List<Pair<String,String>>>(emptyList()) }
+    LaunchedEffect(Unit) {
+        items = withContext(Dispatchers.IO) {
+            try {
+                val text = URL("https://api.rss2json.com/v1/api.json?rss_url="+java.net.URLEncoder.encode("https://feeds.bbci.co.uk/arabic/sport/rss.xml","UTF-8")).readText()
+                val arr = JSONObject(text).optJSONArray("items")
+                val kw = Regex("كرة|مباراة|هدف|الدوري|الهلال|المريخ|ريال|برشلونة|منتخب")
+                buildList { if(arr!=null) for(i in 0 until arr.length()){ val o=arr.getJSONObject(i); val t=o.optString("title"); if(kw.containsMatchIn(t)) add(t to o.optString("thumbnail")) } }
+            } catch(_:Exception){ emptyList() }
+        }
+    }
+    Column(Modifier.fillMaxSize().padding(16.dp)) {
+        Text("أخبار وملخصات", color=Color.White, fontSize=24.sp, fontWeight=FontWeight.Black)
+        Spacer(Modifier.height(12.dp))
+        if(items.isEmpty()) CircularProgressIndicator(color=Gold)
+        LazyColumn(verticalArrangement=Arrangement.spacedBy(10.dp)) {
+            items(items) { (title,img) ->
+                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Card).padding(12.dp), verticalAlignment=Alignment.CenterVertically) {
+                    if(img.isNotEmpty()) AsyncImage(img,null,Modifier.size(72.dp).clip(RoundedCornerShape(10.dp)))
+                    Spacer(Modifier.width(10.dp)); Text(title,color=Color.White,fontSize=15.sp)
                 }
             }
         }

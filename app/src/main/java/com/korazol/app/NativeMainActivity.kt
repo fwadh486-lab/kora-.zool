@@ -173,6 +173,30 @@ fun MatchPage(m:Match, back:()->Unit) {
         }
         Spacer(Modifier.height(20.dp)); Text(m.status, color=Gold)
         Spacer(Modifier.height(30.dp))
+        var mtab by remember { mutableStateOf(1) }
+        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(Card).padding(4.dp)) {
+            listOf("التفاصيل","التشكيلة","الإحصائيات","وجهاً لوجه").forEachIndexed { i,label ->
+                Box(Modifier.weight(1f).clip(RoundedCornerShape(20.dp)).background(if(mtab==i) Gold else Color.Transparent).clickable{mtab=i}.padding(vertical=10.dp), contentAlignment=Alignment.Center) {
+                    Text(label, color=if(mtab==i) Color.Black else Color.Gray, fontSize=12.sp, fontWeight=FontWeight.Bold, textAlign=TextAlign.Center)
+                }
+            }
+        }
+        Spacer(Modifier.height(12.dp))
+        if (mtab==0) {
+            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Card).padding(16.dp), verticalArrangement=Arrangement.spacedBy(10.dp)) {
+                Text("معلومات حول المباراة", color=Color.White, fontWeight=FontWeight.Bold, fontSize=17.sp)
+                Text("البطولة: "+m.league, color=Color.Gray)
+                Text("الحالة: "+m.status, color=Color.Gray)
+                val watch = when(m.code){"ksa.1"->"قنوات ثمانية";"sud.1"->"التلفزيون القومي ومنصة الاتحاد";"ger.1"->"شاهد";"ita.1"->"STARZPLAY";else->"beIN SPORTS / TOD"}
+                Text("القناة الناقلة: "+watch, color=Color.Gray)
+                Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Gold).padding(13.dp), contentAlignment=Alignment.Center) {
+                    Text("📺 شاهد على "+watch, color=Color.Black, fontWeight=FontWeight.Black)
+                }
+            }
+        }
+        if (mtab==2) Text("الإحصائيات بتتركب من مصدر المباراة في الدفعة الجاية.", color=Color.Gray)
+        if (mtab==3) Text("وجهاً لوجه: آخر مواجهات الفريقين بتتركب في الدفعة الجاية.", color=Color.Gray)
+        if (mtab==1) {
         var side by remember { mutableStateOf(true) }
         var players by remember { mutableStateOf<List<Player>>(emptyList()) }
         LaunchedEffect(m,side) { players = fetchLineup(m,side) }
@@ -185,6 +209,7 @@ fun MatchPage(m:Match, back:()->Unit) {
         }
         Spacer(Modifier.height(12.dp))
         Pitch(players)
+        }
     }
 }
 

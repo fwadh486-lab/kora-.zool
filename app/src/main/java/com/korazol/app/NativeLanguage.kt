@@ -37,6 +37,8 @@ private val englishAlias by lazy {
 }
 
  private val nativeEnglish=mapOf(
+    "أصوات الأحداث" to "Event sounds", "معاينة من غير إرسال إشعار" to "Preview without sending an alert",
+    "ما قدرنا نشغّل صوت التنبيه." to "Could not play the alert sound.",
     "إشعارات المباريات" to "Match notifications", "أنواع التنبيهات" to "Alert categories",
     "اختر نوع تنبيه واحد على الأقل" to "Select at least one alert category",
     "بانتظار تفعيل المصدر" to "Waiting for provider support",

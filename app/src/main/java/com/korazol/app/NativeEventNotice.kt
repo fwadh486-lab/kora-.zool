@@ -11,8 +11,8 @@ internal enum class NativeAlertEvent(val type:String,val ar:String,val en:String
     RED("red","بطاقة حمراء","Red card","🟥","red"),
     CANCELLED("var-cancelled","هدف ملغي","Disallowed goal","⊘","disallowed"),
     PENALTY("penalty","ركلة جزاء","Penalty awarded","◎","penalty"),
-    SUBSTITUTION("substitution","تبديل لاعب","Substitution","⇄","general"),
-    REMINDER("kickoff-45","بداية المباراة بعد 45 دقيقة","Kickoff in 45 minutes","◷","general"),
+    SUBSTITUTION("substitution","تبديل لاعب","Substitution","⇄","substitution"),
+    REMINDER("kickoff-45","بداية المباراة بعد 45 دقيقة","Kickoff in 45 minutes","◷","reminder45"),
     LINEUP("lineup","التشكيلة الرسمية","Confirmed lineup","▤","lineup");
 
     fun label(lang:NativeLanguage)=if(lang.rtl) ar else en

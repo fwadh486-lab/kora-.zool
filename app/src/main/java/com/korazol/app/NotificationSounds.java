@@ -12,21 +12,23 @@ import java.util.Locale;
 
 /**
  * Local, original event sounds. Android 8+ binds sound to notification channels:
- * changing the sound later requires a new channel ID (v2), never resetting a
- * user's notification preferences or silently deleting existing channels.
+ * keep existing channel IDs and resource-name URIs so Android keeps user
+ * choices. Updating bundled default audio must not reset a channel.
  */
 final class NotificationSounds {
     private static final String PREFIX = "korazol_event_";
     private static final String VERSION = "_sound_v4";
     private static final String[] TYPES = {
         "goal", "kickoff", "secondhalf", "halftime",
-        "fulltime", "yellow", "red", "penalty", "disallowed", "missed", "lineup", "general"
+        "fulltime", "yellow", "red", "penalty", "disallowed", "missed", "lineup", "general",
+        "substitution", "reminder45"
     };
     private static final String[] TITLES = {
         "⚽ الأهداف · جرس", "⏱ البداية · صافرة حكم", "▶ الشوط الثاني · صافرة حكم",
         "⏸ نهاية الشوط · صافرتان", "🏁 نهاية المباراة · ثلاث صافرات",
-        "🟨 الكرت الأصفر · صافرة", "🟥 الكرت الأحمر · صافرة وجمهور",
-        "🎯 ركلة جزاء · صافرة وتوتر", "🚫 هدف ملغي", "😞 ركلة جزاء ضائعة", "👥 نزول التشكيلة الرسمية", "🔔 تنبيهات 90+ SCORE"
+        "🟨 الكرت الأصفر", "🟥 الكرت الأحمر",
+        "🎯 ركلة جزاء", "🚫 هدف ملغي", "😞 ركلة جزاء ضائعة", "👥 نزول التشكيلة الرسمية", "🔔 تنبيهات 90+ SCORE",
+        "🔄 تبديل لاعب", "⏱ تذكير المباراة",
     };
     private static MediaPlayer currentPreview;
 
@@ -71,6 +73,8 @@ final class NotificationSounds {
             case "disallowed": return R.raw.korazol_disallowed;
             case "missed": return R.raw.korazol_missed;
             case "lineup": return R.raw.korazol_lineup;
+            case "substitution": return R.raw.korazol_substitution;
+            case "reminder45": return R.raw.korazol_reminder45;
             default: return R.raw.korazol_general;
         }
     }
@@ -91,8 +95,9 @@ final class NotificationSounds {
         ArrayList<NotificationChannel> channels = new ArrayList<>();
         AudioAttributes attrs = attributes();
         for (int i = 0; i < TYPES.length; i++) {
+            boolean lowPriority = TYPES[i].equals("substitution") || TYPES[i].equals("reminder45");
             NotificationChannel channel = new NotificationChannel(
-                channelId(TYPES[i]), TITLES[i], NotificationManager.IMPORTANCE_HIGH);
+                channelId(TYPES[i]), TITLES[i], lowPriority ? NotificationManager.IMPORTANCE_DEFAULT : NotificationManager.IMPORTANCE_HIGH);
             channel.setSound(soundUri(context, TYPES[i]), attrs);
             channel.enableVibration(true);
             channel.setDescription("90+ SCORE: " + TITLES[i] + " — صوت خاص يمكن تغييره أو إيقافه من إعدادات أندرويد");

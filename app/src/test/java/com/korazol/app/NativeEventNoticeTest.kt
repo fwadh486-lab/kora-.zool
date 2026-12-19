@@ -32,6 +32,10 @@ class NativeEventNoticeTest {
             assertNull(parseNativeWorkerEvent(data+("tag" to tag.replace("ss:example","ss:another")),NativeLanguage.AR,false))
         }
     }
+    @Test fun everyEventUsesASeparateBundledSoundAndGoalStaysUnchanged() {
+        val expected=listOf("goal","yellow","red","disallowed","penalty","substitution","reminder45","lineup")
+        assertEquals(expected,NativeAlertEvent.entries.map { it.sound })
+    }
     @Test fun goalAndGenericStayOnTheirOwnParser() {
         assertNull(parseNativeWorkerEvent(msg("goal-away","korazol-ss:example:score:1:2"),NativeLanguage.AR,false))
         assertNull(parseNativeWorkerEvent(msg("general","korazol-hidden-ss:example"),NativeLanguage.AR,false))

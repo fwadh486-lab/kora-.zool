@@ -1312,6 +1312,7 @@ private fun SettingsPage(favorites:Set<String>, toggleTeam:(String)->Unit, langu
     var subscribed by remember(ctx) { mutableStateOf(NativePush.prefs(ctx).getBoolean("enabled",false)) }
     var testRequestedAt by rememberSaveable { mutableStateOf(0L) }
     var testTools by rememberSaveable { mutableStateOf(false) }
+    var audioTestList by rememberSaveable { mutableStateOf(false) }
     var eventTypesOpen by rememberSaveable { mutableStateOf(false) }
     val matchPrefs=remember(ctx) { ctx.getSharedPreferences("kz",0) }
     LaunchedEffect(testRequestedAt) {
@@ -1436,6 +1437,17 @@ private fun SettingsPage(favorites:Set<String>, toggleTeam:(String)->Unit, langu
                         result=if(NotificationSounds.preview(ctx,"goal")) "جاري تشغيل صوت الهدف."
                             else "ما قدرنا نشغّل صوت الهدف."
                     }) { PreferenceIcon(9,Ninety.subtle) }
+                    PreferenceDivider()
+                    PreferenceRow(icon=7,title="أصوات الأحداث",hint=language.text("معاينة من غير إرسال إشعار"),
+                        onClick={audioTestList=!audioTestList}) {
+                        PreferenceIcon(if(audioTestList) 12 else 13,Ninety.subtle)
+                    }
+                    if(audioTestList) NativeAlertEvent.entries.filterNot { it==NativeAlertEvent.GOAL }.forEach { event ->
+                        PreferenceDivider()
+                        PreferenceRow(icon=1,title=event.ar,symbol=event.symbol,onClick={
+                            result=if(NotificationSounds.preview(ctx,event.sound)) "" else "ما قدرنا نشغّل صوت التنبيه."
+                        }) { PreferenceIcon(9,Ninety.subtle) }
+                    }
                     if(subscribed) {
                         PreferenceDivider()
                         PreferenceRow(icon=6,title="اختبر إشعار من السيرفر",enabled=!pushBusy && testRequestedAt==0L,

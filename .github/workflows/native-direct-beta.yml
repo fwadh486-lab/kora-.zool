@@ -1,0 +1,87 @@
+name: Build signed 90Plus free beta
+on:
+  push:
+    branches: [feat/ninety-free-test]
+    paths: ['app/**', '.github/workflows/native-direct-beta.yml']
+permissions:
+  contents: read
+concurrency:
+  group: ninety-free-beta
+  cancel-in-progress: false
+jobs:
+  beta:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+      - name: Ensure Android API 36
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ ! -f "$ANDROID_HOME/platforms/android-36/android.jar" ]]; then
+            SM="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n 1)"
+            "$SM" platforms\;android-36
+          fi
+      - name: Build beta using the existing protected Android signer
+        env:
+          BETA_KEYSTORE_B64: ${{ secrets.KORAZOL_KEYSTORE_BASE64 }}
+          BETA_FIREBASE_B64: ${{ secrets.NINETY_TRIAL_FIREBASE_BASE64 }}
+          NINETY_UPLOAD_STORE_PASSWORD: ${{ secrets.KORAZOL_STORE_PASSWORD }}
+          NINETY_UPLOAD_KEY_ALIAS: ${{ secrets.KORAZOL_KEY_ALIAS }}
+          NINETY_UPLOAD_KEY_PASSWORD: ${{ secrets.KORAZOL_KEY_PASSWORD }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "$BETA_KEYSTORE_B64" || -z "$NINETY_UPLOAD_STORE_PASSWORD" || -z "$NINETY_UPLOAD_KEY_ALIAS" || -z "$NINETY_UPLOAD_KEY_PASSWORD" ]]; then
+            echo "::error::The protected Android release signer is unavailable; no public beta will be produced using a preview key."
+            exit 1
+          fi
+          umask 077
+          export NINETY_UPLOAD_KEYSTORE_PATH="$RUNNER_TEMP/ninety-beta-signing.jks"
+          trap 'rm -f "$NINETY_UPLOAD_KEYSTORE_PATH" app/google-services.json' EXIT
+          printf '%s' "$BETA_KEYSTORE_B64" | base64 --decode > "$NINETY_UPLOAD_KEYSTORE_PATH"
+          if [[ -n "$BETA_FIREBASE_B64" ]]; then
+            printf '%s' "$BETA_FIREBASE_B64" | base64 --decode > app/google-services.json
+            python3 - <<'PY'
+          import json
+          config=json.load(open('app/google-services.json'))
+          assert config['project_info']['project_id']=='kora-zol'
+          assert any(x['client_info']['android_client_info']['package_name']=='com.ninetyplusscore.beta' for x in config['client'])
+          PY
+            echo 'Beta Firebase registration verified (delivery not tested).'
+          else
+            echo 'Beta generated without a registered Firebase client; real push is not enabled in that APK.'
+          fi
+          unset BETA_KEYSTORE_B64 BETA_FIREBASE_B64
+          gradle --no-daemon -PninetyDirectBeta=true :app:testDebugUnitTest :app:assembleRelease
+          APK=app/build/outputs/apk/release/app-release.apk
+          test -s "$APK"
+          BT="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
+          "$BT/apksigner" verify --verbose --print-certs "$APK" > "$RUNNER_TEMP/ninety-beta-signature.log"
+          cat "$RUNNER_TEMP/ninety-beta-signature.log"
+          grep -Fq 'Verified using v2 scheme (APK Signature Scheme v2): true' "$RUNNER_TEMP/ninety-beta-signature.log"
+          grep -Fq 'certificate SHA-256 digest:' "$RUNNER_TEMP/ninety-beta-signature.log"
+          ! grep -Fq '5d0491c56b3ae5aa3766fd7aaab84f588a33501111f27c6197c9ff50ec6bc66c' "$RUNNER_TEMP/ninety-beta-signature.log"
+          "$BT/aapt" dump badging "$APK" > "$RUNNER_TEMP/ninety-beta-badging.txt"
+          grep -Fq "package: name='com.ninetyplusscore.beta' versionCode='132' versionName='0.14.1-beta'" "$RUNNER_TEMP/ninety-beta-badging.txt"
+          grep -Fq "application-label:'90+ SCORE Beta'" "$RUNNER_TEMP/ninety-beta-badging.txt"
+          ! grep -Fq 'com.google.android.gms.permission.AD_ID' "$RUNNER_TEMP/ninety-beta-badging.txt"
+          ! grep -Fq 'application-debuggable' "$RUNNER_TEMP/ninety-beta-badging.txt"
+          unzip -tq "$APK" >/dev/null
+          mkdir -p beta-dist
+          cp "$APK" beta-dist/90Plus-SCORE-0.14.1-Beta.apk
+          cd beta-dist
+          sha256sum 90Plus-SCORE-0.14.1-Beta.apk | tee SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: 90Plus-SCORE-0.14.1-Beta-signed
+          path: beta-dist/
+          if-no-files-found: error
+          retention-days: 14

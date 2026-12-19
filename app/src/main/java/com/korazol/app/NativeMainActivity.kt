@@ -1394,6 +1394,14 @@ private fun SettingsPage(favorites:Set<String>, toggleTeam:(String)->Unit, langu
     hideResults:Boolean, setHidden:(Boolean)->Unit, backupState:()->NativeBackup, restoreBackup:(NativeBackup,Boolean)->Unit, alertTypes:Set<String>, expandedAlerts:Boolean,
     setAlertType:(String,Boolean)->Unit,openFollowing:()->Unit) {
     val ctx=androidx.compose.ui.platform.LocalContext.current
+    var betaPrivacy by rememberSaveable { mutableStateOf(false) }
+    if(betaPrivacy) AlertDialog(onDismissRequest={betaPrivacy=false}, title={
+        Text(if(language.rtl) "خصوصية النسخة التجريبية" else "Beta privacy")
+    }, text={
+        Text(if(language.rtl)
+            "النسخة دي من غير حساب أو إعلانات. متابعتك وإعداداتك بتتخزن في جوالك، وملف النسخة الاحتياطية ما بنرفعو. عند تحميل النتائج والصور، التطبيق بيتصل بمصادر كرة القدم عبر الإنترنت. الإشعارات ما بتتفعّل إلا بطلبك وعلى نسخة مربوطة بخدمة التنبيهات."
+            else "This beta has no accounts or ads. Favorites and preferences stay on your phone; backup files are not uploaded. The app contacts football and image providers to load content. Push alerts require your opt-in and a build connected to the alert service.")
+    }, confirmButton={TextButton(onClick={betaPrivacy=false}){LText("إغلاق")}})
     var requested by remember { mutableStateOf("") }
     var result by rememberSaveable { mutableStateOf("") }
     var pushBusy by remember { mutableStateOf(false) }
@@ -1567,9 +1575,11 @@ private fun SettingsPage(favorites:Set<String>, toggleTeam:(String)->Unit, langu
                 }
                 PreferenceDivider()
                 PreferenceRow(icon=6,title="سياسة الخصوصية",onClick={
+                    if(ctx.packageName=="com.ninetyplusscore.beta") betaPrivacy=true else {
                     val intent=android.content.Intent(android.content.Intent.ACTION_VIEW,
                         android.net.Uri.parse("https://fwadh486-lab.github.io/kora-.zool/privacy.html"))
                     try { ctx.startActivity(intent) } catch (_:android.content.ActivityNotFoundException) {}
+                    }
                 }) { PreferenceIcon(9,Ninety.subtle) }
             }
         }

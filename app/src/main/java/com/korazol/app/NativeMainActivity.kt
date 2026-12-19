@@ -601,9 +601,9 @@ private fun App(activityLifecycle: Lifecycle, matchLink: MutableState<NativeMatc
             },
             bottomBar = {
                 NavigationBar(containerColor=Ninety.appBar,tonalElevation=0.dp) {
-                    listOf("اليوم","مباشر","متابعتي","البحث").forEachIndexed { i,label ->
+                    listOf("اليوم","مباشر","متابعتي","البحث","ملخصات").forEachIndexed { i,label ->
                         NavigationBarItem(selected=tab==i, onClick={if(tab!=i) tab=i;detailTrail=emptyList()},
-                            icon={NinetyNavIcon(i)}, label={LText(label,fontSize=11.sp,maxLines=1)},
+                            icon={NinetyNavIcon(if(i==4) 14 else i)}, label={Text(if(i==4 && !language.rtl) "Highlights" else language.text(label),fontSize=if(i==4) 10.sp else 11.sp,maxLines=1)},
                             colors=NavigationBarItemDefaults.colors(selectedIconColor=Ninety.gold,selectedTextColor=Ninety.gold,
                                 unselectedIconColor=Ninety.subtle,unselectedTextColor=Ninety.subtle,indicatorColor=Ninety.goldBg))
                     }
@@ -646,7 +646,7 @@ private fun App(activityLifecycle: Lifecycle, matchLink: MutableState<NativeMatc
                         null -> when(tab) {
                             5 -> SettingsPage(favorites, ::toggleTeam, language, ::setLanguage, appearance, ::setAppearance, allMatches, hideResults, ::setHidden,
                                 ::backupState,::applyBackup,activeAlertTypes,expandedAlerts,::setAlertType) { tab=2;detailTrail=emptyList() }
-                            4 -> NewsPage()
+                            4 -> tabState.SaveableStateProvider("highlights-news") { NinetyHighlightsPage() }
                             6 -> StandingsPage()
                             7,8 -> tabState.SaveableStateProvider("competition-$tab") {
                                 CompetitionsPage(allMatches, if(tab==8) "sud.1" else null, ::openMatch)
@@ -1675,36 +1675,6 @@ private fun NativeBackupPanel(current:()->NativeBackup, restore:(NativeBackup,Bo
             dismissButton={TextButton(onClick={pending=null}){LText("إلغاء")}})
     }
 
-}
-
-@Composable
-fun NewsPage() {
-    val language=LocalNativeLanguage.current
-    var items by remember { mutableStateOf<List<Pair<String,String>>>(emptyList()) }
-    LaunchedEffect(Unit) {
-        items = withContext(Dispatchers.IO) {
-            try {
-                val text = URL("https://api.rss2json.com/v1/api.json?rss_url="+java.net.URLEncoder.encode("https://feeds.bbci.co.uk/arabic/sport/rss.xml","UTF-8")).readText()
-                val arr = JSONObject(text).optJSONArray("items")
-                val kw = Regex("كرة|مباراة|هدف|الدوري|الهلال|المريخ|ريال|برشلونة|منتخب")
-                buildList { if(arr!=null) for(i in 0 until arr.length()){ val o=arr.getJSONObject(i); val t=o.optString("title"); if(kw.containsMatchIn(t)) add(t to o.optString("link")) } }
-            } catch(_:Exception){ emptyList() }
-        }
-    }
-    Column(Modifier.fillMaxSize().padding(16.dp)) {
-        LText("أخبار وملخصات", color=Ninety.ink, fontSize=24.sp, fontWeight=FontWeight.Black)
-        if(!language.rtl) LText("المحتوى من المصدر باللغة العربية.",color=Ninety.subtle,fontSize=12.sp)
-        Spacer(Modifier.height(12.dp))
-        if(items.isEmpty()) CircularProgressIndicator(color=Gold)
-        LazyColumn(verticalArrangement=Arrangement.spacedBy(10.dp)) {
-            items(items) { (title,link) ->
-                val nctx = androidx.compose.ui.platform.LocalContext.current
-                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Card).clickable{ if(link.isNotEmpty()) nctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(link))) }.padding(12.dp), verticalAlignment=Alignment.CenterVertically) {
-                    Spacer(Modifier.width(10.dp)); LText(title,color=Ninety.ink,fontSize=15.sp)
-                }
-            }
-        }
-    }
 }
 
 private data class Standing(val rank:String,val name:String,val crest:String,val played:String,val diff:String,val points:String)

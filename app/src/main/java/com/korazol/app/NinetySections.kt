@@ -29,8 +29,7 @@ internal fun NinetySections(language:NativeLanguage,onClose:()->Unit,onOpen:(Int
     val main=listOf(
         MenuSection(7,5,"البطولات","المباريات والترتيب في مكان واحد"),
         MenuSection(8,6,"كورة السودان","مباريات ونتائج الدوري السوداني"),
-        MenuSection(6,7,"الترتيب","جداول الدوريات والبطولات"),
-        MenuSection(4,3,"أخبار وملخصات","آخر الأخبار وأبرز اللقطات")
+        MenuSection(6,7,"الترتيب","جداول الدوريات والبطولات")
     )
     val settings=MenuSection(5,8,"الإعدادات","اللغة والمفضلة والتنبيهات")
     ModalBottomSheet(onDismissRequest=onClose,sheetState=sheet,containerColor=Ninety.appBar,

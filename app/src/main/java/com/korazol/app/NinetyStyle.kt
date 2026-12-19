@@ -158,6 +158,14 @@ internal fun NinetyNavIcon(index:Int) {
             11 -> {line(.12f,.25f,.88f,.25f);line(.25f,.5f,.75f,.5f);line(.40f,.75f,.6f,.75f)}
             12 -> {line(.22f,.6f,.5f,.32f);line(.5f,.32f,.78f,.6f)}
             13 -> {line(.22f,.4f,.5f,.68f);line(.5f,.68f,.78f,.4f)}
+            14 -> {
+                drawRoundRect(color,Offset(w*.10f,h*.20f),Size(w*.80f,h*.60f),CornerRadius(w*.12f),style=Stroke(st))
+                line(.43f,.35f,.63f,.50f);line(.63f,.50f,.43f,.65f);line(.43f,.65f,.43f,.35f)
+            }
+            15 -> {
+                drawRoundRect(color,Offset(w*.16f,h*.16f),Size(w*.68f,h*.68f),CornerRadius(w*.09f),style=Stroke(st))
+                line(.32f,.37f,.68f,.37f);line(.32f,.53f,.68f,.53f);line(.32f,.69f,.56f,.69f)
+            }
             else -> {
                 line(.17f,.27f,.83f,.27f); line(.17f,.50f,.83f,.50f); line(.17f,.73f,.83f,.73f)
             }

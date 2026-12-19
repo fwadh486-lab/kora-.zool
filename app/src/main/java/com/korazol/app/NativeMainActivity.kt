@@ -177,6 +177,12 @@ fun Home(tab:Int, open:(Match)->Unit) {
             Text("اليوم  •  مباشر الآن  •  غداً  •  نتائج", color=Gold, fontSize=13.sp, fontWeight=FontWeight.Bold)
             Spacer(Modifier.height(10.dp))
             OutlinedTextField(value=query,onValueChange={query=it},placeholder={Text("ابحث عن فريق أو بطولة")},singleLine=true,modifier=Modifier.fillMaxWidth())
+            Spacer(Modifier.height(10.dp))
+            Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                listOf("كورة السودان" to "الدوري السوداني","المفضلة" to "","جدول المباريات" to "","البطولات" to "","الأقسام" to "").forEach { (label,q) ->
+                    Box(Modifier.clip(RoundedCornerShape(18.dp)).background(Card).clickable{query=q}.padding(horizontal=12.dp,vertical=8.dp)){ Text(label,color=Gold,fontSize=12.sp,fontWeight=FontWeight.Bold) }
+                }
+            }
         }
         if (loading) Box(Modifier.fillMaxSize(), contentAlignment=Alignment.Center){ CircularProgressIndicator(color=Gold) }
         else LazyColumn(contentPadding=PaddingValues(14.dp), verticalArrangement=Arrangement.spacedBy(10.dp)) {

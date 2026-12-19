@@ -1,6 +1,6 @@
 package com.korazol.app
 
-val ArTeams = mapOf(
+val ArTeams0 = mapOf(
     "real madrid" to "ريال مدريد",
     "real madrid cf" to "ريال مدريد",
     "barcelona" to "برشلونة",
@@ -201,6 +201,8 @@ val ArTeams = mapOf(
     "hamburger sv" to "هامبورغ",
     "hamburg" to "هامبورغ",
     "stuttgart" to "شتوتغارت",
+)
+val ArTeams1 = mapOf(
     "vfb stuttgart" to "شتوتغارت",
     "1. fc köln" to "كولن",
     "fc köln" to "كولن",
@@ -401,6 +403,8 @@ val ArTeams = mapOf(
     "willem ii" to "فيلم تو",
     "willem ii tilburg" to "فيلم تو",
     "zwolle" to "زفوله",
+)
+val ArTeams2 = mapOf(
     "pec zwolle" to "زفوله",
     "flamengo" to "فلامنغو",
     "cr flamengo" to "فلامنغو",
@@ -601,6 +605,8 @@ val ArTeams = mapOf(
     "orlando pirates" to "أورلاندو بايرتس",
     "petro atletico de luanda" to "بيترو أتلتيكو لواندا",
     "pyramids" to "بيراميدز",
+)
+val ArTeams3 = mapOf(
     "pyramids fc" to "بيراميدز",
     "al ahly cairo" to "الأهلي المصري",
     "al ahly egypt" to "الأهلي المصري",
@@ -801,6 +807,8 @@ val ArTeams = mapOf(
     "uae pro league" to "الدوري الإماراتي للمحترفين",
     "adnoc pro league" to "الدوري الإماراتي للمحترفين",
     "egyptian premier league" to "الدوري المصري الممتاز",
+)
+val ArTeams4 = mapOf(
     "egypt premier league" to "الدوري المصري الممتاز",
     "super lig" to "الدوري التركي",
     "süper lig" to "الدوري التركي",
@@ -849,4 +857,5 @@ val ArTeams = mapOf(
     "unknown" to "بطولة غير معروفة",
     "unclassified" to "بطولة غير معروفة",
 )
+val ArTeams = ArTeams0 + ArTeams1 + ArTeams2 + ArTeams3 + ArTeams4
 fun arTeam(name:String):String = ArTeams[name.lowercase()] ?: name

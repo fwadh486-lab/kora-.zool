@@ -8,6 +8,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.compose.setContent
 import androidx.compose.animation.*
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.Canvas
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -55,10 +56,10 @@ import java.net.URL
 import java.text.SimpleDateFormat
 import java.util.*
 
-val Gold = Color(0xFFE8B93E)
-val Bg = Color(0xFF0D0D0D)
-val Card = Color(0xFF171717)
-val Card2 = Color(0xFF1F1F1F)
+val Gold = Ninety.gold
+val Bg = Ninety.bg
+val Card = Ninety.surface
+val Card2 = Ninety.panel
 
 
 class NativeMainActivity : ComponentActivity() {
@@ -84,7 +85,7 @@ class NativeMainActivity : ComponentActivity() {
     }
 }
 
-private val boardLeagues = mapOf("eng.1" to "الدوري الإنجليزي","esp.1" to "الدوري الإسباني","ksa.1" to "الدوري السعودي","sud.1" to "الدوري السوداني","uefa.champions" to "دوري أبطال أوروبا","qat.1" to "الدوري القطري","eng.2" to "التشامبيونشيب الإنجليزي","rwa.1" to "الدوري الرواندي","ger.1" to "الدوري الألماني","ita.1" to "الدوري الإيطالي","fra.1" to "الدوري الفرنسي","caf.champions" to "دوري أبطال أفريقيا","afc.champions" to "دوري أبطال آسيا","uefa.europa" to "الدوري الأوروبي","uefa.europa.conf" to "دوري المؤتمر الأوروبي","eng.fa" to "كأس إنجلترا","esp.copa_del_rey" to "كأس إسبانيا","ned.1" to "الدوري الهولندي","por.1" to "الدوري البرتغالي","bra.1" to "الدوري البرازيلي","usa.1" to "الدوري الأمريكي")
+private val boardLeagues = mapOf("eng.1" to "الدوري الإنجليزي","esp.1" to "الدوري الإسباني","ksa.1" to "الدوري السعودي","sud.1" to "الدوري السوداني","uefa.champions" to "دوري أبطال أوروبا","qat.1" to "الدوري القطري","eng.2" to "التشامبيونشيب الإنجليزي","rwa.1" to "الدوري الرواندي","ger.1" to "الدوري الألماني","ita.1" to "الدوري الإيطالي","fra.1" to "الدوري الفرنسي","caf.champions" to "دوري أبطال أفريقيا","afc.champions" to "دوري أبطال آسيا","uefa.europa" to "الدوري الأوروبي","uefa.europa.conf" to "دوري المؤتمر الأوروبي","eng.fa" to "كأس إنجلترا","esp.copa_del_rey" to "كأس إسبانيا","ned.1" to "الدوري الهولندي","por.1" to "الدوري البرتغالي","bra.1" to "الدوري البرازيلي","usa.1" to "الدوري الأمريكي","caf.nations" to "كأس أمم أفريقيا","fifa.world" to "كأس العالم","fifa.friendly" to "وديات المنتخبات")
 
 private fun boardDate(offset: Int): String {
     val day = Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, offset) }
@@ -132,7 +133,7 @@ private fun fetchLeague(code:String, name:String, range:String): List<Match> {
 private suspend fun loadBoard(onLeague: (String, List<Match>) -> Unit): Int = coroutineScope {
     val gate = Semaphore(5)
     val date = boardDate(0)
-    boardLeagues.map { (code,name) ->
+    boardLeagues.filterKeys { it !in setOf("rwa.1","sud.1") }.map { (code,name) ->
         async {
             val matches = try {
                 gate.withPermit { withContext(Dispatchers.IO) { fetchLeague(code,name,date) } }
@@ -145,23 +146,7 @@ private suspend fun loadBoard(onLeague: (String, List<Match>) -> Unit): Int = co
 
 // Read the web app's published fixture data, not its screens or scripts.
 private val snapshotBase="https://fwadh486-lab.github.io/kora-.zool/data/"
-private val webLeagues=mapOf("en" to "eng.1", "es" to "esp.1", "sa" to "ksa.1", "sd" to "sud.1",
-    "cl" to "uefa.champions", "it" to "ita.1", "de" to "ger.1", "fr" to "fra.1",
-    "br" to "bra.1", "nl" to "ned.1", "pt" to "por.1", "cafcl" to "caf.champions",
-    "afccl" to "afc.champions", "uel" to "uefa.europa", "qa" to "qat.1", "eng2" to "eng.2", "rw" to "rwa.1")
-
-private fun parseInstant(value:String): Date? {
-    val iso=value.replace(Regex("\\.(\\d+)(?=Z|[+-]\\d{2}:?\\d{2}$)"),"")
-        .replace(Regex("([+-]\\d{2}):(\\d{2})$"),"$1$2")
-        .replace(Regex("Z$"),"+0000")
-    return listOf("yyyy-MM-dd'T'HH:mm:ssZ","yyyy-MM-dd'T'HH:mmZ").firstNotNullOfOrNull { pattern ->
-        val parser=SimpleDateFormat(pattern,Locale.US).apply { isLenient=false }
-        val pos=java.text.ParsePosition(0)
-        parser.parse(iso,pos)?.takeIf { pos.index==iso.length }
-    }
-}
-
-private fun kickoff(m:Match): Date? = parseInstant(m.date)
+private fun kickoff(m:Match): Date? = nativeInstant(m.date)
 
 private fun boardDay(m:Match): String =
     kickoff(m)?.let { SimpleDateFormat("yyyyMMdd", Locale.US).format(it) } ?: ""
@@ -180,13 +165,13 @@ private fun readSnapshot(file:String): List<Match> {
         for (i in 0 until rows.length()) {
             val row=rows.optJSONObject(i) ?: continue
             val rawLeague=row.optString("league")
-            val code=webLeagues[rawLeague] ?: rawLeague
+            val code=nativeWebLeagues[rawLeague] ?: rawLeague
             val name=boardLeagues[code] ?: continue
             val id=row.optString("id")
             val home=row.optString("home").trim()
             val away=row.optString("away").trim()
             val date=row.optString("date")
-            val time=parseInstant(date) ?: continue
+            val time=nativeInstant(date) ?: continue
             val day=SimpleDateFormat("yyyyMMdd",Locale.US).format(time)
             if (day<earliest || day>latest || id.isBlank() || home.isBlank() || away.isBlank()) continue
             val phase=row.optString("phase").lowercase(Locale.ROOT)
@@ -202,9 +187,33 @@ private fun readSnapshot(file:String): List<Match> {
                     ?.let { "${it.groupValues[1]} - ${it.groupValues[2]}" }.orEmpty()
             } else ""
             add(Match(id,name,code,home,away,row.optString("homeLogo"),row.optString("awayLogo"),
-                date,if (kind=="finished") "انتهت" else "لم تبدأ",score,kind,if(id.startsWith("ss:")) "sportscore" else "fixtures"))
+                date,if (kind=="finished") "انتهت" else "لم تبدأ",score,kind,if(id.startsWith("ss:")) "sportscore" else "fixtures",
+                row.optString("slug").takeIf{it.matches(Regex("[a-z0-9-]{1,200}"))}.orEmpty()))
         }
     }
+}
+
+// Public first-party API shared with the web UI; no account data or push enrollment.
+private suspend fun fetchMatchData(path:String):String = withContext(Dispatchers.IO) {
+    val c=URL(MATCH_DATA_ENDPOINT+path).openConnection() as HttpURLConnection
+    c.connectTimeout=5500
+    c.readTimeout=6500
+    c.setRequestProperty("Origin",APP_ORIGIN)
+    c.instanceFollowRedirects=false
+    try {
+        if(c.responseCode !in 200..299) throw IOException("Match data unavailable")
+        c.inputStream.bufferedReader().use { reader ->
+            val b=CharArray(4096)
+            val data=StringBuilder()
+            while(true) {
+                val n=reader.read(b)
+                if(n<0) break
+                if(data.length+n>2_000_000) throw IOException("Match data too large")
+                data.append(b,0,n)
+            }
+            data.toString()
+        }
+    } finally { c.disconnect() }
 }
 
 private fun matchIdentity(m:Match):String {
@@ -222,19 +231,12 @@ private fun resolveMatch(link:NativeMatchLink, raw:List<Match>, displayed:List<M
     return displayed.filter { matchIdentity(it)==matchIdentity(only) }.singleOrNull() ?: only
 }
 
-private data class Moment(val id:String,val minute:String,val type:String,val person:String,val home:Boolean)
-private data class MatchStat(val home:Boolean,val label:String,val shown:String)
-private data class MatchDetails(
-    val moments:List<Moment>, val homeXI:List<Player>,val awayXI:List<Player>,
-    val homeFormation:String,val awayFormation:String,val stats:List<MatchStat>,val venue:String
-)
-
 private fun parseMatchDetails(m:Match,data:JSONObject): MatchDetails? {
     val header=data.optJSONObject("header") ?: return null
     val event=header.optJSONArray("competitions")?.optJSONObject(0) ?: return null
     val matchTime=kickoff(m) ?: return null
     if (header.optString("id") != m.id || event.optString("id") != m.id ||
-        parseInstant(event.optString("date")) != matchTime) return null
+        nativeInstant(event.optString("date")) != matchTime) return null
     val teams=event.optJSONArray("competitors") ?: return null
     val bySide=(0 until teams.length()).mapNotNull(teams::optJSONObject).associateBy { it.optString("homeAway") }
     val home=bySide["home"] ?: return null
@@ -310,6 +312,13 @@ private fun parseMatchDetails(m:Match,data:JSONObject): MatchDetails? {
 }
 
 private suspend fun fetchMatchDetails(m:Match):MatchDetails? = withContext(Dispatchers.IO) {
+    if(m.provider=="sportscore") {
+        if(!m.id.matches(Regex("ss:[a-zA-Z0-9]{1,64}")) || !m.sourceSlug.matches(Regex("[a-z0-9-]{1,200}"))) return@withContext null
+        return@withContext try {
+            val raw=fetchMatchData("/match?id=${m.id}&slug=${m.sourceSlug}")
+            parseNativeWebDetails(m,JSONObject(raw))
+        } catch(e:CancellationException){throw e} catch(_:Exception){null}
+    }
     if(m.provider!="espn" || !m.id.all { it.isDigit() }) return@withContext null
     val c=URL("https://site.api.espn.com/apis/site/v2/sports/soccer/${m.code}/summary?event=${m.id}")
         .openConnection() as HttpURLConnection
@@ -321,6 +330,7 @@ private suspend fun fetchMatchDetails(m:Match):MatchDetails? = withContext(Dispa
 }
 
 private val LocalNativeLanguage=staticCompositionLocalOf { NativeLanguage.AR }
+private val LocalHideResults=staticCompositionLocalOf { false }
 
 @Composable
 private fun LText(value:String, modifier:Modifier=Modifier, color:Color=Color.Unspecified,
@@ -360,6 +370,8 @@ private fun App(activityLifecycle: Lifecycle, matchLink: MutableState<NativeMatc
     val ctx0 = androidx.compose.ui.platform.LocalContext.current
     val stored=remember(ctx0) { ctx0.getSharedPreferences("kz",0) }
     var language by remember { mutableStateOf(NativeLanguage.fromStored(stored.getString("appLanguage","ar"))) }
+    var hideResults by remember { mutableStateOf(stored.getBoolean("hideResultsNative",false)) }
+    fun setHidden(hidden:Boolean) { hideResults=hidden; stored.edit().putBoolean("hideResultsNative",hidden).apply() }
     fun setLanguage(next:NativeLanguage) {
         language=next
         stored.edit().putString("appLanguage",next.tag).apply()
@@ -375,9 +387,47 @@ private fun App(activityLifecycle: Lifecycle, matchLink: MutableState<NativeMatc
     var checking by remember { mutableStateOf(true) }
     var failures by remember { mutableIntStateOf(0) }
     var snapshots by remember { mutableStateOf<Map<String,List<Match>>>(emptyMap()) }
+    var publicBoard by remember { mutableStateOf<List<Match>>(emptyList()) }
+    var webFresh by remember { mutableStateOf(false) }
     val pendingLink=matchLink.value
-    val allMatches = remember(board,snapshots) { mergeBoard(board.values,snapshots.values) }
-    val candidates=remember(board,snapshots) { board.values.flatten()+snapshots.values.flatten() }
+    val allMatches = remember(board,snapshots,publicBoard) { mergeBoard(board.values+listOf(publicBoard),snapshots.values) }
+    val candidates=remember(board,snapshots,publicBoard) { board.values.flatten()+publicBoard+snapshots.values.flatten() }
+    LaunchedEffect(refresh) {
+        activityLifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            if(publicBoard.isEmpty()) {
+                val cached=stored.getString("publicFixtureCache",null)
+                val day=utcFeedDay(System.currentTimeMillis())
+                try {
+                    if(cached!=null) publicBoard=withContext(Dispatchers.Default) {
+                        parseNativeWebBoard(JSONObject(cached),day,System.currentTimeMillis(),boardLeagues,false)?.rows.orEmpty()
+                    }
+                } catch(e:CancellationException) { throw e } catch(_:Exception) { }
+            }
+            while(true) {
+                val now=System.currentTimeMillis()
+                val day=utcFeedDay(now)
+                val hour=Calendar.getInstance(TimeZone.getTimeZone("UTC")).get(Calendar.HOUR_OF_DAY)
+                val days=if(hour<4) listOf(day,utcFeedDay(now-86_400_000)) else listOf(day)
+                val results=coroutineScope {
+                    days.map { date -> async {
+                        try {
+                            val raw=fetchMatchData("/fixtures?date=$date")
+                            val parsed=withContext(Dispatchers.Default){
+                                parseNativeWebBoard(JSONObject(raw),date,System.currentTimeMillis(),boardLeagues)
+                            }
+                            if(parsed!=null && parsed.fresh && !parsed.partial && date==day) stored.edit().putString("publicFixtureCache",raw).apply()
+                            parsed
+                        } catch(e:CancellationException) { throw e } catch(_:Exception) { null }
+                    } }.awaitAll()
+                }
+                webFresh=results.any{it?.fresh==true}
+                val available=results.filterNotNull()
+                publicBoard=if(available.isNotEmpty()) available.flatMap{it.rows}.distinctBy{it.id}
+                    else publicBoard.filter{it.phase=="finished" || it.phase=="upcoming" && (kickoff(it)?.time ?: 0L)>System.currentTimeMillis()}
+                delay(75_000)
+            }
+        }
+    }
     LaunchedEffect(pendingLink,onboarded,allMatches,candidates) {
         if(pendingLink!=null && onboarded) {
             val match=resolveMatch(pendingLink,candidates,allMatches) ?: cache.value
@@ -420,9 +470,9 @@ private fun App(activityLifecycle: Lifecycle, matchLink: MutableState<NativeMatc
             }
         }
     }
-    CompositionLocalProvider(LocalNativeLanguage provides language,
+    CompositionLocalProvider(LocalNativeLanguage provides language, LocalHideResults provides hideResults,
         LocalLayoutDirection provides if(language.rtl) LayoutDirection.Rtl else LayoutDirection.Ltr) {
-    MaterialTheme(colorScheme = darkColorScheme(primary=Gold, background=Bg, surface=Card)) {
+    MaterialTheme(colorScheme=Ninety.colors, shapes=Ninety.shapes) {
         if(linkMissing) AlertDialog(onDismissRequest={linkMissing=false},
             title={LText("فتح المباراة")},text={LText("ما لقينا المباراة في القائمة الحالية.")},
             confirmButton={TextButton(onClick={linkMissing=false}){LText("إغلاق")}})
@@ -435,25 +485,36 @@ private fun App(activityLifecycle: Lifecycle, matchLink: MutableState<NativeMatc
         Scaffold(
             containerColor = Bg,
             topBar = {
-                if(onboarded && detailTrail.isEmpty()) Row(Modifier.fillMaxWidth().statusBarsPadding().padding(start=14.dp,end=5.dp),
-                    verticalAlignment=Alignment.CenterVertically) {
-                    LText("90+ SCORE",color=Gold,fontWeight=FontWeight.Black,modifier=Modifier.weight(1f))
-                    Box {
-                        TextButton(onClick={more=true}) { LText("الأقسام") }
-                        DropdownMenu(expanded=more,onDismissRequest={more=false}) {
-                            listOf(7 to "البطولات", 8 to "كورة السودان", 6 to "الترتيب", 4 to "أخبار وملخصات", 5 to "الإعدادات").forEach { (index,label)->
-                                DropdownMenuItem(text={LText(label)},onClick={tab=index;more=false})
+                if(onboarded && detailTrail.isEmpty()) Surface(color=Ninety.surface) {
+                    Column(Modifier.statusBarsPadding()) {
+                        Row(Modifier.fillMaxWidth().heightIn(min=56.dp).padding(horizontal=14.dp),
+                            verticalAlignment=Alignment.CenterVertically) {
+                            NinetyBrand(Modifier.weight(1f))
+                            Box {
+                                TextButton(onClick={more=true}) {
+                                    NinetyNavIcon(4)
+                                    Spacer(Modifier.width(5.dp))
+                                    LText("الأقسام",fontSize=12.sp)
+                                }
+                                DropdownMenu(expanded=more,onDismissRequest={more=false}) {
+                                    listOf(7 to "البطولات", 8 to "كورة السودان", 6 to "الترتيب", 4 to "أخبار وملخصات", 5 to "الإعدادات").forEach { (index,label)->
+                                        if(index==5) HorizontalDivider(color=Ninety.line)
+                                        DropdownMenuItem(text={LText(label,fontSize=14.sp)},onClick={tab=index;more=false})
+                                    }
+                                }
                             }
                         }
+                        HorizontalDivider(color=Ninety.line)
                     }
                 }
             },
             bottomBar = {
-                NavigationBar(containerColor = Color(0xFF171717)) {
-                    listOf("اليوم" to "📅","مباشر" to "📡","متابعتي" to "⭐","البحث" to "🔍").forEachIndexed { i,(label,icon) ->
+                NavigationBar(containerColor=Ninety.surface,tonalElevation=0.dp) {
+                    listOf("اليوم","مباشر","متابعتي","البحث").forEachIndexed { i,label ->
                         NavigationBarItem(selected=tab==i, onClick={if(tab!=i) tab=i;detailTrail=emptyList()},
-                            icon={LText(icon)}, label={LText(label,fontSize=11.sp)},
-                            colors=NavigationBarItemDefaults.colors(selectedIconColor=Gold,selectedTextColor=Gold,indicatorColor=Color(0xFF2A2110)))
+                            icon={NinetyNavIcon(i)}, label={LText(label,fontSize=11.sp,maxLines=1)},
+                            colors=NavigationBarItemDefaults.colors(selectedIconColor=Ninety.gold,selectedTextColor=Ninety.gold,
+                                unselectedIconColor=Ninety.subtle,unselectedTextColor=Ninety.subtle,indicatorColor=Ninety.goldBg))
                     }
                 }
             }
@@ -487,14 +548,14 @@ private fun App(activityLifecycle: Lifecycle, matchLink: MutableState<NativeMatc
                         }
                         is NativeDetailRoute.TeamView -> NativeTeamPage(route.team,allMatches,favorites,::toggleTeam,::openMatch,::closeDetail)
                         null -> when(tab) {
-                            5 -> SettingsPage(favorites, ::toggleTeam, language, ::setLanguage, allMatches)
+                            5 -> SettingsPage(favorites, ::toggleTeam, language, ::setLanguage, allMatches, hideResults, ::setHidden)
                             4 -> NewsPage()
                             6 -> StandingsPage()
                             7,8 -> tabState.SaveableStateProvider("competition-$tab") {
                                 CompetitionsPage(allMatches, if(tab==8) "sud.1" else null, ::openMatch)
                             }
                             else -> tabState.SaveableStateProvider("board-$tab") {
-                                Home(tab, allMatches, checking, failures, if(tab==0)listState else null, favorites, ::toggleTeam, { refresh++ }, ::openMatch)
+                                Home(tab, allMatches, checking, failures, webFresh, if(tab==0)listState else null, favorites, ::toggleTeam, { refresh++ }, ::openMatch)
                             }
                         }
                     }
@@ -506,13 +567,13 @@ private fun App(activityLifecycle: Lifecycle, matchLink: MutableState<NativeMatc
 }
 
 @Composable
-fun Home(tab:Int, matches:List<Match>, loading:Boolean, failures:Int, boardListState:androidx.compose.foundation.lazy.LazyListState?, favorites:Set<String>, toggleTeam:(String)->Unit, refresh:()->Unit, open:(Match)->Unit) {
+fun Home(tab:Int, matches:List<Match>, loading:Boolean, failures:Int, webFresh:Boolean, boardListState:androidx.compose.foundation.lazy.LazyListState?, favorites:Set<String>, toggleTeam:(String)->Unit, refresh:()->Unit, open:(Match)->Unit) {
     var mode by rememberSaveable(tab) { mutableStateOf("upcoming") }
     var query by rememberSaveable(tab) { mutableStateOf("") }
     var filters by rememberSaveable(tab) { mutableStateOf(tab==3) }
     val language=LocalNativeLanguage.current
-    val bar = Color(0xFF2C2517)
-    val muted = Color(0xFFC5CDDD)
+    val bar = Ninety.bg
+    val muted = Ninety.subtle
     val today = boardDate(0)
     val tomorrow = boardDate(1)
     val shown = remember(matches, query, tab, mode, favorites, today,language) {
@@ -533,7 +594,7 @@ fun Home(tab:Int, matches:List<Match>, loading:Boolean, failures:Int, boardListS
         groups.sortedWith(compareBy({ it.key!="LIVE" }, { if (mode=="finished") -(it.key.toIntOrNull() ?: 0) else it.key.toIntOrNull() ?: 0 }))
     }
     Column(Modifier.fillMaxSize()) {
-        Column(Modifier.fillMaxWidth().background(bar).padding(horizontal=14.dp,vertical=8.dp)) {
+        Column(Modifier.fillMaxWidth().background(bar).padding(horizontal=14.dp,vertical=6.dp)) {
             Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
                 LText(listOf("المباريات","مباشر","متابعتي","البحث").getOrElse(tab) { "المباريات" },
                     color=Color.White, fontSize=21.sp, fontWeight=FontWeight.Bold)
@@ -554,7 +615,7 @@ fun Home(tab:Int, matches:List<Match>, loading:Boolean, failures:Int, boardListS
         if (shown.isEmpty() && loading && matches.isEmpty()) {
             Box(Modifier.fillMaxSize(), contentAlignment=Alignment.Center){ CircularProgressIndicator(color=Gold) }
         } else {
-            if (failures>0 && !loading) LText(if(failures==boardLeagues.size) "المباشر ما اتحدّث؛ النتائج والمواعيد من آخر بيانات متاحة" else "بعض البطولات ما اتحدّثت",color=muted, modifier=Modifier.padding(horizontal=14.dp))
+            if (failures>0 && !loading) LText(if(!webFresh && failures>=boardLeagues.size-2) "المباشر ما اتحدّث؛ النتائج والمواعيد من آخر بيانات متاحة" else "بعض البطولات ما اتحدّثت",color=muted, modifier=Modifier.padding(horizontal=14.dp))
             val state=boardListState ?: androidx.compose.foundation.lazy.rememberLazyListState()
             LazyColumn(state=state,contentPadding=PaddingValues(12.dp), verticalArrangement=Arrangement.spacedBy(6.dp)) {
                 if(tab==2) items(favorites.sorted(),key={"favorite:$it"}) { name ->
@@ -579,8 +640,12 @@ fun Home(tab:Int, matches:List<Match>, loading:Boolean, failures:Int, boardListS
                                 SimpleDateFormat(if(language.rtl) "EEEE، d MMMM" else "EEEE, d MMMM", language.locale).format(it)
                             } ?: "المباريات"
                         }
-                        Text(language.text(title)+" · "+language.matchCount(list.size), color=if(day=="LIVE") Color(0xFFFF858B) else Gold,
-                            fontWeight=FontWeight.Bold,modifier=Modifier.padding(vertical=6.dp))
+                        Row(Modifier.fillMaxWidth().padding(top=8.dp,bottom=3.dp),verticalAlignment=Alignment.CenterVertically) {
+                            if(day=="LIVE") Box(Modifier.padding(end=6.dp).size(7.dp).background(Ninety.live,CircleShape))
+                            Text(language.text(title),color=if(day=="LIVE")Ninety.live else Ninety.ink,fontWeight=FontWeight.Bold,fontSize=15.sp)
+                            Spacer(Modifier.weight(1f))
+                            Text(language.matchCount(list.size),color=Ninety.subtle,fontSize=11.sp)
+                        }
                     }
                     list.groupBy { it.league }.forEach { (league, games) ->
                         item(key="league:$day:$league") { LText(league,color=muted,fontSize=12.sp) }
@@ -595,24 +660,29 @@ fun Home(tab:Int, matches:List<Match>, loading:Boolean, failures:Int, boardListS
 @Composable
 fun MatchCard(m:Match, onClick:()->Unit) {
     val language=LocalNativeLanguage.current
+    val hidden=LocalHideResults.current
     val time = kickoff(m)?.let { SimpleDateFormat("HH:mm",language.locale).format(it) } ?: "—"
-    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Card2).clickable{onClick()}
-        .padding(horizontal=8.dp,vertical=12.dp), verticalAlignment=Alignment.CenterVertically) {
+    val tile=RoundedCornerShape(14.dp)
+    Row(Modifier.fillMaxWidth().clip(tile).background(Ninety.panel).border(1.dp,Ninety.line,tile).clickable{onClick()}
+        .padding(horizontal=8.dp,vertical=9.dp), verticalAlignment=Alignment.CenterVertically) {
         Row(Modifier.weight(1f), verticalAlignment=Alignment.CenterVertically) {
-            AsyncImage(m.homeLogo,null,Modifier.size(25.dp))
+            AsyncImage(m.homeLogo,null,Modifier.size(22.dp))
             Text(language.team(m.home), color=Color.White, modifier=Modifier.weight(1f).padding(start=4.dp),
                 fontSize=13.sp,maxLines=2,overflow=androidx.compose.ui.text.style.TextOverflow.Ellipsis)
         }
-        Column(Modifier.width(60.dp),horizontalAlignment=Alignment.CenterHorizontally) {
-            if (m.phase=="upcoming") LText(time,color=Gold,fontWeight=FontWeight.Bold,fontSize=14.sp)
-            else MatchScore(m,Gold,14)
+        Column(Modifier.width(62.dp).clip(RoundedCornerShape(9.dp))
+            .background(if(m.phase=="live") Ninety.liveBg else Ninety.scorePlate).padding(vertical=5.dp),
+            horizontalAlignment=Alignment.CenterHorizontally) {
+            if(m.phase=="upcoming") Text(time,color=Ninety.ink,fontWeight=FontWeight.SemiBold,fontSize=12.sp)
+            else if(hidden) Text("—",color=Ninety.subtle,fontSize=12.sp)
+            else MatchScore(m,if(m.phase=="live")Ninety.ink else Ninety.gold,14)
             if(m.phase!="upcoming") LText(matchStateLabel(m),
-                color=if(m.phase=="live") Color(0xFFFF858B) else Color(0xFFC5CDDD), fontSize=10.sp)
+                color=if(m.phase=="live")Ninety.live else Ninety.subtle,fontSize=9.sp,maxLines=1)
         }
         Row(Modifier.weight(1f), verticalAlignment=Alignment.CenterVertically) {
             Text(language.team(m.away), color=Color.White, modifier=Modifier.weight(1f).padding(end=4.dp),
                 textAlign=TextAlign.End,fontSize=13.sp,maxLines=2,overflow=androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-            AsyncImage(m.awayLogo,null,Modifier.size(25.dp))
+            AsyncImage(m.awayLogo,null,Modifier.size(22.dp))
         }
     }
 }
@@ -631,12 +701,14 @@ private fun MatchScore(m:Match, color:Color, size:Int) {
 private fun MatchPage(m:Match, favorites:Set<String>, toggleTeam:(String)->Unit, lifecycle:Lifecycle,
     openTeam:(NativeTeamRef)->Unit, back:()->Unit, backLabel:String) {
     val language=LocalNativeLanguage.current
+    var revealed by rememberSaveable(m.id) { mutableStateOf(false) }
+    val hidden=LocalHideResults.current && !revealed
     var tab by remember(m.id) { mutableIntStateOf(0) }
     var homeSide by remember(m.id) { mutableStateOf(true) }
     var pitchWanted by rememberSaveable(m.id) { mutableStateOf(true) }
     var details by remember(m.id) { mutableStateOf<MatchDetails?>(null) }
     var loading by remember(m.id) { mutableStateOf(true) }
-    LaunchedEffect(m.code,m.id,m.phase,m.score) {
+    LaunchedEffect(m.code,m.id,m.phase,m.score,m.sourceSlug) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             loading=details==null
             do {
@@ -648,11 +720,13 @@ private fun MatchPage(m:Match, favorites:Set<String>, toggleTeam:(String)->Unit,
         }
     }
     val matchDetails=details
-    val muted=Color(0xFFC5CDDD)
+    val muted=Ninety.subtle
     LazyColumn(contentPadding=PaddingValues(14.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
         item {
             TextButton(onClick=back) { LText(backLabel) }
-            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Card2).padding(14.dp),
+            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
+                .background(Brush.verticalGradient(listOf(Ninety.panel,Ninety.surface)))
+                .border(1.dp,Ninety.line,RoundedCornerShape(18.dp)).padding(14.dp),
                 horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(10.dp)) {
                 LText(m.league,color=muted,fontSize=13.sp)
                 Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
@@ -660,6 +734,7 @@ private fun MatchPage(m:Match, favorites:Set<String>, toggleTeam:(String)->Unit,
                         if(!home) {
                             if(m.phase=="upcoming") LText(kickoff(m)?.let { SimpleDateFormat("HH:mm",language.locale).format(it) }.orEmpty(),
                                 color=Gold,fontSize=18.sp,fontWeight=FontWeight.Bold)
+                            else if(hidden) Text("—",color=Ninety.subtle,fontSize=20.sp)
                             else MatchScore(m,Gold,24)
                         }
                         Column(Modifier.weight(1f),horizontalAlignment=Alignment.CenterHorizontally) {
@@ -676,7 +751,7 @@ private fun MatchPage(m:Match, favorites:Set<String>, toggleTeam:(String)->Unit,
                     }
                 }
                 LText(matchStateLabel(m),
-                    color=if(m.phase=="live")Color(0xFFFF858B) else muted,fontSize=12.sp)
+                    color=if(m.phase=="live")Ninety.live else muted,fontSize=12.sp)
             }
         }
         item {
@@ -686,7 +761,9 @@ private fun MatchPage(m:Match, favorites:Set<String>, toggleTeam:(String)->Unit,
                 }
             }
         }
-        when (tab) {
+        if(hidden && tab!=1) item {
+            Button(onClick={revealed=true}) { LText("إظهار النتيجة والأحداث") }
+        } else when (tab) {
             0 -> {
                 if(matchDetails?.venue?.isNotBlank()==true) item { Text(language.text("الملعب")+": "+matchDetails.venue,color=muted,fontSize=13.sp) }
                 val moments=matchDetails?.moments.orEmpty()
@@ -767,8 +844,9 @@ private fun NativeTeamPage(team:NativeTeamRef,matches:List<Match>,favorites:Set<
     val rel=remember(team,matches){matches.filter{matchedTeamSide(team,it)!=null}}
     val recent=remember(rel){rel.filter{it.phase=="finished"}.asReversed().take(5)}
     val form=remember(team,recent){teamForm(team,recent)}
+    val hidden=LocalHideResults.current
     val known=arTeam(team.name)
-    val muted=Color(0xFFC5CDDD)
+    val muted=Ninety.subtle
     LazyColumn(contentPadding=PaddingValues(14.dp),verticalArrangement=Arrangement.spacedBy(7.dp)) {
         item {
             TextButton(onClick=back) { LText("رجوع للمباراة") }
@@ -780,7 +858,7 @@ private fun NativeTeamPage(team:NativeTeamRef,matches:List<Match>,favorites:Set<
                 FilterChip(selected=known in favorites,onClick={toggle(known)},label={LText(if(known in favorites)"متابَع" else "متابعة")})
             }
         }
-        if(form.played>0) item {
+        if(form.played>0 && !hidden) item {
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Card).padding(10.dp)) {
                 LText("آخر النتائج المتاحة",color=Gold,fontWeight=FontWeight.Bold)
                 Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceAround) {
@@ -846,7 +924,8 @@ private fun NativePitch(rows:List<List<Player>>) {
 }
 
 @Composable
-private fun SettingsPage(favorites:Set<String>, toggleTeam:(String)->Unit, language:NativeLanguage, setLanguage:(NativeLanguage)->Unit, matches:List<Match>) {
+private fun SettingsPage(favorites:Set<String>, toggleTeam:(String)->Unit, language:NativeLanguage, setLanguage:(NativeLanguage)->Unit, matches:List<Match>,
+    hideResults:Boolean, setHidden:(Boolean)->Unit) {
     val ctx=androidx.compose.ui.platform.LocalContext.current
     var requested by remember { mutableStateOf<Match?>(null) }
     var result by rememberSaveable { mutableStateOf("") }
@@ -866,9 +945,19 @@ private fun SettingsPage(favorites:Set<String>, toggleTeam:(String)->Unit, langu
         { if(it.phase=="finished") -(kickoff(it)?.time ?: 0L) else kickoff(it)?.time ?: Long.MAX_VALUE })).firstOrNull()
     LazyColumn(contentPadding=PaddingValues(14.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
         item { LText("الإعدادات",color=Color.White,fontSize=21.sp,fontWeight=FontWeight.Bold) }
-        item { LanguagePicker(language,setLanguage) }
+        item {
+            Column(Modifier.fillMaxWidth().background(Ninety.surface,Ninety.shapes.medium).padding(11.dp)) {
+                LanguagePicker(language,setLanguage)
+                HorizontalDivider(Modifier.padding(vertical=6.dp),color=Ninety.line)
+                Row(verticalAlignment=Alignment.CenterVertically) {
+                    LText("إخفاء النتائج",modifier=Modifier.weight(1f),color=Ninety.ink)
+                    Switch(checked=hideResults,onCheckedChange=setHidden)
+                }
+                LText("ما بظهر السكور أو الأحداث إلا لما تختار تفتحها.",color=Ninety.subtle,fontSize=12.sp)
+            }
+        }
         item { LText("فرقك المفضلة",color=Gold,fontWeight=FontWeight.Bold) }
-        if(favorites.isEmpty()) item { LText("اختار متابعة من أي مباراة عشان تضيف فريق.",color=Color(0xFFC5CDDD)) }
+        if(favorites.isEmpty()) item { LText("اختار متابعة من أي مباراة عشان تضيف فريق.",color=Ninety.subtle) }
         items(favorites.sorted()) { team ->
             Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Card).padding(8.dp),
                 verticalAlignment=Alignment.CenterVertically) {
@@ -880,7 +969,7 @@ private fun SettingsPage(favorites:Set<String>, toggleTeam:(String)->Unit, langu
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Card).padding(12.dp),
                 verticalArrangement=Arrangement.spacedBy(6.dp)) {
                 LText("اختبار فتح المباراة من التنبيه",color=Gold,fontWeight=FontWeight.Bold)
-                LText("تنبيه على جهازك بس. ما بيشغّل إشعارات المباريات الحقيقية.",color=Color(0xFFC5CDDD),fontSize=12.sp)
+                LText("تنبيه على جهازك بس. ما بيشغّل إشعارات المباريات الحقيقية.",color=Ninety.subtle,fontSize=12.sp)
                 if(probe!=null) {
                     Text(language.team(probe.home)+" × "+language.team(probe.away),color=Color.White,fontSize=13.sp)
                     Button(onClick={
@@ -889,8 +978,8 @@ private fun SettingsPage(favorites:Set<String>, toggleTeam:(String)->Unit, langu
                             permission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
                         } else showLocalAlert(probe)
                     }) { LText("إرسال تنبيه تجريبي") }
-                } else LText("حدّث المباريات أول عشان تختبر التنبيه.",color=Color(0xFFC5CDDD),fontSize=12.sp)
-                if(result.isNotBlank()) LText(result,color=Color(0xFFC5CDDD),fontSize=12.sp)
+                } else LText("حدّث المباريات أول عشان تختبر التنبيه.",color=Ninety.subtle,fontSize=12.sp)
+                if(result.isNotBlank()) LText(result,color=Ninety.subtle,fontSize=12.sp)
             }
         }
         item { LText("عن التطبيق",color=Gold,fontWeight=FontWeight.Bold) }
@@ -903,7 +992,7 @@ private fun SettingsPage(favorites:Set<String>, toggleTeam:(String)->Unit, langu
             }) { LText("سياسة الخصوصية") }
         }
         item { LText("المفضلة محفوظة على الجهاز. مزامنة الحساب والإشعارات لسه ما متاحة في النسخة التجريبية.",
-            color=Color(0xFFC5CDDD),fontSize=13.sp) }
+            color=Ninety.subtle,fontSize=13.sp) }
     }
 }
 
@@ -923,7 +1012,7 @@ fun NewsPage() {
     }
     Column(Modifier.fillMaxSize().padding(16.dp)) {
         LText("أخبار وملخصات", color=Color.White, fontSize=24.sp, fontWeight=FontWeight.Black)
-        if(!language.rtl) LText("المحتوى من المصدر باللغة العربية.",color=Color(0xFFC5CDDD),fontSize=12.sp)
+        if(!language.rtl) LText("المحتوى من المصدر باللغة العربية.",color=Ninety.subtle,fontSize=12.sp)
         Spacer(Modifier.height(12.dp))
         if(items.isEmpty()) CircularProgressIndicator(color=Gold)
         LazyColumn(verticalArrangement=Arrangement.spacedBy(10.dp)) {
@@ -995,7 +1084,7 @@ private fun StandingsPage(initial:String="eng.1", chooser:Boolean=true) {
         }
         if(loading) item { Box(Modifier.fillMaxWidth().height(90.dp),contentAlignment=Alignment.Center){CircularProgressIndicator(color=Gold)} }
         if(!loading && results.isEmpty()) item {
-            LText("الترتيب غير متاح من المصدر حالياً.",color=Color(0xFFC5CDDD))
+            LText("الترتيب غير متاح من المصدر حالياً.",color=Ninety.subtle)
             TextButton(onClick={refresh++}) { LText("إعادة المحاولة") }
         }
         results.forEach { group ->
@@ -1074,7 +1163,7 @@ private fun CompetitionsPage(matches:List<Match>,initial:String?,open:(Match)->U
                 }
                 LazyColumn(Modifier.weight(1f),contentPadding=PaddingValues(12.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
                     if(buckets.all{it.second.isEmpty()}) item {
-                        LText("ما في مباريات مطابقة من المصادر المتاحة",color=Color(0xFFC5CDDD))
+                        LText("ما في مباريات مطابقة من المصادر المتاحة",color=Ninety.subtle)
                     }
                     buckets.forEach{(type,rows) ->
                         if(rows.isNotEmpty()) {
@@ -1100,7 +1189,7 @@ private fun matchStateLabel(m: Match): String =
 @Composable
 private fun LanguagePicker(language:NativeLanguage, choose:(NativeLanguage)->Unit) {
     Column(verticalArrangement=Arrangement.spacedBy(2.dp)) {
-        LText("لغة التطبيق",color=Color(0xFFC5CDDD),fontSize=13.sp)
+        LText("لغة التطبيق",color=Ninety.subtle,fontSize=13.sp)
         Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
             FilterChip(selected=language==NativeLanguage.AR,onClick={choose(NativeLanguage.AR)},label={Text("العربية")})
             FilterChip(selected=language==NativeLanguage.EN,onClick={choose(NativeLanguage.EN)},label={Text("English")})

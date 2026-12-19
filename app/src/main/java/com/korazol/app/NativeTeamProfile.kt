@@ -3,7 +3,7 @@ package com.korazol.app
 import java.net.URI
 import java.util.Locale
 
-data class Match(val id:String,val league:String,val code:String,val home:String,val away:String,val homeLogo:String,val awayLogo:String,val date:String,val status:String,val score:String,val phase:String,val provider:String="espn")
+data class Match(val id:String,val league:String,val code:String,val home:String,val away:String,val homeLogo:String,val awayLogo:String,val date:String,val status:String,val score:String,val phase:String,val provider:String="espn",val sourceSlug:String="")
 
 internal data class NativeTeamRef(val name:String,val crest:String,val league:String)
 internal data class TeamForm(val played:Int,val won:Int,val drew:Int,val lost:Int,val goalsFor:Int,val goalsAgainst:Int)

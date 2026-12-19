@@ -46,8 +46,8 @@ android {
         applicationId 'com.korazol.app.nativepreview'
         minSdk 24
         targetSdk 36
-        versionCode 116
-        versionName '0.12.5-native-preview'
+        versionCode 117
+        versionName '0.12.6-native-preview'
     }
     sourceSets.main.res.srcDir(generatedBrand)
     signingConfigs {
@@ -94,6 +94,7 @@ def decodePreviewKey = tasks.register('decodePreviewKey') {
 tasks.named('preBuild').configure { dependsOn(copyBrand, decodePreviewKey) }
 dependencies {
     testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.json:json:20240303'
     implementation platform('com.google.firebase:firebase-bom:34.14.1')
     implementation 'com.google.firebase:firebase-messaging'
     implementation 'androidx.webkit:webkit:1.12.1'

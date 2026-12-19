@@ -60,12 +60,8 @@ class NativeMainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         NotificationSounds.installChannels(this)
-        try { com.google.firebase.FirebaseApp.initializeApp(this, com.google.firebase.FirebaseOptions.Builder().setApiKey("AIzaSyABiNQQvqOQryKL-WklHSRGMHx9nSTtAzs").setApplicationId("1:177027984448:android:130d933a771ebe6a2343a5").setProjectId("kora-zol").setGcmSenderId("177027984448").build()) } catch (_: Exception) {}
-        if (android.os.Build.VERSION.SDK_INT>=33) requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS),7)
-        val fav = getSharedPreferences("kz",0).getStringSet("favTeams",emptySet()) ?: emptySet()
-        val prefs = org.json.JSONObject().put("teams", org.json.JSONArray(fav.toList())).put("matches", org.json.JSONArray()).put("leagues", org.json.JSONArray(listOf("sd","sa","en","es","cl","cafcl"))).put("selectionRule","any").put("favoriteMatchesEnabled",true).put("types", org.json.JSONArray(listOf("goal","kickoff","halftime","fulltime","yellow","red"))).put("allLive",false).put("language","ar")
-        NativePush.command(this,"enable",prefs) { }
-        setContent { App(lifecycle) }
+        // The preview never enrolls the device in production alerts while routing is being ported.
+        setContent { App(lifecycle) { finish() } }
     }
 }
 
@@ -299,13 +295,28 @@ private suspend fun fetchMatchDetails(m:Match):MatchDetails? = withContext(Dispa
 }
 
 @Composable
-fun App(activityLifecycle: Lifecycle) {
+fun App(activityLifecycle: Lifecycle, finishApp:()->Unit) {
     var tab by remember { mutableStateOf(0) }
     var selected by remember { mutableStateOf<Match?>(null) }
     val listState=androidx.compose.foundation.lazy.rememberLazyListState()
     val tabState=rememberSaveableStateHolder()
-    BackHandler(enabled=selected!=null) { selected=null }
+    var exitDialog by remember { mutableStateOf(false) }
+    var more by remember { mutableStateOf(false) }
+    BackHandler {
+        when {
+            selected!=null -> selected=null
+            more -> more=false
+            tab!=0 -> tab=0
+            else -> exitDialog=true
+        }
+    }
     val ctx0 = androidx.compose.ui.platform.LocalContext.current
+    val stored=remember(ctx0) { ctx0.getSharedPreferences("kz",0) }
+    var favorites by remember { mutableStateOf(stored.getStringSet("favTeams",emptySet()).orEmpty().toSet()) }
+    fun toggleTeam(team:String) {
+        favorites=if(team in favorites) favorites-team else favorites+team
+        stored.edit().putStringSet("favTeams",favorites.toSet()).apply()
+    }
     var onboarded by remember { mutableStateOf(ctx0.getSharedPreferences("kz",0).getBoolean("onboarded",false)) }
     var board by remember { mutableStateOf<Map<String,List<Match>>>(emptyMap()) }
     var refresh by remember { mutableIntStateOf(0) }
@@ -337,11 +348,31 @@ fun App(activityLifecycle: Lifecycle) {
     }
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
     MaterialTheme(colorScheme = darkColorScheme(primary=Gold, background=Bg, surface=Card)) {
+        if(exitDialog) AlertDialog(
+            onDismissRequest={exitDialog=false}, title={Text("الخروج من 90+ SCORE؟")},
+            text={Text("تقدر ترجع تتابع المباريات في أي وقت.")},
+            confirmButton={TextButton(onClick={exitDialog=false;finishApp()}) { Text("خروج") }},
+            dismissButton={Button(onClick={exitDialog=false}) { Text("متابعة المباريات") }}
+        )
         Scaffold(
             containerColor = Bg,
+            topBar = {
+                if(onboarded && selected==null) Row(Modifier.fillMaxWidth().statusBarsPadding().padding(start=14.dp,end=5.dp),
+                    verticalAlignment=Alignment.CenterVertically) {
+                    Text("90+ SCORE",color=Gold,fontWeight=FontWeight.Black,modifier=Modifier.weight(1f))
+                    Box {
+                        TextButton(onClick={more=true}) { Text("الأقسام") }
+                        DropdownMenu(expanded=more,onDismissRequest={more=false}) {
+                            listOf(4 to "أخبار وملخصات", 6 to "الترتيب", 5 to "الإعدادات").forEach { (index,label)->
+                                DropdownMenuItem(text={Text(label)},onClick={tab=index;more=false})
+                            }
+                        }
+                    }
+                }
+            },
             bottomBar = {
                 NavigationBar(containerColor = Color(0xFF171717)) {
-                    listOf("اليوم" to "📅","مباشر" to "📡","متابعتي" to "⭐","البحث" to "🔍","أخبار وملخصات" to "📰","الإعدادات" to "⚙️").forEachIndexed { i,(label,icon) ->
+                    listOf("اليوم" to "📅","مباشر" to "📡","متابعتي" to "⭐","البحث" to "🔍").forEachIndexed { i,(label,icon) ->
                         NavigationBarItem(selected=tab==i, onClick={if(tab!=i) tab=i;selected=null},
                             icon={Text(icon)}, label={Text(label,fontSize=11.sp)},
                             colors=NavigationBarItemDefaults.colors(selectedIconColor=Gold,selectedTextColor=Gold,indicatorColor=Color(0xFF2A2110)))
@@ -354,8 +385,8 @@ fun App(activityLifecycle: Lifecycle) {
                     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement=Arrangement.spacedBy(12.dp)) {
                         Text("اختر فرقك المفضلة", color=Color.White, fontSize=24.sp, fontWeight=FontWeight.Black)
                         listOf("الهلال السوداني","المريخ","الهلال السعودي","النصر","الأهلي","الزمالك","ريال مدريد","برشلونة","مانشستر سيتي","ليفربول","أرسنال","بايرن ميونخ").forEach { team ->
-                            var sel by remember { mutableStateOf(ctx0.getSharedPreferences("kz",0).getStringSet("favTeams",emptySet())?.contains(team)==true) }
-                            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(if(sel) Gold else Card).clickable{sel=!sel; val prefs=ctx0.getSharedPreferences("kz",0); val cur=(prefs.getStringSet("favTeams",emptySet())?:emptySet()).toMutableSet(); if(sel) cur.add(team) else cur.remove(team); prefs.edit().putStringSet("favTeams",cur).apply()}.padding(16.dp), verticalAlignment=Alignment.CenterVertically) {
+                            val sel=team in favorites
+                            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(if(sel) Gold else Card).clickable{toggleTeam(team)}.padding(16.dp), verticalAlignment=Alignment.CenterVertically) {
                                 Text(team, color=if(sel) Color.Black else Color.White, modifier=Modifier.weight(1f), fontWeight=FontWeight.Bold)
                                 Text(if(sel) "✓" else "＋", color=if(sel) Color.Black else Gold, fontWeight=FontWeight.Black)
                             }
@@ -366,12 +397,13 @@ fun App(activityLifecycle: Lifecycle) {
                 AnimatedContent(targetState = selected, transitionSpec = {
                     slideInHorizontally { it/3 } + fadeIn() togetherWith slideOutHorizontally { -it/3 } + fadeOut()
                 }, label="nav") { m ->
-                    if (m!=null) MatchPage(allMatches.firstOrNull { it.code==m.code && it.id==m.id } ?: m) { selected=null }
+                    if (m!=null) MatchPage(allMatches.firstOrNull { it.code==m.code && it.id==m.id } ?: m, favorites, ::toggleTeam) { selected=null }
                     else when(tab) {
-                        5 -> SettingsPage()
+                        5 -> SettingsPage(favorites, ::toggleTeam)
                         4 -> NewsPage()
+                        6 -> StandingsPage()
                         else -> tabState.SaveableStateProvider("board-$tab") {
-                            Home(tab, allMatches, checking, failures, if(tab==0)listState else null, { refresh++ }) { selected=it }
+                            Home(tab, allMatches, checking, failures, if(tab==0)listState else null, favorites, ::toggleTeam, { refresh++ }) { selected=it }
                         }
                     }
                 }
@@ -382,12 +414,10 @@ fun App(activityLifecycle: Lifecycle) {
 }
 
 @Composable
-fun Home(tab:Int, matches:List<Match>, loading:Boolean, failures:Int, boardListState:androidx.compose.foundation.lazy.LazyListState?, refresh:()->Unit, open:(Match)->Unit) {
+fun Home(tab:Int, matches:List<Match>, loading:Boolean, failures:Int, boardListState:androidx.compose.foundation.lazy.LazyListState?, favorites:Set<String>, toggleTeam:(String)->Unit, refresh:()->Unit, open:(Match)->Unit) {
     var mode by rememberSaveable(tab) { mutableStateOf("upcoming") }
     var query by rememberSaveable(tab) { mutableStateOf("") }
     var filters by rememberSaveable(tab) { mutableStateOf(tab==3) }
-    val prefs = androidx.compose.ui.platform.LocalContext.current.getSharedPreferences("kz",0)
-    val favorites = prefs.getStringSet("favTeams", emptySet()).orEmpty()
     val bar = Color(0xFF2C2517)
     val muted = Color(0xFFC5CDDD)
     val today = boardDate(0)
@@ -412,13 +442,11 @@ fun Home(tab:Int, matches:List<Match>, loading:Boolean, failures:Int, boardListS
     Column(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxWidth().background(bar).padding(horizontal=14.dp,vertical=8.dp)) {
             Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
-                Text("90+ SCORE", color=Gold, fontSize=19.sp, fontWeight=FontWeight.Black,
-                    style=androidx.compose.ui.text.TextStyle(textDirection=androidx.compose.ui.text.style.TextDirection.Ltr))
+                Text(listOf("المباريات","مباشر","متابعتي","البحث").getOrElse(tab) { "المباريات" },
+                    color=Color.White, fontSize=21.sp, fontWeight=FontWeight.Bold)
                 Spacer(Modifier.weight(1f))
                 TextButton(onClick=refresh, enabled=!loading) { Text("تحديث") }
             }
-            Text(listOf("المباريات","مباشر","متابعتي","البحث").getOrElse(tab) { "المباريات" },
-                color=Color.White, fontSize=21.sp, fontWeight=FontWeight.Bold)
             if (tab==0) Row(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
                 FilterChip(selected=mode=="upcoming", onClick={mode="upcoming"}, label={Text("المباريات القادمة")})
                 FilterChip(selected=mode=="finished", onClick={mode="finished"}, label={Text("جميع النتائج")})
@@ -436,6 +464,9 @@ fun Home(tab:Int, matches:List<Match>, loading:Boolean, failures:Int, boardListS
             if (failures>0 && !loading) Text(if(failures==boardLeagues.size) "المباشر ما اتحدّث؛ النتائج والمواعيد من آخر بيانات متاحة" else "بعض البطولات ما اتحدّثت",color=muted, modifier=Modifier.padding(horizontal=14.dp))
             val state=boardListState ?: androidx.compose.foundation.lazy.rememberLazyListState()
             LazyColumn(state=state,contentPadding=PaddingValues(12.dp), verticalArrangement=Arrangement.spacedBy(6.dp)) {
+                if(tab==2) items(favorites.sorted(),key={"favorite:$it"}) { name ->
+                    FilterChip(selected=true,onClick={toggleTeam(name)},label={Text("$name · إلغاء المتابعة")})
+                }
                 if (shown.isEmpty()) item {
                     Text(when {
                         loading -> "جاري تحميل المباريات…"
@@ -503,7 +534,7 @@ private fun MatchScore(m:Match, color:Color, size:Int) {
 }
 
 @Composable
-fun MatchPage(m:Match, back:()->Unit) {
+fun MatchPage(m:Match, favorites:Set<String>, toggleTeam:(String)->Unit, back:()->Unit) {
     var tab by remember(m.id) { mutableIntStateOf(0) }
     var homeSide by remember(m.id) { mutableStateOf(true) }
     var details by remember(m.id) { mutableStateOf<MatchDetails?>(null) }
@@ -531,7 +562,11 @@ fun MatchPage(m:Match, back:()->Unit) {
                         }
                         Column(Modifier.weight(1f),horizontalAlignment=Alignment.CenterHorizontally) {
                             AsyncImage(if(home)m.homeLogo else m.awayLogo,null,Modifier.size(44.dp))
-                            Text(arTeam(if(home)m.home else m.away),color=Color.White,fontSize=14.sp,textAlign=TextAlign.Center)
+                            val team=arTeam(if(home)m.home else m.away)
+                            Text(team,color=Color.White,fontSize=14.sp,textAlign=TextAlign.Center)
+                            TextButton(onClick={toggleTeam(team)}) {
+                                Text(if(team in favorites) "متابَع" else "متابعة",fontSize=11.sp)
+                            }
                         }
                     }
                 }
@@ -633,56 +668,30 @@ fun Pitch(players:List<Player>) {
 }
 
 @Composable
-fun SettingsPage() {
-    val ctx = androidx.compose.ui.platform.LocalContext.current
-    var open by remember { mutableStateOf<String?>(null) }
-    val rows = listOf("البطولات المثبتة","تنبيهات الأهداف","الحساب والمزامنة","تخصيص التنبيهات","إشعارات الجوال","النسخ الاحتياطي","عن التطبيق")
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement=Arrangement.spacedBy(10.dp)) {
-        Text("الإعدادات", color=Color.White, fontSize=26.sp, fontWeight=FontWeight.Black)
-        if (open==null) {
-            rows.forEach { label ->
-                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Card).clickable{open=label}.padding(18.dp), verticalAlignment=Alignment.CenterVertically) {
-                    Text(label, color=Color.White, fontSize=16.sp, modifier=Modifier.weight(1f))
-                    Text("›", color=Gold, fontSize=20.sp)
-                }
-            }
-        } else {
-            Text("› رجوع للإعدادات", color=Gold, modifier=Modifier.clickable{open=null}.padding(8.dp))
-            Text(open ?: "", color=Color.White, fontSize=20.sp, fontWeight=FontWeight.Bold)
-            if (open=="إشعارات الجوال") {
-                listOf("goal" to "⚽ اسمع الهدف","lineup" to "👥 نزول التشكيلة","kickoff" to "⏱ بداية المباراة","halftime" to "⏸ نهاية الشوط","fulltime" to "🏁 نهاية المباراة","yellow" to "🟨 كرت أصفر","red" to "🟥 كرت أحمر","penalty" to "🎯 ركلة جزاء","disallowed" to "🚫 هدف ملغي","missed" to "😞 جزاء ضائعة").forEach { (type,label) ->
-                    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Card).clickable{ NotificationSounds.preview(ctx,type) }.padding(16.dp)) {
-                        Text(label, color=Color.White, fontSize=15.sp)
-                    }
-                }
-            } else if (open=="عن التطبيق") {
-                Text("90+ SCORE · النسخة الأصلية\nمتابعة كرة القدم لحظة بلحظة", color=Color.Gray)
-            } else {
-                Text(when(open){
-                    "البطولات المثبتة"->"السوداني • السعودي • القطري • الإنجليزي • الإسباني • الألماني • الإيطالي • الفرنسي • أبطال أوروبا • أبطال آسيا • أبطال أفريقيا • كأس العالم"
-                    "تنبيهات الأهداف"->"اختر فرقك وبطولاتك، وإشعار الهدف بيجيك بالجرس الذهبي."
-                    "الحساب والمزامنة"->"سجل دخولك عشان مفضلتك تتزامن بين أجهزتك."
-                    "تخصيص التنبيهات"->"هدف • تشكيلة رسمية • بداية ونهاية المباراة • كروت • جزاء"
-                    "النسخ الاحتياطي"->"صدّر مفضلتك وإعداداتك واستوردها في أي وقت."
-                    else->"90+ SCORE"
-                }, color=Color.Gray)
-                val items = when(open){
-                    "البطولات المثبتة"->listOf("الدوري السوداني","الدوري السعودي","الدوري الإنجليزي","الدوري الإسباني","دوري أبطال أوروبا","دوري أبطال أفريقيا")
-                    "تنبيهات الأهداف"->listOf("إشعارات الأهداف","إشعارات التشكيلة الرسمية","بداية المباراة","نهاية المباراة")
-                    "الحساب والمزامنة"->listOf("تسجيل الدخول","إنشاء حساب","مزامنة المفضلة","حذف الحساب")
-                    "تخصيص التنبيهات"->listOf("هدف","كرت أحمر","ركلة جزاء","هدف ملغي","جزاء ضائعة")
-                    "النسخ الاحتياطي"->listOf("تصدير النسخة الاحتياطية","استيراد نسخة احتياطية")
-                    else->listOf("الإصدار","سياسة الخصوصية","تواصل معنا")
-                }
-                items.forEach { item ->
-                    var on by remember { mutableStateOf(ctx.getSharedPreferences("kz",0).getBoolean(item,true)) }
-                    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Card).clickable{on=!on}.padding(16.dp), verticalAlignment=Alignment.CenterVertically) {
-                        Text(item, color=Color.White, modifier=Modifier.weight(1f))
-                        Switch(checked=on,onCheckedChange={on=it; ctx.getSharedPreferences("kz",0).edit().putBoolean(item,it).apply()})
-                    }
-                }
+fun SettingsPage(favorites:Set<String>, toggleTeam:(String)->Unit) {
+    val ctx=androidx.compose.ui.platform.LocalContext.current
+    LazyColumn(contentPadding=PaddingValues(14.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+        item { Text("الإعدادات",color=Color.White,fontSize=21.sp,fontWeight=FontWeight.Bold) }
+        item { Text("فرقك المفضلة",color=Gold,fontWeight=FontWeight.Bold) }
+        if(favorites.isEmpty()) item { Text("اختار متابعة من أي مباراة عشان تضيف فريق.",color=Color(0xFFC5CDDD)) }
+        items(favorites.sorted()) { team ->
+            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Card).padding(8.dp),
+                verticalAlignment=Alignment.CenterVertically) {
+                Text(team,color=Color.White,modifier=Modifier.weight(1f))
+                TextButton(onClick={toggleTeam(team)}) { Text("إلغاء المتابعة") }
             }
         }
+        item { Text("عن التطبيق",color=Gold,fontWeight=FontWeight.Bold) }
+        item { Text("90+ SCORE · نسخة أندرويد تجريبية\nالمؤسس والمالك: حاتم فؤاد",color=Color.White) }
+        item {
+            TextButton(onClick={
+                val intent=android.content.Intent(android.content.Intent.ACTION_VIEW,
+                    android.net.Uri.parse("https://fwadh486-lab.github.io/kora-.zool/privacy.html"))
+                try { ctx.startActivity(intent) } catch (_:android.content.ActivityNotFoundException) { }
+            }) { Text("سياسة الخصوصية") }
+        }
+        item { Text("المفضلة محفوظة على الجهاز. مزامنة الحساب والإشعارات لسه ما متاحة في النسخة التجريبية.",
+            color=Color(0xFFC5CDDD),fontSize=13.sp) }
     }
 }
 

@@ -49,7 +49,7 @@ class NativeMainActivity : ComponentActivity() {
 }
 
 suspend fun fetchMatches(): List<Match> = withContext(Dispatchers.IO) {
-    val leagues = mapOf("eng.1" to "الدوري الإنجليزي","esp.1" to "الدوري الإسباني","ksa.1" to "الدوري السعودي","sud.1" to "الدوري السوداني","uefa.champions" to "دوري أبطال أوروبا")
+    val leagues = mapOf("eng.1" to "الدوري الإنجليزي","esp.1" to "الدوري الإسباني","ksa.1" to "الدوري السعودي","sud.1" to "الدوري السوداني","uefa.champions" to "دوري أبطال أوروبا","qat.1" to "الدوري القطري","ger.1" to "الدوري الألماني","ita.1" to "الدوري الإيطالي","fra.1" to "الدوري الفرنسي","caf.champions" to "دوري أبطال أفريقيا")
     val out = mutableListOf<Match>()
     for ((code,name) in leagues) {
         try {
@@ -135,8 +135,8 @@ fun App() {
                     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement=Arrangement.spacedBy(12.dp)) {
                         Text("اختر فرقك المفضلة", color=Color.White, fontSize=24.sp, fontWeight=FontWeight.Black)
                         listOf("الهلال السوداني","المريخ","الهلال السعودي","النصر","الأهلي","الزمالك","ريال مدريد","برشلونة","مانشستر سيتي","ليفربول","أرسنال","بايرن ميونخ").forEach { team ->
-                            var sel by remember { mutableStateOf(false) }
-                            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(if(sel) Gold else Card).clickable{sel=!sel}.padding(16.dp), verticalAlignment=Alignment.CenterVertically) {
+                            var sel by remember { mutableStateOf(ctx0.getSharedPreferences("kz",0).getStringSet("favTeams",emptySet())?.contains(team)==true) }
+                            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(if(sel) Gold else Card).clickable{sel=!sel; val prefs=ctx0.getSharedPreferences("kz",0); val cur=(prefs.getStringSet("favTeams",emptySet())?:emptySet()).toMutableSet(); if(sel) cur.add(team) else cur.remove(team); prefs.edit().putStringSet("favTeams",cur).apply()}.padding(16.dp), verticalAlignment=Alignment.CenterVertically) {
                                 Text(team, color=if(sel) Color.Black else Color.White, modifier=Modifier.weight(1f), fontWeight=FontWeight.Bold)
                                 Text(if(sel) "✓" else "＋", color=if(sel) Color.Black else Gold, fontWeight=FontWeight.Black)
                             }
@@ -175,7 +175,7 @@ fun Home(tab:Int, open:(Match)->Unit) {
         }
         if (loading) Box(Modifier.fillMaxSize(), contentAlignment=Alignment.Center){ CircularProgressIndicator(color=Gold) }
         else LazyColumn(contentPadding=PaddingValues(14.dp), verticalArrangement=Arrangement.spacedBy(10.dp)) {
-            items(matches.filter{ (query.isEmpty()||it.home.contains(query,true)||it.away.contains(query,true)||it.league.contains(query)) && (tab!=1||it.score.isNotEmpty()) && (tab!=2||it.code=="ksa.1"||it.code=="sud.1") }.groupBy{it.league}.entries.toList()) { (league,list) ->
+            items(matches.filter{ (query.isEmpty()||it.home.contains(query,true)||it.away.contains(query,true)||it.league.contains(query)) && (tab!=1||it.status.contains("'")||it.status.contains("HT")||it.status.contains("LIVE",true)) && (tab!=2||it.code=="ksa.1"||it.code=="sud.1") }.groupBy{it.league}.entries.toList()) { (league,list) ->
                 Column {
                     Text(league, color=Gold, fontWeight=FontWeight.Bold, modifier=Modifier.padding(vertical=6.dp))
                     list.forEach { m -> MatchCard(m){open(m)}; Spacer(Modifier.height(8.dp)) }
@@ -233,10 +233,10 @@ fun MatchPage(m:Match, back:()->Unit) {
                 Text("معلومات حول المباراة", color=Color.White, fontWeight=FontWeight.Bold, fontSize=17.sp)
                 Text("البطولة: "+m.league, color=Color.Gray)
                 Text("الحالة: "+m.status, color=Color.Gray)
-                val watch = "beIN SPORTS / TOD"
+                val watch = when(m.code){"ksa.1"->"ثمانية";"sud.1"->"التلفزيون القومي / sfa.sd";"ger.1"->"شاهد";"ita.1"->"STARZPLAY";else->"beIN SPORTS / TOD"}
                 Text("القناة الناقلة: "+watch, color=Color.Gray)
                 val ctx2 = androidx.compose.ui.platform.LocalContext.current
-                Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Gold).clickable{ ctx2.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://www.tod.tv"))) }.padding(13.dp), contentAlignment=Alignment.Center) {
+                Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Gold).clickable{ ctx2.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(when(m.code){"ksa.1"->"https://thmanyah.com";"sud.1"->"https://sfa.sd";else->"https://www.tod.tv"}))) }.padding(13.dp), contentAlignment=Alignment.Center) {
                     Text("📺 شاهد على "+watch, color=Color.Black, fontWeight=FontWeight.Black)
                 }
             }
@@ -249,11 +249,7 @@ fun MatchPage(m:Match, back:()->Unit) {
                 stats.forEach { Text(it, color=Color.White, fontSize=13.sp) }
             }
         }
-        if (mtab==3) Column(verticalArrangement=Arrangement.spacedBy(10.dp)) {
-            Text("وجهاً لوجه", color=Color.White, fontWeight=FontWeight.Bold, fontSize=17.sp)
-            Text(m.home+" × "+m.away, color=Gold, fontWeight=FontWeight.Bold)
-            Text("آخر مواجهات الفريقين وإحصائياتهما تظهر هنا من مصدر المباراة عند توفرها.", color=Color.Gray)
-        }
+        if (mtab==3) Text("وجهاً لوجه: "+m.home+" × "+m.away, color=Gold, fontWeight=FontWeight.Bold)
         if (mtab==1) {
         Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(Card).padding(4.dp)) {
             listOf(true to m.home, false to m.away).forEach { (isHome,label) ->
@@ -354,7 +350,7 @@ fun NewsPage() {
                 val text = URL("https://api.rss2json.com/v1/api.json?rss_url="+java.net.URLEncoder.encode("https://feeds.bbci.co.uk/arabic/sport/rss.xml","UTF-8")).readText()
                 val arr = JSONObject(text).optJSONArray("items")
                 val kw = Regex("كرة|مباراة|هدف|الدوري|الهلال|المريخ|ريال|برشلونة|منتخب")
-                buildList { if(arr!=null) for(i in 0 until arr.length()){ val o=arr.getJSONObject(i); val t=o.optString("title"); if(kw.containsMatchIn(t)) add(t to o.optString("thumbnail")) } }
+                buildList { if(arr!=null) for(i in 0 until arr.length()){ val o=arr.getJSONObject(i); val t=o.optString("title"); if(kw.containsMatchIn(t)) add(t to o.optString("link")) } }
             } catch(_:Exception){ emptyList() }
         }
     }
@@ -363,9 +359,9 @@ fun NewsPage() {
         Spacer(Modifier.height(12.dp))
         if(items.isEmpty()) CircularProgressIndicator(color=Gold)
         LazyColumn(verticalArrangement=Arrangement.spacedBy(10.dp)) {
-            items(items) { (title,img) ->
-                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Card).padding(12.dp), verticalAlignment=Alignment.CenterVertically) {
-                    if(img.isNotEmpty()) AsyncImage(img,null,Modifier.size(72.dp).clip(RoundedCornerShape(10.dp)))
+            items(items) { (title,link) ->
+                val nctx = androidx.compose.ui.platform.LocalContext.current
+                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Card).clickable{ if(link.isNotEmpty()) nctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(link))) }.padding(12.dp), verticalAlignment=Alignment.CenterVertically) {
                     Spacer(Modifier.width(10.dp)); Text(title,color=Color.White,fontSize=15.sp)
                 }
             }

@@ -181,7 +181,8 @@ fun Home(tab:Int, open:(Match)->Unit) {
                 Spacer(Modifier.weight(1f)); Text("🔔", fontSize=20.sp)
             }
             Spacer(Modifier.height(14.dp))
-            Text("اليوم  •  مباشر الآن  •  غداً  •  نتائج", color=Gold, fontSize=13.sp, fontWeight=FontWeight.Bold)
+            Text("⚽ مباريات اليوم", color=Color.White, fontSize=20.sp, fontWeight=FontWeight.Black)
+            Text(matches.size.toString()+" مباراة · شغالة الآن أولاً", color=Color.Gray, fontSize=12.sp)
             Spacer(Modifier.height(10.dp))
             OutlinedTextField(value=query,onValueChange={query=it},placeholder={Text("ابحث عن فريق أو بطولة")},singleLine=true,modifier=Modifier.fillMaxWidth())
             Spacer(Modifier.height(10.dp))

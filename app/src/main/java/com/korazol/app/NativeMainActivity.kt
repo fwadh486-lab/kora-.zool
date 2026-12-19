@@ -6,6 +6,8 @@ import androidx.activity.compose.setContent
 import androidx.compose.animation.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -130,9 +132,15 @@ fun App() {
         ) { pad ->
             Box(Modifier.padding(pad).fillMaxSize().background(Bg)) {
                 if (!onboarded) {
-                    Column(Modifier.fillMaxSize().padding(20.dp), verticalArrangement=Arrangement.spacedBy(12.dp)) {
+                    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement=Arrangement.spacedBy(12.dp)) {
                         Text("اختر فرقك المفضلة", color=Color.White, fontSize=24.sp, fontWeight=FontWeight.Black)
-                        Text("الهلال السوداني • المريخ • الهلال السعودي • النصر • الأهلي • الزمالك • ريال مدريد • برشلونة • مانشستر سيتي • ليفربول • أرسنال • بايرن ميونخ", color=Color.Gray)
+                        listOf("الهلال السوداني","المريخ","الهلال السعودي","النصر","الأهلي","الزمالك","ريال مدريد","برشلونة","مانشستر سيتي","ليفربول","أرسنال","بايرن ميونخ").forEach { team ->
+                            var sel by remember { mutableStateOf(false) }
+                            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(if(sel) Gold else Card).clickable{sel=!sel}.padding(16.dp), verticalAlignment=Alignment.CenterVertically) {
+                                Text(team, color=if(sel) Color.Black else Color.White, modifier=Modifier.weight(1f), fontWeight=FontWeight.Bold)
+                                Text(if(sel) "✓" else "＋", color=if(sel) Color.Black else Gold, fontWeight=FontWeight.Black)
+                            }
+                        }
                         Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Gold).clickable{ ctx0.getSharedPreferences("kz",0).edit().putBoolean("onboarded",true).apply(); onboarded=true }.padding(16.dp), contentAlignment=Alignment.Center){ Text("ابدأ المتابعة", color=Color.Black, fontWeight=FontWeight.Black) }
                     }
                 } else
@@ -193,7 +201,7 @@ fun MatchCard(m:Match, onClick:()->Unit) {
 
 @Composable
 fun MatchPage(m:Match, back:()->Unit) {
-    Column(Modifier.fillMaxSize().padding(16.dp), horizontalAlignment=Alignment.CenterHorizontally) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), horizontalAlignment=Alignment.CenterHorizontally) {
         Row(Modifier.fillMaxWidth()) { Text("› رجوع", color=Gold, modifier=Modifier.clickable{back()}.padding(8.dp)) }
         Text(m.league, color=Gold, fontWeight=FontWeight.Bold)
         Spacer(Modifier.height(24.dp))
@@ -259,7 +267,7 @@ fun MatchPage(m:Match, back:()->Unit) {
 @Composable
 fun Pitch(players:List<Player>) {
     val rows = if (players.size>=11) listOf(players.subList(10,11),players.subList(7,10),players.subList(4,7),players.subList(1,4),players.subList(0,1)) else emptyList()
-    Box(Modifier.fillMaxWidth().height(520.dp).clip(RoundedCornerShape(18.dp)).background(Color(0xFF2E7D32)).padding(10.dp)) {
+    Box(Modifier.fillMaxWidth().height(470.dp).clip(RoundedCornerShape(18.dp)).background(Color(0xFF2E7D32)).padding(10.dp)) {
         if (rows.isEmpty()) Text("التشكيلة الرسمية لم تنزل بعد", color=Color.White, modifier=Modifier.align(Alignment.Center))
         else Column(Modifier.fillMaxSize(), verticalArrangement=Arrangement.SpaceEvenly) {
             rows.forEach { row ->
@@ -267,7 +275,7 @@ fun Pitch(players:List<Player>) {
                     row.forEach { p ->
                         Column(horizontalAlignment=Alignment.CenterHorizontally, modifier=Modifier.width(76.dp)) {
                             Box(contentAlignment=Alignment.TopEnd) {
-                                AsyncImage(p.photo,null,Modifier.size(54.dp).clip(CircleShape).background(Color.White))
+                                if (p.photo.isEmpty()) Box(Modifier.size(46.dp).clip(CircleShape).background(Gold), contentAlignment=Alignment.Center){ Text(p.name.take(1), color=Color.Black, fontWeight=FontWeight.Black) } else AsyncImage(p.photo,null,Modifier.size(46.dp).clip(CircleShape).background(Color.White))
                                 Text(p.number, color=Color.White, fontSize=10.sp, modifier=Modifier.clip(CircleShape).background(Color.Black).padding(horizontal=5.dp,vertical=2.dp))
                             }
                             Text(p.name.substringAfterLast(" "), color=Color.White, fontSize=11.sp, textAlign=TextAlign.Center, maxLines=1)
@@ -284,7 +292,7 @@ fun SettingsPage() {
     val ctx = androidx.compose.ui.platform.LocalContext.current
     var open by remember { mutableStateOf<String?>(null) }
     val rows = listOf("البطولات المثبتة","تنبيهات الأهداف","الحساب والمزامنة","تخصيص التنبيهات","إشعارات الجوال","النسخ الاحتياطي","عن التطبيق")
-    Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement=Arrangement.spacedBy(10.dp)) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement=Arrangement.spacedBy(10.dp)) {
         Text("الإعدادات", color=Color.White, fontSize=26.sp, fontWeight=FontWeight.Black)
         if (open==null) {
             rows.forEach { label ->
@@ -313,6 +321,12 @@ fun SettingsPage() {
                     "النسخ الاحتياطي"->"صدّر مفضلتك وإعداداتك واستوردها في أي وقت."
                     else->"90+ SCORE"
                 }, color=Color.Gray)
+                listOf("تفعيل","اختيار الفرق والبطولات","حفظ التفضيلات").forEach { item ->
+                    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Card).padding(16.dp), verticalAlignment=Alignment.CenterVertically) {
+                        Text(item, color=Color.White, modifier=Modifier.weight(1f))
+                        Text("›", color=Gold, fontSize=20.sp)
+                    }
+                }
             }
         }
     }

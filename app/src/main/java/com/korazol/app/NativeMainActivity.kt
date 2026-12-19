@@ -133,11 +133,7 @@ fun Home(tab:Int, open:(Match)->Unit) {
                 Spacer(Modifier.weight(1f)); Text("🔔", fontSize=20.sp)
             }
             Spacer(Modifier.height(14.dp))
-            Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                listOf("اليوم","مباشر الآن","غداً","نتائج").forEachIndexed { i,label ->
-                    Box(Modifier.clip(RoundedCornerShape(20.dp)).background(if(i==0) Gold else Card).padding(horizontal=14.dp,vertical=8.dp)){ Text(label,color=if(i==0) Color.Black else Color.White,fontSize=13.sp,fontWeight=FontWeight.Bold) }
-                }
-            }
+            Text("اليوم  •  مباشر الآن  •  غداً  •  نتائج", color=Gold, fontSize=13.sp, fontWeight=FontWeight.Bold)
             Spacer(Modifier.height(10.dp))
             Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Card).padding(14.dp)){ Text("🔍 ابحث عن فريق أو بطولة",color=Color.Gray,fontSize=14.sp) }
         }

@@ -1,861 +1,853 @@
 package com.korazol.app
 
-val ArTeams0 = mapOf(
-    "real madrid" to "ريال مدريد",
-    "real madrid cf" to "ريال مدريد",
-    "barcelona" to "برشلونة",
-    "barça" to "برشلونة",
-    "fc barcelona" to "برشلونة",
-    "atleti" to "أتلتيكو مدريد",
-    "atlético madrid" to "أتلتيكو مدريد",
-    "atletico madrid" to "أتلتيكو مدريد",
-    "club atlético de madrid" to "أتلتيكو مدريد",
-    "atlético de madrid" to "أتلتيكو مدريد",
-    "athletic" to "أتلتيك بلباو",
-    "athletic club" to "أتلتيك بلباو",
-    "athletic bilbao" to "أتلتيك بلباو",
-    "real betis" to "ريال بيتيس",
-    "real betis balompié" to "ريال بيتيس",
-    "real sociedad" to "ريال سوسيداد",
-    "real sociedad de fútbol" to "ريال سوسيداد",
-    "celta" to "سيلتا فيغو",
-    "rc celta" to "سيلتا فيغو",
-    "rc celta de vigo" to "سيلتا فيغو",
-    "celta vigo" to "سيلتا فيغو",
-    "sevilla" to "إشبيلية",
-    "sevilla fc" to "إشبيلية",
-    "valencia" to "فالنسيا",
-    "valencia cf" to "فالنسيا",
-    "villarreal" to "فياريال",
-    "villarreal cf" to "فياريال",
-    "espanyol" to "إسبانيول",
-    "rcd espanyol de barcelona" to "إسبانيول",
-    "getafe" to "خيتافي",
-    "getafe cf" to "خيتافي",
-    "levante" to "ليفانتي",
-    "levante ud" to "ليفانتي",
-    "elche" to "إلتشي",
-    "elche cf" to "إلتشي",
-    "málaga" to "مالقا",
-    "málaga cf" to "مالقا",
-    "osasuna" to "أوساسونا",
-    "ca osasuna" to "أوساسونا",
-    "rayo vallecano" to "رايو فاييكانو",
-    "rayo vallecano de madrid" to "رايو فاييكانو",
-    "alavés" to "ألافيس",
-    "deportivo alavés" to "ألافيس",
-    "deportivo" to "ديبورتيفو لا كورونيا",
-    "rc deportivo la coruña" to "ديبورتيفو لا كورونيا",
-    "deportivo la coruña" to "ديبورتيفو لا كورونيا",
-    "santander" to "راسينغ سانتاندير",
-    "real racing club de santander" to "راسينغ سانتاندير",
-    "racing santander" to "راسينغ سانتاندير",
-    "arsenal" to "أرسنال",
-    "arsenal fc" to "أرسنال",
-    "aston villa" to "أستون فيلا",
-    "aston villa fc" to "أستون فيلا",
-    "bournemouth" to "بورنموث",
-    "afc bournemouth" to "بورنموث",
-    "bournemouth afc" to "بورنموث",
-    "brentford" to "برينتفورد",
-    "brentford fc" to "برينتفورد",
-    "brighton" to "برايتون",
-    "brighton hove" to "برايتون",
-    "brighton & hove albion fc" to "برايتون",
-    "brighton & hove albion" to "برايتون",
-    "chelsea" to "تشيلسي",
-    "chelsea fc" to "تشيلسي",
-    "coventry city" to "كوفنتري سيتي",
-    "coventry city fc" to "كوفنتري سيتي",
-    "crystal palace" to "كريستال بالاس",
-    "crystal palace fc" to "كريستال بالاس",
-    "everton" to "إيفرتون",
-    "everton fc" to "إيفرتون",
-    "fulham" to "فولهام",
-    "fulham fc" to "فولهام",
-    "hull city" to "هال سيتي",
-    "hull city afc" to "هال سيتي",
-    "ipswich town" to "إيبسويتش تاون",
-    "ipswich town fc" to "إيبسويتش تاون",
-    "leeds united" to "ليدز يونايتد",
-    "leeds united fc" to "ليدز يونايتد",
-    "liverpool" to "ليفربول",
-    "liverpool fc" to "ليفربول",
-    "manchester city" to "مانشستر سيتي",
-    "man city" to "مانشستر سيتي",
-    "man. city" to "مانشستر سيتي",
-    "manchester city fc" to "مانشستر سيتي",
-    "manchester united" to "مانشستر يونايتد",
-    "man united" to "مانشستر يونايتد",
-    "man utd" to "مانشستر يونايتد",
-    "man. united" to "مانشستر يونايتد",
-    "manchester united fc" to "مانشستر يونايتد",
-    "newcastle" to "نيوكاسل يونايتد",
-    "newcastle united" to "نيوكاسل يونايتد",
-    "newcastle united fc" to "نيوكاسل يونايتد",
-    "nottingham" to "نوتنغهام فورست",
-    "nottingham forest" to "نوتنغهام فورست",
-    "nottingham forest fc" to "نوتنغهام فورست",
-    "sunderland" to "سندرلاند",
-    "sunderland afc" to "سندرلاند",
-    "tottenham" to "توتنهام",
-    "tottenham hotspur" to "توتنهام",
-    "tottenham hotspur fc" to "توتنهام",
-    "spurs" to "توتنهام",
-    "leicester" to "ليستر سيتي",
-    "leicester city" to "ليستر سيتي",
-    "leicester city fc" to "ليستر سيتي",
-    "wolverhampton" to "وولفرهامبتون",
-    "wolverhampton wanderers" to "وولفرهامبتون",
-    "wolverhampton wanderers fc" to "وولفرهامبتون",
-    "wolves" to "وولفرهامبتون",
-    "qpr" to "كوينز بارك رينجرز",
-    "queens park rangers" to "كوينز بارك رينجرز",
-    "queens park rangers fc" to "كوينز بارك رينجرز",
-    "sheffield utd" to "شيفيلد يونايتد",
-    "sheffield united" to "شيفيلد يونايتد",
-    "sheffield united fc" to "شيفيلد يونايتد",
-    "sheffield wednesday" to "شيفيلد وينزداي",
-    "sheffield wed" to "شيفيلد وينزداي",
-    "millwall" to "ميلوال",
-    "millwall fc" to "ميلوال",
-    "birmingham" to "برمنغهام سيتي",
-    "birmingham city" to "برمنغهام سيتي",
-    "birmingham city fc" to "برمنغهام سيتي",
-    "blackburn" to "بلاكبيرن روفرز",
-    "blackburn rovers" to "بلاكبيرن روفرز",
-    "blackburn rovers fc" to "بلاكبيرن روفرز",
-    "bolton" to "بولتون واندررز",
-    "bolton wanderers" to "بولتون واندررز",
-    "bolton wanderers fc" to "بولتون واندررز",
-    "bristol city" to "بريستول سيتي",
-    "bristol city fc" to "بريستول سيتي",
-    "burnley" to "بيرنلي",
-    "burnley fc" to "بيرنلي",
-    "cardiff" to "كارديف سيتي",
-    "cardiff city" to "كارديف سيتي",
-    "cardiff city fc" to "كارديف سيتي",
-    "charlton" to "تشارلتون أثلتيك",
-    "charlton athletic" to "تشارلتون أثلتيك",
-    "charlton athletic fc" to "تشارلتون أثلتيك",
-    "derby county" to "ديربي كاونتي",
-    "derby county fc" to "ديربي كاونتي",
-    "lincoln city" to "لينكولن سيتي",
-    "lincoln city fc" to "لينكولن سيتي",
-    "middlesbrough" to "ميدلزبره",
-    "middlesbrough fc" to "ميدلزبره",
-    "norwich" to "نورويتش سيتي",
-    "norwich city" to "نورويتش سيتي",
-    "norwich city fc" to "نورويتش سيتي",
-    "portsmouth" to "بورتسموث",
-    "portsmouth fc" to "بورتسموث",
-    "preston ne" to "بريستون نورث إند",
-    "preston north end" to "بريستون نورث إند",
-    "preston north end fc" to "بريستون نورث إند",
-    "southampton" to "ساوثهامبتون",
-    "southampton fc" to "ساوثهامبتون",
-    "stoke" to "ستوك سيتي",
-    "stoke city" to "ستوك سيتي",
-    "stoke city fc" to "ستوك سيتي",
-    "swansea" to "سوانزي سيتي",
-    "swansea city" to "سوانزي سيتي",
-    "swansea city afc" to "سوانزي سيتي",
-    "watford" to "واتفورد",
-    "watford fc" to "واتفورد",
-    "west brom" to "وست بروميتش ألبيون",
-    "west bromwich albion" to "وست بروميتش ألبيون",
-    "west bromwich albion fc" to "وست بروميتش ألبيون",
-    "west ham" to "وست هام يونايتد",
-    "west ham united" to "وست هام يونايتد",
-    "west ham united fc" to "وست هام يونايتد",
-    "wrexham" to "ريكسهام",
-    "wrexham afc" to "ريكسهام",
-    "bayern" to "بايرن ميونخ",
-    "bayern munich" to "بايرن ميونخ",
-    "bayern münchen" to "بايرن ميونخ",
-    "fc bayern münchen" to "بايرن ميونخ",
-    "fc bayern munich" to "بايرن ميونخ",
-    "dortmund" to "بوروسيا دورتموند",
-    "borussia dortmund" to "بوروسيا دورتموند",
-    "bvb" to "بوروسيا دورتموند",
-    "leverkusen" to "باير ليفركوزن",
-    "bayer leverkusen" to "باير ليفركوزن",
-    "bayer 04 leverkusen" to "باير ليفركوزن",
-    "rb leipzig" to "لايبزيغ",
-    "leipzig" to "لايبزيغ",
-    "freiburg" to "فرايبورغ",
-    "sc freiburg" to "فرايبورغ",
-    "bremen" to "فيردر بريمن",
-    "werder bremen" to "فيردر بريمن",
-    "sv werder bremen" to "فيردر بريمن",
-    "frankfurt" to "آينتراخت فرانكفورت",
-    "eintracht frankfurt" to "آينتراخت فرانكفورت",
-    "augsburg" to "أوغسبورغ",
-    "fc augsburg" to "أوغسبورغ",
-    "mainz" to "ماينتس",
-    "mainz 05" to "ماينتس",
-    "1. fsv mainz 05" to "ماينتس",
-    "elversberg" to "إلفيرسبيرغ",
-    "sv 07 elversberg" to "إلفيرسبيرغ",
-    "hsv" to "هامبورغ",
-    "hamburger sv" to "هامبورغ",
-    "hamburg" to "هامبورغ",
-    "stuttgart" to "شتوتغارت",
-)
-val ArTeams1 = mapOf(
-    "vfb stuttgart" to "شتوتغارت",
-    "1. fc köln" to "كولن",
-    "fc köln" to "كولن",
-    "köln" to "كولن",
-    "cologne" to "كولن",
-    "sc paderborn" to "بادربورن",
-    "sc paderborn 07" to "بادربورن",
-    "paderborn" to "بادربورن",
-    "hoffenheim" to "هوفنهايم",
-    "tsg hoffenheim" to "هوفنهايم",
-    "tsg 1899 hoffenheim" to "هوفنهايم",
-    "schalke" to "شالكه",
-    "fc schalke 04" to "شالكه",
-    "union berlin" to "يونيون برلين",
-    "1. fc union berlin" to "يونيون برلين",
-    "m"gladbach" to "بوروسيا مونشنغلادباخ",
-    "borussia mönchengladbach" to "بوروسيا مونشنغلادباخ",
-    "monchengladbach" to "بوروسيا مونشنغلادباخ",
-    "inter" to "إنتر ميلان",
-    "inter milan" to "إنتر ميلان",
-    "internazionale" to "إنتر ميلان",
-    "fc internazionale milano" to "إنتر ميلان",
-    "milan" to "ميلان",
-    "ac milan" to "ميلان",
-    "juventus" to "يوفنتوس",
-    "juventus fc" to "يوفنتوس",
-    "napoli" to "نابولي",
-    "ssc napoli" to "نابولي",
-    "roma" to "روما",
-    "as roma" to "روما",
-    "lazio" to "لاتسيو",
-    "ss lazio" to "لاتسيو",
-    "atalanta" to "أتالانتا",
-    "atalanta bc" to "أتالانتا",
-    "como" to "كومو",
-    "como 1907" to "كومو",
-    "frosinone" to "فروسينوني",
-    "frosinone calcio" to "فروسينوني",
-    "bologna" to "بولونيا",
-    "bologna fc 1909" to "بولونيا",
-    "genoa" to "جنوى",
-    "genoa cfc" to "جنوى",
-    "cagliari" to "كالياري",
-    "cagliari calcio" to "كالياري",
-    "torino" to "تورينو",
-    "torino fc" to "تورينو",
-    "monza" to "مونزا",
-    "ac monza" to "مونزا",
-    "lecce" to "ليتشي",
-    "us lecce" to "ليتشي",
-    "fiorentina" to "فيورنتينا",
-    "acf fiorentina" to "فيورنتينا",
-    "venezia" to "فينيزيا",
-    "venezia fc" to "فينيزيا",
-    "sassuolo" to "ساسولو",
-    "us sassuolo calcio" to "ساسولو",
-    "udinese" to "أودينيزي",
-    "udinese calcio" to "أودينيزي",
-    "parma" to "بارما",
-    "parma calcio 1913" to "بارما",
-    "psg" to "باريس سان جيرمان",
-    "paris sg" to "باريس سان جيرمان",
-    "paris saint-germain" to "باريس سان جيرمان",
-    "paris saint-germain fc" to "باريس سان جيرمان",
-    "paris saint germain" to "باريس سان جيرمان",
-    "paris fc" to "باريس إف سي",
-    "marseille" to "مارسيليا",
-    "olympique de marseille" to "مارسيليا",
-    "lyon" to "ليون",
-    "olympique lyon" to "ليون",
-    "olympique lyonnais" to "ليون",
-    "monaco" to "موناكو",
-    "as monaco fc" to "موناكو",
-    "lille" to "ليل",
-    "lille osc" to "ليل",
-    "brest" to "بريست",
-    "stade brestois 29" to "بريست",
-    "nice" to "نيس",
-    "ogc nice" to "نيس",
-    "rennes" to "رين",
-    "stade rennais" to "رين",
-    "stade rennais fc" to "رين",
-    "stade rennais fc 1901" to "رين",
-    "lorient" to "لوريان",
-    "fc lorient" to "لوريان",
-    "lens" to "لانس",
-    "rc lens" to "لانس",
-    "racing club de lens" to "لانس",
-    "toulouse" to "تولوز",
-    "toulouse fc" to "تولوز",
-    "le mans" to "لومان",
-    "le mans fc" to "لومان",
-    "strasbourg" to "ستراسبورغ",
-    "rc strasbourg alsace" to "ستراسبورغ",
-    "auxerre" to "أوكسير",
-    "aj auxerre" to "أوكسير",
-    "troyes" to "تروا",
-    "es troyes ac" to "تروا",
-    "angers" to "أنجيه",
-    "angers sco" to "أنجيه",
-    "le havre" to "لوهافر",
-    "le havre ac" to "لوهافر",
-    "club brugge" to "كلوب بروج",
-    "club brugge kv" to "كلوب بروج",
-    "galatasaray" to "غلطة سراي",
-    "galatasaray sk" to "غلطة سراي",
-    "fenerbahçe" to "فنربخشة",
-    "fenerbahçe sk" to "فنربخشة",
-    "besiktas" to "بشكتاش",
-    "besiktas jk" to "بشكتاش",
-    "pae aek" to "أيك أثينا",
-    "aek athens" to "أيك أثينا",
-    "bodø/glimt" to "بودو غليمت",
-    "fk bodø/glimt" to "بودو غليمت",
-    "lask" to "لاسك لينتس",
-    "lask linz" to "لاسك لينتس",
-    "porto" to "بورتو",
-    "fc porto" to "بورتو",
-    "shaktar" to "شاختار دونيتسك",
-    "shakhtar donetsk" to "شاختار دونيتسك",
-    "fk shakhtar donetsk" to "شاختار دونيتسك",
-    "viking" to "فايكينغ",
-    "viking fk" to "فايكينغ",
-    "psv" to "آيندهوفن",
-    "psv eindhoven" to "آيندهوفن",
-    "feyenoord" to "فاينورد",
-    "feyenoord rotterdam" to "فاينورد",
-    "sabah fk" to "صباح",
-    "slavia praha" to "سلافيا براغ",
-    "sk slavia praha" to "سلافيا براغ",
-    "slavia prague" to "سلافيا براغ",
-    "sl. bratislava" to "سلوفان براتيسلافا",
-    "šk slovan bratislava" to "سلوفان براتيسلافا",
-    "slovan bratislava" to "سلوفان براتيسلافا",
-    "sporting cp" to "سبورتينغ لشبونة",
-    "sporting clube de portugal" to "سبورتينغ لشبونة",
-    "sporting lisbon" to "سبورتينغ لشبونة",
-    "benfica" to "بنفيكا",
-    "sl benfica" to "بنفيكا",
-    "sport lisboa e benfica" to "بنفيكا",
-    "braga" to "سبورتينغ براغا",
-    "sporting clube de braga" to "سبورتينغ براغا",
-    "santa clara" to "سانتا كلارا",
-    "cd santa clara" to "سانتا كلارا",
-    "arouca" to "أروكا",
-    "fc arouca" to "أروكا",
-    "gil vicente" to "جيل فيسنتي",
-    "gil vicente fc" to "جيل فيسنتي",
-    "acad. viseu" to "أكاديميكو فيزيو",
-    "académico de viseu fc" to "أكاديميكو فيزيو",
-    "alverca" to "ألفيركا",
-    "fc alverca" to "ألفيركا",
-    "famalicão" to "فاماليكاو",
-    "fc famalicão" to "فاماليكاو",
-    "amadora" to "إستريلا أمادورا",
-    "cf estrela da amadora" to "إستريلا أمادورا",
-    "moreirense" to "موريرينسي",
-    "moreirense fc" to "موريرينسي",
-    "cd nacional" to "ناسيونال ماديرا",
-    "vitória sc" to "فيتوريا غيماريش",
-    "vitória guimarães" to "فيتوريا غيماريش",
-    "casa pia" to "كازا بيا",
-    "casa pia ac" to "كازا بيا",
-    "rio ave" to "ريو آفي",
-    "rio ave fc" to "ريو آفي",
-    "marítimo" to "ماريتيمو",
-    "cs marítimo" to "ماريتيمو",
-    "estoril praia" to "إستوريل برايا",
-    "gd estoril praia" to "إستوريل برايا",
-    "ajax" to "أياكس",
-    "afc ajax" to "أياكس",
-    "az" to "ألكمار",
-    "az alkmaar" to "ألكمار",
-    "cambuur" to "كامبور",
-    "sc cambuur-leeuwarden" to "كامبور",
-    "den haag" to "آدو دن هاغ",
-    "ado den haag" to "آدو دن هاغ",
-    "excelsior" to "إكسلسيور",
-    "sbv excelsior" to "إكسلسيور",
-    "go ahead" to "غو أهيد إيغلز",
-    "go ahead eagles" to "غو أهيد إيغلز",
-    "groningen" to "غرونينغن",
-    "fc groningen" to "غرونينغن",
-    "heerenveen" to "هيرنفين",
-    "sc heerenveen" to "هيرنفين",
-    "nec" to "نيميخن",
-    "nec nijmegen" to "نيميخن",
-    "sittard" to "فورتونا سيتارد",
-    "fortuna sittard" to "فورتونا سيتارد",
-    "sparta" to "سبارتا روتردام",
-    "sparta rotterdam" to "سبارتا روتردام",
-    "telstar" to "تلستار",
-    "telstar 1963" to "تلستار",
-    "twente" to "تفينتي",
-    "fc twente "65" to "تفينتي",
-    "utrecht" to "أوتريخت",
-    "fc utrecht" to "أوتريخت",
-    "willem ii" to "فيلم تو",
-    "willem ii tilburg" to "فيلم تو",
-    "zwolle" to "زفوله",
-)
-val ArTeams2 = mapOf(
-    "pec zwolle" to "زفوله",
-    "flamengo" to "فلامنغو",
-    "cr flamengo" to "فلامنغو",
-    "palmeiras" to "بالميراس",
-    "se palmeiras" to "بالميراس",
-    "cruzeiro" to "كروزيرو",
-    "cruzeiro ec" to "كروزيرو",
-    "fluminense" to "فلومينينسي",
-    "fluminense fc" to "فلومينينسي",
-    "bahia" to "باهيا",
-    "ec bahia" to "باهيا",
-    "paranaense" to "أتلتيكو باراناينسي",
-    "ca paranaense" to "أتلتيكو باراناينسي",
-    "santos" to "سانتوس",
-    "santos fc" to "سانتوس",
-    "bragantino" to "براغانتينو",
-    "rb bragantino" to "براغانتينو",
-    "vasco da gama" to "فاسكو دا غاما",
-    "cr vasco da gama" to "فاسكو دا غاما",
-    "mineiro" to "أتلتيكو مينيرو",
-    "ca mineiro" to "أتلتيكو مينيرو",
-    "são paulo" to "ساو باولو",
-    "são paulo fc" to "ساو باولو",
-    "corinthians" to "كورينثيانز",
-    "corinthians - sp" to "كورينثيانز",
-    "sc corinthians paulista" to "كورينثيانز",
-    "coritiba" to "كوريتيبا",
-    "coritiba fbc" to "كوريتيبا",
-    "vitória" to "فيتوريا",
-    "ec vitória" to "فيتوريا",
-    "mirassol" to "ميراسول",
-    "mirassol fc" to "ميراسول",
-    "grêmio" to "غريميو",
-    "grêmio fbpa" to "غريميو",
-    "botafogo" to "بوتافوغو",
-    "botafogo - rj" to "بوتافوغو",
-    "botafogo fr" to "بوتافوغو",
-    "internacional" to "إنترناسيونال",
-    "sc internacional" to "إنترناسيونال",
-    "clube do remo" to "ريمو",
-    "chapecoense" to "شابيكوينسي",
-    "chapecoense af" to "شابيكوينسي",
-    "ferencvarosi tc" to "فيرينتسفاروش",
-    "ferencváros" to "فيرينتسفاروش",
-    "union saint-gilloise" to "يونيون سانت جيلواز",
-    "olympiacos" to "أولمبياكوس",
-    "olympiacos piraeus" to "أولمبياكوس",
-    "anderlecht" to "أندرلخت",
-    "levski sofia" to "ليفسكي صوفيا",
-    "dinamo zagreb" to "دينامو زغرب",
-    "red bull salzburg" to "ريد بول سالزبورغ",
-    "fc viktoria plzeň" to "فيكتوريا بلزن",
-    "ofi crete fc" to "أوفي كريت",
-    "scu torreense" to "تورينسي",
-    "celtic" to "سيلتيك",
-    "celtic fc" to "سيلتيك",
-    "omonia nicosia fc" to "أومونيا نيقوسيا",
-    "nk publikum celje" to "تسيليه",
-    "celje" to "تسيليه",
-    "ac sparta praha" to "سبارتا براغ",
-    "sparta prague" to "سبارتا براغ",
-    "jagiellonia bialystok" to "ياغيلونيا بياليستوك",
-    "sturm graz" to "شتورم غراتس",
-    "lillestrom" to "ليلستروم",
-    "lech poznan" to "ليخ بوزنان",
-    "hapoel beer sheva" to "هابوعيل بئر السبع",
-    "ararat-armenia fc" to "أرارات أرمينيا",
-    "abha" to "أبها",
-    "al ahli" to "الأهلي",
-    "al ahly" to "الأهلي",
-    "al ahli sc" to "الأهلي",
-    "al ahli jeddah" to "الأهلي",
-    "al-ahli saudi" to "الأهلي",
-    "al ahli saudi" to "الأهلي",
-    "al ettifaq" to "الاتفاق",
-    "al ittifaq" to "الاتفاق",
-    "al faisaly" to "الفيصلي",
-    "al fateh" to "الفتح",
-    "al fayha" to "الفيحاء",
-    "al hazem" to "الحزم",
-    "al hazm" to "الحزم",
-    "al hilal" to "الهلال",
-    "al hilal saudi" to "الهلال",
-    "al hilal riyadh" to "الهلال",
-    "al ittihad" to "الاتحاد",
-    "al ittihad jeddah" to "الاتحاد",
-    "al khaleej" to "الخليج",
-    "al kholood" to "الخلود",
-    "al nassr" to "النصر",
-    "al nasr" to "النصر",
-    "al-nassr fc" to "النصر",
-    "al nasr riyadh" to "النصر",
-    "al qadsiah" to "القادسية",
-    "al qadisiya" to "القادسية",
-    "al riyadh" to "الرياض",
-    "al shabab" to "الشباب",
-    "al taawoun" to "التعاون",
-    "diraiyah" to "الدرعية",
-    "neom" to "نيوم",
-    "neom sports club" to "نيوم",
-    "al-ain" to "العين",
-    "al-ain fc" to "العين",
-    "al quwa al jawiya" to "القوة الجوية",
-    "al-gharafa" to "الغرافة",
-    "al-gharafa sports club" to "الغرافة",
-    "al-sadd" to "السد",
-    "al-sadd sports club" to "السد",
-    "al-shamal" to "الشمال",
-    "al-shamal sports club" to "الشمال",
-    "al-wasl" to "الوصل",
-    "al-wasl sc" to "الوصل",
-    "shabab al ahli" to "شباب الأهلي",
-    "shabab al-ahli dubai" to "شباب الأهلي",
-    "shabab al ahli dubai" to "شباب الأهلي",
-    "esteghlal tehran" to "استقلال طهران",
-    "neftchi fergana" to "نفطشي فرغانة",
-    "pakhtakor" to "باختاكور",
-    "tractor s.c." to "تراكتور",
-    "tractor sc" to "تراكتور",
-    "al-rayyan" to "الريان",
-    "al-rayyan sports club" to "الريان",
-    "al-wakrah" to "الوكرة",
-    "al-wakrah sports club" to "الوكرة",
-    "lusail" to "لوسيل",
-    "lusail city fc" to "لوسيل",
-    "qatar sports club" to "قطر",
-    "qatar sc" to "قطر",
-    "al duhail sports club" to "الدحيل",
-    "al duhail" to "الدحيل",
-    "al-arabi sports club" to "العربي",
-    "al-ahli sports club(qatar)" to "الأهلي القطري",
-    "al ahli doha" to "الأهلي القطري",
-    "al-shahaniya sports club" to "الشحانية",
-    "al-sailiya sports club" to "السيلية",
-    "al-hilal omdurman" to "الهلال أم درمان",
-    "al hilal sudan" to "الهلال أم درمان",
-    "al merreikh" to "المريخ",
-    "al merrikh" to "المريخ",
-    "al merreikh omdurman" to "المريخ",
-    "al ahli el obeid club" to "الأهلي الأبيض",
-    "al ahli merowe" to "الأهلي مروي",
-    "al ahli sc wad madani" to "الأهلي ود مدني",
-    "al amal sc atbarah" to "الأمل عطبرة",
-    "al amir dongola" to "الأمير دنقلا",
-    "al fajr" to "الفجر",
-    "al falah sc atbara" to "الفلاح عطبرة",
-    "al gash sc kassala" to "القاش كسلا",
-    "al hilal esc el fasher" to "الهلال الفاشر",
-    "hilal el fasher" to "الهلال الفاشر",
-    "al hilal karima" to "الهلال كريمة",
-    "al hilal sc al managil" to "الهلال المناقل",
-    "al kober sc khartoum bahri" to "كوبر الخرطوم بحري",
-    "al merreikh b" to "المريخ الرديف",
-    "al merrikh kh. el girba" to "المريخ خشم القربة",
-    "al mirghani club kassala" to "الميرغني كسلا",
-    "al nasir omdurman" to "النصر أم درمان",
-    "al rabita al silaim" to "الرابطة السليم",
-    "al saham sc" to "السهم",
-    "al shorta club al qadarif" to "الشرطة القضارف",
-    "al taqadom" to "التقدم",
-    "al zamala sc umm ruwaba" to "الزمالة أم روابة",
-    "al-ahli khartoum" to "الأهلي الخرطوم",
-    "al-hilal omdurman b" to "الهلال أم درمان الرديف",
-    "dabarosa sc new halfa" to "دبروسة حلفا الجديدة",
-    "el merreikh sc el obied" to "المريخ الأبيض",
-    "haidoub fc" to "حيدوب",
-    "hay al wadi sc" to "حي الوادي",
-    "merikh kosti" to "المريخ كوستي",
-    "merreikh al thagher" to "المريخ الثغر",
-    "rabita kosti" to "الرابطة كوستي",
-    "shabab al managil" to "الشباب المناقل",
-    "umm maghd cssc" to "أم مغد",
-    "rayon sports fc" to "رايون سبورتس",
-    "gicumbi fc" to "جيكومبي",
-    "marines fc" to "مارينز",
-    "mukura victory sports" to "موكورا فيكتوري سبورتس",
-    "gorilla fc" to "غوريلا",
-    "apr fc" to "الجيش الرواندي",
-    "apr" to "الجيش الرواندي",
-    "kiyovu fc" to "كييوفو",
-    "musanze fc" to "موسانزي",
-    "bugesera" to "بوغيسيرا",
-    "amagaju" to "أماغاجو",
-    "sunrise fc" to "صن رايز",
-    "as kigali" to "كيغالي",
-    "etincelles" to "إتينسيل",
-    "etoile de lest" to "إتوال دو ليست",
-    "étoile de l"est" to "إتوال دو ليست",
-    "police(rwa)" to "الشرطة الرواندي",
-    "gasogi utd" to "غاسوغي يونايتد",
-    "club africain" to "النادي الإفريقي",
-    "colombe du dja et lobo" to "كولومب دجا ولوبو",
-    "esperance sportive de tunis" to "الترجي التونسي",
-    "f.c. nouadhibou" to "نواذيبو",
-    "fc nouadhibou" to "نواذيبو",
-    "horoya ac" to "حوريا كوناكري",
-    "maghreb fez" to "المغرب الفاسي",
-    "orlando pirates" to "أورلاندو بايرتس",
-    "petro atletico de luanda" to "بيترو أتلتيكو لواندا",
-    "pyramids" to "بيراميدز",
-)
-val ArTeams3 = mapOf(
-    "pyramids fc" to "بيراميدز",
-    "al ahly cairo" to "الأهلي المصري",
-    "al ahly egypt" to "الأهلي المصري",
-    "al ahly sc" to "الأهلي المصري",
-    "zamalek" to "الزمالك",
-    "zamalek sc" to "الزمالك",
-    "wydad casablanca" to "الوداد الرياضي",
-    "wydad ac" to "الوداد الرياضي",
-    "raja casablanca" to "الرجاء الرياضي",
-    "raja ca" to "الرجاء الرياضي",
-    "etoile du sahel" to "النجم الساحلي",
-    "mamelodi sundowns" to "ماميلودي صنداونز",
-    "renaissance de berkane" to "نهضة بركان",
-    "simba sports club" to "سيمبا",
-    "wiliete" to "ويليتي",
-    "young africans" to "يانغ أفريكانز",
-    "egypt" to "مصر",
-    "sudan" to "السودان",
-    "saudi arabia" to "السعودية",
-    "united arab emirates" to "الإمارات",
-    "uae" to "الإمارات",
-    "qatar" to "قطر",
-    "morocco" to "المغرب",
-    "algeria" to "الجزائر",
-    "tunisia" to "تونس",
-    "iraq" to "العراق",
-    "jordan" to "الأردن",
-    "oman" to "عُمان",
-    "kuwait" to "الكويت",
-    "bahrain" to "البحرين",
-    "syria" to "سوريا",
-    "yemen" to "اليمن",
-    "palestine" to "فلسطين",
-    "lebanon" to "لبنان",
-    "libya" to "ليبيا",
-    "mauritania" to "موريتانيا",
-    "south sudan" to "جنوب السودان",
-    "england" to "إنجلترا",
-    "croatia" to "كرواتيا",
-    "serbia" to "صربيا",
-    "switzerland" to "سويسرا",
-    "romania" to "رومانيا",
-    "austria" to "النمسا",
-    "denmark" to "الدنمارك",
-    "norway" to "النرويج",
-    "sweden" to "السويد",
-    "finland" to "فنلندا",
-    "ukraine" to "أوكرانيا",
-    "russia" to "روسيا",
-    "czechia" to "التشيك",
-    "czech republic" to "التشيك",
-    "slovakia" to "سلوفاكيا",
-    "slovenia" to "سلوفينيا",
-    "poland" to "بولندا",
-    "hungary" to "المجر",
-    "greece" to "اليونان",
-    "turkey" to "تركيا",
-    "türkiye" to "تركيا",
-    "iran" to "إيران",
-    "china" to "الصين",
-    "indonesia" to "إندونيسيا",
-    "vietnam" to "فيتنام",
-    "uzbekistan" to "أوزبكستان",
-    "ecuador" to "إكوادور",
-    "chile" to "تشيلي",
-    "peru" to "بيرو",
-    "paraguay" to "باراغواي",
-    "venezuela" to "فنزويلا",
-    "mexico" to "المكسيك",
-    "canada" to "كندا",
-    "costa rica" to "كوستاريكا",
-    "panama" to "بنما",
-    "jamaica" to "جامايكا",
-    "angola" to "أنغولا",
-    "rwanda" to "رواندا",
-    "uganda" to "أوغندا",
-    "tanzania" to "تنزانيا",
-    "kenya" to "كينيا",
-    "mali" to "مالي",
-    "guinea" to "غينيا",
-    "cape verde" to "الرأس الأخضر",
-    "cabo verde" to "الرأس الأخضر",
-    "spain" to "إسبانيا",
-    "france" to "فرنسا",
-    "germany" to "ألمانيا",
-    "italy" to "إيطاليا",
-    "portugal" to "البرتغال",
-    "netherlands" to "هولندا",
-    "belgium" to "بلجيكا",
-    "brazil" to "البرازيل",
-    "argentina" to "الأرجنتين",
-    "colombia" to "كولومبيا",
-    "uruguay" to "أوروغواي",
-    "australia" to "أستراليا",
-    "japan" to "اليابان",
-    "south korea" to "كوريا الجنوبية",
-    "united states" to "الولايات المتحدة",
-    "usa" to "الولايات المتحدة",
-    "senegal" to "السنغال",
-    "nigeria" to "نيجيريا",
-    "ivory coast" to "كوت ديفوار",
-    "côte d"ivoire" to "كوت ديفوار",
-    "zambia" to "زامبيا",
-    "south africa" to "جنوب أفريقيا",
-    "ghana" to "غانا",
-    "cameroon" to "الكاميرون",
-    "dr congo" to "الكونغو الديمقراطية",
-    "en" to "الدوري الإنجليزي الممتاز",
-    "premier league" to "الدوري الإنجليزي الممتاز",
-    "english premier league" to "الدوري الإنجليزي الممتاز",
-    "england premier league" to "الدوري الإنجليزي الممتاز",
-    "epl" to "الدوري الإنجليزي الممتاز",
-    "pl" to "الدوري الإنجليزي الممتاز",
-    "eng2" to "دوري البطولة الإنجليزية",
-    "championship" to "دوري البطولة الإنجليزية",
-    "efl championship" to "دوري البطولة الإنجليزية",
-    "english championship" to "دوري البطولة الإنجليزية",
-    "es" to "الدوري الإسباني",
-    "la liga" to "الدوري الإسباني",
-    "laliga" to "الدوري الإسباني",
-    "primera división" to "الدوري الإسباني",
-    "pd" to "الدوري الإسباني",
-    "spanish la liga" to "الدوري الإسباني",
-    "la liga 2" to "الدوري الإسباني الدرجة الثانية",
-    "segunda división" to "الدوري الإسباني الدرجة الثانية",
-    "sa" to "الدوري السعودي للمحترفين",
-    "saudi pro league" to "الدوري السعودي للمحترفين",
-    "saudi professional league" to "الدوري السعودي للمحترفين",
-    "saudi arabia pro league" to "الدوري السعودي للمحترفين",
-    "roshn saudi league" to "الدوري السعودي للمحترفين",
-    "saudi first division" to "الدوري السعودي الدرجة الأولى",
-    "saudi arabia division 1" to "الدوري السعودي الدرجة الأولى",
-    "yelo league" to "الدوري السعودي الدرجة الأولى",
-    "sd" to "الدوري السوداني الممتاز",
-    "sudan premier league" to "الدوري السوداني الممتاز",
-    "sudanese premier league" to "الدوري السوداني الممتاز",
-    "cl" to "دوري أبطال أوروبا",
-    "uefa champions league" to "دوري أبطال أوروبا",
-    "champions league" to "دوري أبطال أوروبا",
-    "ucl" to "دوري أبطال أوروبا",
-    "el" to "الدوري الأوروبي",
-    "uefa europa league" to "الدوري الأوروبي",
-    "europa league" to "الدوري الأوروبي",
-    "uel" to "الدوري الأوروبي",
-    "uefa conference league" to "دوري المؤتمر الأوروبي",
-    "europa conference league" to "دوري المؤتمر الأوروبي",
-    "conference league" to "دوري المؤتمر الأوروبي",
-    "de" to "الدوري الألماني",
-    "bundesliga" to "الدوري الألماني",
-    "german bundesliga" to "الدوري الألماني",
-    "germany bundesliga" to "الدوري الألماني",
-    "bl1" to "الدوري الألماني",
-    "2. bundesliga" to "الدوري الألماني الدرجة الثانية",
-    "bundesliga 2" to "الدوري الألماني الدرجة الثانية",
-    "it" to "الدوري الإيطالي",
-    "serie a" to "الدوري الإيطالي",
-    "italian serie a" to "الدوري الإيطالي",
-    "italy serie a" to "الدوري الإيطالي",
-    "sa" to "الدوري الإيطالي",
-    "serie b" to "الدوري الإيطالي الدرجة الثانية",
-    "italian serie b" to "الدوري الإيطالي الدرجة الثانية",
-    "fr" to "الدوري الفرنسي",
-    "ligue 1" to "الدوري الفرنسي",
-    "french ligue 1" to "الدوري الفرنسي",
-    "france ligue 1" to "الدوري الفرنسي",
-    "fl1" to "الدوري الفرنسي",
-    "ligue 2" to "الدوري الفرنسي الدرجة الثانية",
-    "nl" to "الدوري الهولندي",
-    "eredivisie" to "الدوري الهولندي",
-    "dutch eredivisie" to "الدوري الهولندي",
-    "ed" to "الدوري الهولندي",
-    "pt" to "الدوري البرتغالي",
-    "primeira liga" to "الدوري البرتغالي",
-    "liga portugal" to "الدوري البرتغالي",
-    "portuguese primeira liga" to "الدوري البرتغالي",
-    "ppl" to "الدوري البرتغالي",
-    "br" to "الدوري البرازيلي",
-    "brazilian serie a" to "الدوري البرازيلي",
-    "brasileirão" to "الدوري البرازيلي",
-    "brazil série a" to "الدوري البرازيلي",
-    "bsa" to "الدوري البرازيلي",
-    "campeonato brasileiro série a" to "الدوري البرازيلي",
-    "afcelite" to "دوري أبطال آسيا للنخبة",
-    "afc champions league elite" to "دوري أبطال آسيا للنخبة",
-    "afc cl elite" to "دوري أبطال آسيا للنخبة",
-    "afc champions league two" to "دوري أبطال آسيا 2",
-    "afc champions league 2" to "دوري أبطال آسيا 2",
-    "cafcl" to "دوري أبطال أفريقيا",
-    "caf champions league" to "دوري أبطال أفريقيا",
-    "caf confederation cup" to "كأس الكونفدرالية الأفريقية",
-    "rw" to "الدوري الرواندي",
-    "rwanda premier league" to "الدوري الرواندي",
-    "rwandan premier league" to "الدوري الرواندي",
-    "qa" to "الدوري القطري",
-    "qatar stars league" to "الدوري القطري",
-    "qatari stars league" to "الدوري القطري",
-    "stars league" to "الدوري القطري",
-    "uae pro league" to "الدوري الإماراتي للمحترفين",
-    "adnoc pro league" to "الدوري الإماراتي للمحترفين",
-    "egyptian premier league" to "الدوري المصري الممتاز",
-)
-val ArTeams4 = mapOf(
-    "egypt premier league" to "الدوري المصري الممتاز",
-    "super lig" to "الدوري التركي",
-    "süper lig" to "الدوري التركي",
-    "turkish super lig" to "الدوري التركي",
-    "belgian pro league" to "الدوري البلجيكي",
-    "jupiler pro league" to "الدوري البلجيكي",
-    "scottish premiership" to "الدوري الاسكتلندي",
-    "major league soccer" to "الدوري الأمريكي",
-    "mls" to "الدوري الأمريكي",
-    "argentine primera división" to "الدوري الأرجنتيني",
-    "liga profesional" to "الدوري الأرجنتيني",
-    "afcon" to "كأس أمم أفريقيا",
-    "africa cup of nations" to "كأس أمم أفريقيا",
-    "afc asian cup" to "كأس آسيا",
-    "asian cup" to "كأس آسيا",
-    "world cup" to "كأس العالم",
-    "fifa world cup" to "كأس العالم",
-    "club world cup" to "كأس العالم للأندية",
-    "fifa club world cup" to "كأس العالم للأندية",
-    "euro" to "كأس أمم أوروبا",
-    "uefa euro" to "كأس أمم أوروبا",
-    "european championship" to "كأس أمم أوروبا",
-    "nations" to "دوري الأمم الأوروبية",
-    "uefa nations league" to "دوري الأمم الأوروبية",
-    "nations league" to "دوري الأمم الأوروبية",
-    "friendly" to "مباريات دولية ودية",
-    "international friendly" to "مباريات دولية ودية",
-    "international friendlies" to "مباريات دولية ودية",
-    "fifa friendlies" to "مباريات دولية ودية",
-    "friendlies" to "مباريات دولية ودية",
-    "clubfriendly" to "مباريات أندية ودية",
-    "club friendly" to "مباريات أندية ودية",
-    "club friendlies" to "مباريات أندية ودية",
-    "nonfifa" to "مباريات غير رسمية",
-    "non fifa" to "مباريات غير رسمية",
-    "fa cup" to "كأس الاتحاد الإنجليزي",
-    "english fa cup" to "كأس الاتحاد الإنجليزي",
-    "efl cup" to "كأس رابطة الأندية الإنجليزية",
-    "carabao cup" to "كأس رابطة الأندية الإنجليزية",
-    "copa del rey" to "كأس ملك إسبانيا",
-    "coppa italia" to "كأس إيطاليا",
-    "dfb pokal" to "كأس ألمانيا",
-    "coupe de france" to "كأس فرنسا",
-    "saudi king cup" to "كأس الملك السعودي",
-    "king cup" to "كأس الملك السعودي",
-    "unknown" to "بطولة غير معروفة",
-    "unclassified" to "بطولة غير معروفة",
-)
-val ArTeams = ArTeams0 + ArTeams1 + ArTeams2 + ArTeams3 + ArTeams4
+private val ArRaw = """
+real madrid=ريال مدريد
+real madrid cf=ريال مدريد
+barcelona=برشلونة
+barça=برشلونة
+fc barcelona=برشلونة
+atleti=أتلتيكو مدريد
+atlético madrid=أتلتيكو مدريد
+atletico madrid=أتلتيكو مدريد
+club atlético de madrid=أتلتيكو مدريد
+atlético de madrid=أتلتيكو مدريد
+athletic=أتلتيك بلباو
+athletic club=أتلتيك بلباو
+athletic bilbao=أتلتيك بلباو
+real betis=ريال بيتيس
+real betis balompié=ريال بيتيس
+real sociedad=ريال سوسيداد
+real sociedad de fútbol=ريال سوسيداد
+celta=سيلتا فيغو
+rc celta=سيلتا فيغو
+rc celta de vigo=سيلتا فيغو
+celta vigo=سيلتا فيغو
+sevilla=إشبيلية
+sevilla fc=إشبيلية
+valencia=فالنسيا
+valencia cf=فالنسيا
+villarreal=فياريال
+villarreal cf=فياريال
+espanyol=إسبانيول
+rcd espanyol de barcelona=إسبانيول
+getafe=خيتافي
+getafe cf=خيتافي
+levante=ليفانتي
+levante ud=ليفانتي
+elche=إلتشي
+elche cf=إلتشي
+málaga=مالقا
+málaga cf=مالقا
+osasuna=أوساسونا
+ca osasuna=أوساسونا
+rayo vallecano=رايو فاييكانو
+rayo vallecano de madrid=رايو فاييكانو
+alavés=ألافيس
+deportivo alavés=ألافيس
+deportivo=ديبورتيفو لا كورونيا
+rc deportivo la coruña=ديبورتيفو لا كورونيا
+deportivo la coruña=ديبورتيفو لا كورونيا
+santander=راسينغ سانتاندير
+real racing club de santander=راسينغ سانتاندير
+racing santander=راسينغ سانتاندير
+arsenal=أرسنال
+arsenal fc=أرسنال
+aston villa=أستون فيلا
+aston villa fc=أستون فيلا
+bournemouth=بورنموث
+afc bournemouth=بورنموث
+bournemouth afc=بورنموث
+brentford=برينتفورد
+brentford fc=برينتفورد
+brighton=برايتون
+brighton hove=برايتون
+brighton & hove albion fc=برايتون
+brighton & hove albion=برايتون
+chelsea=تشيلسي
+chelsea fc=تشيلسي
+coventry city=كوفنتري سيتي
+coventry city fc=كوفنتري سيتي
+crystal palace=كريستال بالاس
+crystal palace fc=كريستال بالاس
+everton=إيفرتون
+everton fc=إيفرتون
+fulham=فولهام
+fulham fc=فولهام
+hull city=هال سيتي
+hull city afc=هال سيتي
+ipswich town=إيبسويتش تاون
+ipswich town fc=إيبسويتش تاون
+leeds united=ليدز يونايتد
+leeds united fc=ليدز يونايتد
+liverpool=ليفربول
+liverpool fc=ليفربول
+manchester city=مانشستر سيتي
+man city=مانشستر سيتي
+man. city=مانشستر سيتي
+manchester city fc=مانشستر سيتي
+manchester united=مانشستر يونايتد
+man united=مانشستر يونايتد
+man utd=مانشستر يونايتد
+man. united=مانشستر يونايتد
+manchester united fc=مانشستر يونايتد
+newcastle=نيوكاسل يونايتد
+newcastle united=نيوكاسل يونايتد
+newcastle united fc=نيوكاسل يونايتد
+nottingham=نوتنغهام فورست
+nottingham forest=نوتنغهام فورست
+nottingham forest fc=نوتنغهام فورست
+sunderland=سندرلاند
+sunderland afc=سندرلاند
+tottenham=توتنهام
+tottenham hotspur=توتنهام
+tottenham hotspur fc=توتنهام
+spurs=توتنهام
+leicester=ليستر سيتي
+leicester city=ليستر سيتي
+leicester city fc=ليستر سيتي
+wolverhampton=وولفرهامبتون
+wolverhampton wanderers=وولفرهامبتون
+wolverhampton wanderers fc=وولفرهامبتون
+wolves=وولفرهامبتون
+qpr=كوينز بارك رينجرز
+queens park rangers=كوينز بارك رينجرز
+queens park rangers fc=كوينز بارك رينجرز
+sheffield utd=شيفيلد يونايتد
+sheffield united=شيفيلد يونايتد
+sheffield united fc=شيفيلد يونايتد
+sheffield wednesday=شيفيلد وينزداي
+sheffield wed=شيفيلد وينزداي
+millwall=ميلوال
+millwall fc=ميلوال
+birmingham=برمنغهام سيتي
+birmingham city=برمنغهام سيتي
+birmingham city fc=برمنغهام سيتي
+blackburn=بلاكبيرن روفرز
+blackburn rovers=بلاكبيرن روفرز
+blackburn rovers fc=بلاكبيرن روفرز
+bolton=بولتون واندررز
+bolton wanderers=بولتون واندررز
+bolton wanderers fc=بولتون واندررز
+bristol city=بريستول سيتي
+bristol city fc=بريستول سيتي
+burnley=بيرنلي
+burnley fc=بيرنلي
+cardiff=كارديف سيتي
+cardiff city=كارديف سيتي
+cardiff city fc=كارديف سيتي
+charlton=تشارلتون أثلتيك
+charlton athletic=تشارلتون أثلتيك
+charlton athletic fc=تشارلتون أثلتيك
+derby county=ديربي كاونتي
+derby county fc=ديربي كاونتي
+lincoln city=لينكولن سيتي
+lincoln city fc=لينكولن سيتي
+middlesbrough=ميدلزبره
+middlesbrough fc=ميدلزبره
+norwich=نورويتش سيتي
+norwich city=نورويتش سيتي
+norwich city fc=نورويتش سيتي
+portsmouth=بورتسموث
+portsmouth fc=بورتسموث
+preston ne=بريستون نورث إند
+preston north end=بريستون نورث إند
+preston north end fc=بريستون نورث إند
+southampton=ساوثهامبتون
+southampton fc=ساوثهامبتون
+stoke=ستوك سيتي
+stoke city=ستوك سيتي
+stoke city fc=ستوك سيتي
+swansea=سوانزي سيتي
+swansea city=سوانزي سيتي
+swansea city afc=سوانزي سيتي
+watford=واتفورد
+watford fc=واتفورد
+west brom=وست بروميتش ألبيون
+west bromwich albion=وست بروميتش ألبيون
+west bromwich albion fc=وست بروميتش ألبيون
+west ham=وست هام يونايتد
+west ham united=وست هام يونايتد
+west ham united fc=وست هام يونايتد
+wrexham=ريكسهام
+wrexham afc=ريكسهام
+bayern=بايرن ميونخ
+bayern munich=بايرن ميونخ
+bayern münchen=بايرن ميونخ
+fc bayern münchen=بايرن ميونخ
+fc bayern munich=بايرن ميونخ
+dortmund=بوروسيا دورتموند
+borussia dortmund=بوروسيا دورتموند
+bvb=بوروسيا دورتموند
+leverkusen=باير ليفركوزن
+bayer leverkusen=باير ليفركوزن
+bayer 04 leverkusen=باير ليفركوزن
+rb leipzig=لايبزيغ
+leipzig=لايبزيغ
+freiburg=فرايبورغ
+sc freiburg=فرايبورغ
+bremen=فيردر بريمن
+werder bremen=فيردر بريمن
+sv werder bremen=فيردر بريمن
+frankfurt=آينتراخت فرانكفورت
+eintracht frankfurt=آينتراخت فرانكفورت
+augsburg=أوغسبورغ
+fc augsburg=أوغسبورغ
+mainz=ماينتس
+mainz 05=ماينتس
+1. fsv mainz 05=ماينتس
+elversberg=إلفيرسبيرغ
+sv 07 elversberg=إلفيرسبيرغ
+hsv=هامبورغ
+hamburger sv=هامبورغ
+hamburg=هامبورغ
+stuttgart=شتوتغارت
+vfb stuttgart=شتوتغارت
+1. fc köln=كولن
+fc köln=كولن
+köln=كولن
+cologne=كولن
+sc paderborn=بادربورن
+sc paderborn 07=بادربورن
+paderborn=بادربورن
+hoffenheim=هوفنهايم
+tsg hoffenheim=هوفنهايم
+tsg 1899 hoffenheim=هوفنهايم
+schalke=شالكه
+fc schalke 04=شالكه
+union berlin=يونيون برلين
+1. fc union berlin=يونيون برلين
+m'gladbach=بوروسيا مونشنغلادباخ
+borussia mönchengladbach=بوروسيا مونشنغلادباخ
+monchengladbach=بوروسيا مونشنغلادباخ
+inter=إنتر ميلان
+inter milan=إنتر ميلان
+internazionale=إنتر ميلان
+fc internazionale milano=إنتر ميلان
+milan=ميلان
+ac milan=ميلان
+juventus=يوفنتوس
+juventus fc=يوفنتوس
+napoli=نابولي
+ssc napoli=نابولي
+roma=روما
+as roma=روما
+lazio=لاتسيو
+ss lazio=لاتسيو
+atalanta=أتالانتا
+atalanta bc=أتالانتا
+como=كومو
+como 1907=كومو
+frosinone=فروسينوني
+frosinone calcio=فروسينوني
+bologna=بولونيا
+bologna fc 1909=بولونيا
+genoa=جنوى
+genoa cfc=جنوى
+cagliari=كالياري
+cagliari calcio=كالياري
+torino=تورينو
+torino fc=تورينو
+monza=مونزا
+ac monza=مونزا
+lecce=ليتشي
+us lecce=ليتشي
+fiorentina=فيورنتينا
+acf fiorentina=فيورنتينا
+venezia=فينيزيا
+venezia fc=فينيزيا
+sassuolo=ساسولو
+us sassuolo calcio=ساسولو
+udinese=أودينيزي
+udinese calcio=أودينيزي
+parma=بارما
+parma calcio 1913=بارما
+psg=باريس سان جيرمان
+paris sg=باريس سان جيرمان
+paris saint-germain=باريس سان جيرمان
+paris saint-germain fc=باريس سان جيرمان
+paris saint germain=باريس سان جيرمان
+paris fc=باريس إف سي
+marseille=مارسيليا
+olympique de marseille=مارسيليا
+lyon=ليون
+olympique lyon=ليون
+olympique lyonnais=ليون
+monaco=موناكو
+as monaco fc=موناكو
+lille=ليل
+lille osc=ليل
+brest=بريست
+stade brestois 29=بريست
+nice=نيس
+ogc nice=نيس
+rennes=رين
+stade rennais=رين
+stade rennais fc=رين
+stade rennais fc 1901=رين
+lorient=لوريان
+fc lorient=لوريان
+lens=لانس
+rc lens=لانس
+racing club de lens=لانس
+toulouse=تولوز
+toulouse fc=تولوز
+le mans=لومان
+le mans fc=لومان
+strasbourg=ستراسبورغ
+rc strasbourg alsace=ستراسبورغ
+auxerre=أوكسير
+aj auxerre=أوكسير
+troyes=تروا
+es troyes ac=تروا
+angers=أنجيه
+angers sco=أنجيه
+le havre=لوهافر
+le havre ac=لوهافر
+club brugge=كلوب بروج
+club brugge kv=كلوب بروج
+galatasaray=غلطة سراي
+galatasaray sk=غلطة سراي
+fenerbahçe=فنربخشة
+fenerbahçe sk=فنربخشة
+besiktas=بشكتاش
+besiktas jk=بشكتاش
+pae aek=أيك أثينا
+aek athens=أيك أثينا
+bodø/glimt=بودو غليمت
+fk bodø/glimt=بودو غليمت
+lask=لاسك لينتس
+lask linz=لاسك لينتس
+porto=بورتو
+fc porto=بورتو
+shaktar=شاختار دونيتسك
+shakhtar donetsk=شاختار دونيتسك
+fk shakhtar donetsk=شاختار دونيتسك
+viking=فايكينغ
+viking fk=فايكينغ
+psv=آيندهوفن
+psv eindhoven=آيندهوفن
+feyenoord=فاينورد
+feyenoord rotterdam=فاينورد
+sabah fk=صباح
+slavia praha=سلافيا براغ
+sk slavia praha=سلافيا براغ
+slavia prague=سلافيا براغ
+sl. bratislava=سلوفان براتيسلافا
+šk slovan bratislava=سلوفان براتيسلافا
+slovan bratislava=سلوفان براتيسلافا
+sporting cp=سبورتينغ لشبونة
+sporting clube de portugal=سبورتينغ لشبونة
+sporting lisbon=سبورتينغ لشبونة
+benfica=بنفيكا
+sl benfica=بنفيكا
+sport lisboa e benfica=بنفيكا
+braga=سبورتينغ براغا
+sporting clube de braga=سبورتينغ براغا
+santa clara=سانتا كلارا
+cd santa clara=سانتا كلارا
+arouca=أروكا
+fc arouca=أروكا
+gil vicente=جيل فيسنتي
+gil vicente fc=جيل فيسنتي
+acad. viseu=أكاديميكو فيزيو
+académico de viseu fc=أكاديميكو فيزيو
+alverca=ألفيركا
+fc alverca=ألفيركا
+famalicão=فاماليكاو
+fc famalicão=فاماليكاو
+amadora=إستريلا أمادورا
+cf estrela da amadora=إستريلا أمادورا
+moreirense=موريرينسي
+moreirense fc=موريرينسي
+cd nacional=ناسيونال ماديرا
+vitória sc=فيتوريا غيماريش
+vitória guimarães=فيتوريا غيماريش
+casa pia=كازا بيا
+casa pia ac=كازا بيا
+rio ave=ريو آفي
+rio ave fc=ريو آفي
+marítimo=ماريتيمو
+cs marítimo=ماريتيمو
+estoril praia=إستوريل برايا
+gd estoril praia=إستوريل برايا
+ajax=أياكس
+afc ajax=أياكس
+az=ألكمار
+az alkmaar=ألكمار
+cambuur=كامبور
+sc cambuur-leeuwarden=كامبور
+den haag=آدو دن هاغ
+ado den haag=آدو دن هاغ
+excelsior=إكسلسيور
+sbv excelsior=إكسلسيور
+go ahead=غو أهيد إيغلز
+go ahead eagles=غو أهيد إيغلز
+groningen=غرونينغن
+fc groningen=غرونينغن
+heerenveen=هيرنفين
+sc heerenveen=هيرنفين
+nec=نيميخن
+nec nijmegen=نيميخن
+sittard=فورتونا سيتارد
+fortuna sittard=فورتونا سيتارد
+sparta=سبارتا روتردام
+sparta rotterdam=سبارتا روتردام
+telstar=تلستار
+telstar 1963=تلستار
+twente=تفينتي
+fc twente '65=تفينتي
+utrecht=أوتريخت
+fc utrecht=أوتريخت
+willem ii=فيلم تو
+willem ii tilburg=فيلم تو
+zwolle=زفوله
+pec zwolle=زفوله
+flamengo=فلامنغو
+cr flamengo=فلامنغو
+palmeiras=بالميراس
+se palmeiras=بالميراس
+cruzeiro=كروزيرو
+cruzeiro ec=كروزيرو
+fluminense=فلومينينسي
+fluminense fc=فلومينينسي
+bahia=باهيا
+ec bahia=باهيا
+paranaense=أتلتيكو باراناينسي
+ca paranaense=أتلتيكو باراناينسي
+santos=سانتوس
+santos fc=سانتوس
+bragantino=براغانتينو
+rb bragantino=براغانتينو
+vasco da gama=فاسكو دا غاما
+cr vasco da gama=فاسكو دا غاما
+mineiro=أتلتيكو مينيرو
+ca mineiro=أتلتيكو مينيرو
+são paulo=ساو باولو
+são paulo fc=ساو باولو
+corinthians=كورينثيانز
+corinthians - sp=كورينثيانز
+sc corinthians paulista=كورينثيانز
+coritiba=كوريتيبا
+coritiba fbc=كوريتيبا
+vitória=فيتوريا
+ec vitória=فيتوريا
+mirassol=ميراسول
+mirassol fc=ميراسول
+grêmio=غريميو
+grêmio fbpa=غريميو
+botafogo=بوتافوغو
+botafogo - rj=بوتافوغو
+botafogo fr=بوتافوغو
+internacional=إنترناسيونال
+sc internacional=إنترناسيونال
+clube do remo=ريمو
+chapecoense=شابيكوينسي
+chapecoense af=شابيكوينسي
+ferencvarosi tc=فيرينتسفاروش
+ferencváros=فيرينتسفاروش
+union saint-gilloise=يونيون سانت جيلواز
+olympiacos=أولمبياكوس
+olympiacos piraeus=أولمبياكوس
+anderlecht=أندرلخت
+levski sofia=ليفسكي صوفيا
+dinamo zagreb=دينامو زغرب
+red bull salzburg=ريد بول سالزبورغ
+fc viktoria plzeň=فيكتوريا بلزن
+ofi crete fc=أوفي كريت
+scu torreense=تورينسي
+celtic=سيلتيك
+celtic fc=سيلتيك
+omonia nicosia fc=أومونيا نيقوسيا
+nk publikum celje=تسيليه
+celje=تسيليه
+ac sparta praha=سبارتا براغ
+sparta prague=سبارتا براغ
+jagiellonia bialystok=ياغيلونيا بياليستوك
+sturm graz=شتورم غراتس
+lillestrom=ليلستروم
+lech poznan=ليخ بوزنان
+hapoel beer sheva=هابوعيل بئر السبع
+ararat-armenia fc=أرارات أرمينيا
+abha=أبها
+al ahli=الأهلي
+al ahly=الأهلي
+al ahli sc=الأهلي
+al ahli jeddah=الأهلي
+al-ahli saudi=الأهلي
+al ahli saudi=الأهلي
+al ettifaq=الاتفاق
+al ittifaq=الاتفاق
+al faisaly=الفيصلي
+al fateh=الفتح
+al fayha=الفيحاء
+al hazem=الحزم
+al hazm=الحزم
+al hilal=الهلال
+al hilal saudi=الهلال
+al hilal riyadh=الهلال
+al ittihad=الاتحاد
+al ittihad jeddah=الاتحاد
+al khaleej=الخليج
+al kholood=الخلود
+al nassr=النصر
+al nasr=النصر
+al-nassr fc=النصر
+al nasr riyadh=النصر
+al qadsiah=القادسية
+al qadisiya=القادسية
+al riyadh=الرياض
+al shabab=الشباب
+al taawoun=التعاون
+diraiyah=الدرعية
+neom=نيوم
+neom sports club=نيوم
+al-ain=العين
+al-ain fc=العين
+al quwa al jawiya=القوة الجوية
+al-gharafa=الغرافة
+al-gharafa sports club=الغرافة
+al-sadd=السد
+al-sadd sports club=السد
+al-shamal=الشمال
+al-shamal sports club=الشمال
+al-wasl=الوصل
+al-wasl sc=الوصل
+shabab al ahli=شباب الأهلي
+shabab al-ahli dubai=شباب الأهلي
+shabab al ahli dubai=شباب الأهلي
+esteghlal tehran=استقلال طهران
+neftchi fergana=نفطشي فرغانة
+pakhtakor=باختاكور
+tractor s.c.=تراكتور
+tractor sc=تراكتور
+al-rayyan=الريان
+al-rayyan sports club=الريان
+al-wakrah=الوكرة
+al-wakrah sports club=الوكرة
+lusail=لوسيل
+lusail city fc=لوسيل
+qatar sports club=قطر
+qatar sc=قطر
+al duhail sports club=الدحيل
+al duhail=الدحيل
+al-arabi sports club=العربي
+al-ahli sports club(qatar)=الأهلي القطري
+al ahli doha=الأهلي القطري
+al-shahaniya sports club=الشحانية
+al-sailiya sports club=السيلية
+al-hilal omdurman=الهلال أم درمان
+al hilal sudan=الهلال أم درمان
+al merreikh=المريخ
+al merrikh=المريخ
+al merreikh omdurman=المريخ
+al ahli el obeid club=الأهلي الأبيض
+al ahli merowe=الأهلي مروي
+al ahli sc wad madani=الأهلي ود مدني
+al amal sc atbarah=الأمل عطبرة
+al amir dongola=الأمير دنقلا
+al fajr=الفجر
+al falah sc atbara=الفلاح عطبرة
+al gash sc kassala=القاش كسلا
+al hilal esc el fasher=الهلال الفاشر
+hilal el fasher=الهلال الفاشر
+al hilal karima=الهلال كريمة
+al hilal sc al managil=الهلال المناقل
+al kober sc khartoum bahri=كوبر الخرطوم بحري
+al merreikh b=المريخ الرديف
+al merrikh kh. el girba=المريخ خشم القربة
+al mirghani club kassala=الميرغني كسلا
+al nasir omdurman=النصر أم درمان
+al rabita al silaim=الرابطة السليم
+al saham sc=السهم
+al shorta club al qadarif=الشرطة القضارف
+al taqadom=التقدم
+al zamala sc umm ruwaba=الزمالة أم روابة
+al-ahli khartoum=الأهلي الخرطوم
+al-hilal omdurman b=الهلال أم درمان الرديف
+dabarosa sc new halfa=دبروسة حلفا الجديدة
+el merreikh sc el obied=المريخ الأبيض
+haidoub fc=حيدوب
+hay al wadi sc=حي الوادي
+merikh kosti=المريخ كوستي
+merreikh al thagher=المريخ الثغر
+rabita kosti=الرابطة كوستي
+shabab al managil=الشباب المناقل
+umm maghd cssc=أم مغد
+rayon sports fc=رايون سبورتس
+gicumbi fc=جيكومبي
+marines fc=مارينز
+mukura victory sports=موكورا فيكتوري سبورتس
+gorilla fc=غوريلا
+apr fc=الجيش الرواندي
+apr=الجيش الرواندي
+kiyovu fc=كييوفو
+musanze fc=موسانزي
+bugesera=بوغيسيرا
+amagaju=أماغاجو
+sunrise fc=صن رايز
+as kigali=كيغالي
+etincelles=إتينسيل
+etoile de lest=إتوال دو ليست
+étoile de l'est=إتوال دو ليست
+police(rwa)=الشرطة الرواندي
+gasogi utd=غاسوغي يونايتد
+club africain=النادي الإفريقي
+colombe du dja et lobo=كولومب دجا ولوبو
+esperance sportive de tunis=الترجي التونسي
+f.c. nouadhibou=نواذيبو
+fc nouadhibou=نواذيبو
+horoya ac=حوريا كوناكري
+maghreb fez=المغرب الفاسي
+orlando pirates=أورلاندو بايرتس
+petro atletico de luanda=بيترو أتلتيكو لواندا
+pyramids=بيراميدز
+pyramids fc=بيراميدز
+al ahly cairo=الأهلي المصري
+al ahly egypt=الأهلي المصري
+al ahly sc=الأهلي المصري
+zamalek=الزمالك
+zamalek sc=الزمالك
+wydad casablanca=الوداد الرياضي
+wydad ac=الوداد الرياضي
+raja casablanca=الرجاء الرياضي
+raja ca=الرجاء الرياضي
+etoile du sahel=النجم الساحلي
+mamelodi sundowns=ماميلودي صنداونز
+renaissance de berkane=نهضة بركان
+simba sports club=سيمبا
+wiliete=ويليتي
+young africans=يانغ أفريكانز
+egypt=مصر
+sudan=السودان
+saudi arabia=السعودية
+united arab emirates=الإمارات
+uae=الإمارات
+qatar=قطر
+morocco=المغرب
+algeria=الجزائر
+tunisia=تونس
+iraq=العراق
+jordan=الأردن
+oman=عُمان
+kuwait=الكويت
+bahrain=البحرين
+syria=سوريا
+yemen=اليمن
+palestine=فلسطين
+lebanon=لبنان
+libya=ليبيا
+mauritania=موريتانيا
+south sudan=جنوب السودان
+england=إنجلترا
+croatia=كرواتيا
+serbia=صربيا
+switzerland=سويسرا
+romania=رومانيا
+austria=النمسا
+denmark=الدنمارك
+norway=النرويج
+sweden=السويد
+finland=فنلندا
+ukraine=أوكرانيا
+russia=روسيا
+czechia=التشيك
+czech republic=التشيك
+slovakia=سلوفاكيا
+slovenia=سلوفينيا
+poland=بولندا
+hungary=المجر
+greece=اليونان
+turkey=تركيا
+türkiye=تركيا
+iran=إيران
+china=الصين
+indonesia=إندونيسيا
+vietnam=فيتنام
+uzbekistan=أوزبكستان
+ecuador=إكوادور
+chile=تشيلي
+peru=بيرو
+paraguay=باراغواي
+venezuela=فنزويلا
+mexico=المكسيك
+canada=كندا
+costa rica=كوستاريكا
+panama=بنما
+jamaica=جامايكا
+angola=أنغولا
+rwanda=رواندا
+uganda=أوغندا
+tanzania=تنزانيا
+kenya=كينيا
+mali=مالي
+guinea=غينيا
+cape verde=الرأس الأخضر
+cabo verde=الرأس الأخضر
+spain=إسبانيا
+france=فرنسا
+germany=ألمانيا
+italy=إيطاليا
+portugal=البرتغال
+netherlands=هولندا
+belgium=بلجيكا
+brazil=البرازيل
+argentina=الأرجنتين
+colombia=كولومبيا
+uruguay=أوروغواي
+australia=أستراليا
+japan=اليابان
+south korea=كوريا الجنوبية
+united states=الولايات المتحدة
+usa=الولايات المتحدة
+senegal=السنغال
+nigeria=نيجيريا
+ivory coast=كوت ديفوار
+côte d'ivoire=كوت ديفوار
+zambia=زامبيا
+south africa=جنوب أفريقيا
+ghana=غانا
+cameroon=الكاميرون
+dr congo=الكونغو الديمقراطية
+en=الدوري الإنجليزي الممتاز
+premier league=الدوري الإنجليزي الممتاز
+english premier league=الدوري الإنجليزي الممتاز
+england premier league=الدوري الإنجليزي الممتاز
+epl=الدوري الإنجليزي الممتاز
+pl=الدوري الإنجليزي الممتاز
+eng2=دوري البطولة الإنجليزية
+championship=دوري البطولة الإنجليزية
+efl championship=دوري البطولة الإنجليزية
+english championship=دوري البطولة الإنجليزية
+es=الدوري الإسباني
+la liga=الدوري الإسباني
+laliga=الدوري الإسباني
+primera división=الدوري الإسباني
+pd=الدوري الإسباني
+spanish la liga=الدوري الإسباني
+la liga 2=الدوري الإسباني الدرجة الثانية
+segunda división=الدوري الإسباني الدرجة الثانية
+sa=الدوري السعودي للمحترفين
+saudi pro league=الدوري السعودي للمحترفين
+saudi professional league=الدوري السعودي للمحترفين
+saudi arabia pro league=الدوري السعودي للمحترفين
+roshn saudi league=الدوري السعودي للمحترفين
+saudi first division=الدوري السعودي الدرجة الأولى
+saudi arabia division 1=الدوري السعودي الدرجة الأولى
+yelo league=الدوري السعودي الدرجة الأولى
+sd=الدوري السوداني الممتاز
+sudan premier league=الدوري السوداني الممتاز
+sudanese premier league=الدوري السوداني الممتاز
+cl=دوري أبطال أوروبا
+uefa champions league=دوري أبطال أوروبا
+champions league=دوري أبطال أوروبا
+ucl=دوري أبطال أوروبا
+el=الدوري الأوروبي
+uefa europa league=الدوري الأوروبي
+europa league=الدوري الأوروبي
+uel=الدوري الأوروبي
+uefa conference league=دوري المؤتمر الأوروبي
+europa conference league=دوري المؤتمر الأوروبي
+conference league=دوري المؤتمر الأوروبي
+de=الدوري الألماني
+bundesliga=الدوري الألماني
+german bundesliga=الدوري الألماني
+germany bundesliga=الدوري الألماني
+bl1=الدوري الألماني
+2. bundesliga=الدوري الألماني الدرجة الثانية
+bundesliga 2=الدوري الألماني الدرجة الثانية
+it=الدوري الإيطالي
+serie a=الدوري الإيطالي
+italian serie a=الدوري الإيطالي
+italy serie a=الدوري الإيطالي
+sa=الدوري الإيطالي
+serie b=الدوري الإيطالي الدرجة الثانية
+italian serie b=الدوري الإيطالي الدرجة الثانية
+fr=الدوري الفرنسي
+ligue 1=الدوري الفرنسي
+french ligue 1=الدوري الفرنسي
+france ligue 1=الدوري الفرنسي
+fl1=الدوري الفرنسي
+ligue 2=الدوري الفرنسي الدرجة الثانية
+nl=الدوري الهولندي
+eredivisie=الدوري الهولندي
+dutch eredivisie=الدوري الهولندي
+ed=الدوري الهولندي
+pt=الدوري البرتغالي
+primeira liga=الدوري البرتغالي
+liga portugal=الدوري البرتغالي
+portuguese primeira liga=الدوري البرتغالي
+ppl=الدوري البرتغالي
+br=الدوري البرازيلي
+brazilian serie a=الدوري البرازيلي
+brasileirão=الدوري البرازيلي
+brazil série a=الدوري البرازيلي
+bsa=الدوري البرازيلي
+campeonato brasileiro série a=الدوري البرازيلي
+afcelite=دوري أبطال آسيا للنخبة
+afc champions league elite=دوري أبطال آسيا للنخبة
+afc cl elite=دوري أبطال آسيا للنخبة
+afc champions league two=دوري أبطال آسيا 2
+afc champions league 2=دوري أبطال آسيا 2
+cafcl=دوري أبطال أفريقيا
+caf champions league=دوري أبطال أفريقيا
+caf confederation cup=كأس الكونفدرالية الأفريقية
+rw=الدوري الرواندي
+rwanda premier league=الدوري الرواندي
+rwandan premier league=الدوري الرواندي
+qa=الدوري القطري
+qatar stars league=الدوري القطري
+qatari stars league=الدوري القطري
+stars league=الدوري القطري
+uae pro league=الدوري الإماراتي للمحترفين
+adnoc pro league=الدوري الإماراتي للمحترفين
+egyptian premier league=الدوري المصري الممتاز
+egypt premier league=الدوري المصري الممتاز
+super lig=الدوري التركي
+süper lig=الدوري التركي
+turkish super lig=الدوري التركي
+belgian pro league=الدوري البلجيكي
+jupiler pro league=الدوري البلجيكي
+scottish premiership=الدوري الاسكتلندي
+major league soccer=الدوري الأمريكي
+mls=الدوري الأمريكي
+argentine primera división=الدوري الأرجنتيني
+liga profesional=الدوري الأرجنتيني
+afcon=كأس أمم أفريقيا
+africa cup of nations=كأس أمم أفريقيا
+afc asian cup=كأس آسيا
+asian cup=كأس آسيا
+world cup=كأس العالم
+fifa world cup=كأس العالم
+club world cup=كأس العالم للأندية
+fifa club world cup=كأس العالم للأندية
+euro=كأس أمم أوروبا
+uefa euro=كأس أمم أوروبا
+european championship=كأس أمم أوروبا
+nations=دوري الأمم الأوروبية
+uefa nations league=دوري الأمم الأوروبية
+nations league=دوري الأمم الأوروبية
+friendly=مباريات دولية ودية
+international friendly=مباريات دولية ودية
+international friendlies=مباريات دولية ودية
+fifa friendlies=مباريات دولية ودية
+friendlies=مباريات دولية ودية
+clubfriendly=مباريات أندية ودية
+club friendly=مباريات أندية ودية
+club friendlies=مباريات أندية ودية
+nonfifa=مباريات غير رسمية
+non fifa=مباريات غير رسمية
+fa cup=كأس الاتحاد الإنجليزي
+english fa cup=كأس الاتحاد الإنجليزي
+efl cup=كأس رابطة الأندية الإنجليزية
+carabao cup=كأس رابطة الأندية الإنجليزية
+copa del rey=كأس ملك إسبانيا
+coppa italia=كأس إيطاليا
+dfb pokal=كأس ألمانيا
+coupe de france=كأس فرنسا
+saudi king cup=كأس الملك السعودي
+king cup=كأس الملك السعودي
+unknown=بطولة غير معروفة
+unclassified=بطولة غير معروفة
+"""
+val ArTeams: Map<String,String> by lazy { ArRaw.lines().filter{it.contains("=")}.associate{ val p=it.split("=",limit=2); p[0] to p[1] } }
 fun arTeam(name:String):String = ArTeams[name.lowercase()] ?: name

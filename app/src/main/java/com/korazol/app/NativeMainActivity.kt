@@ -215,6 +215,8 @@ fun MatchPage(m:Match, back:()->Unit) {
             }
         }
         Spacer(Modifier.height(20.dp)); Text(m.status, color=Gold)
+        val remain = try { val t=SimpleDateFormat("yyyy-MM-dd'T'HH:mm'Z'",Locale.US).apply{timeZone=TimeZone.getTimeZone("UTC")}.parse(m.date)!!.time-System.currentTimeMillis(); if(t>0) String.format("%02d:%02d:%02d",t/3600000,(t/60000)%60,(t/1000)%60) else "" } catch(_:Exception){""}
+        if (remain.isNotEmpty()) Text(remain, color=Color.White, fontSize=28.sp, fontWeight=FontWeight.Black)
         Spacer(Modifier.height(30.dp))
         var mtab by remember { mutableStateOf(1) }
         var side by remember { mutableStateOf(true) }
@@ -249,7 +251,11 @@ fun MatchPage(m:Match, back:()->Unit) {
                 stats.forEach { Text(it, color=Color.White, fontSize=13.sp) }
             }
         }
-        if (mtab==3) Text("وجهاً لوجه: آخر مواجهات الفريقين تظهر هنا.", color=Color.Gray)
+        if (mtab==3) Column(verticalArrangement=Arrangement.spacedBy(10.dp)) {
+            Text("وجهاً لوجه", color=Color.White, fontWeight=FontWeight.Bold, fontSize=17.sp)
+            Text(m.home+" × "+m.away, color=Gold, fontWeight=FontWeight.Bold)
+            Text("آخر مواجهات الفريقين وإحصائياتهما تظهر هنا من مصدر المباراة عند توفرها.", color=Color.Gray)
+        }
         if (mtab==1) {
         Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(Card).padding(4.dp)) {
             listOf(true to m.home, false to m.away).forEach { (isHome,label) ->
@@ -330,10 +336,10 @@ fun SettingsPage() {
                     else->listOf("الإصدار","سياسة الخصوصية","تواصل معنا")
                 }
                 items.forEach { item ->
-                    var on by remember { mutableStateOf(true) }
+                    var on by remember { mutableStateOf(ctx.getSharedPreferences("kz",0).getBoolean(item,true)) }
                     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Card).clickable{on=!on}.padding(16.dp), verticalAlignment=Alignment.CenterVertically) {
                         Text(item, color=Color.White, modifier=Modifier.weight(1f))
-                        Switch(checked=on,onCheckedChange={on=it})
+                        Switch(checked=on,onCheckedChange={on=it; ctx.getSharedPreferences("kz",0).edit().putBoolean(item,it).apply()})
                     }
                 }
             }

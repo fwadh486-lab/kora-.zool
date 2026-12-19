@@ -30,8 +30,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.withTimeoutOrNull
 
-internal const val PITCH_INTRO_MS=680
-internal const val PITCH_INTRO_MAX_MS=780L
+internal const val PITCH_INTRO_MS=1_000
+internal const val PITCH_INTRO_MAX_MS=1_100L
 
 internal fun showNinetyIntro(restored:Boolean,launcher:Boolean,fromMatchLink:Boolean,animationScale:Float):Boolean =
     !restored && launcher && !fromMatchLink && animationScale.isFinite() && animationScale>0f

@@ -576,11 +576,9 @@ private fun App(activityLifecycle: Lifecycle, matchLink: MutableState<NativeMatc
         if(linkMissing) AlertDialog(onDismissRequest={linkMissing=false},
             title={LText("فتح المباراة")},text={LText("ما لقينا المباراة في القائمة الحالية.")},
             confirmButton={TextButton(onClick={linkMissing=false}){LText("إغلاق")}})
-        if(exitDialog) AlertDialog(
-            onDismissRequest={exitDialog=false}, title={LText("الخروج من 90+ SCORE؟")},
-            text={LText("تقدر ترجع تتابع المباريات في أي وقت.")},
-            confirmButton={TextButton(onClick={exitDialog=false;finishApp()}) { LText("خروج") }},
-            dismissButton={Button(onClick={exitDialog=false}) { LText("متابعة المباريات") }}
+        if(exitDialog) NinetyExitPrompt(
+            keepWatching={exitDialog=false},
+            exit={exitDialog=false;finishApp()}
         )
         Box(Modifier.fillMaxSize()) {
         Scaffold(

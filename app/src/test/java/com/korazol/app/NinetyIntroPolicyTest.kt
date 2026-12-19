@@ -12,6 +12,6 @@ class NinetyIntroPolicyTest {
         assertFalse(showNinetyIntro(false,true,true,1f))
         assertFalse(showNinetyIntro(false,true,false,0f))
         assertFalse(showNinetyIntro(false,true,false,Float.NaN))
-        assertTrue(PITCH_INTRO_MS<800 && PITCH_INTRO_MAX_MS<=800)
+        assertTrue(PITCH_INTRO_MS==1_000 && PITCH_INTRO_MAX_MS in 1_000L..1_100L)
     }
 }

@@ -1,0 +1,94 @@
+package com.korazol.app
+
+import java.util.Locale
+
+internal enum class NativeLanguage(val tag: String) {
+    AR("ar"), EN("en");
+    val rtl get() = this == AR
+    val locale: Locale get() = Locale.forLanguageTag(tag)
+    fun text(arabic: String): String = if (rtl) arabic else nativeEnglish[arabic] ?: arabic
+    fun team(sourceName: String): String = if (rtl) arTeam(sourceName) else savedTeamEnglish[sourceName] ?: sourceName
+    fun favorite(saved: String): String = if (rtl) saved else savedTeamEnglish[saved] ?: englishAlias[saved] ?: saved
+    fun matchCount(count: Int): String =
+        if (rtl) "$count مباراة" else if (count == 1) "1 match" else "$count matches"
+
+    companion object {
+        fun fromStored(value: String?): NativeLanguage = if (value=="en") EN else AR
+    }
+}
+
+private val savedTeamEnglish = mapOf(
+    "الهلال السوداني" to "Al Hilal Omdurman","المريخ" to "Al Merrikh","الهلال السعودي" to "Al Hilal",
+    "النصر" to "Al Nassr", "الأهلي" to "Al Ahly", "الزمالك" to "Zamalek",
+    "ريال مدريد" to "Real Madrid","برشلونة" to "Barcelona","مانشستر سيتي" to "Manchester City",
+    "ليفربول" to "Liverpool","أرسنال" to "Arsenal","بايرن ميونخ" to "Bayern Munich"
+)
+
+private val englishAlias by lazy {
+    val out=linkedMapOf<String,String>()
+    ArTeams.forEach { (alias, arabic) ->
+        if(alias.any { it in 'a'..'z' }) out.putIfAbsent(arabic, alias.split(" ").joinToString(" ") { word ->
+            if(word in setOf("fc","cf","sc","afc","ac","b")) word.uppercase(Locale.ROOT)
+            else word.replaceFirstChar{it.uppercase(Locale.ROOT)}
+        })
+    }
+    out
+}
+
+private val nativeEnglish=mapOf(
+    "الخروج من 90+ SCORE؟" to "Exit 90+ SCORE?", "تقدر ترجع تتابع المباريات في أي وقت." to "You can come back to your matches anytime.",
+    "خروج" to "Exit","متابعة المباريات" to "Keep watching","الأقسام" to "Menu",
+    "أخبار وملخصات" to "News & highlights","الترتيب" to "Standings","الإعدادات" to "Settings",
+    "اليوم" to "Today","بكرة" to "Tomorrow","مباشر" to "Live","متابعتي" to "Following","البحث" to "Search",
+    "المباريات" to "Matches","اختر فرقك المفضلة" to "Choose your favorite teams","ابدأ المتابعة" to "Get started",
+    "تحديث" to "Refresh","المباريات القادمة" to "Upcoming","جميع النتائج" to "All results",
+    "إخفاء البحث" to "Hide search","البطولة والبحث" to "League and search","ابحث عن فريق أو بطولة" to "Search teams or leagues",
+    "المباشر ما اتحدّث؛ النتائج والمواعيد من آخر بيانات متاحة" to "Live scores didn’t refresh. Showing the latest available fixtures and results.",
+    "بعض البطولات ما اتحدّثت" to "Some leagues didn’t refresh.",
+    "إلغاء المتابعة" to "Unfollow","جاري تحميل المباريات…" to "Loading matches…",
+    "اكتب اسم الفريق أو البطولة" to "Enter a team or league name","لسه ما اخترت فرق مفضلة" to "You haven’t followed any teams yet.",
+    "ما في مباريات مباشرة من المصادر المتاحة" to "No live matches from the available sources.",
+    "ما في مباريات مطابقة من المصادر المتاحة" to "No matching fixtures from the available sources.",
+    "شغّالة الآن" to "Live now", "انتهت" to "Full time","لم تبدأ" to "Not started","بين الشوطين" to "Half-time",
+    "رجوع للمباريات" to "Back to matches","متابَع" to "Following","متابعة" to "Follow",
+    "الأحداث" to "Events","التشكيلة" to "Lineup","الإحصائيات" to "Stats","الملعب" to "Venue",
+    "هدف" to "Goal","بطاقة صفراء" to "Yellow card","بطاقة حمراء" to "Red card","تبديل" to "Substitution",
+    "اسم المسجّل غير متاح" to "Scorer unavailable","جاري تحميل الأحداث…" to "Loading events…",
+    "الأحداث بتظهر بعد بداية المباراة" to "Events will appear after kickoff.",
+    "المصدر ما نشر تفاصيل كل الأهداف." to "The source hasn’t reported every goal.",
+    "تفاصيل الأحداث غير متاحة من المصدر." to "Event details are unavailable from the source.",
+    "الخطة" to "Formation","جاري تحميل التشكيلة…" to "Loading lineup…",
+    "التشكيلة المؤكدة لسه ما متاحة." to "The confirmed lineup isn’t available yet.",
+    "جاري تحميل الإحصائيات…" to "Loading stats…","الإحصائيات غير متاحة من المصدر." to "Stats are unavailable from the source.",
+    "الاستحواذ" to "Possession","التسديدات" to "Shots","على المرمى" to "Shots on target",
+    "الركنيات" to "Corners","الأخطاء" to "Fouls","البطاقات الصفراء" to "Yellow cards",
+    "التشكيلة الرسمية لم تنزل بعد" to "Lineup not announced yet","فرقك المفضلة" to "Favorite teams",
+    "اختار متابعة من أي مباراة عشان تضيف فريق." to "Tap Follow on a match page to add a team.",
+    "عن التطبيق" to "About","90+ SCORE · نسخة أندرويد تجريبية\nالمؤسس والمالك: حاتم فؤاد" to
+        "90+ SCORE · Android preview\nFounder and owner: Hatem Fouad",
+    "سياسة الخصوصية" to "Privacy policy","المفضلة محفوظة على الجهاز. مزامنة الحساب والإشعارات لسه ما متاحة في النسخة التجريبية." to
+        "Favorites are saved on this device. Account sync and notifications aren’t available in this preview.",
+    "لغة التطبيق" to "App language", "المحتوى من المصدر باللغة العربية." to "News articles are provided in Arabic.",
+    "الدوري الإنجليزي" to "Premier League","الدوري الإسباني" to "La Liga","الدوري السعودي" to "Saudi Pro League",
+    "الدوري السوداني" to "Sudan Premier League","دوري أبطال أوروبا" to "UEFA Champions League","الدوري القطري" to "Qatar Stars League",
+    "التشامبيونشيب الإنجليزي" to "EFL Championship","الدوري الرواندي" to "Rwanda Premier League",
+    "الدوري الألماني" to "Bundesliga","الدوري الإيطالي" to "Serie A","الدوري الفرنسي" to "Ligue 1",
+    "دوري أبطال أفريقيا" to "CAF Champions League","دوري أبطال آسيا" to "AFC Champions League",
+    "الدوري الأوروبي" to "UEFA Europa League","دوري المؤتمر الأوروبي" to "UEFA Conference League",
+    "كأس إنجلترا" to "FA Cup","كأس إسبانيا" to "Copa del Rey","الدوري الهولندي" to "Eredivisie",
+    "الدوري البرتغالي" to "Primeira Liga","الدوري البرازيلي" to "Brasileirão","الدوري الأمريكي" to "MLS",
+    "إنجليزي" to "England","إسباني" to "Spain","سعودي" to "Saudi Arabia","سوداني" to "Sudan",
+    "ما لقينا المباراة في القائمة الحالية." to "This match isn’t in the current match list.",
+    "فتح المباراة" to "Open match","فتح من المتصفح" to "Open in browser","إغلاق" to "Close",
+    "جاري فتح المباراة…" to "Opening match…"
+)
+
+internal data class ScoreSides(val home: String, val away: String) {
+    // Reading order never depends on language. Compose mirrors the complete row (teams and slots).
+    fun readingOrder() = listOf(home,away)
+}
+
+internal fun scoreSides(raw: String): ScoreSides {
+    val pair=Regex("^\\s*([0-9]+)\\s*[-:]\\s*([0-9]+)\\s*$").matchEntire(raw)
+    return ScoreSides(pair?.groupValues?.get(1) ?: "—",pair?.groupValues?.get(2) ?: "—")
+}

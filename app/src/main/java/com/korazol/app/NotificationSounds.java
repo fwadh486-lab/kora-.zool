@@ -17,16 +17,16 @@ import java.util.Locale;
  */
 final class NotificationSounds {
     private static final String PREFIX = "korazol_event_";
-    private static final String VERSION = "_sound_v3";
+    private static final String VERSION = "_sound_v4";
     private static final String[] TYPES = {
         "goal", "kickoff", "secondhalf", "halftime",
-        "fulltime", "yellow", "red", "penalty", "disallowed", "missed", "general"
+        "fulltime", "yellow", "red", "penalty", "disallowed", "missed", "lineup", "general"
     };
     private static final String[] TITLES = {
         "⚽ الأهداف · جرس", "⏱ البداية · صافرة حكم", "▶ الشوط الثاني · صافرة حكم",
         "⏸ نهاية الشوط · صافرتان", "🏁 نهاية المباراة · ثلاث صافرات",
         "🟨 الكرت الأصفر · صافرة", "🟥 الكرت الأحمر · صافرة وجمهور",
-        "🎯 ركلة جزاء · صافرة وتوتر", "🚫 هدف ملغي", "😞 ركلة جزاء ضائعة", "🔔 تنبيهات 90+ SCORE"
+        "🎯 ركلة جزاء · صافرة وتوتر", "🚫 هدف ملغي", "😞 ركلة جزاء ضائعة", "👥 نزول التشكيلة الرسمية", "🔔 تنبيهات 90+ SCORE"
     };
     private static MediaPlayer currentPreview;
 
@@ -70,6 +70,7 @@ final class NotificationSounds {
             case "penalty": return R.raw.korazol_penalty;
             case "disallowed": return R.raw.korazol_disallowed;
             case "missed": return R.raw.korazol_missed;
+            case "lineup": return R.raw.korazol_lineup;
             default: return R.raw.korazol_general;
         }
     }

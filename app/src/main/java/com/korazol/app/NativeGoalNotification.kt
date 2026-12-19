@@ -8,6 +8,9 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.Typeface
 import android.net.Uri
 import android.os.Build
 import com.google.firebase.FirebaseApp
@@ -21,13 +24,13 @@ internal fun nativeGoalPushReady(context:Context):Boolean {
         context.resources.getIdentifier("google_app_id","string",context.packageName)!=0
 }
 
-internal fun nativeGoalPreferences(favorites:Set<String>,matches:List<Match>,language:NativeLanguage,hidden:Boolean):JSONObject {
+internal fun nativeGoalPreferences(favorites:Set<String>,matches:List<Match>,language:NativeLanguage,hidden:Boolean,types:Set<String> = NativeAlertEvent.default):JSONObject {
     val teams=favorites.sorted().flatMap { favorite ->
         val key=arTeam(favorite)
         val aliases=matches.flatMap{listOf(it.home,it.away)}.distinct().filter{arTeam(it)==key}
         aliases.sorted().ifEmpty{listOf(NativeLanguage.EN.favorite(favorite))}
     }.distinct().take(60)
-    return JSONObject().put("teams",JSONArray(teams)).put("types",JSONArray(listOf("goal")))
+    return JSONObject().put("teams",JSONArray(teams)).put("types",JSONArray(types.intersect(NativeAlertEvent.supported).sorted()))
         .put("language",language.tag).put("noSpoilers",hidden)
         .put("favoriteMatchesEnabled",false).put("allLive",false)
 }
@@ -67,7 +70,9 @@ internal object NativeGoalNotification {
             }
             return
         }
-        val event=parseNativeWorkerGoal(data,language,hide) ?: return
+        val kind=NativeAlertEvent.find(data["type"]) ?: if(data["type"]?.startsWith("goal-")==true) NativeAlertEvent.GOAL else null
+        if(kind!=null && kind.type !in app.getStringSet("nativeEventTypes",NativeAlertEvent.default).orEmpty()) return
+        val event=parseNativeWorkerGoal(data,language,hide) ?: parseNativeWorkerEvent(data,language,hide) ?: return
         synchronized(lock) {
             val p=context.getSharedPreferences("native_goal_delivery_v1",Context.MODE_PRIVATE)
             val seen=runCatching{JSONObject(p.getString("seen","{}") ?: "{}")}.getOrElse{JSONObject()}
@@ -85,13 +90,37 @@ internal object NativeGoalNotification {
         }
     }
 
+    private fun eventTile(event:NativeAlertEvent):Bitmap {
+        val bitmap=Bitmap.createBitmap(128,128,Bitmap.Config.ARGB_8888)
+        val canvas=Canvas(bitmap)
+        val p=Paint(Paint.ANTI_ALIAS_FLAG)
+        p.color=0xff151c24.toInt()
+        canvas.drawRoundRect(0f,0f,128f,128f,26f,26f,p)
+        p.color=when(event) {
+            NativeAlertEvent.RED -> 0xfff5757f.toInt()
+            NativeAlertEvent.YELLOW -> 0xffffd456.toInt()
+            NativeAlertEvent.SUBSTITUTION, NativeAlertEvent.LINEUP -> 0xff83e3bd.toInt()
+            else -> 0xffe8b93e.toInt()
+        }
+        if(event==NativeAlertEvent.YELLOW || event==NativeAlertEvent.RED) {
+            canvas.save();canvas.rotate(12f,64f,64f)
+            canvas.drawRoundRect(43f,33f,85f,95f,6f,6f,p);canvas.restore()
+        } else {
+            p.typeface=Typeface.create("sans-serif",Typeface.BOLD)
+            p.textSize=64f;p.textAlign=Paint.Align.CENTER
+            canvas.drawText(event.symbol,64f,64f-(p.ascent()+p.descent())/2,p)
+        }
+        return bitmap
+    }
+
     private fun post(context:Context,copy:NativeGoalCopy,language:NativeLanguage,tag:String,intent:Intent,
                      demo:Boolean,portrait:Bitmap?):Boolean {
         if(PreviewMatchNotification.needsPermission(context))return false
         val manager=context.getSystemService(NotificationManager::class.java) ?: return false
         if(!manager.areNotificationsEnabled())return false
+        val sound=copy.event?.sound ?: "goal"
         val channel=if(demo) SAMPLE_CHANNEL else if(copy.hidden) NotificationSounds.channelId("general")
-            else NotificationSounds.channelId("goal")
+            else NotificationSounds.channelId(sound)
         if(Build.VERSION.SDK_INT>=26) {
             if(demo) manager.createNotificationChannel(NotificationChannel(channel,
                 if(language.rtl)"تجربة إشعار الهدف" else "Goal notification preview",NotificationManager.IMPORTANCE_DEFAULT))
@@ -113,12 +142,12 @@ internal object NativeGoalNotification {
             .setVisibility(Notification.VISIBILITY_PRIVATE).setPublicVersion(public)
             .setCategory(Notification.CATEGORY_EVENT).setShowWhen(true)
         val styled=NativeGoalCards.apply(context,b,copy,language)
-        if(!copy.hidden && !styled) b.setLargeIcon(portrait ?: BitmapFactory.decodeResource(context.resources,R.drawable.korazol_icon))
+        if(!copy.hidden && !styled) b.setLargeIcon(portrait ?: copy.event?.let(::eventTile) ?: BitmapFactory.decodeResource(context.resources,R.drawable.korazol_icon))
         if(intent.data!=null) {
             @Suppress("DEPRECATION")
             b.addAction(Notification.Action.Builder(null,if(language.rtl)"افتح المباراة" else "Open match",target).build())
         }
-        if(Build.VERSION.SDK_INT<26 && !demo && !copy.hidden) b.setSound(NotificationSounds.soundUri(context,"goal"))
+        if(Build.VERSION.SDK_INT<26 && !demo && !copy.hidden) b.setSound(NotificationSounds.soundUri(context,sound))
         return try { manager.notify(tag,90032,b.build());true } catch(_:SecurityException){false}
     }
 }

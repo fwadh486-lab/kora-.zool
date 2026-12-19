@@ -1,0 +1,83 @@
+package com.korazol.app
+
+import org.json.JSONArray
+import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
+
+internal enum class NativeAlertEvent(val type:String,val ar:String,val en:String,val symbol:String,val sound:String) {
+    GOAL("goal","الأهداف","Goals","⚽","goal"),
+    YELLOW("yellow","بطاقة صفراء","Yellow card","🟨","yellow"),
+    RED("red","بطاقة حمراء","Red card","🟥","red"),
+    CANCELLED("var-cancelled","هدف ملغي","Disallowed goal","⊘","disallowed"),
+    PENALTY("penalty","ركلة جزاء","Penalty awarded","◎","penalty"),
+    SUBSTITUTION("substitution","تبديل لاعب","Substitution","⇄","general"),
+    REMINDER("kickoff-45","بداية المباراة بعد 45 دقيقة","Kickoff in 45 minutes","◷","general"),
+    LINEUP("lineup","التشكيلة الرسمية","Confirmed lineup","▤","lineup");
+
+    fun label(lang:NativeLanguage)=if(lang.rtl) ar else en
+    val deployed get()=this==GOAL || this==YELLOW || this==RED
+
+    companion object {
+        val supported=entries.map { it.type }.toSet()
+        val default=setOf(GOAL.type)
+        fun find(type:String?)=entries.firstOrNull { it.type==type }
+    }
+}
+
+internal fun parseNativeWorkerEvent(data:Map<String,String>,language:NativeLanguage,hide:Boolean):NativeWorkerGoal? {
+    val kind=NativeAlertEvent.find(data["type"])?.takeUnless { it==NativeAlertEvent.GOAL } ?: return null
+    val route=data["url"] ?: return null
+    val link=parseNativeMatchLink(route) ?: return null
+    if(!link.id.startsWith("ss:") || link.day==null) return null
+    val tag=data["tag"] ?: return null
+    val legacyCard=kind==NativeAlertEvent.YELLOW || kind==NativeAlertEvent.RED
+    val prefix="korazol-"+link.id+if(legacyCard) ":card:" else ":"+kind.type+":"
+    if(!tag.startsWith(prefix)) return null
+    val tail=tag.removePrefix(prefix)
+    if(legacyCard) {
+        val count=tail.substringAfterLast(':',"").toIntOrNull() ?: return null
+        val signature=tail.substringBeforeLast(':',"")
+        if(count !in 1..99 || signature.length !in 8..175) return null
+        val arr=runCatching { JSONArray(signature) }.getOrNull() ?: return null
+        val person=arr.opt(2) as? String ?: return null
+        if(arr.length()!=3 || arr.opt(0)!=kind.type || arr.opt(1) !in setOf("home","away")
+            || person.length>100 || person.any { it.isISOControl() }) return null
+    } else if(!tail.matches(Regex("[a-f0-9]{24}"))) return null
+    val key="${link.id}|${link.day}|$tag"
+    if(hide) {
+        val title=if(language.rtl) "تحديث مباراة" else "Match update"
+        val body=if(language.rtl) "افتح مركز المباراة لعرض التفاصيل." else "Open Match Center for details."
+        return NativeWorkerGoal(route,key,NativeGoalCopy(title,body,body,true))
+    }
+    fun clean(s:String,cap:Int)=s.replace(Regex("[\\p{Cc}\\p{Cf}]")," ").replace(Regex("\\s+")," ").trim().take(cap)
+    val clock=Regex("[0-9]{1,3}(?:\\+[0-9]{1,2})?[′']").find(data["title"].orEmpty().take(200))?.value.orEmpty()
+    val heading=kind.label(language)+(if(clock.isEmpty()) "" else " · \u2066$clock\u2069")
+    val lines=data["body"].orEmpty().take(700).lineSequence().take(4).map { clean(it,175) }.filter { it.isNotBlank() }.toList()
+    if(lines.isEmpty()) return null
+    return NativeWorkerGoal(route,key,NativeGoalCopy(heading,lines.first(),lines.joinToString("\n"),false,event=kind))
+}
+
+
+internal fun expandedMatchAlertsAvailable():Boolean? {
+    val connection=runCatching {
+        (URL("https://korazol-push.fwadh486.workers.dev/config").openConnection() as HttpURLConnection)
+    }.getOrNull() ?: return null
+    try {
+        connection.instanceFollowRedirects=false
+        connection.connectTimeout=6500
+        connection.readTimeout=6500
+        connection.setRequestProperty("Origin","https://fwadh486-lab.github.io")
+        if(connection.responseCode!=200) return null
+        val body=connection.inputStream.bufferedReader().use {
+            val buf=CharArray(4097)
+            var n=0
+            while(n<buf.size) { val got=it.read(buf,n,buf.size-n);if(got<0)break;n+=got }
+            if(n>=buf.size) return null
+            String(buf,0,n)
+        }
+        val config=JSONObject(body)
+        return config.optBoolean("nativeEnabled") && config.optInt("expandedAlertTypesVersion")==1
+    } catch(_:Exception) { return null }
+    finally { connection.disconnect() }
+}

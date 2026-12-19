@@ -416,8 +416,24 @@ private fun App(activityLifecycle: Lifecycle, matchLink: MutableState<NativeMatc
     val allMatches = remember(board,snapshots,publicBoard) { mergeBoard(board.values+listOf(publicBoard),snapshots.values) }
     val candidates=remember(board,snapshots,publicBoard) { board.values.flatten()+publicBoard+snapshots.values.flatten() }
     val pushReady=remember(ctx0) { nativeGoalPushReady(ctx0) }
-    val syncPrefs=remember(favorites,allMatches,language,hideResults) {
-        if(pushReady) nativeGoalPreferences(favorites,allMatches,language,hideResults) else null
+    var alertTypes by remember { mutableStateOf(stored.getStringSet("nativeEventTypes",NativeAlertEvent.default).orEmpty().toSet()) }
+    var expandedAlerts by remember { mutableStateOf(stored.getBoolean("nativeExpandedAlerts",false)) }
+    fun setAlertType(type:String,on:Boolean) {
+        val proposed=if(on) alertTypes+type else alertTypes-type
+        alertTypes=proposed.intersect(NativeAlertEvent.supported)
+        stored.edit().putStringSet("nativeEventTypes",alertTypes).apply()
+    }
+    LaunchedEffect(pushReady) {
+        if(pushReady) withContext(Dispatchers.IO) { expandedMatchAlertsAvailable() }?.let { confirmed ->
+            expandedAlerts=confirmed
+            stored.edit().putBoolean("nativeExpandedAlerts",confirmed).apply()
+        }
+    }
+    val activeAlertTypes=alertTypes.filterTo(linkedSetOf()) { type ->
+        NativeAlertEvent.find(type)?.let { it.deployed || expandedAlerts }==true
+    }
+    val syncPrefs=remember(favorites,allMatches,language,hideResults,activeAlertTypes) {
+        if(pushReady) nativeGoalPreferences(favorites,allMatches,language,hideResults,activeAlertTypes) else null
     }
     LaunchedEffect(syncPrefs?.toString()) {
         if(syncPrefs!=null) {
@@ -601,7 +617,7 @@ private fun App(activityLifecycle: Lifecycle, matchLink: MutableState<NativeMatc
                         is NativeDetailRoute.PlayerView -> NativePlayerPage(route.ref,language,::closeDetail)
                         null -> when(tab) {
                             5 -> SettingsPage(favorites, ::toggleTeam, language, ::setLanguage, allMatches, hideResults, ::setHidden,
-                                ::backupState,::applyBackup) { tab=2;detailTrail=emptyList() }
+                                ::backupState,::applyBackup,activeAlertTypes,expandedAlerts,::setAlertType) { tab=2;detailTrail=emptyList() }
                             4 -> NewsPage()
                             6 -> StandingsPage()
                             7,8 -> tabState.SaveableStateProvider("competition-$tab") {
@@ -1286,7 +1302,8 @@ private fun NativePitch(rows:List<List<Player>>,onPlayer:(Player)->Unit) {
 
 @Composable
 private fun SettingsPage(favorites:Set<String>, toggleTeam:(String)->Unit, language:NativeLanguage, setLanguage:(NativeLanguage)->Unit, matches:List<Match>,
-    hideResults:Boolean, setHidden:(Boolean)->Unit, backupState:()->NativeBackup, restoreBackup:(NativeBackup,Boolean)->Unit, openFollowing:()->Unit) {
+    hideResults:Boolean, setHidden:(Boolean)->Unit, backupState:()->NativeBackup, restoreBackup:(NativeBackup,Boolean)->Unit, alertTypes:Set<String>, expandedAlerts:Boolean,
+    setAlertType:(String,Boolean)->Unit,openFollowing:()->Unit) {
     val ctx=androidx.compose.ui.platform.LocalContext.current
     var requested by remember { mutableStateOf("") }
     var result by rememberSaveable { mutableStateOf("") }
@@ -1295,6 +1312,7 @@ private fun SettingsPage(favorites:Set<String>, toggleTeam:(String)->Unit, langu
     var subscribed by remember(ctx) { mutableStateOf(NativePush.prefs(ctx).getBoolean("enabled",false)) }
     var testRequestedAt by rememberSaveable { mutableStateOf(0L) }
     var testTools by rememberSaveable { mutableStateOf(false) }
+    var eventTypesOpen by rememberSaveable { mutableStateOf(false) }
     val matchPrefs=remember(ctx) { ctx.getSharedPreferences("kz",0) }
     LaunchedEffect(testRequestedAt) {
         if(testRequestedAt>0) {
@@ -1308,7 +1326,7 @@ private fun SettingsPage(favorites:Set<String>, toggleTeam:(String)->Unit, langu
             testRequestedAt=0L
         }
     }
-    val rule=nativeGoalPreferences(favorites,matches,language,hideResults)
+    val rule=nativeGoalPreferences(favorites,matches,language,hideResults,alertTypes)
     fun showLocalAlert() {
         result=if(NativeGoalNotification.postDemo(ctx,language,hideResults)) "التنبيه التجريبي وصل للوحة الإشعارات."
             else "ما قدرنا نعرض التنبيه. تأكد من إذن الإشعارات."
@@ -1378,16 +1396,31 @@ private fun SettingsPage(favorites:Set<String>, toggleTeam:(String)->Unit, langu
                     hint=if(language.rtl) "عدد الفرق المتابَعة: ${favorites.size}" else "Followed teams: ${favorites.size}",
                     onClick=openFollowing) { PreferenceIcon(9,Ninety.subtle) }
                 PreferenceDivider()
-                PreferenceRow(icon=1,title="إشعارات الأهداف",
+                PreferenceRow(icon=1,title="إشعارات المباريات",
                     hint=language.text(when {
                         !registrationReady -> "تنبيهات المباريات الحية لسه ما اتربطت بالنسخة التجريبية."
+                        subscribed && alertTypes.isEmpty() -> "اختر نوع تنبيه واحد على الأقل"
                         subscribed -> "مفعّلة للفرق المتابَعة"
                         favorites.isEmpty() -> "تابع فريق أول عشان تفعّل تنبيه أهدافه."
                         else -> "متوقفة على هذا الجهاز"
                     })) {
                     Switch(checked=subscribed,enabled=registrationReady && !pushBusy && (subscribed||favorites.isNotEmpty()),
-                        modifier=Modifier.semantics { contentDescription=language.text("إشعارات الأهداف") },
+                        modifier=Modifier.semantics { contentDescription=language.text("إشعارات المباريات") },
                         onCheckedChange={if(it) requestAlert("enable") else changePush("disable")})
+                }
+                PreferenceDivider()
+                PreferenceRow(icon=11,title="أنواع التنبيهات",onClick={eventTypesOpen=!eventTypesOpen}) {
+                    PreferenceIcon(if(eventTypesOpen) 12 else 13,Ninety.subtle)
+                }
+                if(eventTypesOpen) NativeAlertEvent.entries.forEach { event ->
+                    val canUse=event.deployed || expandedAlerts
+                    PreferenceDivider()
+                    PreferenceRow(icon=1,title=event.ar,symbol=event.symbol,
+                        hint=if(canUse) null else language.text("بانتظار تفعيل المصدر")) {
+                        Switch(checked=event.type in alertTypes,enabled=canUse,
+                            modifier=Modifier.semantics { contentDescription=event.label(language) },
+                            onCheckedChange={setAlertType(event.type,it)})
+                    }
                 }
                 PreferenceDivider()
                 PreferenceRow(icon=8,title="اختبار الإشعارات",onClick={testTools=!testTools}) {
@@ -1398,6 +1431,11 @@ private fun SettingsPage(favorites:Set<String>, toggleTeam:(String)->Unit, langu
                     PreferenceRow(icon=1,title="جرّب إشعار هدف",hint=language.text("معاينة على جهازك"),onClick={requestAlert("demo")}) {
                         PreferenceIcon(9,Ninety.subtle)
                     }
+                    PreferenceDivider()
+                    PreferenceRow(icon=1,title="اسمع صوت الهدف",hint=language.text("نفس صوت تنبيه نسخة الويب"),onClick={
+                        result=if(NotificationSounds.preview(ctx,"goal")) "جاري تشغيل صوت الهدف."
+                            else "ما قدرنا نشغّل صوت الهدف."
+                    }) { PreferenceIcon(9,Ninety.subtle) }
                     if(subscribed) {
                         PreferenceDivider()
                         PreferenceRow(icon=6,title="اختبر إشعار من السيرفر",enabled=!pushBusy && testRequestedAt==0L,

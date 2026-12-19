@@ -55,8 +55,8 @@ android {
         applicationId 'com.korazol.app.nativepreview'
         minSdk 24
         targetSdk 36
-        versionCode 127
-        versionName '0.13.6-native-preview'
+        versionCode 128
+        versionName '0.13.7-native-preview'
     }
     sourceSets.main.res.srcDir(generatedBrand)
     signingConfigs {

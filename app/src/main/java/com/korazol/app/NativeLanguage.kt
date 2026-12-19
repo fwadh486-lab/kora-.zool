@@ -36,7 +36,16 @@ private val englishAlias by lazy {
     out
 }
 
-private val nativeEnglish=mapOf(
+ private val nativeEnglish=mapOf(
+    "إشعارات المباريات" to "Match notifications", "أنواع التنبيهات" to "Alert categories",
+    "اختر نوع تنبيه واحد على الأقل" to "Select at least one alert category",
+    "بانتظار تفعيل المصدر" to "Waiting for provider support",
+    "الأهداف" to "Goals", "هدف ملغي" to "Disallowed goal", "ركلة جزاء" to "Penalty awarded",
+    "تبديل لاعب" to "Substitution", "بداية المباراة بعد 45 دقيقة" to "Kickoff in 45 minutes",
+    "التشكيلة الرسمية" to "Confirmed lineup",
+    "اسمع صوت الهدف" to "Play goal sound", "نفس صوت تنبيه نسخة الويب" to "Same goal alert sound as the web version",
+    "جاري تشغيل صوت الهدف." to "Playing the goal sound.", "ما قدرنا نشغّل صوت الهدف." to "Could not play the goal sound.",
+
     "خصّص تجربتك في 90+ SCORE" to "Make 90+ SCORE yours",
     "العرض" to "Display", "أظهر النتائج عند الطلب فقط" to "Reveal scores only when you choose",
     "المتابعة والتنبيهات" to "Following & alerts",

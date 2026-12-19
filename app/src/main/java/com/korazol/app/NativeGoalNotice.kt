@@ -9,7 +9,7 @@ internal data class NativeGoalEvent(
 internal data class NativeGoalSide(val name:String,val score:Int,val short:String)
 internal data class NativeGoalCard(val line:String,val minute:String,val left:NativeGoalSide,val right:NativeGoalSide,
     val scorer:String,val assist:String,val demo:Boolean)
-internal data class NativeGoalCopy(val title:String,val compact:String,val expanded:String,val hidden:Boolean,val card:NativeGoalCard?=null)
+internal data class NativeGoalCopy(val title:String,val compact:String,val expanded:String,val hidden:Boolean,val card:NativeGoalCard?=null,val event:NativeAlertEvent?=null)
 private val goalTeamAbbr=mapOf(
     "brentford" to "BRE","برينتفورد" to "BRE","برنتفورد" to "BRE",
     "newcastleunited" to "NEW","newcastle" to "NEW","نيوكاسليونايتد" to "NEW","نيوكاسل" to "NEW",

@@ -2,7 +2,7 @@ package com.korazol.app
 
 import java.util.Locale
 
-data class Player(val name:String,val number:String,val photo:String,val pos:String,val slot:Int?=null)
+data class Player(val name:String,val number:String,val photo:String,val pos:String,val slot:Int?=null,val athleteId:String="")
 
 internal fun formationRows(players:List<Player>, formation:String):List<List<Player>> {
     val lines=formation.split('-', '–', '—').map { it.trim().toIntOrNull() ?: return emptyList() }

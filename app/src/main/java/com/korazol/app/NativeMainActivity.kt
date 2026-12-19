@@ -214,14 +214,32 @@ fun Pitch(players:List<Player>) {
 @Composable
 fun SettingsPage() {
     val ctx = androidx.compose.ui.platform.LocalContext.current
+    var open by remember { mutableStateOf<String?>(null) }
+    val rows = listOf("البطولات المثبتة","تنبيهات الأهداف","الحساب والمزامنة","تخصيص التنبيهات","إشعارات الجوال","النسخ الاحتياطي","عن التطبيق")
     Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement=Arrangement.spacedBy(10.dp)) {
         Text("الإعدادات", color=Color.White, fontSize=24.sp, fontWeight=FontWeight.Black)
-        listOf("goal" to "⚽ اسمع الهدف","lineup" to "👥 نزول التشكيلة","kickoff" to "⏱ بداية المباراة","fulltime" to "🏁 نهاية المباراة","red" to "🟥 كرت أحمر","penalty" to "🎯 ركلة جزاء").forEach { (type,label) ->
-            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Card).clickable{ NotificationSounds.preview(ctx,type) }.padding(18.dp)) {
-                Text(label, color=Color.White, fontSize=16.sp)
+        if (open==null) {
+            rows.forEach { label ->
+                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Card).clickable{open=label}.padding(18.dp), verticalAlignment=Alignment.CenterVertically) {
+                    Text(label, color=Color.White, fontSize=16.sp, modifier=Modifier.weight(1f))
+                    Text("›", color=Gold, fontSize=20.sp)
+                }
+            }
+        } else {
+            Text("› رجوع للإعدادات", color=Gold, modifier=Modifier.clickable{open=null}.padding(8.dp))
+            Text(open!!, color=Color.White, fontSize=20.sp, fontWeight=FontWeight.Bold)
+            if (open=="إشعارات الجوال") {
+                listOf("goal" to "⚽ اسمع الهدف","lineup" to "👥 نزول التشكيلة","kickoff" to "⏱ بداية المباراة","halftime" to "⏸ نهاية الشوط","fulltime" to "🏁 نهاية المباراة","yellow" to "🟨 كرت أصفر","red" to "🟥 كرت أحمر","penalty" to "🎯 ركلة جزاء","disallowed" to "🚫 هدف ملغي","missed" to "😞 جزاء ضائعة").forEach { (type,label) ->
+                    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Card).clickable{ NotificationSounds.preview(ctx,type) }.padding(16.dp)) {
+                        Text(label, color=Color.White, fontSize=15.sp)
+                    }
+                }
+            } else if (open=="عن التطبيق") {
+                Text("90+ SCORE · النسخة الأصلية\nمتابعة كرة القدم لحظة بلحظة", color=Color.Gray)
+            } else {
+                Text("القسم ده بيتركب بنفس نظام نسخة الويب في الدفعات الجاية.", color=Color.Gray)
             }
         }
-        Text("90+ SCORE · النسخة الأصلية", color=Color.Gray)
     }
 }
 

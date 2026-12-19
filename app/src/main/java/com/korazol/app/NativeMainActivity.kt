@@ -190,7 +190,7 @@ fun MatchPage(m:Match, back:()->Unit) {
                 Text("معلومات حول المباراة", color=Color.White, fontWeight=FontWeight.Bold, fontSize=17.sp)
                 Text("البطولة: "+m.league, color=Color.Gray)
                 Text("الحالة: "+m.status, color=Color.Gray)
-                val watch = when(m.code){"ksa.1"->"قنوات ثمانية";"sud.1"->"التلفزيون القومي ومنصة الاتحاد";"ger.1"->"شاهد";"ita.1"->"STARZPLAY";else->"beIN SPORTS / TOD"}
+                val watch = "beIN SPORTS / TOD"
                 Text("القناة الناقلة: "+watch, color=Color.Gray)
                 Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Gold).padding(13.dp), contentAlignment=Alignment.Center) {
                     Text("📺 شاهد على "+watch, color=Color.Black, fontWeight=FontWeight.Black)

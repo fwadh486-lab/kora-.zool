@@ -37,6 +37,11 @@ private val englishAlias by lazy {
 }
 
  private val nativeEnglish=mapOf(
+    "التنبيه الحي غير مفعّل • معاينة فقط" to "Live alert inactive • preview only",
+    "اسمع" to "Play", "دي معاينة للصوت؛ التنبيه الحي لسه ما اتفعّل." to "Sound preview only. The live alert is not active.",
+    "بانتظار البداية" to "Waiting for kickoff", "الموعد غير متاح" to "Kickoff time unavailable",
+    "استراحة الوقت الإضافي" to "Extra-time break", "ركلات الترجيح" to "Penalty shootout",
+    "تأجلت" to "Postponed", "أُلغيت" to "Cancelled", "توقفت مؤقتاً" to "Suspended",
     "أصوات الأحداث" to "Event sounds", "معاينة من غير إرسال إشعار" to "Preview without sending an alert",
     "ما قدرنا نشغّل صوت التنبيه." to "Could not play the alert sound.",
     "إشعارات المباريات" to "Match notifications", "أنواع التنبيهات" to "Alert categories",

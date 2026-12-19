@@ -68,7 +68,8 @@ internal fun parseNativeWebBoard(data:JSONObject, requestedDay:String, now:Long,
             val score=if(kind!="upcoming" && hs!=null && ascore!=null) "$hs - $ascore" else ""
             add(Match(id,league,code,home,away,row.optString("homeLogo"),row.optString("awayLogo"),
                 date,state,score,kind,"sportscore",slug,
-                if(kind=="live" && state!="HT") row.optString("minute").toIntOrNull()?.takeIf{it in 1..150} else null))
+                if(kind=="live" && state!="HT") row.optString("minute").toIntOrNull()?.takeIf{it in 1..150} else null,
+                if(kind=="live") sportScoreMatchProgress(row,now,now-(age?:0L).coerceAtLeast(0)) else null))
         }
     }.distinctBy{it.id}
     return NativeWebBoard(rows,fresh,data.optBoolean("partial",false))
@@ -78,7 +79,8 @@ internal data class Moment(val id:String,val minute:String,val type:String,val p
 internal data class MatchStat(val home:Boolean,val label:String,val shown:String)
 internal data class MatchDetails(
     val moments:List<Moment>, val homeXI:List<Player>,val awayXI:List<Player>,
-    val homeFormation:String,val awayFormation:String,val stats:List<MatchStat>,val venue:String
+    val homeFormation:String,val awayFormation:String,val stats:List<MatchStat>,val venue:String,
+    val progress:SourceMatchProgress?=null
 )
 private fun feedTeamKey(name:String)=arTeam(name.trim()).lowercase(Locale.ROOT).filter{it.isLetterOrDigit()}
 
@@ -156,5 +158,7 @@ internal fun parseNativeWebDetails(match:Match, data:JSONObject):MatchDetails? {
             add(MatchStat(true,label,pair[0]));add(MatchStat(false,label,pair[1]))
         }
     }.distinctBy{it.home to it.label}
-    return MatchDetails(moments,homeXI,awayXI,hf,af,stats,"")
+    val now=System.currentTimeMillis()
+    val seen=nativeInstant(data.optString("updated"))?.time ?: (now-60_000)
+    return MatchDetails(moments,homeXI,awayXI,hf,af,stats,"",sportScoreMatchProgress(data,now,seen))
 }

@@ -37,6 +37,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -120,18 +121,14 @@ private fun fetchLeague(code:String, name:String, range:String): List<Match> {
                         "away" -> { away=team.optString("displayName"); al=team.optString("logo"); aws=t.optString("score") }
                     }
                 }
-                val type = e.optJSONObject("status")?.optJSONObject("type") ?: continue
-                val st = type.optString("shortDetail")
-                val phase = when (type.optString("state")) {
-                    "in" -> "live"
-                    "post" -> if (type.optBoolean("completed") && !type.optString("name").contains("CANCEL")) "finished" else continue
-                    "pre" -> if (type.optString("name") == "STATUS_SCHEDULED") "upcoming" else continue
-                    else -> continue
-                }
+                val progress=espnMatchProgress(e.optJSONObject("status") ?: comp.optJSONObject("status"),hs,aws,System.currentTimeMillis())
+                    ?.takeIf { it.phase in setOf("live","finished","upcoming") } ?: continue
+                val phase=progress.phase
                 val id = e.optString("id")
                 val date = e.optString("date")
                 if (id.isBlank() || date.isBlank() || home.isBlank() || away.isBlank()) continue
-                out.add(Match(id,name,code,home,away,hl,al,date,st,if(phase=="upcoming" || hs.toIntOrNull()==null || aws.toIntOrNull()==null) "" else "$hs - $aws",phase))
+                out.add(Match(id,name,code,home,away,hl,al,date,progress.state,progress.score.orEmpty(),phase,
+                    sourceProgress=progress))
             }
     } finally { connection.disconnect() }
     return out.distinctBy { it.id }
@@ -317,7 +314,9 @@ private fun parseMatchDetails(m:Match,data:JSONObject): MatchDetails? {
     val hr=roster("home",homeId)
     val ar=roster("away",awayId)
     return MatchDetails(moments,eleven(hr),eleven(ar),hr?.optString("formation").orEmpty(),
-        ar?.optString("formation").orEmpty(),stats,data.optJSONObject("gameInfo")?.optJSONObject("venue")?.optString("fullName").orEmpty())
+        ar?.optString("formation").orEmpty(),stats,data.optJSONObject("gameInfo")?.optJSONObject("venue")?.optString("fullName").orEmpty(),
+        espnMatchProgress(event.optJSONObject("status") ?: header.optJSONObject("status"),
+            home.optString("score"),away.optString("score"),System.currentTimeMillis()))
 }
 
 private suspend fun fetchMatchDetails(m:Match):MatchDetails? = withContext(Dispatchers.IO) {
@@ -963,10 +962,8 @@ fun MatchCard(m:Match, grouped:Boolean=false,groupFirst:Boolean=true,groupLast:B
                 } else {
                     if(hidden) Text("—",color=Ninety.subtle,fontSize=12.sp)
                     else MatchScore(m,Ninety.gold,14)
-                    val liveMinute=if(m.phase=="live") m.minute?.toString() ?: m.status.filter{it.isDigit()||it=='+'}.takeIf{
-                        it.isNotBlank() && it.length<=5 && m.status.contains("'")
-                    } else null
-                    if(liveMinute!=null) Text("$liveMinute′",color=Ninety.live,fontSize=9.sp,maxLines=1)
+                    val liveMinute=verifiedLiveClock(m,System.currentTimeMillis())
+                    if(liveMinute!=null) ClockText(liveMinute,9,Ninety.live)
                     else LText(matchStateLabel(m),color=if(m.phase=="live")Ninety.live else Ninety.subtle,fontSize=9.sp,maxLines=1)
                 }
             }
@@ -991,6 +988,70 @@ private fun MatchScore(m:Match, color:Color, size:Int) {
 }
 
 @Composable
+private fun ClockText(value:String,size:Int,tint:Color) {
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        Text(value,color=tint,fontSize=size.sp,fontWeight=FontWeight.Bold,fontFamily=FontFamily.Monospace,
+            maxLines=1,softWrap=false,textAlign=TextAlign.Center)
+    }
+}
+
+@Composable
+private fun MatchHeaderTeam(m:Match,home:Boolean,favorites:Set<String>,openTeam:(NativeTeamRef)->Unit,
+    toggleTeam:(String)->Unit,modifier:Modifier) {
+    val language=LocalNativeLanguage.current
+    val source=if(home)m.home else m.away
+    val crest=if(home)m.homeLogo else m.awayLogo
+    val team=arTeam(source)
+    Column(modifier,horizontalAlignment=Alignment.CenterHorizontally) {
+        AsyncImage(crest,null,Modifier.size(46.dp))
+        TextButton(onClick={openTeam(NativeTeamRef(source,crest,m.code))},
+            contentPadding=PaddingValues(horizontal=3.dp,vertical=3.dp)) {
+            Text(language.team(source),color=Ninety.ink,fontSize=13.sp,textAlign=TextAlign.Center,
+                maxLines=3,overflow=androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+        }
+        TextButton(onClick={toggleTeam(team)},contentPadding=PaddingValues(horizontal=3.dp,vertical=2.dp)) {
+            LText(if(team in favorites) "متابَع" else "متابعة",fontSize=11.sp)
+        }
+    }
+}
+
+@Composable
+private fun MatchHeaderClock(m:Match,scheduled:Long?,now:Long,hidden:Boolean,modifier:Modifier) {
+    val language=LocalNativeLanguage.current
+    BoxWithConstraints(modifier,contentAlignment=Alignment.Center) {
+        val width=maxWidth.value
+        val scale=androidx.compose.ui.platform.LocalDensity.current.fontScale
+        val remaining=if(m.phase=="upcoming") matchStartsIn(scheduled,now) else null
+        Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(3.dp)) {
+            if(m.phase=="upcoming") {
+                if(remaining!=null) {
+                    val timeLabel=when {
+                        boardDay(m)==boardDate(0) -> language.text("اليوم")
+                        boardDay(m)==boardDate(1) -> language.text("بكرة")
+                        else -> SimpleDateFormat("d MMM",language.locale).format(Date(scheduled!!))
+                    }
+                    Text(timeLabel,color=Ninety.subtle,fontSize=12.sp,textAlign=TextAlign.Center)
+                    val size=(width/(remaining.length*.63f*scale)).toInt().coerceIn(10,29)
+                    ClockText(remaining,size,Ninety.ink)
+                } else LText(if(scheduled!=null) "بانتظار البداية" else "الموعد غير متاح",
+                    color=Ninety.subtle,fontSize=12.sp,textAlign=TextAlign.Center)
+                if(scheduled!=null) Text(SimpleDateFormat("HH:mm",language.locale).format(Date(scheduled)),
+                    color=Ninety.gold,fontSize=13.sp,textAlign=TextAlign.Center)
+            } else {
+                if(m.phase!="other") {
+                    if(hidden) Text("—",color=Ninety.subtle,fontSize=20.sp)
+                    else MatchScore(m,Gold,(width/(3.3f*scale)).toInt().coerceIn(16,29))
+                }
+                val live=verifiedLiveClock(m,now)
+                if(live!=null) ClockText(live,(width/(live.length*.66f*scale)).toInt().coerceIn(10,20),Ninety.live)
+                LText(matchStateLabel(m),color=if(m.phase=="live")Ninety.live else Ninety.subtle,fontSize=12.sp,
+                    textAlign=TextAlign.Center)
+            }
+        }
+    }
+}
+
+@Composable
 private fun MatchPage(m:Match, favorites:Set<String>, toggleTeam:(String)->Unit, lifecycle:Lifecycle,
     openTeam:(NativeTeamRef)->Unit, openPlayer:(NativePlayerRef)->Unit, back:()->Unit, backLabel:String) {
     val language=LocalNativeLanguage.current
@@ -1001,17 +1062,38 @@ private fun MatchPage(m:Match, favorites:Set<String>, toggleTeam:(String)->Unit,
     var pitchWanted by rememberSaveable(m.id) { mutableStateOf(true) }
     var details by remember(m.id) { mutableStateOf<MatchDetails?>(null) }
     var loading by remember(m.id) { mutableStateOf(true) }
-    LaunchedEffect(m.code,m.id,m.phase,m.score,m.sourceSlug) {
+    val scheduled=kickoff(m)?.time
+    var nowMs by remember(m.id,m.date) { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(lifecycle,m.id,m.phase,m.date,details?.progress?.phase) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while(true) {
+                val now=System.currentTimeMillis()
+                nowMs=now
+                val upcoming=m.phase=="upcoming" && details?.progress?.phase !in setOf("finished","live","other")
+                if(!upcoming && m.phase=="finished") break
+                delay(if(upcoming && scheduled!=null && scheduled>now) (1000-now%1000) else 15_000L)
+            }
+        }
+    }
+    LaunchedEffect(m.code,m.id,m.phase,m.score,m.sourceSlug,m.date) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             loading=details==null
-            do {
+            while(true) {
                 val next=fetchMatchDetails(m)
                 if(next!=null) details=next
                 loading=false
-                if(m.phase=="live") delay(45_000L)
-            } while(m.phase=="live")
+                val current=withVerifiedProgress(m,details?.progress,System.currentTimeMillis())
+                val until=scheduled?.minus(System.currentTimeMillis())
+                when {
+                    current.phase=="live" -> delay(45_000L)
+                    current.phase=="upcoming" && until!=null && until>=-15*60_000L ->
+                        delay(if(until>120_000) (until-90_000).coerceAtLeast(45_000) else 45_000L)
+                    else -> break
+                }
+            }
         }
     }
+    val headerMatch=withVerifiedProgress(m,details?.progress,nowMs)
     val matchDetails=details
     val selectedTeam=if(homeSide) NativeTeamRef(m.home,m.homeLogo,m.code) else NativeTeamRef(m.away,m.awayLogo,m.code)
     val lineup=if(homeSide)matchDetails?.homeXI.orEmpty() else matchDetails?.awayXI.orEmpty()
@@ -1040,29 +1122,12 @@ private fun MatchPage(m:Match, favorites:Set<String>, toggleTeam:(String)->Unit,
                 .border(1.dp,Ninety.line,RoundedCornerShape(18.dp)).padding(14.dp),
                 horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(10.dp)) {
                 LText(m.league,color=muted,fontSize=13.sp)
-                Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
-                    listOf(true,false).forEach { home ->
-                        if(!home) {
-                            if(m.phase=="upcoming") LText(kickoff(m)?.let { SimpleDateFormat("HH:mm",language.locale).format(it) }.orEmpty(),
-                                color=Gold,fontSize=18.sp,fontWeight=FontWeight.Bold)
-                            else if(hidden) Text("—",color=Ninety.subtle,fontSize=20.sp)
-                            else MatchScore(m,Gold,24)
-                        }
-                        Column(Modifier.weight(1f),horizontalAlignment=Alignment.CenterHorizontally) {
-                            AsyncImage(if(home)m.homeLogo else m.awayLogo,null,Modifier.size(44.dp))
-                            val source=if(home)m.home else m.away
-                            val team=arTeam(source)
-                            TextButton(onClick={openTeam(NativeTeamRef(source,if(home)m.homeLogo else m.awayLogo,m.code))}) {
-                                Text(language.team(source),color=Color.White,fontSize=13.sp,textAlign=TextAlign.Center)
-                            }
-                            TextButton(onClick={toggleTeam(team)}) {
-                                LText(if(team in favorites) "متابَع" else "متابعة",fontSize=11.sp)
-                            }
-                        }
-                    }
+                Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,
+                    horizontalArrangement=Arrangement.spacedBy(4.dp)) {
+                    MatchHeaderTeam(m,true,favorites,openTeam,toggleTeam,Modifier.weight(1f))
+                    MatchHeaderClock(headerMatch,scheduled,nowMs,hidden,Modifier.weight(1.45f))
+                    MatchHeaderTeam(m,false,favorites,openTeam,toggleTeam,Modifier.weight(1f))
                 }
-                LText(matchStateLabel(m),
-                    color=if(m.phase=="live")Ninety.live else muted,fontSize=12.sp)
             }
         }
         item {
@@ -1328,6 +1393,11 @@ private fun SettingsPage(favorites:Set<String>, toggleTeam:(String)->Unit, langu
         }
     }
     val rule=nativeGoalPreferences(favorites,matches,language,hideResults,alertTypes)
+    fun previewEventSound(event:NativeAlertEvent,unavailable:Boolean=false) {
+        result=if(NotificationSounds.preview(ctx,event.sound)) {
+            if(unavailable) "دي معاينة للصوت؛ التنبيه الحي لسه ما اتفعّل." else ""
+        } else "ما قدرنا نشغّل صوت التنبيه."
+    }
     fun showLocalAlert() {
         result=if(NativeGoalNotification.postDemo(ctx,language,hideResults)) "التنبيه التجريبي وصل للوحة الإشعارات."
             else "ما قدرنا نعرض التنبيه. تأكد من إذن الإشعارات."
@@ -1416,11 +1486,14 @@ private fun SettingsPage(favorites:Set<String>, toggleTeam:(String)->Unit, langu
                 if(eventTypesOpen) NativeAlertEvent.entries.forEach { event ->
                     val canUse=event.deployed || expandedAlerts
                     PreferenceDivider()
+                    val previewAction:(()->Unit)?=if(canUse) null else ({ previewEventSound(event,true) })
                     PreferenceRow(icon=1,title=event.ar,symbol=event.symbol,
-                        hint=if(canUse) null else language.text("بانتظار تفعيل المصدر")) {
-                        Switch(checked=event.type in alertTypes,enabled=canUse,
+                        hint=if(canUse) null else language.text("التنبيه الحي غير مفعّل • معاينة فقط"),
+                        onClick=previewAction) {
+                        if(canUse) Switch(checked=event.type in alertTypes,
                             modifier=Modifier.semantics { contentDescription=event.label(language) },
                             onCheckedChange={setAlertType(event.type,it)})
+                        else LText("اسمع",color=Ninety.gold,fontSize=12.sp,fontWeight=FontWeight.Bold)
                     }
                 }
                 PreferenceDivider()
@@ -1444,9 +1517,7 @@ private fun SettingsPage(favorites:Set<String>, toggleTeam:(String)->Unit, langu
                     }
                     if(audioTestList) NativeAlertEvent.entries.filterNot { it==NativeAlertEvent.GOAL }.forEach { event ->
                         PreferenceDivider()
-                        PreferenceRow(icon=1,title=event.ar,symbol=event.symbol,onClick={
-                            result=if(NotificationSounds.preview(ctx,event.sound)) "" else "ما قدرنا نشغّل صوت التنبيه."
-                        }) { PreferenceIcon(9,Ninety.subtle) }
+                        PreferenceRow(icon=1,title=event.ar,symbol=event.symbol,onClick={previewEventSound(event)}) { PreferenceIcon(9,Ninety.subtle) }
                     }
                     if(subscribed) {
                         PreferenceDivider()
@@ -1723,9 +1794,10 @@ private fun CompetitionsPage(matches:List<Match>,initial:String?,open:(Match)->U
 
 private fun matchStateLabel(m: Match): String =
     when(m.phase) {
-        "live" -> if(m.status.trim().uppercase(Locale.ROOT) in setOf("HT","HALFTIME","HALF-TIME","HALF TIME")) "بين الشوطين" else "مباشر"
+        "live" -> clockPauseLabel(m.status) ?: "مباشر"
         "finished" -> "انتهت"
         "cached" -> "آخر بيانات محفوظة"
+        "other" -> clockPauseLabel(m.status) ?: "بانتظار البداية"
         else -> "لم تبدأ"
     }
 

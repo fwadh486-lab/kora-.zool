@@ -58,7 +58,11 @@ suspend fun fetchMatches(): List<Match> = withContext(Dispatchers.IO) {
     val out = mutableListOf<Match>()
     for ((code,name) in leagues) {
         try {
-            val text = URL("https://site.api.espn.com/apis/site/v2/sports/soccer/$code/scoreboard").readText()
+            val cal = java.util.Calendar.getInstance()
+            for (offset in -1..1) {
+            val c2 = cal.clone() as java.util.Calendar; c2.add(java.util.Calendar.DAY_OF_YEAR, offset)
+            val ds = SimpleDateFormat("yyyyMMdd",Locale.US).format(c2.time)
+            val text = URL("https://site.api.espn.com/apis/site/v2/sports/soccer/$code/scoreboard?dates="+ds).readText()
             val events = JSONObject(text).optJSONArray("events") ?: continue
             for (i in 0 until events.length()) {
                 val e = events.getJSONObject(i)
@@ -73,9 +77,10 @@ suspend fun fetchMatches(): List<Match> = withContext(Dispatchers.IO) {
                 val st = e.optJSONObject("status")?.optJSONObject("type")?.optString("shortDetail") ?: ""
                 out.add(Match(e.optString("id"),name,code,home,away,hl,al,e.optString("date"),st,if(hs.isEmpty()) "" else "$hs - $aws"))
             }
+            }
         } catch (_: Exception) {}
     }
-    out.sortedBy { it.date }
+    out.distinctBy { it.id }.sortedBy { it.date }
 }
 
 suspend fun fetchLineup(m:Match, homeSide:Boolean): List<Player> = withContext(Dispatchers.IO) {
@@ -208,7 +213,7 @@ fun Home(tab:Int, open:(Match)->Unit) {
         }
         else if (loading) Box(Modifier.fillMaxSize(), contentAlignment=Alignment.Center){ CircularProgressIndicator(color=Gold) }
         else LazyColumn(contentPadding=PaddingValues(14.dp), verticalArrangement=Arrangement.spacedBy(10.dp)) {
-            items(matches.filter{ (query.isEmpty()||it.home.contains(query,true)||it.away.contains(query,true)||it.league.contains(query)) && (tab!=1||it.status.contains("'")||it.status.contains("HT")||it.status.contains("LIVE",true)) && (tab!=2||it.code=="ksa.1"||it.code=="sud.1") }.groupBy{it.league}.entries.toList()) { (league,list) ->
+            items(matches.filter{ (query.isEmpty()||it.home.contains(query,true)||it.away.contains(query,true)||it.league.contains(query)) && (tab!=1||it.status.contains("'")||it.status.contains("HT")||it.status.contains("LIVE",true)) && (tab!=2||it.code=="ksa.1"||it.code=="sud.1") }.groupBy{ m -> when { m.status.contains("'")||m.status.contains("HT")||m.status.contains("LIVE",true) -> "🔴 مباشرة الآن"; m.status.contains("FT")||m.status.contains("Full",true) -> "انتهت"; else -> "لسة ما بدت" } }.entries.sortedBy{ when(it.key){"🔴 مباشرة الآن"->0;"لسة ما بدت"->1;else->2} }) { (league,list) ->
                 Column {
                     Text(league, color=Gold, fontWeight=FontWeight.Bold, modifier=Modifier.padding(vertical=6.dp))
                     list.forEach { m -> MatchCard(m){open(m)}; Spacer(Modifier.height(8.dp)) }

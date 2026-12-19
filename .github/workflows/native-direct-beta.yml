@@ -49,16 +49,15 @@ jobs:
           printf '%s' "$BETA_KEYSTORE_B64" | base64 --decode > "$NINETY_UPLOAD_KEYSTORE_PATH"
           if [[ -n "$BETA_FIREBASE_B64" ]]; then
             printf '%s' "$BETA_FIREBASE_B64" | base64 --decode > app/google-services.json
-            python3 - <<'PY'
+          fi
+          python3 - <<'PY'
           import json
           config=json.load(open('app/google-services.json'))
           assert config['project_info']['project_id']=='kora-zol'
-          assert any(x['client_info']['android_client_info']['package_name']=='com.ninetyplusscore.beta' for x in config['client'])
+          exact=[x for x in config['client'] if x['client_info']['android_client_info']['package_name']=='com.ninetyplusscore.beta']
+          assert len(exact)==1 and exact[0]['client_info']['mobilesdk_app_id']=='1:177027984448:android:fcf79c9dce0994442343a5'
+          print('Exact registered Beta Firebase project and app ID verified (phone delivery not asserted).')
           PY
-            echo 'Beta Firebase registration verified (delivery not tested).'
-          else
-            echo 'Beta generated without a registered Firebase client; real push is not enabled in that APK.'
-          fi
           unset BETA_KEYSTORE_B64 BETA_FIREBASE_B64
           gradle --no-daemon -PninetyDirectBeta=true :app:testDebugUnitTest :app:assembleRelease
           APK=app/build/outputs/apk/release/app-release.apk

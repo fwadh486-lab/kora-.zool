@@ -167,7 +167,7 @@ fun MatchCard(m:Match, onClick:()->Unit) {
 fun MatchPage(m:Match, back:()->Unit) {
     Column(Modifier.fillMaxSize().padding(16.dp), horizontalAlignment=Alignment.CenterHorizontally) {
         Row(Modifier.fillMaxWidth()) { Text("› رجوع", color=Gold, modifier=Modifier.clickable{back()}.padding(8.dp)) }
-        Box(Modifier.clip(RoundedCornerShape(20.dp)).background(Color(0xFF2A2110)).padding(horizontal=14.dp,vertical=7.dp)){ Text("🏆 "+m.league, color=Gold, fontWeight=FontWeight.Bold, fontSize=13.sp) }
+        Text(m.league, color=Gold, fontWeight=FontWeight.Bold)
         Spacer(Modifier.height(24.dp))
         Row(verticalAlignment=Alignment.CenterVertically) {
             Column(horizontalAlignment=Alignment.CenterHorizontally, modifier=Modifier.weight(1f)) {
@@ -249,7 +249,7 @@ fun SettingsPage() {
     var open by remember { mutableStateOf<String?>(null) }
     val rows = listOf("البطولات المثبتة","تنبيهات الأهداف","الحساب والمزامنة","تخصيص التنبيهات","إشعارات الجوال","النسخ الاحتياطي","عن التطبيق")
     Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement=Arrangement.spacedBy(10.dp)) {
-        Text("⚙️ الإعدادات", color=Color.White, fontSize=26.sp, fontWeight=FontWeight.Black)
+        Text("الإعدادات", color=Color.White, fontSize=26.sp, fontWeight=FontWeight.Black)
         if (open==null) {
             rows.forEach { label ->
                 Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Card).clickable{open=label}.padding(18.dp), verticalAlignment=Alignment.CenterVertically) {

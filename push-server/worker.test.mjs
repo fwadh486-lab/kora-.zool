@@ -192,3 +192,100 @@ test('live scores dispatch before details, do not wait for scorer, and never rep
     assert.equal(lookups,0,'no assist or portrait request on the live notification path');
   }finally{clearTimeout(timer);detailDelay?.resolve();if(pending)await pending;globalThis.fetch=original}
 });
+
+test('staged expanded reminder and lineup run only for opted-in devices, once, across UTC midnight',async()=>{
+  const env={DB:makeDb(),SPORTSCORE_ENABLED:'true'};
+  const request=(path,data)=>worker.fetch(new Request('https://push.example.org'+path,{method:data?'POST':'GET',
+    headers:{origin:'https://fwadh486-lab.github.io','content-type':'application/json'},body:data?JSON.stringify(data):undefined}),env);
+  const sub=async(id,teams,types)=>{
+    const device=createECDH('prime256v1');device.generateKeys();
+    const data={token:randomUUID()+randomUUID(),subscription:{endpoint:'https://fcm.googleapis.com/fcm/send/'+id,
+      keys:{p256dh:device.getPublicKey().toString('base64url'),auth:randomBytes(16).toString('base64url')}},preferences:{teams,types}};
+    assert.equal((await request('/subscribe',data)).status,200);
+  };
+  await sub('expanded-enabled',['Arsenal'],['kickoff-45','lineup']);
+  await sub('old-goal-device',['Arsenal'],['goal']);
+  await sub('other-team',['Newcastle'],['kickoff-45','lineup']);
+  assert.equal((await (await request('/config')).json()).expandedAlertTypesVersion,undefined);
+  const midnight=new Date();
+  midnight.setUTCDate(midnight.getUTCDate()+1);
+  midnight.setUTCHours(0,0,0,0);
+  const kickoff=+midnight+5*60000;
+  let clock=kickoff-50*60000,confirmed=false;
+  const sends=[],lookups=[];
+  const raw={home:'Arsenal',away:'Fulham',home_score:null,away_score:null,status:'upcoming',
+    status_text:'Not started',time:new Date(kickoff).toISOString(),competition:'English Premier League',
+    url:'/football/match/arsenal-fulham/expanded0001/'};
+  const xi=side=>Array.from({length:11},(_,i)=>({name:side+' '+(i+1)}));
+  const original=globalThis.fetch;
+  globalThis.fetch=async url=>{
+    const u=new URL(url);
+    if(u.hostname==='fcm.googleapis.com'){sends.push(u.pathname);return new Response(null,{status:201})}
+    lookups.push(u);
+    if(u.pathname==='/api/v1/fixtures/')return Response.json({sport:'football',matches:u.searchParams.get('status')==='upcoming'&&
+      u.searchParams.get('date')===midnight.toISOString().slice(0,10)?[raw]:[]});
+    if(u.pathname==='/api/widget/match/')return Response.json({updated:new Date(clock).toISOString(),
+      match:{...raw,incidents:[],lineups:{confirmed,home_xi:xi('Main'),away_xi:xi('Away')}}});
+    throw Error('unexpected endpoint');
+  };
+  async function tick(at){clock=at;let pending;worker.scheduled({scheduledTime:clock},env,{waitUntil:p=>{pending=p}});await pending;}
+  try{
+    await tick(kickoff-50*60000);assert.equal(sends.length,0);
+    env.EXPANDED_ALERTS_ENABLED='true';
+    assert.equal((await (await request('/config')).json()).expandedAlertTypesVersion,1);
+    lookups.length=0;
+    await tick(kickoff-45*60000);
+    assert.ok(lookups.some(u=>u.searchParams.get('status')==='upcoming'&&u.searchParams.get('date')===midnight.toISOString().slice(0,10)));
+    assert.ok(lookups.length<=7,'pre-match expansion stays in request budget');
+    assert.deepEqual(sends,['/fcm/send/expanded-enabled']);
+    confirmed=true;
+    await tick(kickoff-40*60000);
+    assert.deepEqual(sends,['/fcm/send/expanded-enabled','/fcm/send/expanded-enabled']);
+    await tick(kickoff-35*60000);
+    assert.equal(sends.length,2);
+    const result=await env.DB.prepare('SELECT event_json FROM events ORDER BY created').all();
+    assert.deepEqual(result.results.map(r=>JSON.parse(r.event_json).type),['kickoff-45','lineup']);
+  }finally{globalThis.fetch=original}
+});
+
+test('expanded incidents from verified live detail use matching fixture, dedupe and never infer VAR or a penalty from score changes',async()=>{
+  const env={DB:makeDb(),SPORTSCORE_ENABLED:'true',EXPANDED_ALERTS_ENABLED:'true'};
+  const device=createECDH('prime256v1');device.generateKeys();
+  const sub={token:randomUUID()+randomUUID(),subscription:{endpoint:'https://fcm.googleapis.com/fcm/send/typed-live',
+    keys:{p256dh:device.getPublicKey().toString('base64url'),auth:randomBytes(16).toString('base64url')}},
+    preferences:{teams:['Arsenal'],types:['var-cancelled','penalty','substitution']}};
+  const request=()=>worker.fetch(new Request('https://push.example.org/subscribe',{method:'POST',
+    headers:{origin:'https://fwadh486-lab.github.io','content-type':'application/json'},body:JSON.stringify(sub)}),env);
+  assert.equal((await request()).status,200);
+  let clock=Date.now();
+  const start=clock;
+  let incidents=[],sends=0;
+  const raw={home:'Arsenal',away:'Fulham',home_score:1,away_score:0,status:'live',status_text:'2nd half',
+    live_minute:65,time:new Date(clock-65*60000).toISOString(),competition:'English Premier League',
+    url:'/football/match/arsenal-fulham/expandedlive/'};
+  const original=globalThis.fetch;
+  globalThis.fetch=async url=>{
+    const u=new URL(url);
+    if(u.hostname==='fcm.googleapis.com'){sends++;return new Response(null,{status:201})}
+    if(u.pathname==='/api/v1/fixtures/')return Response.json({sport:'football',matches:u.searchParams.get('status')==='live'?[raw]:[]});
+    if(u.pathname==='/api/widget/match/')return Response.json({updated:new Date(clock).toISOString(),match:{...raw,incidents}});
+    throw Error('unexpected endpoint');
+  };
+  async function tick(at){clock=at;let pending;worker.scheduled({scheduledTime:clock},env,{waitUntil:p=>{pending=p}});await pending;}
+  try{
+    incidents=[{type:'Substitution',side:'home',is_sub:true,player_in:'Past Player',player_out:'Other Player',time:50}];
+    await tick(start+60000);assert.equal(sends,0);
+    raw.home_score=0;
+    incidents.push({type:'VAR',side:'home',player:'Player',time:65});
+    await tick(start+120000);assert.equal(sends,0);
+    raw.live_minute=67;
+    incidents.push({type:'Substitution',side:'away',is_sub:true,player_in:'New Player',player_out:'Old Player',time:67},
+      {type:'Goal disallowed',side:'home',player:'Player',time:67},
+      {type:'Penalty awarded',side:'away',time:67});
+    await tick(start+180000);assert.equal(sends,3);
+    await tick(start+240000);assert.equal(sends,3);
+    const events=(await env.DB.prepare('SELECT event_json FROM events').all()).results.map(r=>JSON.parse(r.event_json));
+    assert.deepEqual(events.map(e=>e.type).sort(),['penalty','substitution','var-cancelled']);
+    assert.equal(events.find(e=>e.type==='substitution').incident.playerOut,'Old Player');
+  }finally{globalThis.fetch=original}
+});

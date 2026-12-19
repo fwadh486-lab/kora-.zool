@@ -164,6 +164,8 @@ fun Home(tab:Int, open:(Match)->Unit) {
     var matches by remember { mutableStateOf<List<Match>>(emptyList()) }
     var loading by remember { mutableStateOf(true) }
     var query by remember { mutableStateOf("") }
+    var section by remember { mutableStateOf<String?>(null) }
+    val hctx = androidx.compose.ui.platform.LocalContext.current
     val scope = rememberCoroutineScope()
     LaunchedEffect(tab) { loading=true; matches=fetchMatches(); loading=false }
     Column(Modifier.fillMaxSize()) {
@@ -180,11 +182,31 @@ fun Home(tab:Int, open:(Match)->Unit) {
             Spacer(Modifier.height(10.dp))
             Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                 listOf("كورة السودان" to "الدوري السوداني","المفضلة" to "","جدول المباريات" to "","البطولات" to "","الأقسام" to "").forEach { (label,q) ->
-                    Box(Modifier.clip(RoundedCornerShape(18.dp)).background(Card).clickable{query=q}.padding(horizontal=12.dp,vertical=8.dp)){ Text(label,color=Gold,fontSize=12.sp,fontWeight=FontWeight.Bold) }
+                    Box(Modifier.clip(RoundedCornerShape(18.dp)).background(if(section==label) Gold else Card).clickable{section=label; query=q}.padding(horizontal=12.dp,vertical=8.dp)){ Text(label,color=if(section==label) Color.Black else Gold,fontSize=12.sp,fontWeight=FontWeight.Bold) }
                 }
             }
         }
-        if (loading) Box(Modifier.fillMaxSize(), contentAlignment=Alignment.Center){ CircularProgressIndicator(color=Gold) }
+        if (section!=null && section!="كورة السودان") {
+            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement=Arrangement.spacedBy(10.dp)) {
+                Text("› رجوع", color=Gold, modifier=Modifier.clickable{section=null;query=""}.padding(8.dp))
+                Text(section ?: "", color=Color.White, fontSize=24.sp, fontWeight=FontWeight.Black)
+                if (section=="المفضلة") {
+                    val fav = hctx.getSharedPreferences("kz",0).getStringSet("favTeams",emptySet()) ?: emptySet()
+                    if (fav.isEmpty()) Text("لسة ما اخترت فرق مفضلة. اخترها من أول فتح أو الإعدادات.", color=Color.Gray)
+                    fav.forEach { Text("⭐ "+it, color=Color.White, modifier=Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Card).padding(16.dp)) }
+                    matches.filter { m -> fav.any { f -> m.home.contains(f,true)||m.away.contains(f,true) } }.forEach { m -> MatchCard(m){open(m)} }
+                }
+                if (section=="البطولات" || section=="الأقسام") {
+                    matches.map{it.league}.distinct().forEach { league ->
+                        Text("🏆 "+league, color=Color.White, modifier=Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Card).clickable{query=league;section=null}.padding(16.dp))
+                    }
+                }
+                if (section=="جدول المباريات") {
+                    matches.forEach { m -> MatchCard(m){open(m)} }
+                }
+            }
+        }
+        else if (loading) Box(Modifier.fillMaxSize(), contentAlignment=Alignment.Center){ CircularProgressIndicator(color=Gold) }
         else LazyColumn(contentPadding=PaddingValues(14.dp), verticalArrangement=Arrangement.spacedBy(10.dp)) {
             items(matches.filter{ (query.isEmpty()||it.home.contains(query,true)||it.away.contains(query,true)||it.league.contains(query)) && (tab!=1||it.status.contains("'")||it.status.contains("HT")||it.status.contains("LIVE",true)) && (tab!=2||it.code=="ksa.1"||it.code=="sud.1") }.groupBy{it.league}.entries.toList()) { (league,list) ->
                 Column {

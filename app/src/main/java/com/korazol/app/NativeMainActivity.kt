@@ -321,10 +321,19 @@ fun SettingsPage() {
                     "النسخ الاحتياطي"->"صدّر مفضلتك وإعداداتك واستوردها في أي وقت."
                     else->"90+ SCORE"
                 }, color=Color.Gray)
-                listOf("تفعيل","اختيار الفرق والبطولات","حفظ التفضيلات").forEach { item ->
-                    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Card).padding(16.dp), verticalAlignment=Alignment.CenterVertically) {
+                val items = when(open){
+                    "البطولات المثبتة"->listOf("الدوري السوداني","الدوري السعودي","الدوري الإنجليزي","الدوري الإسباني","دوري أبطال أوروبا","دوري أبطال أفريقيا")
+                    "تنبيهات الأهداف"->listOf("إشعارات الأهداف","إشعارات التشكيلة الرسمية","بداية المباراة","نهاية المباراة")
+                    "الحساب والمزامنة"->listOf("تسجيل الدخول","إنشاء حساب","مزامنة المفضلة","حذف الحساب")
+                    "تخصيص التنبيهات"->listOf("هدف","كرت أحمر","ركلة جزاء","هدف ملغي","جزاء ضائعة")
+                    "النسخ الاحتياطي"->listOf("تصدير النسخة الاحتياطية","استيراد نسخة احتياطية")
+                    else->listOf("الإصدار","سياسة الخصوصية","تواصل معنا")
+                }
+                items.forEach { item ->
+                    var on by remember { mutableStateOf(true) }
+                    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Card).clickable{on=!on}.padding(16.dp), verticalAlignment=Alignment.CenterVertically) {
                         Text(item, color=Color.White, modifier=Modifier.weight(1f))
-                        Text("›", color=Gold, fontSize=20.sp)
+                        Switch(checked=on,onCheckedChange={on=it})
                     }
                 }
             }

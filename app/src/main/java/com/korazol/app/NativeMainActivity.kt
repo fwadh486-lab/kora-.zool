@@ -371,34 +371,53 @@ fun NewsPage() {
 
 @Composable
 fun StandingsPage() {
-    var rows by remember { mutableStateOf<List<String>>(emptyList()) }
+    var rows by remember { mutableStateOf<List<List<String>>>(emptyList()) }
     var league by remember { mutableStateOf("eng.1") }
     LaunchedEffect(league) {
         rows = withContext(Dispatchers.IO) {
             try {
                 val text = URL("https://site.api.espn.com/apis/v2/sports/soccer/"+league+"/standings").readText()
                 val entries = JSONObject(text).optJSONArray("children")?.optJSONObject(0)?.optJSONObject("standings")?.optJSONArray("entries")
-                val out = mutableListOf<String>()
+                val out = mutableListOf<List<String>>()
                 if (entries!=null) for (i in 0 until entries.length()) {
                     val e = entries.getJSONObject(i)
-                    val team = e.optJSONObject("team")?.optString("displayName") ?: ""
-                    var pts=""; var played=""; var gd=""
+                    val teamObj = e.optJSONObject("team")
+                    val team = teamObj?.optString("displayName") ?: ""
+                    val logo = teamObj?.optJSONArray("logos")?.optJSONObject(0)?.optString("href") ?: ""
+                    var pts=""; var played=""; var gd=""; var wins=""; var draws=""; var losses=""
                     val stats = e.optJSONArray("stats")
-                    if (stats!=null) for (j in 0 until stats.length()) { val st=stats.getJSONObject(j); when(st.optString("name")){"points"->pts=st.optString("displayValue");"gamesPlayed"->played=st.optString("displayValue");"pointDifferential"->gd=st.optString("displayValue")} }
-                    out.add((i+1).toString()+". "+team+"  •  لعب "+played+"  •  فارق "+gd+"  •  "+pts+" نقطة")
+                    if (stats!=null) for (j in 0 until stats.length()) { val st=stats.getJSONObject(j); when(st.optString("name")){"points"->pts=st.optString("displayValue");"gamesPlayed"->played=st.optString("displayValue");"pointDifferential"->gd=st.optString("displayValue");"wins"->wins=st.optString("displayValue");"ties"->draws=st.optString("displayValue");"losses"->losses=st.optString("displayValue")} }
+                    out.add(listOf((i+1).toString(),logo,team,played,wins,draws,losses,gd,pts))
                 }
                 out
             } catch(_:Exception){ emptyList() }
         }
     }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement=Arrangement.spacedBy(10.dp)) {
-        Text("🏆 جدول الترتيب", color=Color.White, fontSize=24.sp, fontWeight=FontWeight.Black)
+        Text("جدول الترتيب", color=Color.White, fontSize=24.sp, fontWeight=FontWeight.Black)
         Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
             listOf("eng.1" to "إنجليزي","esp.1" to "إسباني","ksa.1" to "سعودي","sud.1" to "سوداني").forEach { (code,label) ->
                 Box(Modifier.clip(RoundedCornerShape(20.dp)).background(if(league==code) Gold else Card).clickable{league=code}.padding(horizontal=14.dp,vertical=8.dp)){ Text(label,color=if(league==code) Color.Black else Color.White,fontWeight=FontWeight.Bold,fontSize=13.sp) }
             }
         }
+        Row(Modifier.fillMaxWidth().padding(horizontal=10.dp)) {
+            Text("#",color=Color.Gray,modifier=Modifier.width(28.dp),fontSize=12.sp)
+            Text("الفريق",color=Color.Gray,modifier=Modifier.weight(1f),fontSize=12.sp)
+            Text("لعب",color=Color.Gray,modifier=Modifier.width(36.dp),textAlign=TextAlign.Center,fontSize=12.sp)
+            Text("فارق",color=Color.Gray,modifier=Modifier.width(44.dp),textAlign=TextAlign.Center,fontSize=12.sp)
+            Text("نقاط",color=Gold,modifier=Modifier.width(44.dp),textAlign=TextAlign.Center,fontSize=12.sp,fontWeight=FontWeight.Bold)
+        }
         if (rows.isEmpty()) CircularProgressIndicator(color=Gold)
-        rows.forEach { Text(it,color=Color.White,fontSize=14.sp,modifier=Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Card).padding(14.dp)) }
+        rows.forEach { r ->
+            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Card).padding(horizontal=10.dp,vertical=12.dp), verticalAlignment=Alignment.CenterVertically) {
+                Text(r[0],color=if(r[0].toInt()<=4) Gold else Color.White,modifier=Modifier.width(28.dp),fontWeight=FontWeight.Black)
+                AsyncImage(r[1],null,Modifier.size(28.dp))
+                Spacer(Modifier.width(8.dp))
+                Text(r[2],color=Color.White,modifier=Modifier.weight(1f),fontSize=14.sp,maxLines=1)
+                Text(r[3],color=Color.Gray,modifier=Modifier.width(36.dp),textAlign=TextAlign.Center)
+                Text(r[7],color=Color.Gray,modifier=Modifier.width(44.dp),textAlign=TextAlign.Center)
+                Text(r[8],color=Gold,modifier=Modifier.width(44.dp),textAlign=TextAlign.Center,fontWeight=FontWeight.Black)
+            }
+        }
     }
 }

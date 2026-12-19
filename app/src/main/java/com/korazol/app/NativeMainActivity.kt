@@ -132,7 +132,7 @@ fun App() {
             containerColor = Bg,
             bottomBar = {
                 NavigationBar(containerColor = Color(0xFF171717)) {
-                    listOf("اليوم" to "📅","مباشر" to "📡","متابعتي" to "⭐","أخبار" to "📰","الترتيب" to "🏆","الإعدادات" to "⚙️").forEachIndexed { i,(label,icon) ->
+                    listOf("اليوم" to "📅","مباشر" to "📡","متابعتي" to "⭐","البحث" to "🔍","أخبار وملخصات" to "📰","الإعدادات" to "⚙️").forEachIndexed { i,(label,icon) ->
                         NavigationBarItem(selected=tab==i, onClick={tab=i;selected=null},
                             icon={Text(icon)}, label={Text(label,fontSize=11.sp)},
                             colors=NavigationBarItemDefaults.colors(selectedIconColor=Gold,selectedTextColor=Gold,indicatorColor=Color(0xFF2A2110)))
@@ -157,7 +157,7 @@ fun App() {
                 AnimatedContent(targetState = selected, transitionSpec = {
                     slideInHorizontally { it/3 } + fadeIn() togetherWith slideOutHorizontally { -it/3 } + fadeOut()
                 }, label="nav") { m ->
-                    if (m!=null) MatchPage(m) { selected=null } else when(tab){5->SettingsPage();4->StandingsPage();3->NewsPage();else->Home(tab){selected=it}}
+                    if (m!=null) MatchPage(m) { selected=null } else when(tab){5->SettingsPage();4->NewsPage();else->Home(tab){selected=it}}
                 }
             }
         }

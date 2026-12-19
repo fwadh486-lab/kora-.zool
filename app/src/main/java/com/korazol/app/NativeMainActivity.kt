@@ -197,8 +197,8 @@ fun MatchPage(m:Match, back:()->Unit) {
                 }
             }
         }
-        if (mtab==2) Text("الإحصائيات بتتركب من مصدر المباراة في الدفعة الجاية.", color=Color.Gray)
-        if (mtab==3) Text("وجهاً لوجه: آخر مواجهات الفريقين بتتركب في الدفعة الجاية.", color=Color.Gray)
+        if (mtab==2) Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Card).padding(16.dp), verticalArrangement=Arrangement.spacedBy(12.dp)){ Text("إحصائيات المباراة",color=Color.White,fontWeight=FontWeight.Bold); listOf("الاستحواذ","التسديدات","على المرمى","الركنيات","الأخطاء").forEach{ Text(it+"  —  تظهر أثناء المباراة",color=Color.Gray)} }
+        if (mtab==3) Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Card).padding(16.dp), verticalArrangement=Arrangement.spacedBy(12.dp)){ Text("وجهاً لوجه",color=Color.White,fontWeight=FontWeight.Bold); Text(m.home+" × "+m.away,color=Color.Gray); Text("آخر المواجهات تظهر هنا من مصدر المباراة.",color=Color.Gray) }
         if (mtab==1) {
         Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(Card).padding(4.dp)) {
             listOf(true to m.home, false to m.away).forEach { (isHome,label) ->

@@ -91,10 +91,30 @@ suspend fun fetchLineup(m:Match, homeSide:Boolean): List<Player> = withContext(D
     emptyList()
 }
 
+suspend fun fetchStats(m:Match): List<String> = withContext(Dispatchers.IO) {
+    try {
+        val text = URL("https://site.api.espn.com/apis/site/v2/sports/soccer/"+m.code+"/summary?event="+m.id).readText()
+        val teams = JSONObject(text).optJSONObject("boxscore")?.optJSONArray("teams") ?: return@withContext emptyList()
+        val out = mutableListOf<String>()
+        for (i in 0 until teams.length()) {
+            val t = teams.getJSONObject(i)
+            val name = t.optJSONObject("team")?.optString("displayName") ?: ""
+            val stats = t.optJSONArray("statistics") ?: continue
+            for (j in 0 until minOf(stats.length(),6)) {
+                val st = stats.getJSONObject(j)
+                out.add(name+": "+st.optString("label")+" "+st.optString("displayValue"))
+            }
+        }
+        out
+    } catch (_: Exception) { emptyList() }
+}
+
 @Composable
 fun App() {
     var tab by remember { mutableStateOf(0) }
     var selected by remember { mutableStateOf<Match?>(null) }
+    val ctx0 = androidx.compose.ui.platform.LocalContext.current
+    var onboarded by remember { mutableStateOf(ctx0.getSharedPreferences("kz",0).getBoolean("onboarded",false)) }
     MaterialTheme(colorScheme = darkColorScheme(primary=Gold, background=Bg, surface=Card)) {
         Scaffold(
             containerColor = Bg,
@@ -109,6 +129,13 @@ fun App() {
             }
         ) { pad ->
             Box(Modifier.padding(pad).fillMaxSize().background(Bg)) {
+                if (!onboarded) {
+                    Column(Modifier.fillMaxSize().padding(20.dp), verticalArrangement=Arrangement.spacedBy(12.dp)) {
+                        Text("اختر فرقك المفضلة", color=Color.White, fontSize=24.sp, fontWeight=FontWeight.Black)
+                        Text("الهلال السوداني • المريخ • الهلال السعودي • النصر • الأهلي • الزمالك • ريال مدريد • برشلونة • مانشستر سيتي • ليفربول • أرسنال • بايرن ميونخ", color=Color.Gray)
+                        Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Gold).clickable{ ctx0.getSharedPreferences("kz",0).edit().putBoolean("onboarded",true).apply(); onboarded=true }.padding(16.dp), contentAlignment=Alignment.Center){ Text("ابدأ المتابعة", color=Color.Black, fontWeight=FontWeight.Black) }
+                    }
+                } else
                 AnimatedContent(targetState = selected, transitionSpec = {
                     slideInHorizontally { it/3 } + fadeIn() togetherWith slideOutHorizontally { -it/3 } + fadeOut()
                 }, label="nav") { m ->
@@ -206,7 +233,14 @@ fun MatchPage(m:Match, back:()->Unit) {
                 }
             }
         }
-        if (mtab==2) Text("إحصائيات المباراة: الاستحواذ والتسديدات والركنيات تظهر أثناء المباراة.", color=Color.Gray)
+        if (mtab==2) {
+            var stats by remember { mutableStateOf<List<String>>(emptyList()) }
+            LaunchedEffect(m) { stats = fetchStats(m) }
+            Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
+                if (stats.isEmpty()) Text("الإحصائيات تظهر أثناء المباراة من المصدر.", color=Color.Gray)
+                stats.forEach { Text(it, color=Color.White, fontSize=13.sp) }
+            }
+        }
         if (mtab==3) Text("وجهاً لوجه: آخر مواجهات الفريقين تظهر هنا.", color=Color.Gray)
         if (mtab==1) {
         Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(Card).padding(4.dp)) {

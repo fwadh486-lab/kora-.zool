@@ -3,9 +3,16 @@ package com.korazol.app
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.compose.setContent
 import androidx.compose.animation.*
 import androidx.compose.foundation.background
+import androidx.compose.foundation.Canvas
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
@@ -53,14 +60,16 @@ val Bg = Color(0xFF0D0D0D)
 val Card = Color(0xFF171717)
 val Card2 = Color(0xFF1F1F1F)
 
-data class Player(val name:String,val number:String,val photo:String,val pos:String)
 data class Match(val id:String,val league:String,val code:String,val home:String,val away:String,val homeLogo:String,val awayLogo:String,val date:String,val status:String,val score:String,val phase:String,val provider:String="espn")
 
 class NativeMainActivity : ComponentActivity() {
     private val matchLink=mutableStateOf<NativeMatchLink?>(null)
+    private val cachedPreview=mutableStateOf<Match?>(null)
     private fun capture(intent:android.content.Intent?) {
         val url=intent?.dataString ?: intent?.getStringExtra("url")
-        matchLink.value=parseNativeMatchLink(url)
+        val link=parseNativeMatchLink(url)
+        cachedPreview.value=PreviewMatchNotification.cached(this,intent,link)
+        matchLink.value=link
     }
     override fun onNewIntent(intent:android.content.Intent) {
         super.onNewIntent(intent)
@@ -72,7 +81,7 @@ class NativeMainActivity : ComponentActivity() {
         NotificationSounds.installChannels(this)
         // The preview never enrolls the device in production alerts while routing is being ported.
         capture(intent)
-        setContent { App(lifecycle, matchLink) { finish() } }
+        setContent { App(lifecycle, matchLink, cachedPreview) { finish() } }
     }
 }
 
@@ -199,14 +208,19 @@ private fun readSnapshot(file:String): List<Match> {
     }
 }
 
+private fun matchIdentity(m:Match):String {
+    fun key(name:String)=arTeam(name).lowercase(Locale.ROOT).filter { it.isLetterOrDigit() }
+    val minute=kickoff(m)?.time?.div(60_000L) ?: return "id:${m.code}:${m.id}"
+    return "${m.code}:$minute:"+listOf(key(m.home),key(m.away)).sorted().joinToString("|")
+}
 private fun mergeBoard(live: Collection<List<Match>>, snapshots: Collection<List<Match>>): List<Match> {
-    fun team(name:String)=arTeam(name).lowercase(Locale.ROOT).filter { it.isLetterOrDigit() }
-    fun identity(m:Match)=Triple(m.code,kickoff(m)?.time?.div(60_000L),listOf(team(m.home),team(m.away)).sorted())
-    val current=live.flatten()
-    val extra=snapshots.flatten()
-    // Prefer source identifiers and the direct live feed. Dedupe only strict identity and time matches.
-    return (current+extra).distinctBy { "${it.code}:${it.id}" }
-        .distinctBy(::identity).sortedBy { kickoff(it)?.time ?: Long.MAX_VALUE }
+    return (live.flatten()+snapshots.flatten()).distinctBy { "${it.code}:${it.id}" }
+        .distinctBy(::matchIdentity).sortedBy { kickoff(it)?.time ?: Long.MAX_VALUE }
+}
+private fun resolveMatch(link:NativeMatchLink, raw:List<Match>, displayed:List<Match>):Match? {
+    val exact=raw.filter { link.matches(it.id,it.code,boardDay(it)) }
+    val only=exact.distinctBy(::matchIdentity).singleOrNull() ?: return null
+    return displayed.filter { matchIdentity(it)==matchIdentity(only) }.singleOrNull() ?: only
 }
 
 private data class Moment(val id:String,val minute:String,val type:String,val person:String,val home:Boolean)
@@ -269,7 +283,8 @@ private fun parseMatchDetails(m:Match,data:JSONObject): MatchDetails? {
             // Prefer the jersey asset for this exact fixture; otherwise display the shirt number.
             val jersey=a.optJSONArray("jerseyImages")?.optJSONObject(0)?.optString("href").orEmpty()
                 .takeIf { it.startsWith("https://stitcher.espn.com/") && it.contains("/events/${m.id}/athletes/${a.optString("id")}/") }.orEmpty()
-            Player(playerName,slot.optString("jersey"),jersey,slot.optJSONObject("position")?.optString("abbreviation").orEmpty())
+            Player(playerName,slot.optString("jersey"),jersey,slot.optJSONObject("position")?.optString("abbreviation").orEmpty(),
+                slot.optString("formationPlace").toIntOrNull())
         }.takeIf { it.size==11 } ?: emptyList()
     }
     val statsTeams=data.optJSONObject("boxscore")?.optJSONArray("teams")
@@ -318,7 +333,7 @@ private fun LText(value:String, modifier:Modifier=Modifier, color:Color=Color.Un
 }
 
 @Composable
-private fun App(activityLifecycle: Lifecycle, matchLink: MutableState<NativeMatchLink?>, finishApp:()->Unit) {
+private fun App(activityLifecycle: Lifecycle, matchLink: MutableState<NativeMatchLink?>, cache: MutableState<Match?>, finishApp:()->Unit) {
     var tab by remember { mutableStateOf(0) }
     var selected by remember { mutableStateOf<Match?>(null) }
     val listState=androidx.compose.foundation.lazy.rememberLazyListState()
@@ -329,7 +344,7 @@ private fun App(activityLifecycle: Lifecycle, matchLink: MutableState<NativeMatc
     BackHandler {
         when {
             selected!=null -> selected=null
-            matchLink.value!=null -> matchLink.value=null
+            matchLink.value!=null -> { matchLink.value=null; cache.value=null }
             more -> more=false
             tab!=0 -> tab=0
             else -> exitDialog=true
@@ -355,11 +370,13 @@ private fun App(activityLifecycle: Lifecycle, matchLink: MutableState<NativeMatc
     var snapshots by remember { mutableStateOf<Map<String,List<Match>>>(emptyMap()) }
     val pendingLink=matchLink.value
     val allMatches = remember(board,snapshots) { mergeBoard(board.values,snapshots.values) }
-    LaunchedEffect(pendingLink,onboarded,allMatches) {
+    val candidates=remember(board,snapshots) { board.values.flatten()+snapshots.values.flatten() }
+    LaunchedEffect(pendingLink,onboarded,allMatches,candidates) {
         if(pendingLink!=null && onboarded) {
-            val match=allMatches.filter { pendingLink.matches(it.id,it.code,boardDay(it)) }.singleOrNull()
+            val match=resolveMatch(pendingLink,candidates,allMatches) ?: cache.value
             if(match!=null) {
                 tab=0; selected=match
+                cache.value=null
                 matchLink.value=null
             }
         }
@@ -369,6 +386,7 @@ private fun App(activityLifecycle: Lifecycle, matchLink: MutableState<NativeMatc
             delay(16_000)
             if(matchLink.value==pendingLink) {
                 linkMissing=true
+                cache.value=null
                 matchLink.value=null
             }
         }
@@ -416,7 +434,7 @@ private fun App(activityLifecycle: Lifecycle, matchLink: MutableState<NativeMatc
                     Box {
                         TextButton(onClick={more=true}) { LText("الأقسام") }
                         DropdownMenu(expanded=more,onDismissRequest={more=false}) {
-                            listOf(4 to "أخبار وملخصات", 6 to "الترتيب", 5 to "الإعدادات").forEach { (index,label)->
+                            listOf(7 to "البطولات", 8 to "كورة السودان", 6 to "الترتيب", 4 to "أخبار وملخصات", 5 to "الإعدادات").forEach { (index,label)->
                                 DropdownMenuItem(text={LText(label)},onClick={tab=index;more=false})
                             }
                         }
@@ -453,11 +471,14 @@ private fun App(activityLifecycle: Lifecycle, matchLink: MutableState<NativeMatc
                 AnimatedContent(targetState = selected, transitionSpec = {
                     slideInHorizontally { it/3 } + fadeIn() togetherWith slideOutHorizontally { -it/3 } + fadeOut()
                 }, label="nav") { m ->
-                    if (m!=null) MatchPage(allMatches.firstOrNull { it.code==m.code && it.id==m.id } ?: m, favorites, ::toggleTeam,activityLifecycle) { selected=null }
+                    if (m!=null) MatchPage(allMatches.firstOrNull { matchIdentity(it)==matchIdentity(m) } ?: m, favorites, ::toggleTeam,activityLifecycle) { selected=null }
                     else when(tab) {
-                        5 -> SettingsPage(favorites, ::toggleTeam, language, ::setLanguage)
+                        5 -> SettingsPage(favorites, ::toggleTeam, language, ::setLanguage, allMatches)
                         4 -> NewsPage()
                         6 -> StandingsPage()
+                        7,8 -> tabState.SaveableStateProvider("competition-$tab") {
+                            CompetitionsPage(allMatches, if(tab==8) "sud.1" else null) { selected=it }
+                        }
                         else -> tabState.SaveableStateProvider("board-$tab") {
                             Home(tab, allMatches, checking, failures, if(tab==0)listState else null, favorites, ::toggleTeam, { refresh++ }) { selected=it }
                         }
@@ -596,6 +617,7 @@ fun MatchPage(m:Match, favorites:Set<String>, toggleTeam:(String)->Unit, lifecyc
     val language=LocalNativeLanguage.current
     var tab by remember(m.id) { mutableIntStateOf(0) }
     var homeSide by remember(m.id) { mutableStateOf(true) }
+    var pitchWanted by rememberSaveable(m.id) { mutableStateOf(true) }
     var details by remember(m.id) { mutableStateOf<MatchDetails?>(null) }
     var loading by remember(m.id) { mutableStateOf(true) }
     LaunchedEffect(m.code,m.id,m.phase,m.score) {
@@ -687,8 +709,21 @@ fun MatchPage(m:Match, favorites:Set<String>, toggleTeam:(String)->Unit, lifecyc
                     }
                 }
                 if(players.size==11) {
+                    val exactRows=remember(players,formation){formationRows(players,formation)}
+                    val pitchRows=remember(players,formation,exactRows){
+                        exactRows.ifEmpty { approximateFormationRows(players,formation) }
+                    }
                     if(formation.isNotBlank()) item { Text(language.text("الخطة")+": "+formation,color=muted,fontSize=13.sp) }
-                    items(players) { player ->
+                    if(pitchRows.isNotEmpty()) item {
+                        Row(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
+                            FilterChip(selected=pitchWanted,onClick={pitchWanted=true},label={LText("الملعب")})
+                            FilterChip(selected=!pitchWanted,onClick={pitchWanted=false},label={LText("قائمة اللاعبين")})
+                        }
+                    }
+                    if(pitchWanted && pitchRows.isNotEmpty()) item {
+                        if(exactRows.isEmpty()) LText("المراكز تقريبية بحسب بيانات المصدر",color=muted,fontSize=12.sp)
+                        NativePitch(pitchRows)
+                    } else items(players) { player ->
                         Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Card).padding(8.dp),
                             verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
                             if(player.photo.isNotBlank())
@@ -710,20 +745,37 @@ fun MatchPage(m:Match, favorites:Set<String>, toggleTeam:(String)->Unit, lifecyc
 }
 
 @Composable
-fun Pitch(players:List<Player>) {
-    val rows = if (players.size>=11) listOf(players.subList(10,11),players.subList(7,10),players.subList(4,7),players.subList(1,4),players.subList(0,1)) else emptyList()
-    Box(Modifier.fillMaxWidth().height(470.dp).clip(RoundedCornerShape(18.dp)).background(Color(0xFF2E7D32)).padding(10.dp)) {
-        if (rows.isEmpty()) LText("التشكيلة الرسمية لم تنزل بعد", color=Color.White, modifier=Modifier.align(Alignment.Center))
-        else Column(Modifier.fillMaxSize(), verticalArrangement=Arrangement.SpaceEvenly) {
-            rows.forEach { row ->
-                Row(Modifier.fillMaxWidth(), horizontalArrangement=Arrangement.SpaceEvenly) {
-                    row.forEach { p ->
-                        Column(horizontalAlignment=Alignment.CenterHorizontally, modifier=Modifier.width(76.dp)) {
-                            Box(contentAlignment=Alignment.TopEnd) {
-                                if (p.photo.isEmpty()) Box(Modifier.size(46.dp).clip(CircleShape).background(Gold), contentAlignment=Alignment.Center){ LText(p.name.take(1), color=Color.Black, fontWeight=FontWeight.Black) } else AsyncImage(p.photo,null,Modifier.size(46.dp).clip(CircleShape).background(Color.White))
-                                LText(p.number, color=Color.White, fontSize=10.sp, modifier=Modifier.clip(CircleShape).background(Color.Black).padding(horizontal=5.dp,vertical=2.dp))
+private fun NativePitch(rows:List<List<Player>>) {
+    // The physical pitch stays oriented the same way under Arabic and English UI.
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        Box(Modifier.fillMaxWidth().height(if(rows.size>4) 405.dp else 360.dp)
+            .clip(RoundedCornerShape(18.dp))
+            .background(Brush.verticalGradient(listOf(Color(0xFF18382F),Color(0xFF102820))))) {
+            Canvas(Modifier.fillMaxSize().padding(10.dp)) {
+                val w=size.width; val h=size.height
+                val ink=Color(0xFFB7E3CA).copy(alpha=.33f)
+                val stroke=1.2.dp.toPx()
+                drawRect(ink,topLeft=Offset(stroke,stroke),size=Size(w-2*stroke,h-2*stroke),style=Stroke(stroke))
+                drawLine(ink,Offset(stroke,h/2),Offset(w-stroke,h/2),stroke)
+                drawCircle(ink,w*.15f,Offset(w/2,h/2),style=Stroke(stroke))
+                drawCircle(ink,stroke*1.8f,Offset(w/2,h/2))
+                for(top in listOf(0f,h*.86f)) drawRect(ink,Offset(w*.25f,top),Size(w*.5f,h*.14f),style=Stroke(stroke))
+            }
+            Column(Modifier.fillMaxSize().padding(vertical=6.dp,horizontal=4.dp),verticalArrangement=Arrangement.SpaceEvenly) {
+                rows.asReversed().forEach { line ->
+                    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.Center) {
+                        line.forEach { player ->
+                            Column(Modifier.weight(1f),horizontalAlignment=Alignment.CenterHorizontally) {
+                                Box(Modifier.size(36.dp).clip(CircleShape).background(Color(0xFF0C231C)),
+                                    contentAlignment=Alignment.Center) {
+                                    if(player.photo.isNotBlank()) AsyncImage(player.photo,null,Modifier.size(30.dp))
+                                    Text(player.number,color=Color.White,fontSize=10.sp,fontWeight=FontWeight.Black,
+                                        modifier=Modifier.align(Alignment.BottomEnd).clip(CircleShape)
+                                            .background(Color(0xFF141A16)).padding(horizontal=3.dp))
+                                }
+                                Text(player.name.substringAfterLast(' '),color=Color.White,fontSize=10.sp,
+                                    textAlign=TextAlign.Center,maxLines=1,overflow=androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                             }
-                            LText(p.name.substringAfterLast(" "), color=Color.White, fontSize=11.sp, textAlign=TextAlign.Center, maxLines=1)
                         }
                     }
                 }
@@ -733,8 +785,24 @@ fun Pitch(players:List<Player>) {
 }
 
 @Composable
-private fun SettingsPage(favorites:Set<String>, toggleTeam:(String)->Unit, language:NativeLanguage, setLanguage:(NativeLanguage)->Unit) {
+private fun SettingsPage(favorites:Set<String>, toggleTeam:(String)->Unit, language:NativeLanguage, setLanguage:(NativeLanguage)->Unit, matches:List<Match>) {
     val ctx=androidx.compose.ui.platform.LocalContext.current
+    var requested by remember { mutableStateOf<Match?>(null) }
+    var result by rememberSaveable { mutableStateOf("") }
+    fun showLocalAlert(match:Match) {
+        result=if(PreviewMatchNotification.post(ctx,match,language)) "التنبيه التجريبي وصل للوحة الإشعارات."
+            else "ما قدرنا نعرض التنبيه. تأكد من إذن الإشعارات."
+    }
+    val permission=rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        val match=requested
+        requested=null
+        if(granted && match!=null) showLocalAlert(match)
+        else result="ما قدرنا نعرض التنبيه. تأكد من إذن الإشعارات."
+    }
+    val probe=matches.sortedWith(compareBy<Match>(
+        { if(arTeam(it.home) in favorites || arTeam(it.away) in favorites) 0 else 1 },
+        { if(it.phase=="live") 0 else if(it.phase=="upcoming") 1 else 2 },
+        { if(it.phase=="finished") -(kickoff(it)?.time ?: 0L) else kickoff(it)?.time ?: Long.MAX_VALUE })).firstOrNull()
     LazyColumn(contentPadding=PaddingValues(14.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
         item { LText("الإعدادات",color=Color.White,fontSize=21.sp,fontWeight=FontWeight.Bold) }
         item { LanguagePicker(language,setLanguage) }
@@ -745,6 +813,23 @@ private fun SettingsPage(favorites:Set<String>, toggleTeam:(String)->Unit, langu
                 verticalAlignment=Alignment.CenterVertically) {
                 Text(language.favorite(team),color=Color.White,modifier=Modifier.weight(1f))
                 TextButton(onClick={toggleTeam(team)}) { LText("إلغاء المتابعة") }
+            }
+        }
+        item {
+            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Card).padding(12.dp),
+                verticalArrangement=Arrangement.spacedBy(6.dp)) {
+                LText("اختبار فتح المباراة من التنبيه",color=Gold,fontWeight=FontWeight.Bold)
+                LText("تنبيه على جهازك بس. ما بيشغّل إشعارات المباريات الحقيقية.",color=Color(0xFFC5CDDD),fontSize=12.sp)
+                if(probe!=null) {
+                    Text(language.team(probe.home)+" × "+language.team(probe.away),color=Color.White,fontSize=13.sp)
+                    Button(onClick={
+                        if(PreviewMatchNotification.needsPermission(ctx)) {
+                            requested=probe
+                            permission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+                        } else showLocalAlert(probe)
+                    }) { LText("إرسال تنبيه تجريبي") }
+                } else LText("حدّث المباريات أول عشان تختبر التنبيه.",color=Color(0xFFC5CDDD),fontSize=12.sp)
+                if(result.isNotBlank()) LText(result,color=Color(0xFFC5CDDD),fontSize=12.sp)
             }
         }
         item { LText("عن التطبيق",color=Gold,fontWeight=FontWeight.Bold) }
@@ -791,47 +876,153 @@ fun NewsPage() {
     }
 }
 
-@Composable
-fun StandingsPage() {
-    val language=LocalNativeLanguage.current
-    var rows by remember { mutableStateOf<List<List<String>>>(emptyList()) }
-    var league by remember { mutableStateOf("eng.1") }
-    LaunchedEffect(league) {
-        rows = withContext(Dispatchers.IO) {
-            try {
-                val text = URL("https://site.api.espn.com/apis/v2/sports/soccer/"+league+"/standings").readText()
-                val entries = JSONObject(text).optJSONArray("children")?.optJSONObject(0)?.optJSONObject("standings")?.optJSONArray("entries")
-                val out = mutableListOf<List<String>>()
-                if (entries!=null) for (i in 0 until entries.length()) {
-                    val e = entries.getJSONObject(i)
-                    val teamObj = e.optJSONObject("team")
-                    val team = teamObj?.optString("displayName") ?: ""
-                    val logo = teamObj?.optJSONArray("logos")?.optJSONObject(0)?.optString("href") ?: ""
-                    var pts=""; var played=""; var gd=""; var wins=""; var draws=""; var losses=""
-                    val stats = e.optJSONArray("stats")
-                    if (stats!=null) for (j in 0 until stats.length()) { val st=stats.getJSONObject(j); when(st.optString("name")){"points"->pts=st.optString("displayValue");"gamesPlayed"->played=st.optString("displayValue");"pointDifferential"->gd=st.optString("displayValue");"wins"->wins=st.optString("displayValue");"ties"->draws=st.optString("displayValue");"losses"->losses=st.optString("displayValue")} }
-                    out.add(listOf((i+1).toString(),logo,team,played,wins,draws,losses,gd,pts))
-                }
-                out
-            } catch(_:Exception){ emptyList() }
-        }
-    }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement=Arrangement.spacedBy(10.dp)) {
-        LText("جدول الترتيب", color=Color.White, fontSize=24.sp, fontWeight=FontWeight.Black)
-        Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-            listOf("eng.1" to "إنجليزي","esp.1" to "إسباني","ksa.1" to "سعودي","sud.1" to "سوداني").forEach { (code,label) ->
-                Box(Modifier.clip(RoundedCornerShape(20.dp)).background(if(league==code) Gold else Card).clickable{league=code}.padding(horizontal=14.dp,vertical=8.dp)){ LText(label,color=if(league==code) Color.Black else Color.White,fontWeight=FontWeight.Bold,fontSize=13.sp) }
+private data class Standing(val rank:String,val name:String,val crest:String,val played:String,val diff:String,val points:String)
+private data class StandingsGroup(val name:String,val rows:List<Standing>)
+private fun parseStandings(data:JSONObject):List<StandingsGroup> = buildList {
+    val groups=data.optJSONArray("children")
+    for(i in 0 until (groups?.length() ?: 0)) {
+        val group=groups?.optJSONObject(i) ?: continue
+        val entries=group.optJSONObject("standings")?.optJSONArray("entries") ?: continue
+        val rows=buildList {
+            for(j in 0 until entries.length()) {
+                val entry=entries.optJSONObject(j) ?: continue
+                val team=entry.optJSONObject("team") ?: continue
+                val name=team.optString("displayName")
+                if(name.isBlank()) continue
+                val data=entry.optJSONArray("stats")
+                val stats=(0 until (data?.length() ?: 0)).mapNotNull { data?.optJSONObject(it) }
+                    .associate { it.optString("name") to it.optString("displayValue") }
+                add(Standing(stats["rank"]?.takeIf{it.isNotBlank()} ?: (j+1).toString(),name,
+                    team.optJSONArray("logos")?.optJSONObject(0)?.optString("href").orEmpty(),
+                    stats["gamesPlayed"] ?: "—",stats["pointDifferential"] ?: "—",stats["points"] ?: "—"))
             }
         }
-                if (rows.isEmpty()) CircularProgressIndicator(color=Gold)
-        rows.forEach { r ->
-            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Card).padding(horizontal=10.dp,vertical=12.dp), verticalAlignment=Alignment.CenterVertically) {
-                LText(r[0],color=Gold,modifier=Modifier.width(28.dp),fontWeight=FontWeight.Black)
-                Spacer(Modifier.width(8.dp))
-                Text(language.team(r[2]),color=Color.White,modifier=Modifier.weight(1f),fontSize=14.sp,maxLines=1)
-                LText(r[3],color=Color.Gray,modifier=Modifier.width(36.dp),textAlign=TextAlign.Center)
-                LText(r[7],color=Color.Gray,modifier=Modifier.width(44.dp),textAlign=TextAlign.Center)
-                LText(r[8],color=Gold,modifier=Modifier.width(44.dp),textAlign=TextAlign.Center,fontWeight=FontWeight.Black)
+        if(rows.isNotEmpty()) add(StandingsGroup(group.optString("name"),rows))
+    }
+}
+
+private suspend fun nativeStandings(league:String):List<StandingsGroup> = withContext(Dispatchers.IO) {
+    if(league !in boardLeagues) return@withContext emptyList()
+    val c=URL("https://site.api.espn.com/apis/v2/sports/soccer/$league/standings").openConnection() as HttpURLConnection
+    c.connectTimeout=4500; c.readTimeout=4500
+    try { c.inputStream.bufferedReader().use { parseStandings(JSONObject(it.readText())) } }
+    catch(e:CancellationException) { throw e } catch(_:Exception) { emptyList() }
+    finally { c.disconnect() }
+}
+
+@Composable
+private fun StandingsPage(initial:String="eng.1", chooser:Boolean=true) {
+    val language=LocalNativeLanguage.current
+    var league by rememberSaveable(initial) { mutableStateOf(initial) }
+    var results by remember { mutableStateOf<List<StandingsGroup>>(emptyList()) }
+    var loading by remember { mutableStateOf(true) }
+    var refresh by remember { mutableIntStateOf(0) }
+    LaunchedEffect(league,refresh) {
+        loading=true
+        results=emptyList()
+        results=nativeStandings(league)
+        loading=false
+    }
+    LazyColumn(contentPadding=PaddingValues(12.dp),verticalArrangement=Arrangement.spacedBy(4.dp)) {
+        if(chooser) item {
+            LText("جدول الترتيب",color=Color.White,fontSize=22.sp,fontWeight=FontWeight.Bold)
+            Row(horizontalArrangement=Arrangement.spacedBy(5.dp)) {
+                listOf("eng.1" to "إنجليزي","esp.1" to "إسباني","ksa.1" to "سعودي","sud.1" to "سوداني").forEach {(code,label) ->
+                    FilterChip(selected=league==code,onClick={league=code},label={LText(label,fontSize=11.sp)})
+                }
+            }
+        }
+        if(loading) item { Box(Modifier.fillMaxWidth().height(90.dp),contentAlignment=Alignment.Center){CircularProgressIndicator(color=Gold)} }
+        if(!loading && results.isEmpty()) item {
+            LText("الترتيب غير متاح من المصدر حالياً.",color=Color(0xFFC5CDDD))
+            TextButton(onClick={refresh++}) { LText("إعادة المحاولة") }
+        }
+        results.forEach { group ->
+            item {
+                if(results.size>1 && group.name.isNotBlank()) Text(group.name,color=Gold,fontWeight=FontWeight.Bold)
+                Row(Modifier.fillMaxWidth().padding(horizontal=7.dp,vertical=5.dp)) {
+                    Text("#",color=Gold,modifier=Modifier.width(24.dp))
+                    LText("الفريق",color=Gold,modifier=Modifier.weight(1f),fontSize=11.sp)
+                    LText("لعب",color=Gold,modifier=Modifier.width(42.dp),textAlign=TextAlign.Center,fontSize=10.sp)
+                    LText("الفارق",color=Gold,modifier=Modifier.width(43.dp),textAlign=TextAlign.Center,fontSize=10.sp)
+                    LText("النقاط",color=Gold,modifier=Modifier.width(46.dp),textAlign=TextAlign.Center,fontSize=10.sp)
+                }
+            }
+            items(group.rows) { row ->
+                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Card).padding(7.dp),
+                    verticalAlignment=Alignment.CenterVertically) {
+                    Text(row.rank,color=Gold,modifier=Modifier.width(24.dp),fontSize=12.sp)
+                    Row(Modifier.weight(1f),verticalAlignment=Alignment.CenterVertically) {
+                        AsyncImage(row.crest,null,Modifier.size(20.dp))
+                        Text(language.team(row.name),color=Color.White,fontSize=12.sp,maxLines=2,
+                            modifier=Modifier.weight(1f).padding(start=5.dp),
+                            overflow=androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                    }
+                    Text(row.played,color=Color.White,modifier=Modifier.width(42.dp),textAlign=TextAlign.Center,fontSize=12.sp)
+                    Text(row.diff,color=Color.White,modifier=Modifier.width(43.dp),textAlign=TextAlign.Center,fontSize=12.sp)
+                    Text(row.points,color=Gold,modifier=Modifier.width(46.dp),textAlign=TextAlign.Center,fontWeight=FontWeight.Bold,fontSize=13.sp)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CompetitionsPage(matches:List<Match>,initial:String?,open:(Match)->Unit) {
+    val language=LocalNativeLanguage.current
+    var selected by rememberSaveable(initial){mutableStateOf(initial)}
+    var table by rememberSaveable(selected){mutableStateOf(false)}
+    val ctx=androidx.compose.ui.platform.LocalContext.current
+    val prefs=remember(ctx){ctx.getSharedPreferences("kz",0)}
+    var pins by remember {mutableStateOf(prefs.getStringSet("nativePinnedLeagues",emptySet()).orEmpty().toSet())}
+    fun pin(code:String) {
+        pins=if(code in pins)pins-code else pins+code
+        prefs.edit().putStringSet("nativePinnedLeagues",pins.toSet()).apply()
+    }
+    BackHandler(enabled=selected!=null && initial==null){selected=null}
+    val code=selected
+    if(code==null) {
+        val names=boardLeagues.entries.sortedWith(compareBy({it.key !in pins},{language.text(it.value)}))
+        LazyColumn(contentPadding=PaddingValues(12.dp),verticalArrangement=Arrangement.spacedBy(7.dp)) {
+            item { LText("البطولات",color=Color.White,fontSize=22.sp,fontWeight=FontWeight.Bold) }
+            items(names,key={it.key}){(key,name) ->
+                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Card)
+                    .clickable{selected=key}.padding(horizontal=10.dp,vertical=4.dp),verticalAlignment=Alignment.CenterVertically) {
+                    LText(name,color=Color.White,modifier=Modifier.weight(1f),fontWeight=FontWeight.Bold,fontSize=14.sp)
+                    TextButton(onClick={pin(key)}) { LText(if(key in pins) "إلغاء التثبيت" else "تثبيت",fontSize=11.sp) }
+                }
+            }
+        }
+    } else {
+        Column(Modifier.fillMaxSize()) {
+            Column(Modifier.fillMaxWidth().padding(horizontal=12.dp,vertical=6.dp)) {
+                if(initial==null) TextButton(onClick={selected=null}) { LText("كل البطولات") }
+                LText(boardLeagues[code] ?: "البطولات",color=Gold,fontSize=19.sp,fontWeight=FontWeight.Bold)
+                Row(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
+                    FilterChip(selected=!table,onClick={table=false},label={LText("المباريات")})
+                    FilterChip(selected=table,onClick={table=true},label={LText("الترتيب")})
+                }
+            }
+            if(table) Box(Modifier.weight(1f)){StandingsPage(initial=code,chooser=false)}
+            else {
+                val buckets=remember(matches,code) {
+                    matches.filter{it.code==code}.groupBy{it.phase}.let {
+                        listOf("live" to it["live"].orEmpty(),"upcoming" to it["upcoming"].orEmpty(),
+                            "finished" to it["finished"].orEmpty().asReversed())
+                    }
+                }
+                LazyColumn(Modifier.weight(1f),contentPadding=PaddingValues(12.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
+                    if(buckets.all{it.second.isEmpty()}) item {
+                        LText("ما في مباريات مطابقة من المصادر المتاحة",color=Color(0xFFC5CDDD))
+                    }
+                    buckets.forEach{(type,rows) ->
+                        if(rows.isNotEmpty()) {
+                            item{LText(when(type){"live"->"شغّالة الآن";"upcoming"->"المباريات القادمة";else->"جميع النتائج"},
+                                color=Gold,fontWeight=FontWeight.Bold)}
+                            items(rows,key={it.code+":"+it.id}) { m -> MatchCard(m){open(m)} }
+                        }
+                    }
+                }
             }
         }
     }
@@ -841,6 +1032,7 @@ private fun matchStateLabel(m: Match): String =
     when(m.phase) {
         "live" -> if(m.status.trim().uppercase(Locale.ROOT) in setOf("HT","HALFTIME","HALF-TIME","HALF TIME")) "بين الشوطين" else "مباشر"
         "finished" -> "انتهت"
+        "cached" -> "آخر بيانات محفوظة"
         else -> "لم تبدأ"
     }
 

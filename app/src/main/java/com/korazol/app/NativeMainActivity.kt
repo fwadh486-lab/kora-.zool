@@ -174,6 +174,9 @@ fun MatchPage(m:Match, back:()->Unit) {
         Spacer(Modifier.height(20.dp)); Text(m.status, color=Gold)
         Spacer(Modifier.height(30.dp))
         var mtab by remember { mutableStateOf(1) }
+        var side by remember { mutableStateOf(true) }
+        var players by remember { mutableStateOf<List<Player>>(emptyList()) }
+        LaunchedEffect(m,side) { players = fetchLineup(m,side) }
         Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(Card).padding(4.dp)) {
             listOf("التفاصيل","التشكيلة","الإحصائيات","وجهاً لوجه").forEachIndexed { i,label ->
                 Box(Modifier.weight(1f).clip(RoundedCornerShape(20.dp)).background(if(mtab==i) Gold else Color.Transparent).clickable{mtab=i}.padding(vertical=10.dp), contentAlignment=Alignment.Center) {
@@ -197,9 +200,6 @@ fun MatchPage(m:Match, back:()->Unit) {
         if (mtab==2) Text("الإحصائيات بتتركب من مصدر المباراة في الدفعة الجاية.", color=Color.Gray)
         if (mtab==3) Text("وجهاً لوجه: آخر مواجهات الفريقين بتتركب في الدفعة الجاية.", color=Color.Gray)
         if (mtab==1) {
-        var side by remember { mutableStateOf(true) }
-        var players by remember { mutableStateOf<List<Player>>(emptyList()) }
-        LaunchedEffect(m,side) { players = fetchLineup(m,side) }
         Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(Card).padding(4.dp)) {
             listOf(true to m.home, false to m.away).forEach { (isHome,label) ->
                 Box(Modifier.weight(1f).clip(RoundedCornerShape(24.dp)).background(if(side==isHome) Gold else Color.Transparent).clickable{side=isHome}.padding(12.dp), contentAlignment=Alignment.Center) {

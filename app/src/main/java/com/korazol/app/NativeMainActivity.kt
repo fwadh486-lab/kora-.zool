@@ -33,6 +33,7 @@ import java.util.*
 val Gold = Color(0xFFE8B93E)
 val Bg = Color(0xFF0D0D0D)
 val Card = Color(0xFF1C262B)
+val Card2 = Color(0xFF232D33)
 
 data class Player(val name:String,val number:String,val photo:String,val pos:String)
 data class Match(val id:String,val league:String,val code:String,val home:String,val away:String,val homeLogo:String,val awayLogo:String,val date:String,val status:String,val score:String)
@@ -125,16 +126,26 @@ fun Home(tab:Int, open:(Match)->Unit) {
     val scope = rememberCoroutineScope()
     LaunchedEffect(tab) { loading=true; matches=fetchMatches(); loading=false }
     Column(Modifier.fillMaxSize()) {
-        Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment=Alignment.CenterVertically) {
-            Text("90+", color=Gold, fontSize=26.sp, fontWeight=FontWeight.Black)
-            Text(" SCORE", color=Color.White, fontSize=22.sp, fontWeight=FontWeight.Black)
-            Spacer(Modifier.weight(1f)); Text("🔔", fontSize=20.sp)
+        Column(Modifier.fillMaxWidth().background(Color(0xFF151515)).padding(16.dp)) {
+            Row(verticalAlignment=Alignment.CenterVertically) {
+                Box(Modifier.clip(RoundedCornerShape(12.dp)).background(Gold).padding(horizontal=10.dp,vertical=6.dp)){ Text("90+", color=Color.Black, fontSize=22.sp, fontWeight=FontWeight.Black) }
+                Spacer(Modifier.width(8.dp)); Text("SCORE", color=Color.White, fontSize=22.sp, fontWeight=FontWeight.Black)
+                Spacer(Modifier.weight(1f)); Text("🔔", fontSize=20.sp)
+            }
+            Spacer(Modifier.height(14.dp))
+            Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                listOf("اليوم","مباشر الآن","غداً","نتائج").forEachIndexed { i,label ->
+                    Box(Modifier.clip(RoundedCornerShape(20.dp)).background(if(i==0) Gold else Card).padding(horizontal=14.dp,vertical=8.dp)){ Text(label,color=if(i==0) Color.Black else Color.White,fontSize=13.sp,fontWeight=FontWeight.Bold) }
+                }
+            }
+            Spacer(Modifier.height(10.dp))
+            Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Card).padding(14.dp)){ Text("🔍 ابحث عن فريق أو بطولة",color=Color.Gray,fontSize=14.sp) }
         }
         if (loading) Box(Modifier.fillMaxSize(), contentAlignment=Alignment.Center){ CircularProgressIndicator(color=Gold) }
         else LazyColumn(contentPadding=PaddingValues(14.dp), verticalArrangement=Arrangement.spacedBy(10.dp)) {
             items(matches.groupBy{it.league}.entries.toList()) { (league,list) ->
                 Column {
-                    Text(league, color=Gold, fontWeight=FontWeight.Bold, modifier=Modifier.padding(vertical=6.dp))
+                    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Color(0xFF2A2110)).padding(horizontal=12.dp,vertical=9.dp), verticalAlignment=Alignment.CenterVertically){ Text("🏆 "+league, color=Gold, fontWeight=FontWeight.Black, modifier=Modifier.weight(1f)); Text(list.size.toString()+" مباراة",color=Color.Gray,fontSize=12.sp) }
                     list.forEach { m -> MatchCard(m){open(m)}; Spacer(Modifier.height(8.dp)) }
                 }
             }
@@ -145,13 +156,13 @@ fun Home(tab:Int, open:(Match)->Unit) {
 @Composable
 fun MatchCard(m:Match, onClick:()->Unit) {
     val time = try { SimpleDateFormat("HH:mm",Locale.getDefault()).format(SimpleDateFormat("yyyy-MM-dd'T'HH:mm'Z'",Locale.US).apply{timeZone=TimeZone.getTimeZone("UTC")}.parse(m.date)!!) } catch(_:Exception){ m.status }
-    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Card).clickable{onClick()}.padding(14.dp),
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Card2).clickable{onClick()}.padding(16.dp),
         verticalAlignment=Alignment.CenterVertically) {
         Text(m.home, color=Color.White, modifier=Modifier.weight(1f), textAlign=TextAlign.End, fontSize=14.sp)
-        AsyncImage(m.homeLogo,null,Modifier.size(34.dp).padding(horizontal=6.dp))
+        AsyncImage(m.homeLogo,null,Modifier.size(42.dp).padding(horizontal=6.dp))
         Text(if(m.score.isEmpty()||m.status.contains(":")) time else m.score, color=Gold, fontWeight=FontWeight.Black, fontSize=17.sp,
             modifier=Modifier.clip(RoundedCornerShape(20.dp)).background(Color.Black).padding(horizontal=12.dp,vertical=5.dp))
-        AsyncImage(m.awayLogo,null,Modifier.size(34.dp).padding(horizontal=6.dp))
+        AsyncImage(m.awayLogo,null,Modifier.size(42.dp).padding(horizontal=6.dp))
         Text(m.away, color=Color.White, modifier=Modifier.weight(1f), fontSize=14.sp)
     }
 }
@@ -160,7 +171,7 @@ fun MatchCard(m:Match, onClick:()->Unit) {
 fun MatchPage(m:Match, back:()->Unit) {
     Column(Modifier.fillMaxSize().padding(16.dp), horizontalAlignment=Alignment.CenterHorizontally) {
         Row(Modifier.fillMaxWidth()) { Text("› رجوع", color=Gold, modifier=Modifier.clickable{back()}.padding(8.dp)) }
-        Text(m.league, color=Color.Gray)
+        Box(Modifier.clip(RoundedCornerShape(20.dp)).background(Color(0xFF2A2110)).padding(horizontal=14.dp,vertical=7.dp)){ Text("🏆 "+m.league, color=Gold, fontWeight=FontWeight.Bold, fontSize=13.sp) }
         Spacer(Modifier.height(24.dp))
         Row(verticalAlignment=Alignment.CenterVertically) {
             Column(horizontalAlignment=Alignment.CenterHorizontally, modifier=Modifier.weight(1f)) {
@@ -242,7 +253,7 @@ fun SettingsPage() {
     var open by remember { mutableStateOf<String?>(null) }
     val rows = listOf("البطولات المثبتة","تنبيهات الأهداف","الحساب والمزامنة","تخصيص التنبيهات","إشعارات الجوال","النسخ الاحتياطي","عن التطبيق")
     Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement=Arrangement.spacedBy(10.dp)) {
-        Text("الإعدادات", color=Color.White, fontSize=24.sp, fontWeight=FontWeight.Black)
+        Text("⚙️ الإعدادات", color=Color.White, fontSize=26.sp, fontWeight=FontWeight.Black)
         if (open==null) {
             rows.forEach { label ->
                 Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Card).clickable{open=label}.padding(18.dp), verticalAlignment=Alignment.CenterVertically) {

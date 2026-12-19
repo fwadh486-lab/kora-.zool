@@ -17,7 +17,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
-final class NativePush {
+public final class NativePush {
     static final String CHANNEL = "korazol_matches";
     private static final ExecutorService IO = Executors.newSingleThreadExecutor();
     interface Result { void finish(JSONObject response); }
@@ -49,7 +49,7 @@ final class NativePush {
     }
     private static JSONObject body(SharedPreferences p,String token) throws Exception {return new JSONObject().put("token",secret(p)).put("nativeToken",token).put("richNotifications",true);}
     static JSONObject error(String code) {JSONObject r=new JSONObject();try{r.put("ok",false).put("error",code);}catch(Exception ignored){}return r;}
-    static void command(Context context,String action,JSONObject preferences,Result callback) {
+    public static void command(Context context,String action,JSONObject preferences,Result callback) {
         Context app=context.getApplicationContext();
         IO.execute(()->{
             try {

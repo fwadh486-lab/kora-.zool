@@ -4,14 +4,31 @@ plugins {
     id 'org.jetbrains.kotlin.plugin.compose'
 }
 
-// Do not reuse the web-wrapper Android client for the differently named preview package.
-def firebaseConfig = file('google-services.json')
-if (firebaseConfig.exists()) {
-    def registeredClients = new groovy.json.JsonSlurper().parse(firebaseConfig).client ?: []
-    if (registeredClients.any { it.client_info?.android_client_info?.package_name == 'com.korazol.app.nativepreview' }) {
-        apply plugin: 'com.google.gms.google-services'
-    }
+// The existing direct-download preview keeps its package and signer.
+def previewPackage = 'com.korazol.app.nativepreview'
+def checkPackage = 'com.ninetyplusscore.buildcheck'
+def isPlayCheck = providers.gradleProperty('ninetyPlayCheck').orNull == 'true'
+def requestedPlayId = providers.gradleProperty('ninetyPlayPackage').orNull?.trim()
+if (isPlayCheck && requestedPlayId) throw new GradleException('A preflight cannot use a production package.')
+if (requestedPlayId && (!(requestedPlayId ==~ /[a-z][a-z0-9]*(\.[a-z][a-z0-9_]*){2,5}/) ||
+        requestedPlayId in [previewPackage, checkPackage, 'com.korazol.app'])) {
+    throw new GradleException('Choose a new, permanent Play application ID distinct from both old apps.')
 }
+def selectedPackage = isPlayCheck ? checkPackage : (requestedPlayId ?: previewPackage)
+def firebaseConfig = file('google-services.json')
+def firebaseMatches = false
+if (!isPlayCheck && firebaseConfig.exists()) {
+    def firebase = new groovy.json.JsonSlurper().parse(firebaseConfig)
+    firebaseMatches = firebase.project_info?.project_id == 'kora-zol' &&
+        (firebase.client ?: []).any { client ->
+            client.client_info?.android_client_info?.package_name == selectedPackage &&
+                client.client_info?.mobilesdk_app_id
+        }
+    if (firebaseMatches) apply plugin: 'com.google.gms.google-services'
+}
+def uploadStorePath = System.getenv('NINETY_UPLOAD_KEYSTORE_PATH')
+def signingReady = uploadStorePath && file(uploadStorePath).isFile() &&
+    ['NINETY_UPLOAD_STORE_PASSWORD','NINETY_UPLOAD_KEY_ALIAS','NINETY_UPLOAD_KEY_PASSWORD'].every { System.getenv(it) }
 
 def generatedBrand = layout.buildDirectory.dir('generated/brand/res')
 def copyBrand = tasks.register('copyBrand') {
@@ -52,11 +69,12 @@ android {
     namespace 'com.korazol.app'
     compileSdk 36
     defaultConfig {
-        applicationId 'com.korazol.app.nativepreview'
+        applicationId selectedPackage
+        resValue 'string', 'ninety_registered_firebase_client', firebaseMatches ? selectedPackage : 'unregistered'
         minSdk 24
         targetSdk 36
-        versionCode 131
-        versionName '0.14.0-native-preview'
+        versionCode (requestedPlayId || isPlayCheck ? 132 : 131)
+        versionName (isPlayCheck ? '1.0.0-build-check' : (requestedPlayId ? '1.0.0' : '0.14.0-native-preview'))
     }
     sourceSets.main.res.srcDir(generatedBrand)
     signingConfigs {
@@ -68,12 +86,11 @@ android {
             keyPassword 'preview123'
         }
         release {
-            def storePath = System.getenv('KORAZOL_KEYSTORE_PATH')
-            if (storePath) {
-                storeFile file(storePath)
-                storePassword System.getenv('KORAZOL_STORE_PASSWORD')
-                keyAlias System.getenv('KORAZOL_KEY_ALIAS')
-                keyPassword System.getenv('KORAZOL_KEY_PASSWORD')
+            if (signingReady) {
+                storeFile file(uploadStorePath)
+                storePassword System.getenv('NINETY_UPLOAD_STORE_PASSWORD')
+                keyAlias System.getenv('NINETY_UPLOAD_KEY_ALIAS')
+                keyPassword System.getenv('NINETY_UPLOAD_KEY_PASSWORD')
             }
         }
     }
@@ -85,7 +102,7 @@ android {
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-            if (System.getenv('KORAZOL_KEYSTORE_PATH')) signingConfig signingConfigs.release
+            if (signingReady) signingConfig signingConfigs.release
         }
     }
     buildFeatures { compose true }
@@ -101,6 +118,15 @@ def decodePreviewKey = tasks.register('decodePreviewKey') {
     doLast { def f=out.get().asFile; f.parentFile.mkdirs(); f.bytes = java.util.Base64.decoder.decode(src.text.trim()) }
 }
 tasks.named('preBuild').configure { dependsOn(copyBrand, decodePreviewKey) }
+tasks.configureEach { task ->
+    if (task.name == 'preReleaseBuild') {
+        task.doFirst {
+            if (!isPlayCheck && !requestedPlayId) throw new GradleException('A Play release requires a confirmed permanent package.')
+            if (!isPlayCheck && !firebaseMatches) throw new GradleException('Firebase registration does not match the permanent package and the current notification project.')
+            if (!signingReady) throw new GradleException('A protected upload key is required; a preview key is not a release key.')
+        }
+    }
+}
 dependencies {
     testImplementation 'junit:junit:4.13.2'
     testImplementation 'org.json:json:20240303'

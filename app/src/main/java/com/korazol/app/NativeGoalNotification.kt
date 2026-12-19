@@ -19,7 +19,7 @@ import org.json.JSONObject
 
 /** Package-bound readiness: registering a different installed app in Firebase is not enough. */
 internal fun nativeGoalPushReady(context:Context):Boolean {
-    if(!context.packageName.endsWith(".nativepreview")) return false
+    if(context.getString(R.string.ninety_registered_firebase_client)!=context.packageName) return false
     return FirebaseApp.getApps(context).any{it.name==FirebaseApp.DEFAULT_APP_NAME} &&
         context.resources.getIdentifier("google_app_id","string",context.packageName)!=0
 }

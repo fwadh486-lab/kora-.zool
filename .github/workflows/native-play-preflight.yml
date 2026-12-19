@@ -1,0 +1,73 @@
+name: 90Plus Native Play Preflight
+on:
+  push:
+    branches: [feat/ninety-play-candidate]
+    paths: ['app/**', '.github/workflows/native-play-preflight.yml']
+permissions:
+  contents: read
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Ensure Android API 36 is installed
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDK="$ANDROID_HOME"
+          if [[ ! -f "$SDK/platforms/android-36/android.jar" ]]; then
+            SDKMANAGER="$(find "$SDK/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n 1)"
+            "$SDKMANAGER" 'platforms;android-36'
+          fi
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+      - name: Guard against an accidental preview release
+        shell: bash
+        run: |
+          set -euo pipefail
+          if gradle --no-daemon :app:preReleaseBuild > "$RUNNER_TEMP/ninety-guard.log" 2>&1; then
+            echo "::error::A release without a permanent package was not rejected."
+            exit 1
+          fi
+          grep -Fq 'A Play release requires a confirmed permanent package' "$RUNNER_TEMP/ninety-guard.log"
+      - name: Build and verify an isolated, non-distributable test bundle
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          export NINETY_UPLOAD_KEYSTORE_PATH="$RUNNER_TEMP/ninety-preflight.p12"
+          export NINETY_UPLOAD_STORE_PASSWORD="$(openssl rand -hex 24)"
+          export NINETY_UPLOAD_KEY_PASSWORD="$NINETY_UPLOAD_STORE_PASSWORD"
+          export NINETY_UPLOAD_KEY_ALIAS=buildcheck
+          export EXPECTED_PACKAGE=com.ninetyplusscore.buildcheck
+          trap 'rm -f "$NINETY_UPLOAD_KEYSTORE_PATH" app/build/outputs/bundle/release/app-release.aab' EXIT
+          keytool -genkeypair -storetype PKCS12 -keystore "$NINETY_UPLOAD_KEYSTORE_PATH" -storepass:env NINETY_UPLOAD_STORE_PASSWORD -keypass:env NINETY_UPLOAD_KEY_PASSWORD -alias "$NINETY_UPLOAD_KEY_ALIAS" -dname 'CN=90Plus isolated build check' -keyalg RSA -keysize 2048 -validity 7 >/dev/null 2>&1
+          gradle --no-daemon -PninetyPlayCheck=true :app:testDebugUnitTest :app:bundleRelease
+          AAB=app/build/outputs/bundle/release/app-release.aab
+          test -s "$AAB"
+          unzip -tq "$AAB" >/dev/null
+          jarsigner -verify "$AAB" > "$RUNNER_TEMP/ninety-verify.log"
+          grep -Fq 'jar verified' "$RUNNER_TEMP/ninety-verify.log"
+          keytool -printcert -rfc -jarfile "$AAB" | awk '/BEGIN CERTIFICATE/{show=1} show{print} /END CERTIFICATE/{exit}' > "$RUNNER_TEMP/ninety-jar.pem"
+          keytool -exportcert -rfc -keystore "$NINETY_UPLOAD_KEYSTORE_PATH" -storepass:env NINETY_UPLOAD_STORE_PASSWORD -alias "$NINETY_UPLOAD_KEY_ALIAS" > "$RUNNER_TEMP/ninety-upload.pem"
+          cmp "$RUNNER_TEMP/ninety-jar.pem" "$RUNNER_TEMP/ninety-upload.pem"
+          python3 - <<'PY'
+          import os, pathlib, xml.etree.ElementTree as ET
+          manifests = list(pathlib.Path('app/build/intermediates/merged_manifests/release').rglob('AndroidManifest.xml'))
+          assert len(manifests) == 1, len(manifests)
+          root = ET.parse(manifests[0]).getroot()
+          a = '{http://schemas.android.com/apk/res/android}'
+          assert root.attrib['package'] == os.environ['EXPECTED_PACKAGE']
+          assert root.find('uses-sdk').attrib[a+'targetSdkVersion'] == '36'
+          assert root.find('application').get(a+'debuggable') != 'true'
+          permissions = [p.get(a+'name') for p in root.findall('uses-permission')]
+          assert 'com.google.android.gms.permission.AD_ID' not in permissions
+          print('Package, target API, non-debug, no AD_ID and expected upload certificate verified.')
+          PY
+          echo 'Preflight only: isolated ID and temporary certificate; bundle not retained, uploaded or published.' >> "$GITHUB_STEP_SUMMARY"

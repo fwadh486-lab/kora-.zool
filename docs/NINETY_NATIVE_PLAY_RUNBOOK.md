@@ -1,0 +1,11 @@
+# 90+ SCORE native store candidate
+
+This branch does not publish or upload to Google Play. The ordinary native APK and old web wrapper are not changed by this branch.
+
+* Proposed permanent ID: `com.ninetyplusscore.app` (verify availability/ownership in Play Console before using). The old WebView `com.korazol.app` and publicly signed `com.korazol.app.nativepreview` are separately installed; neither certificate or package is used for a new App Bundle. Preserve/export favorites before removing them.
+* The automatic preflight builds a distinct application ID with a temporary local key; it explicitly shows that an unconfigured release is refused and never uploads the check AAB. Its package has no valid Firebase project configuration and cannot send push.
+* A real Play release needs the owner-approved package, Android Firebase registration for that exact package in the existing push project, and a protected upload key. Configure five repository/CI secrets (`NINETY_UPLOAD_KEYSTORE_BASE64`, `NINETY_UPLOAD_STORE_PASSWORD`, `NINETY_UPLOAD_KEY_ALIAS`, `NINETY_UPLOAD_KEY_PASSWORD`, `NINETY_PLAY_FIREBASE_BASE64`) through protected controls. Never place them in chat or source. The manual bundle workflow uses a separate candidate branch and does not submit anything to the store.
+* Verify owner Play Console, native privacy policy, fields for Data Safety, and usage rights before submitting even for closed testing. A first candidate installs without account registration, AdMob SDK or production ad units. Current web privacy text is not a substitute for native-specific disclosures. Optional push deletion/retention audit and confirmation of the release package/signer are required.
+* Test installation, favorites transfer, notification opt-in, a real alert/tap, release-only shrink behavior and both appearances on devices from the Play test track. Enable real ads only after independent policy and account review.
+
+Official references: [Play App Signing](https://support.google.com/googleplay/android-developer/answer/9842756), [release tracks](https://support.google.com/googleplay/android-developer/answer/9859348), [Data Safety](https://support.google.com/googleplay/android-developer/answer/10787469).

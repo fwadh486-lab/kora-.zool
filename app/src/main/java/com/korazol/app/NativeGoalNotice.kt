@@ -157,3 +157,11 @@ internal val goalDemoEvent=NativeGoalEvent("56571416",true,"4′",1,0,"Dango Oua
 internal fun recentGoalReceipts(all:Map<String,Long>,now:Long):Map<String,Long> = all.entries
     .asSequence().filter{now-it.value in 0L..(48L*60L*60L*1000L)}
     .sortedByDescending{it.value}.take(180).associate{it.key to it.value}
+
+internal fun validNativeGoalServerTest(data:Map<String,String>):Boolean {
+    if(data["type"]!="test" || data["tag"]?.matches(Regex("korazol-test-[0-9]{10,15}"))!=true) return false
+    val url=runCatching { java.net.URI(data["url"] ?: return false) }.getOrNull() ?: return false
+    return url.scheme=="https" && url.host=="fwadh486-lab.github.io" && url.port in listOf(-1,443) &&
+        url.rawUserInfo==null && url.rawQuery==null && url.rawFragment==null &&
+        url.rawPath in setOf("/kora-.zool","/kora-.zool/")
+}

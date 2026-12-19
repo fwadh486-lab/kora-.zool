@@ -1276,6 +1276,20 @@ private fun SettingsPage(favorites:Set<String>, toggleTeam:(String)->Unit, langu
     var pushBusy by remember { mutableStateOf(false) }
     val registrationReady=remember(ctx) { nativeGoalPushReady(ctx) }
     var subscribed by remember(ctx) { mutableStateOf(NativePush.prefs(ctx).getBoolean("enabled",false)) }
+    var testRequestedAt by rememberSaveable { mutableStateOf(0L) }
+    val matchPrefs=remember(ctx) { ctx.getSharedPreferences("kz",0) }
+    LaunchedEffect(testRequestedAt) {
+        if(testRequestedAt>0) {
+            var n=0
+            while(n<45 && matchPrefs.getLong("nativeGoalTestReceivedAt",0L)<testRequestedAt) {
+                delay(2_000); n++
+            }
+            result=if(matchPrefs.getLong("nativeGoalTestReceivedAt",0L)>=testRequestedAt)
+                "اتأكد استلام إشعار السيرفر على جهازك."
+                else "لسه ما اتأكد وصول إشعار السيرفر. راجع إذن التنبيهات أو جرّب بعد دقيقة."
+            testRequestedAt=0L
+        }
+    }
     val rule=nativeGoalPreferences(favorites,matches,language,hideResults)
     fun showLocalAlert() {
         result=if(NativeGoalNotification.postDemo(ctx,language,hideResults)) "التنبيه التجريبي وصل للوحة الإشعارات."
@@ -1291,6 +1305,22 @@ private fun SettingsPage(favorites:Set<String>, toggleTeam:(String)->Unit, langu
                 result=if(!response.optBoolean("ok")) "ما اتأكد اتصال التنبيهات بالسيرفر."
                     else if(subscribed) "تنبيهات أهداف الفرق المتابَعة شغّالة."
                     else "وقفت تنبيهات المباريات على الجهاز."
+            }
+        }
+    }
+    fun requestServerTest() {
+        if(!registrationReady || !subscribed || pushBusy || testRequestedAt>0L) return
+        pushBusy=true
+        val started=System.currentTimeMillis()
+        NativePush.command(ctx,"test",null) { response ->
+            android.os.Handler(android.os.Looper.getMainLooper()).post {
+                pushBusy=false
+                if(response.optBoolean("ok")) {
+                    result="طلبنا اختبار من السيرفر؛ بننتظر وصوله لجهازك."
+                    testRequestedAt=started
+                } else result=if(response.optString("error")=="test_rate_limited")
+                    "انتظر دقيقة قبل ما تعيد اختبار السيرفر."
+                    else "ما اتأكد اتصال التنبيهات بالسيرفر."
             }
         }
     }
@@ -1343,6 +1373,9 @@ private fun SettingsPage(favorites:Set<String>, toggleTeam:(String)->Unit, langu
                     OutlinedButton(enabled=!pushBusy && (subscribed||favorites.isNotEmpty()),
                         onClick={if(subscribed) changePush("disable") else requestAlert("enable")}) {
                         LText(if(subscribed) "أوقف التنبيهات الحية" else "فعّل تنبيهات الأهداف")
+                    }
+                    if(subscribed) OutlinedButton(enabled=!pushBusy && testRequestedAt==0L,onClick={requestServerTest()}) {
+                        LText("اختبر إشعار من السيرفر")
                     }
                 }
                 if(result.isNotBlank()) LText(result,color=Ninety.subtle,fontSize=12.sp)

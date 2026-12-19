@@ -57,6 +57,16 @@ internal object NativeGoalNotification {
         val app=context.getSharedPreferences("kz",Context.MODE_PRIVATE)
         val language=NativeLanguage.fromStored(app.getString("appLanguage","ar"))
         val hide=app.getBoolean("hideResultsNative",false)
+        if(validNativeGoalServerTest(data)) {
+            val title=if(language.rtl)"90+ SCORE · اختبار الاتصال" else "90+ SCORE · Connection test"
+            val body=if(language.rtl)"الإشعار ده وصل من السيرفر لجهازك." else "This notification reached your device from the server."
+            val target=Intent(context,NativeMainActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            if(post(context,NativeGoalCopy(title,body,body,true),language,data.getValue("tag"),target,true,null)) {
+                app.edit().putLong("nativeGoalTestReceivedAt",System.currentTimeMillis()).apply()
+            }
+            return
+        }
         val event=parseNativeWorkerGoal(data,language,hide) ?: return
         synchronized(lock) {
             val p=context.getSharedPreferences("native_goal_delivery_v1",Context.MODE_PRIVATE)
@@ -103,8 +113,10 @@ internal object NativeGoalNotification {
             .setVisibility(Notification.VISIBILITY_PRIVATE).setPublicVersion(public)
             .setCategory(Notification.CATEGORY_EVENT).setShowWhen(true)
         if(!copy.hidden) b.setLargeIcon(portrait ?: BitmapFactory.decodeResource(context.resources,R.drawable.korazol_icon))
-        @Suppress("DEPRECATION")
-        b.addAction(Notification.Action.Builder(null,if(language.rtl)"افتح المباراة" else "Open match",target).build())
+        if(intent.data!=null) {
+            @Suppress("DEPRECATION")
+            b.addAction(Notification.Action.Builder(null,if(language.rtl)"افتح المباراة" else "Open match",target).build())
+        }
         if(Build.VERSION.SDK_INT<26 && !demo && !copy.hidden) b.setSound(NotificationSounds.soundUri(context,"goal"))
         return try { manager.notify(tag,90032,b.build());true } catch(_:SecurityException){false}
     }

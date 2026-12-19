@@ -37,6 +37,12 @@ private val englishAlias by lazy {
 }
 
 private val nativeEnglish=mapOf(
+    "اختبر إشعار من السيرفر" to "Test a server notification",
+    "اتأكد استلام إشعار السيرفر على جهازك." to "Your device received the server notification.",
+    "لسه ما اتأكد وصول إشعار السيرفر. راجع إذن التنبيهات أو جرّب بعد دقيقة." to "Server notification receipt isn't confirmed yet. Check your notification permission or try again in a minute.",
+    "طلبنا اختبار من السيرفر؛ بننتظر وصوله لجهازك." to "Server test requested. Waiting for your device to receive it.",
+    "انتظر دقيقة قبل ما تعيد اختبار السيرفر." to "Wait a minute before requesting another server test.",
+
     "إشعارات الأهداف" to "Goal notifications","جرّب إشعار هدف" to "Try a goal notification",
     "جرّب شكل الهدف والمسجّل والصانع من مباراة برينتفورد ونيوكاسل." to "Preview the goal, scorer and assist from Brentford vs Newcastle.",
     "تنبيهات المباريات الحية لسه ما اتربطت بالنسخة التجريبية." to "Live notifications are not connected to this preview yet.",

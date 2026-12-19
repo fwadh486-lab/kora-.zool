@@ -53,6 +53,15 @@ class NativeGoalNoticeTest {
         assertFalse(shown.copy.expanded.contains("Brentford"))
         assertNull(parseNativeWorkerGoal(redacted+("tag" to "korazol-test"),NativeLanguage.EN,true))
     }
+    @Test fun serverTestAcceptsOnlyTheKnownNonNavigatingSignal() {
+        val test=mapOf("type" to "test","tag" to "korazol-test-1797700000000",
+            "url" to "https://fwadh486-lab.github.io/kora-.zool/")
+        assertTrue(validNativeGoalServerTest(test))
+        assertFalse(validNativeGoalServerTest(test+("type" to "goal-home")))
+        assertFalse(validNativeGoalServerTest(test+("url" to "https://fwadh486-lab.github.io/kora-.zool/?token=x")))
+        assertFalse(validNativeGoalServerTest(test+("url" to "https://example.org/kora-.zool/")))
+        assertFalse(validNativeGoalServerTest(test+("tag" to "korazol-test")))
+    }
     @Test fun dedupeRetainsNewest180OnlyFor48Hours() {
         val now=220_000_000L
         val base=(0L..190L).associate{"event$it" to now-it}+mapOf("expired" to 1L,"future" to now+1)

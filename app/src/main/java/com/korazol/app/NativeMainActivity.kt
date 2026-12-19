@@ -145,7 +145,7 @@ fun Home(tab:Int, open:(Match)->Unit) {
         else LazyColumn(contentPadding=PaddingValues(14.dp), verticalArrangement=Arrangement.spacedBy(10.dp)) {
             items(matches.groupBy{it.league}.entries.toList()) { (league,list) ->
                 Column {
-                    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Color(0xFF2A2110)).padding(horizontal=12.dp,vertical=9.dp), verticalAlignment=Alignment.CenterVertically){ Text("🏆 "+league, color=Gold, fontWeight=FontWeight.Black, modifier=Modifier.weight(1f)); Text(list.size.toString()+" مباراة",color=Color.Gray,fontSize=12.sp) }
+                    Text(league, color=Gold, fontWeight=FontWeight.Bold, modifier=Modifier.padding(vertical=6.dp))
                     list.forEach { m -> MatchCard(m){open(m)}; Spacer(Modifier.height(8.dp)) }
                 }
             }

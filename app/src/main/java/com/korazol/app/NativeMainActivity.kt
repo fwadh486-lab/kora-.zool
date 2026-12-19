@@ -115,7 +115,7 @@ class NativeMainActivity : ComponentActivity() {
     }
 }
 
-private val boardLeagues = mapOf("eng.1" to "الدوري الإنجليزي","esp.1" to "الدوري الإسباني","ksa.1" to "الدوري السعودي","sud.1" to "الدوري السوداني","uefa.champions" to "دوري أبطال أوروبا","qat.1" to "الدوري القطري","eng.2" to "التشامبيونشيب الإنجليزي","rwa.1" to "الدوري الرواندي","ger.1" to "الدوري الألماني","ita.1" to "الدوري الإيطالي","fra.1" to "الدوري الفرنسي","caf.champions" to "دوري أبطال أفريقيا","afc.champions" to "دوري أبطال آسيا","uefa.europa" to "الدوري الأوروبي","uefa.europa.conf" to "دوري المؤتمر الأوروبي","eng.fa" to "كأس إنجلترا","esp.copa_del_rey" to "كأس إسبانيا","ned.1" to "الدوري الهولندي","por.1" to "الدوري البرتغالي","bra.1" to "الدوري البرازيلي","usa.1" to "الدوري الأمريكي","caf.nations" to "كأس أمم أفريقيا","fifa.world" to "كأس العالم","fifa.friendly" to "وديات المنتخبات")
+internal val boardLeagues = mapOf("eng.1" to "الدوري الإنجليزي","esp.1" to "الدوري الإسباني","ksa.1" to "الدوري السعودي","sud.1" to "الدوري السوداني","uefa.champions" to "دوري أبطال أوروبا","qat.1" to "الدوري القطري","eng.2" to "التشامبيونشيب الإنجليزي","rwa.1" to "الدوري الرواندي","ger.1" to "الدوري الألماني","ita.1" to "الدوري الإيطالي","fra.1" to "الدوري الفرنسي","caf.champions" to "دوري أبطال أفريقيا","afc.champions" to "دوري أبطال آسيا","uefa.europa" to "الدوري الأوروبي","uefa.europa.conf" to "دوري المؤتمر الأوروبي","eng.fa" to "كأس إنجلترا","esp.copa_del_rey" to "كأس إسبانيا","ned.1" to "الدوري الهولندي","por.1" to "الدوري البرتغالي","bra.1" to "الدوري البرازيلي","usa.1" to "الدوري الأمريكي","caf.nations" to "كأس أمم أفريقيا","fifa.world" to "كأس العالم","fifa.friendly" to "وديات المنتخبات")
 
 private fun boardDate(offset: Int): String {
     val day = Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, offset) }
@@ -384,7 +384,12 @@ private fun App(activityLifecycle: Lifecycle, matchLink: MutableState<NativeMatc
     var detailTrail by remember { mutableStateOf<List<NativeDetailRoute>>(emptyList()) }
     fun closeDetail() { detailTrail=detailTrail.dropLast(1) }
     fun openMatch(match:Match) { detailTrail=detailTrail+NativeDetailRoute.MatchView(match) }
-    fun openTeam(team:NativeTeamRef) { detailTrail=detailTrail+NativeDetailRoute.TeamView(team) }
+    fun openTeam(team:NativeTeamRef) {
+        val current=(detailTrail.lastOrNull() as? NativeDetailRoute.TeamView)?.team
+        if(current!=null && current.league==team.league &&
+            (current.name.equals(team.name,true)||isNativeTeam(current,team.name,team.crest,team.league))) return
+        detailTrail=detailTrail+NativeDetailRoute.TeamView(team)
+    }
     fun openCompetition(code:String) {
         competitionRouteCode(code,boardLeagues.keys)?.let { detailTrail=detailTrail+NativeDetailRoute.CompetitionView(it) }
     }
@@ -661,7 +666,8 @@ private fun App(activityLifecycle: Lifecycle, matchLink: MutableState<NativeMatc
                             }
                         }
                         is NativeDetailRoute.TeamView -> tabState.SaveableStateProvider("team:${route.team.league}:${route.team.name}") {
-                            NativeTeamPage(route.team,allMatches,favorites,::toggleTeam,::openMatch,::openPlayer,::closeDetail)
+                            NativeTeamPage(route.team,allMatches,favorites,::toggleTeam,::openMatch,::openPlayer,::openTeam,::openCompetition,
+                                {tab=5;detailTrail=emptyList()},::closeDetail)
                         }
                         is NativeDetailRoute.CompetitionView -> tabState.SaveableStateProvider("competition-hub:${route.code}") {
                             CompetitionHub(route.code,allMatches,followedCompetitions,::toggleCompetition,::openMatch,::openTeam,
@@ -1341,103 +1347,6 @@ private fun MatchPage(m:Match, favorites:Set<String>, toggleTeam:(String)->Unit,
                 if(stats.isEmpty()) item { LText(if(loading) "جاري تحميل الإحصائيات…" else "الإحصائيات غير متاحة من المصدر.",color=muted) }
                 items(stats) { value -> Text(language.team(if(value.home)m.home else m.away)+" · "+language.text(value.label)+": "+value.shown,color=Ninety.ink,fontSize=13.sp,
                     modifier=Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Card).padding(10.dp)) }
-            }
-        }
-    }
-}
-
-@Composable
-private fun NativeTeamPage(team:NativeTeamRef,matches:List<Match>,favorites:Set<String>,toggle:(String)->Unit,
-    onMatch:(Match)->Unit,onPlayer:(NativePlayerRef)->Unit,back:()->Unit) {
-    val language=LocalNativeLanguage.current
-    val rel=remember(team,matches){matches.filter{matchedTeamSide(team,it)!=null}}
-    val recent=remember(rel){rel.filter{it.phase=="finished"}.asReversed().take(5)}
-    val form=remember(team,recent){teamForm(team,recent)}
-    val hidden=LocalHideResults.current
-    val known=arTeam(team.name)
-    val detail by rememberNativeTeamDetail(team)
-    var tab by rememberSaveable(team.name,team.league){mutableIntStateOf(0)}
-    val muted=Ninety.subtle
-    LazyColumn(contentPadding=PaddingValues(14.dp),verticalArrangement=Arrangement.spacedBy(7.dp)) {
-        item {
-            TextButton(onClick=back) { LText("رجوع للمباراة") }
-            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(15.dp)).background(Ninety.leaguePanel).padding(14.dp),
-                horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(5.dp)) {
-                AsyncImage(team.crest,null,Modifier.size(57.dp))
-                Text(language.team(team.name),color=Ninety.ink,fontWeight=FontWeight.Black,fontSize=20.sp)
-                LText(boardLeagues[team.league] ?: "الفريق",color=muted,fontSize=13.sp)
-                val rank=detail.rank
-                if(rank!=null) Text(language.text("المركز")+" #"+rank.rank,color=Ninety.gold,fontSize=13.sp,fontWeight=FontWeight.Bold)
-                FilterChip(selected=known in favorites,onClick={toggle(known)},label={LText(if(known in favorites)"متابَع" else "متابعة")})
-            }
-            Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(5.dp)){
-                listOf("نظرة عامة","الترتيب","اللاعبون").forEachIndexed{index,label->
-                    FilterChip(selected=tab==index,onClick={tab=index},modifier=Modifier.weight(1f),label={LText(label,fontSize=11.sp)})
-                }
-            }
-        }
-        when(tab) {
-            0 -> {
-                if(form.played>0 && !hidden) item {
-                    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Card).padding(10.dp)) {
-                        LText("آخر النتائج المتاحة",color=Gold,fontWeight=FontWeight.Bold)
-                        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceAround) {
-                            for((label,count) in listOf("فوز" to form.won,"تعادل" to form.drew,"خسارة" to form.lost)){
-                                Column(horizontalAlignment=Alignment.CenterHorizontally) {
-                                    Text(count.toString(),color=Ninety.ink,fontWeight=FontWeight.Bold)
-                                    LText(label,color=muted,fontSize=11.sp)
-                                }
-                            }
-                        }
-                    }
-                }
-                val pools=listOf("شغّالة الآن" to rel.filter{it.phase=="live"},
-                    "المباريات القادمة" to rel.filter{it.phase=="upcoming"},"جميع النتائج" to rel.filter{it.phase=="finished"}.asReversed())
-                if(rel.isEmpty()) item { LText("ما في مباريات مطابقة من المصادر المتاحة",color=muted) }
-                pools.forEach{(name,list)->
-                    if(list.isNotEmpty()) {
-                        item { LText(name,color=Gold,fontWeight=FontWeight.Bold) }
-                        items(list,key={"${it.code}:${it.id}"}){m->MatchCard(m){onMatch(m)}}
-                    }
-                }
-            }
-            1 -> item {
-                val rank=detail.rank
-                if(detail.loading) LinearProgressIndicator(Modifier.fillMaxWidth(),color=Ninety.gold)
-                else if(rank==null) LText("الترتيب غير متاح من المصدر حالياً.",color=muted)
-                else Column(Modifier.fillMaxWidth().background(Ninety.panel,RoundedCornerShape(12.dp)).padding(12.dp),
-                    verticalArrangement=Arrangement.spacedBy(6.dp)) {
-                    LText(boardLeagues[team.league] ?: "الترتيب",color=Ninety.gold,fontWeight=FontWeight.Bold)
-                    if(rank.group.isNotBlank()) Text(rank.group,color=muted,fontSize=12.sp)
-                    listOf("المركز" to rank.rank, "النقاط" to rank.points, "لعب" to rank.played).forEach { (label,stat) ->
-                        if(stat!=null) Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween) {
-                            LText(label,color=muted);Text(stat.toString(),color=Ninety.ink,fontWeight=FontWeight.Bold)
-                        }
-                    }
-                }
-            }
-            2 -> {
-                if(detail.loading) item { LinearProgressIndicator(Modifier.fillMaxWidth(),color=Ninety.gold) }
-                else if(detail.squad.isEmpty()) item { LText("قائمة اللاعبين غير متاحة من المصدر.",color=muted) }
-                detail.squad.groupBy{it.positionGroup}.forEach { (group,members)->
-                    item { LText(when(group){"G"->"الحراس";"D"->"المدافعون";"M"->"الوسط";"F"->"المهاجمون";else->"اللاعبون"},
-                        color=Ninety.gold,fontWeight=FontWeight.Bold) }
-                    items(members,key={it.id}) { member ->
-                        val listed=Player(member.name,member.shirt,"",member.position,athleteId=member.id,portrait=member.photo)
-                        val local=nativeOpenPortrait(listed,team)
-                        val photo=local?.uri ?: member.photo
-                        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Ninety.panel).clickable {
-                            onPlayer(NativePlayerRef(listed.copy(portrait=photo),team))
-                        }.padding(horizontal=10.dp,vertical=7.dp),verticalAlignment=Alignment.CenterVertically) {
-                            NativeLineupAvatar(photo,diameter=32.dp)
-                            Column(Modifier.weight(1f).padding(horizontal=6.dp)){
-                                Text(language.player(member.name),color=Ninety.ink,fontSize=13.sp,fontWeight=FontWeight.Bold)
-                                Text(prettyPlayerRole(member.position,language),color=muted,fontSize=11.sp)
-                            }
-                            Text(member.shirt.ifBlank{"—"},color=Ninety.gold,fontWeight=FontWeight.Bold)
-                        }
-                    }
-                }
             }
         }
     }

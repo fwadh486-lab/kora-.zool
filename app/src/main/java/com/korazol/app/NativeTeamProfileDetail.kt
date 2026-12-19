@@ -16,7 +16,7 @@ import java.net.URI
 
 internal data class NativeSquadPlayer(val id:String,val name:String,val shirt:String,val position:String,val positionGroup:String,val photo:String)
 internal data class NativeTeamRank(val rank:Int,val group:String,val points:Int?,val played:Int?)
-internal data class NativeTeamDetail(val rank:NativeTeamRank?=null,val squad:List<NativeSquadPlayer> = emptyList(),val loading:Boolean=true)
+internal data class NativeTeamDetail(val rank:NativeTeamRank?=null,val squad:List<NativeSquadPlayer> = emptyList(),val loading:Boolean=true,val dashboard:TeamDashboard=TeamDashboard())
 private fun JSONArray?.objects():List<JSONObject> = if(this==null) emptyList() else (0 until length().coerceAtMost(300)).mapNotNull(::optJSONObject)
 private fun JSONObject.field(k:String):String = optString(k, "").trim().takeUnless{it.equals("null",true)}.orEmpty().take(180)
 private fun JSONObject.whole(k:String):Int? = optDouble(k).let { v -> v.toInt().takeIf { v.isFinite() && v==it.toDouble() } }
@@ -92,17 +92,19 @@ internal suspend fun fetchLineupSquad(team:NativeTeamRef):List<NativeSquadPlayer
     val doc=requestPublicSoccerJson("site.api.espn.com","/apis/site/v2/sports/soccer/$code/teams/$id/roster")
     return parseNativeTeamSquad(doc,id,team)
 }
-internal suspend fun fetchNativeTeamDetail(team:NativeTeamRef):NativeTeamDetail {
+internal suspend fun fetchNativeTeamDetail(team:NativeTeamRef,includeDashboard:Boolean=true):NativeTeamDetail {
     val code=validPlayerLeague(team.league) ?: return NativeTeamDetail(loading=false)
     val espnId=espnNativeCrestId(team.crest)
     suspend fun roster(id:String)=requestPublicSoccerJson("site.api.espn.com","/apis/site/v2/sports/soccer/$code/teams/$id/roster")
     return coroutineScope {
         val standings=async{requestPublicSoccerJson("site.api.espn.com","/apis/v2/sports/soccer/$code/standings")}
         val early=espnId?.let{id->async{roster(id)}}
-        val identity=nativeStandingIdentity(standings.await(),team)
+        val tableDoc=standings.await()
+        val identity=nativeStandingIdentity(tableDoc,team)
         val id=espnId ?: identity?.id
         val doc=early?.await() ?: if(espnId==null && id!=null) roster(id) else null
-        NativeTeamDetail(identity?.rank,id?.let{parseNativeTeamSquad(doc,it,team)}.orEmpty(),false)
+        val squad=id?.let{parseNativeTeamSquad(doc,it,team)}.orEmpty()
+        NativeTeamDetail(identity?.rank,squad,false,if(includeDashboard)fetchTeamDashboard(team,id,tableDoc,doc,squad) else TeamDashboard())
     }
 }
 
@@ -114,7 +116,7 @@ internal fun rememberNativeTeamDetail(team:NativeTeamRef):State<NativeTeamDetail
 
 internal suspend fun fetchNativePlayerInfo(ref:NativePlayerRef): NativePlayerInfo {
     val league=validPlayerLeague(ref.team.league) ?: return NativePlayerInfo(null,emptyList(),null)
-    val id=validPlayerId(ref.player.athleteId) ?: fetchNativeTeamDetail(ref.team).squad.filter {
+    val id=validPlayerId(ref.player.athleteId) ?: fetchNativeTeamDetail(ref.team,false).squad.filter {
         playerNameKey(it.name)==playerNameKey(ref.player.name) &&
             (ref.player.number.isBlank() || it.shirt==ref.player.number)
     }.singleOrNull()?.id ?: return NativePlayerInfo(null,emptyList(),null)

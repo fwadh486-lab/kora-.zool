@@ -404,7 +404,6 @@ fun StandingsPage() {
         rows.forEach { r ->
             Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Card).padding(horizontal=10.dp,vertical=12.dp), verticalAlignment=Alignment.CenterVertically) {
                 Text(r[0],color=Gold,modifier=Modifier.width(28.dp),fontWeight=FontWeight.Black)
-                AsyncImage(r[1],null,Modifier.size(28.dp))
                 Spacer(Modifier.width(8.dp))
                 Text(r[2],color=Color.White,modifier=Modifier.weight(1f),fontSize=14.sp,maxLines=1)
                 Text(r[3],color=Color.Gray,modifier=Modifier.width(36.dp),textAlign=TextAlign.Center)

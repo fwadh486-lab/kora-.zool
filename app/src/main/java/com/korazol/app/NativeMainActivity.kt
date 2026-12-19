@@ -37,6 +37,8 @@ import java.io.IOException
 import java.net.HttpURLConnection
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.net.URL
@@ -49,7 +51,7 @@ val Card = Color(0xFF171717)
 val Card2 = Color(0xFF1F1F1F)
 
 data class Player(val name:String,val number:String,val photo:String,val pos:String)
-data class Match(val id:String,val league:String,val code:String,val home:String,val away:String,val homeLogo:String,val awayLogo:String,val date:String,val status:String,val score:String,val phase:String)
+data class Match(val id:String,val league:String,val code:String,val home:String,val away:String,val homeLogo:String,val awayLogo:String,val date:String,val status:String,val score:String,val phase:String,val provider:String="espn")
 
 class NativeMainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -60,11 +62,11 @@ class NativeMainActivity : ComponentActivity() {
         val fav = getSharedPreferences("kz",0).getStringSet("favTeams",emptySet()) ?: emptySet()
         val prefs = org.json.JSONObject().put("teams", org.json.JSONArray(fav.toList())).put("matches", org.json.JSONArray()).put("leagues", org.json.JSONArray(listOf("sd","sa","en","es","cl","cafcl"))).put("selectionRule","any").put("favoriteMatchesEnabled",true).put("types", org.json.JSONArray(listOf("goal","kickoff","halftime","fulltime","yellow","red"))).put("allLive",false).put("language","ar")
         NativePush.command(this,"enable",prefs) { }
-        setContent { App() }
+        setContent { App(lifecycle) }
     }
 }
 
-private val boardLeagues = mapOf("eng.1" to "الدوري الإنجليزي","esp.1" to "الدوري الإسباني","ksa.1" to "الدوري السعودي","sud.1" to "الدوري السوداني","uefa.champions" to "دوري أبطال أوروبا","qat.1" to "الدوري القطري","ger.1" to "الدوري الألماني","ita.1" to "الدوري الإيطالي","fra.1" to "الدوري الفرنسي","caf.champions" to "دوري أبطال أفريقيا","afc.champions" to "دوري أبطال آسيا","uefa.europa" to "الدوري الأوروبي","uefa.europa.conf" to "دوري المؤتمر الأوروبي","eng.fa" to "كأس إنجلترا","esp.copa_del_rey" to "كأس إسبانيا","ned.1" to "الدوري الهولندي","por.1" to "الدوري البرتغالي","bra.1" to "الدوري البرازيلي","usa.1" to "الدوري الأمريكي")
+private val boardLeagues = mapOf("eng.1" to "الدوري الإنجليزي","esp.1" to "الدوري الإسباني","ksa.1" to "الدوري السعودي","sud.1" to "الدوري السوداني","uefa.champions" to "دوري أبطال أوروبا","qat.1" to "الدوري القطري","eng.2" to "التشامبيونشيب الإنجليزي","rwa.1" to "الدوري الرواندي","ger.1" to "الدوري الألماني","ita.1" to "الدوري الإيطالي","fra.1" to "الدوري الفرنسي","caf.champions" to "دوري أبطال أفريقيا","afc.champions" to "دوري أبطال آسيا","uefa.europa" to "الدوري الأوروبي","uefa.europa.conf" to "دوري المؤتمر الأوروبي","eng.fa" to "كأس إنجلترا","esp.copa_del_rey" to "كأس إسبانيا","ned.1" to "الدوري الهولندي","por.1" to "الدوري البرتغالي","bra.1" to "الدوري البرازيلي","usa.1" to "الدوري الأمريكي")
 
 private fun boardDate(offset: Int): String {
     val day = Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, offset) }
@@ -111,29 +113,94 @@ private fun fetchLeague(code:String, name:String, range:String): List<Match> {
 
 private suspend fun loadBoard(onLeague: (String, List<Match>) -> Unit): Int = coroutineScope {
     val gate = Semaphore(5)
-    val range = "${boardDate(-3)}-${boardDate(6)}"
+    val date = boardDate(0)
     boardLeagues.map { (code,name) ->
         async {
             val matches = try {
-                gate.withPermit { withContext(Dispatchers.IO) { fetchLeague(code,name,range) } }
+                gate.withPermit { withContext(Dispatchers.IO) { fetchLeague(code,name,date) } }
             } catch (e: CancellationException) { throw e } catch (_: Exception) { null }
-            if (matches != null) onLeague(code,matches)
+            onLeague(code,matches.orEmpty())
             matches==null
         }
     }.awaitAll().count { it }
 }
 
-private fun kickoff(m:Match): Date? = try {
-    SimpleDateFormat("yyyy-MM-dd'T'HH:mm", Locale.US).apply {
-        isLenient=false
-        timeZone=TimeZone.getTimeZone("UTC")
-    }.parse(m.date)
-} catch (_: Exception) { null }
+// Read the web app's published fixture data, not its screens or scripts.
+private val snapshotBase="https://fwadh486-lab.github.io/kora-.zool/data/"
+private val webLeagues=mapOf("en" to "eng.1", "es" to "esp.1", "sa" to "ksa.1", "sd" to "sud.1",
+    "cl" to "uefa.champions", "it" to "ita.1", "de" to "ger.1", "fr" to "fra.1",
+    "br" to "bra.1", "nl" to "ned.1", "pt" to "por.1", "cafcl" to "caf.champions",
+    "afccl" to "afc.champions", "uel" to "uefa.europa", "qa" to "qat.1", "eng2" to "eng.2", "rw" to "rwa.1")
+
+private fun parseInstant(value:String): Date? {
+    val iso=value.replace(Regex("\\.(\\d+)(?=Z|[+-]\\d{2}:?\\d{2}$)"),"")
+        .replace(Regex("([+-]\\d{2}):(\\d{2})$"),"$1$2")
+        .replace(Regex("Z$"),"+0000")
+    return listOf("yyyy-MM-dd'T'HH:mm:ssZ","yyyy-MM-dd'T'HH:mmZ").firstNotNullOfOrNull { pattern ->
+        val parser=SimpleDateFormat(pattern,Locale.US).apply { isLenient=false }
+        val pos=java.text.ParsePosition(0)
+        parser.parse(iso,pos)?.takeIf { pos.index==iso.length }
+    }
+}
+
+private fun kickoff(m:Match): Date? = parseInstant(m.date)
 
 private fun boardDay(m:Match): String =
     kickoff(m)?.let { SimpleDateFormat("yyyyMMdd", Locale.US).format(it) } ?: ""
 
+private fun readSnapshot(file:String): List<Match> {
+    val connection=(URL(snapshotBase+file).openConnection() as HttpURLConnection).apply {
+        connectTimeout=5000; readTimeout=5000
+    }
+    val rows=try {
+        connection.inputStream.bufferedReader().use { JSONObject(it.readText()).getJSONArray("matches") }
+    } finally { connection.disconnect() }
+    val earliest=boardDate(-14)
+    val latest=boardDate(14)
+    val now=System.currentTimeMillis()
+    return buildList {
+        for (i in 0 until rows.length()) {
+            val row=rows.optJSONObject(i) ?: continue
+            val rawLeague=row.optString("league")
+            val code=webLeagues[rawLeague] ?: rawLeague
+            val name=boardLeagues[code] ?: continue
+            val id=row.optString("id")
+            val home=row.optString("home").trim()
+            val away=row.optString("away").trim()
+            val date=row.optString("date")
+            val time=parseInstant(date) ?: continue
+            val day=SimpleDateFormat("yyyyMMdd",Locale.US).format(time)
+            if (day<earliest || day>latest || id.isBlank() || home.isBlank() || away.isBlank()) continue
+            val phase=row.optString("phase").lowercase(Locale.ROOT)
+            val state=row.optString("status").trim().uppercase(Locale.ROOT)
+            // Snapshots can be minutes old. Only the live feed may mark a match live.
+            val kind=when {
+                phase=="finished" || state in setOf("FINISHED","FT","AET","PEN") -> "finished"
+                (phase=="upcoming" || state in setOf("SCHEDULED","TIMED","UPCOMING","NS")) && time.time>now -> "upcoming"
+                else -> continue
+            }
+            val score=if (kind=="finished") {
+                Regex("^(\\d+)\\s*[-:]\\s*(\\d+)$").matchEntire(row.optString("score").trim())
+                    ?.let { "${it.groupValues[1]} - ${it.groupValues[2]}" }.orEmpty()
+            } else ""
+            add(Match(id,name,code,home,away,row.optString("homeLogo"),row.optString("awayLogo"),
+                date,if (kind=="finished") "انتهت" else "لم تبدأ",score,kind,if(id.startsWith("ss:")) "sportscore" else "fixtures"))
+        }
+    }
+}
+
+private fun mergeBoard(live: Collection<List<Match>>, snapshots: Collection<List<Match>>): List<Match> {
+    fun team(name:String)=arTeam(name).lowercase(Locale.ROOT).filter { it.isLetterOrDigit() }
+    fun identity(m:Match)=Triple(m.code,kickoff(m)?.time?.div(60_000L),listOf(team(m.home),team(m.away)).sorted())
+    val current=live.flatten()
+    val extra=snapshots.flatten()
+    // Prefer source identifiers and the direct live feed. Dedupe only strict identity and time matches.
+    return (current+extra).distinctBy { "${it.code}:${it.id}" }
+        .distinctBy(::identity).sortedBy { kickoff(it)?.time ?: Long.MAX_VALUE }
+}
+
 suspend fun fetchLineup(m:Match, homeSide:Boolean): List<Player> = withContext(Dispatchers.IO) {
+    if(m.provider!="espn") return@withContext emptyList()
     try {
         val text = URL("https://site.api.espn.com/apis/site/v2/sports/soccer/"+m.code+"/summary?event="+m.id).readText()
         val rosters = JSONObject(text).optJSONArray("rosters") ?: return@withContext emptyList()
@@ -154,6 +221,7 @@ suspend fun fetchLineup(m:Match, homeSide:Boolean): List<Player> = withContext(D
 }
 
 suspend fun fetchStats(m:Match): List<String> = withContext(Dispatchers.IO) {
+    if(m.provider!="espn") return@withContext emptyList()
     try {
         val text = URL("https://site.api.espn.com/apis/site/v2/sports/soccer/"+m.code+"/summary?event="+m.id).readText()
         val teams = JSONObject(text).optJSONObject("boxscore")?.optJSONArray("teams") ?: return@withContext emptyList()
@@ -172,7 +240,7 @@ suspend fun fetchStats(m:Match): List<String> = withContext(Dispatchers.IO) {
 }
 
 @Composable
-fun App() {
+fun App(activityLifecycle: Lifecycle) {
     var tab by remember { mutableStateOf(0) }
     var selected by remember { mutableStateOf<Match?>(null) }
     val ctx0 = androidx.compose.ui.platform.LocalContext.current
@@ -181,13 +249,28 @@ fun App() {
     var refresh by remember { mutableIntStateOf(0) }
     var checking by remember { mutableStateOf(true) }
     var failures by remember { mutableIntStateOf(0) }
-    val allMatches = remember(board) { board.values.flatten().sortedBy { it.date } }
+    var snapshots by remember { mutableStateOf<Map<String,List<Match>>>(emptyMap()) }
+    val allMatches = remember(board,snapshots) { mergeBoard(board.values,snapshots.values) }
     LaunchedEffect(refresh) {
-        while (true) {
-            checking = true
-            failures = loadBoard { code, matches -> board = board + (code to matches) }
-            checking = false
-            delay(60_000L)
+        coroutineScope {
+            listOf("fixtures.json","sportscore-fixtures.json").forEach { file ->
+                launch {
+                    try {
+                        val rows=withContext(Dispatchers.IO) { readSnapshot(file) }
+                        snapshots=snapshots+(file to rows)
+                    } catch(e:CancellationException) { throw e } catch(_:Exception) { }
+                }
+            }
+        }
+    }
+    LaunchedEffect(refresh) {
+        activityLifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (true) {
+                checking = true
+                failures = loadBoard { code, matches -> board = board + (code to matches) }
+                checking = false
+                delay(60_000L)
+            }
         }
     }
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
@@ -281,7 +364,7 @@ fun Home(tab:Int, matches:List<Match>, loading:Boolean, failures:Int, refresh:()
         if (shown.isEmpty() && loading && matches.isEmpty()) {
             Box(Modifier.fillMaxSize(), contentAlignment=Alignment.Center){ CircularProgressIndicator(color=Gold) }
         } else {
-            if (failures>0 && !loading) Text("بعض البطولات ما اتحدّثت",color=muted, modifier=Modifier.padding(horizontal=14.dp))
+            if (failures>0 && !loading) Text(if(failures==boardLeagues.size) "المباشر ما اتحدّث؛ النتائج والمواعيد من آخر بيانات متاحة" else "بعض البطولات ما اتحدّثت",color=muted, modifier=Modifier.padding(horizontal=14.dp))
             LazyColumn(contentPadding=PaddingValues(12.dp), verticalArrangement=Arrangement.spacedBy(6.dp)) {
                 if (shown.isEmpty()) item {
                     Text(when {
@@ -364,7 +447,11 @@ fun MatchPage(m:Match, back:()->Unit) {
                 AsyncImage(m.awayLogo,null,Modifier.size(80.dp)); Text(arTeam(m.away),color=Color.White,textAlign=TextAlign.Center)
             }
         }
-        Spacer(Modifier.height(20.dp)); Text(m.status, color=Gold)
+        Spacer(Modifier.height(20.dp)); Text(when (m.phase) {
+            "live" -> "مباشر"
+            "finished" -> "انتهت"
+            else -> "لم تبدأ"
+        }, color=Gold)
                 Spacer(Modifier.height(30.dp))
         var mtab by remember { mutableStateOf(0) }
         var side by remember { mutableStateOf(true) }

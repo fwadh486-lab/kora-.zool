@@ -123,6 +123,7 @@ fun App() {
 fun Home(tab:Int, open:(Match)->Unit) {
     var matches by remember { mutableStateOf<List<Match>>(emptyList()) }
     var loading by remember { mutableStateOf(true) }
+    var query by remember { mutableStateOf("") }
     val scope = rememberCoroutineScope()
     LaunchedEffect(tab) { loading=true; matches=fetchMatches(); loading=false }
     Column(Modifier.fillMaxSize()) {
@@ -135,11 +136,11 @@ fun Home(tab:Int, open:(Match)->Unit) {
             Spacer(Modifier.height(14.dp))
             Text("اليوم  •  مباشر الآن  •  غداً  •  نتائج", color=Gold, fontSize=13.sp, fontWeight=FontWeight.Bold)
             Spacer(Modifier.height(10.dp))
-            Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Card).padding(14.dp)){ Text("🔍 ابحث عن فريق أو بطولة",color=Color.Gray,fontSize=14.sp) }
+            OutlinedTextField(value=query,onValueChange={query=it},placeholder={Text("ابحث عن فريق أو بطولة")},singleLine=true,modifier=Modifier.fillMaxWidth())
         }
         if (loading) Box(Modifier.fillMaxSize(), contentAlignment=Alignment.Center){ CircularProgressIndicator(color=Gold) }
         else LazyColumn(contentPadding=PaddingValues(14.dp), verticalArrangement=Arrangement.spacedBy(10.dp)) {
-            items(matches.groupBy{it.league}.entries.toList()) { (league,list) ->
+            items(matches.filter{ (query.isEmpty()||it.home.contains(query,true)||it.away.contains(query,true)||it.league.contains(query)) && (tab!=1||it.score.isNotEmpty()) && (tab!=2||it.code=="ksa.1"||it.code=="sud.1") }.groupBy{it.league}.entries.toList()) { (league,list) ->
                 Column {
                     Text(league, color=Gold, fontWeight=FontWeight.Bold, modifier=Modifier.padding(vertical=6.dp))
                     list.forEach { m -> MatchCard(m){open(m)}; Spacer(Modifier.height(8.dp)) }
@@ -199,7 +200,8 @@ fun MatchPage(m:Match, back:()->Unit) {
                 Text("الحالة: "+m.status, color=Color.Gray)
                 val watch = "beIN SPORTS / TOD"
                 Text("القناة الناقلة: "+watch, color=Color.Gray)
-                Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Gold).padding(13.dp), contentAlignment=Alignment.Center) {
+                val ctx2 = androidx.compose.ui.platform.LocalContext.current
+                Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Gold).clickable{ ctx2.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://www.tod.tv"))) }.padding(13.dp), contentAlignment=Alignment.Center) {
                     Text("📺 شاهد على "+watch, color=Color.Black, fontWeight=FontWeight.Black)
                 }
             }
@@ -269,7 +271,14 @@ fun SettingsPage() {
             } else if (open=="عن التطبيق") {
                 Text("90+ SCORE · النسخة الأصلية\nمتابعة كرة القدم لحظة بلحظة", color=Color.Gray)
             } else {
-                Text("القسم ده بيتركب بنفس نظام نسخة الويب في الدفعات الجاية.", color=Color.Gray)
+                Text(when(open){
+                    "البطولات المثبتة"->"السوداني • السعودي • القطري • الإنجليزي • الإسباني • الألماني • الإيطالي • الفرنسي • أبطال أوروبا • أبطال آسيا • أبطال أفريقيا • كأس العالم"
+                    "تنبيهات الأهداف"->"اختر فرقك وبطولاتك، وإشعار الهدف بيجيك بالجرس الذهبي."
+                    "الحساب والمزامنة"->"سجل دخولك عشان مفضلتك تتزامن بين أجهزتك."
+                    "تخصيص التنبيهات"->"هدف • تشكيلة رسمية • بداية ونهاية المباراة • كروت • جزاء"
+                    "النسخ الاحتياطي"->"صدّر مفضلتك وإعداداتك واستوردها في أي وقت."
+                    else->"90+ SCORE"
+                }, color=Color.Gray)
             }
         }
     }

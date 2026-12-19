@@ -60,7 +60,6 @@ val Bg = Color(0xFF0D0D0D)
 val Card = Color(0xFF171717)
 val Card2 = Color(0xFF1F1F1F)
 
-data class Match(val id:String,val league:String,val code:String,val home:String,val away:String,val homeLogo:String,val awayLogo:String,val date:String,val status:String,val score:String,val phase:String,val provider:String="espn")
 
 class NativeMainActivity : ComponentActivity() {
     private val matchLink=mutableStateOf<NativeMatchLink?>(null)
@@ -332,10 +331,18 @@ private fun LText(value:String, modifier:Modifier=Modifier, color:Color=Color.Un
         fontWeight=fontWeight,textAlign=textAlign,maxLines=maxLines,overflow=overflow)
 }
 
+private sealed interface NativeDetailRoute {
+    data class MatchView(val match:Match):NativeDetailRoute
+    data class TeamView(val team:NativeTeamRef):NativeDetailRoute
+}
+
 @Composable
 private fun App(activityLifecycle: Lifecycle, matchLink: MutableState<NativeMatchLink?>, cache: MutableState<Match?>, finishApp:()->Unit) {
     var tab by remember { mutableStateOf(0) }
-    var selected by remember { mutableStateOf<Match?>(null) }
+    var detailTrail by remember { mutableStateOf<List<NativeDetailRoute>>(emptyList()) }
+    fun closeDetail() { detailTrail=detailTrail.dropLast(1) }
+    fun openMatch(match:Match) { detailTrail=detailTrail+NativeDetailRoute.MatchView(match) }
+    fun openTeam(team:NativeTeamRef) { detailTrail=detailTrail+NativeDetailRoute.TeamView(team) }
     val listState=androidx.compose.foundation.lazy.rememberLazyListState()
     val tabState=rememberSaveableStateHolder()
     var exitDialog by remember { mutableStateOf(false) }
@@ -343,7 +350,7 @@ private fun App(activityLifecycle: Lifecycle, matchLink: MutableState<NativeMatc
     var linkMissing by remember { mutableStateOf(false) }
     BackHandler {
         when {
-            selected!=null -> selected=null
+            detailTrail.isNotEmpty() -> closeDetail()
             matchLink.value!=null -> { matchLink.value=null; cache.value=null }
             more -> more=false
             tab!=0 -> tab=0
@@ -375,7 +382,7 @@ private fun App(activityLifecycle: Lifecycle, matchLink: MutableState<NativeMatc
         if(pendingLink!=null && onboarded) {
             val match=resolveMatch(pendingLink,candidates,allMatches) ?: cache.value
             if(match!=null) {
-                tab=0; selected=match
+                tab=0; detailTrail=listOf(NativeDetailRoute.MatchView(match))
                 cache.value=null
                 matchLink.value=null
             }
@@ -428,7 +435,7 @@ private fun App(activityLifecycle: Lifecycle, matchLink: MutableState<NativeMatc
         Scaffold(
             containerColor = Bg,
             topBar = {
-                if(onboarded && selected==null) Row(Modifier.fillMaxWidth().statusBarsPadding().padding(start=14.dp,end=5.dp),
+                if(onboarded && detailTrail.isEmpty()) Row(Modifier.fillMaxWidth().statusBarsPadding().padding(start=14.dp,end=5.dp),
                     verticalAlignment=Alignment.CenterVertically) {
                     LText("90+ SCORE",color=Gold,fontWeight=FontWeight.Black,modifier=Modifier.weight(1f))
                     Box {
@@ -444,7 +451,7 @@ private fun App(activityLifecycle: Lifecycle, matchLink: MutableState<NativeMatc
             bottomBar = {
                 NavigationBar(containerColor = Color(0xFF171717)) {
                     listOf("اليوم" to "📅","مباشر" to "📡","متابعتي" to "⭐","البحث" to "🔍").forEachIndexed { i,(label,icon) ->
-                        NavigationBarItem(selected=tab==i, onClick={if(tab!=i) tab=i;selected=null},
+                        NavigationBarItem(selected=tab==i, onClick={if(tab!=i) tab=i;detailTrail=emptyList()},
                             icon={LText(icon)}, label={LText(label,fontSize=11.sp)},
                             colors=NavigationBarItemDefaults.colors(selectedIconColor=Gold,selectedTextColor=Gold,indicatorColor=Color(0xFF2A2110)))
                     }
@@ -467,20 +474,28 @@ private fun App(activityLifecycle: Lifecycle, matchLink: MutableState<NativeMatc
                         }
                         Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Gold).clickable{ ctx0.getSharedPreferences("kz",0).edit().putBoolean("onboarded",true).apply(); onboarded=true }.padding(16.dp), contentAlignment=Alignment.Center){ LText("ابدأ المتابعة", color=Color.Black, fontWeight=FontWeight.Black) }
                     }
-                } else
-                AnimatedContent(targetState = selected, transitionSpec = {
+                } else AnimatedContent(targetState = detailTrail.lastOrNull(), transitionSpec = {
                     slideInHorizontally { it/3 } + fadeIn() togetherWith slideOutHorizontally { -it/3 } + fadeOut()
-                }, label="nav") { m ->
-                    if (m!=null) MatchPage(allMatches.firstOrNull { matchIdentity(it)==matchIdentity(m) } ?: m, favorites, ::toggleTeam,activityLifecycle) { selected=null }
-                    else when(tab) {
-                        5 -> SettingsPage(favorites, ::toggleTeam, language, ::setLanguage, allMatches)
-                        4 -> NewsPage()
-                        6 -> StandingsPage()
-                        7,8 -> tabState.SaveableStateProvider("competition-$tab") {
-                            CompetitionsPage(allMatches, if(tab==8) "sud.1" else null) { selected=it }
+                }, label="nav") { route ->
+                    when(route) {
+                        is NativeDetailRoute.MatchView -> {
+                            val m=route.match
+                            val fromTeam=detailTrail.dropLast(1).lastOrNull() is NativeDetailRoute.TeamView
+                            MatchPage(allMatches.firstOrNull { matchIdentity(it)==matchIdentity(m) } ?: m,
+                                favorites,::toggleTeam,activityLifecycle,::openTeam,::closeDetail,
+                                if(fromTeam) "رجوع للفريق" else "رجوع للمباريات")
                         }
-                        else -> tabState.SaveableStateProvider("board-$tab") {
-                            Home(tab, allMatches, checking, failures, if(tab==0)listState else null, favorites, ::toggleTeam, { refresh++ }) { selected=it }
+                        is NativeDetailRoute.TeamView -> NativeTeamPage(route.team,allMatches,favorites,::toggleTeam,::openMatch,::closeDetail)
+                        null -> when(tab) {
+                            5 -> SettingsPage(favorites, ::toggleTeam, language, ::setLanguage, allMatches)
+                            4 -> NewsPage()
+                            6 -> StandingsPage()
+                            7,8 -> tabState.SaveableStateProvider("competition-$tab") {
+                                CompetitionsPage(allMatches, if(tab==8) "sud.1" else null, ::openMatch)
+                            }
+                            else -> tabState.SaveableStateProvider("board-$tab") {
+                                Home(tab, allMatches, checking, failures, if(tab==0)listState else null, favorites, ::toggleTeam, { refresh++ }, ::openMatch)
+                            }
                         }
                     }
                 }
@@ -613,7 +628,8 @@ private fun MatchScore(m:Match, color:Color, size:Int) {
 }
 
 @Composable
-fun MatchPage(m:Match, favorites:Set<String>, toggleTeam:(String)->Unit, lifecycle:Lifecycle, back:()->Unit) {
+private fun MatchPage(m:Match, favorites:Set<String>, toggleTeam:(String)->Unit, lifecycle:Lifecycle,
+    openTeam:(NativeTeamRef)->Unit, back:()->Unit, backLabel:String) {
     val language=LocalNativeLanguage.current
     var tab by remember(m.id) { mutableIntStateOf(0) }
     var homeSide by remember(m.id) { mutableStateOf(true) }
@@ -635,7 +651,7 @@ fun MatchPage(m:Match, favorites:Set<String>, toggleTeam:(String)->Unit, lifecyc
     val muted=Color(0xFFC5CDDD)
     LazyColumn(contentPadding=PaddingValues(14.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
         item {
-            TextButton(onClick=back) { LText("رجوع للمباريات") }
+            TextButton(onClick=back) { LText(backLabel) }
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Card2).padding(14.dp),
                 horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(10.dp)) {
                 LText(m.league,color=muted,fontSize=13.sp)
@@ -650,7 +666,9 @@ fun MatchPage(m:Match, favorites:Set<String>, toggleTeam:(String)->Unit, lifecyc
                             AsyncImage(if(home)m.homeLogo else m.awayLogo,null,Modifier.size(44.dp))
                             val source=if(home)m.home else m.away
                             val team=arTeam(source)
-                            Text(language.team(source),color=Color.White,fontSize=14.sp,textAlign=TextAlign.Center)
+                            TextButton(onClick={openTeam(NativeTeamRef(source,if(home)m.homeLogo else m.awayLogo,m.code))}) {
+                                Text(language.team(source),color=Color.White,fontSize=13.sp,textAlign=TextAlign.Center)
+                            }
                             TextButton(onClick={toggleTeam(team)}) {
                                 LText(if(team in favorites) "متابَع" else "متابعة",fontSize=11.sp)
                             }
@@ -709,10 +727,8 @@ fun MatchPage(m:Match, favorites:Set<String>, toggleTeam:(String)->Unit, lifecyc
                     }
                 }
                 if(players.size==11) {
-                    val exactRows=remember(players,formation){formationRows(players,formation)}
-                    val pitchRows=remember(players,formation,exactRows){
-                        exactRows.ifEmpty { approximateFormationRows(players,formation) }
-                    }
+                    val exactRows=formationRows(players,formation)
+                    val pitchRows=exactRows.ifEmpty { approximateFormationRows(players,formation) }
                     if(formation.isNotBlank()) item { Text(language.text("الخطة")+": "+formation,color=muted,fontSize=13.sp) }
                     if(pitchRows.isNotEmpty()) item {
                         Row(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
@@ -739,6 +755,51 @@ fun MatchPage(m:Match, favorites:Set<String>, toggleTeam:(String)->Unit, lifecyc
                 if(stats.isEmpty()) item { LText(if(loading) "جاري تحميل الإحصائيات…" else "الإحصائيات غير متاحة من المصدر.",color=muted) }
                 items(stats) { value -> Text(language.team(if(value.home)m.home else m.away)+" · "+language.text(value.label)+": "+value.shown,color=Color.White,fontSize=13.sp,
                     modifier=Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Card).padding(10.dp)) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun NativeTeamPage(team:NativeTeamRef,matches:List<Match>,favorites:Set<String>,toggle:(String)->Unit,
+    onMatch:(Match)->Unit,back:()->Unit) {
+    val language=LocalNativeLanguage.current
+    val rel=remember(team,matches){matches.filter{matchedTeamSide(team,it)!=null}}
+    val recent=remember(rel){rel.filter{it.phase=="finished"}.asReversed().take(5)}
+    val form=remember(team,recent){teamForm(team,recent)}
+    val known=arTeam(team.name)
+    val muted=Color(0xFFC5CDDD)
+    LazyColumn(contentPadding=PaddingValues(14.dp),verticalArrangement=Arrangement.spacedBy(7.dp)) {
+        item {
+            TextButton(onClick=back) { LText("رجوع للمباراة") }
+            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(15.dp)).background(Card2).padding(14.dp),
+                horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(6.dp)) {
+                AsyncImage(team.crest,null,Modifier.size(64.dp))
+                Text(language.team(team.name),color=Color.White,fontWeight=FontWeight.Black,fontSize=20.sp)
+                LText(boardLeagues[team.league] ?: "الفريق",color=muted,fontSize=13.sp)
+                FilterChip(selected=known in favorites,onClick={toggle(known)},label={LText(if(known in favorites)"متابَع" else "متابعة")})
+            }
+        }
+        if(form.played>0) item {
+            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Card).padding(10.dp)) {
+                LText("آخر النتائج المتاحة",color=Gold,fontWeight=FontWeight.Bold)
+                Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceAround) {
+                    for((label,count) in listOf("فوز" to form.won,"تعادل" to form.drew,"خسارة" to form.lost)){
+                        Column(horizontalAlignment=Alignment.CenterHorizontally) {
+                            Text(count.toString(),color=Color.White,fontWeight=FontWeight.Bold)
+                            LText(label,color=muted,fontSize=11.sp)
+                        }
+                    }
+                }
+            }
+        }
+        val pools=listOf("شغّالة الآن" to rel.filter{it.phase=="live"},
+            "المباريات القادمة" to rel.filter{it.phase=="upcoming"},"جميع النتائج" to rel.filter{it.phase=="finished"}.asReversed())
+        if(rel.isEmpty()) item { LText("ما في مباريات مطابقة من المصادر المتاحة",color=muted) }
+        pools.forEach{(name,list)->
+            if(list.isNotEmpty()) {
+                item { LText(name,color=Gold,fontWeight=FontWeight.Bold) }
+                items(list,key={"${it.code}:${it.id}"}){m->MatchCard(m){onMatch(m)}}
             }
         }
     }

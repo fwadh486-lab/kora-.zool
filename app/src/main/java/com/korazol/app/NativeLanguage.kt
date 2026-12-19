@@ -71,6 +71,8 @@ private val nativeEnglish=mapOf(
     "جدول الترتيب" to "League standings","البطولات" to "Competitions","كورة السودان" to "Sudan football",
     "الترتيب غير متاح من المصدر حالياً." to "The source hasn’t published standings.",
     "إعادة المحاولة" to "Try again","الفريق" to "Team","لعب" to "P","الفارق" to "GD","النقاط" to "Pts",
+    "رجوع للمباراة" to "Back to match","رجوع للفريق" to "Back to team","آخر النتائج المتاحة" to "Recent available results",
+    "فوز" to "Wins","تعادل" to "Draws","خسارة" to "Losses",
     "إلغاء التثبيت" to "Unpin","تثبيت" to "Pin","كل البطولات" to "All competitions","قائمة اللاعبين" to "Player list",
     "المراكز تقريبية بحسب بيانات المصدر" to "Positions are approximate, based on the feed.",
     "اختبار فتح المباراة من التنبيه" to "Test opening a match from a notification",

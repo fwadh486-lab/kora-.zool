@@ -1581,7 +1581,7 @@ private fun NativeBackupPanel(current:()->NativeBackup, restore:(NativeBackup,Bo
     val ctx=androidx.compose.ui.platform.LocalContext.current
     val scope=rememberCoroutineScope()
     val language=LocalNativeLanguage.current
-    var pending by remember { mutableStateOf<NativeBackup?>(null) }
+    var pending by remember { mutableStateOf<LocalBackupImport?>(null) }
     var appearance by remember { mutableStateOf(false) }
     var status by rememberSaveable { mutableStateOf("") }
     val export=rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
@@ -1603,7 +1603,7 @@ private fun NativeBackupPanel(current:()->NativeBackup, restore:(NativeBackup,Bo
     val importFile=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if(uri!=null) scope.launch {
             val parsed=withContext(Dispatchers.IO) {
-                try { ctx.contentResolver.openInputStream(uri)?.use(::readNativeBackup) }
+                try { ctx.contentResolver.openInputStream(uri)?.use(::readLocalBackupImport) }
                 catch(e:CancellationException){throw e} catch(_:Exception){null}
             }
             if(parsed==null){status="الملف ما صالح. ما اتغيّر أي شي."}
@@ -1620,7 +1620,7 @@ private fun NativeBackupPanel(current:()->NativeBackup, restore:(NativeBackup,Bo
         }
         if(status.isNotBlank()) LText(status,Modifier.padding(13.dp),Ninety.subtle,12.sp)
     }
-    pending?.let { parsed ->
+    (pending as? LocalBackupImport.Native)?.backup?.let { parsed ->
         AlertDialog(onDismissRequest={pending=null},title={LText("دمج المفضلة؟")},text={
             Column(verticalArrangement=Arrangement.spacedBy(5.dp)) {
                 Text(if(language.rtl) "الملف فيه ${parsed.teams.size} فرق و${parsed.competitions.size} بطولات."
@@ -1634,6 +1634,27 @@ private fun NativeBackupPanel(current:()->NativeBackup, restore:(NativeBackup,Bo
         },confirmButton={Button(onClick={restore(parsed,appearance);pending=null;status="اتدمجت المفضلة من غير حذف الموجود."}){LText("دمج")}},
             dismissButton={TextButton(onClick={pending=null}){LText("إلغاء")}})
     }
+    (pending as? LocalBackupImport.Legacy)?.let { parsed ->
+        val plan=planLegacyFollowMerge(current().teams,parsed)
+        AlertDialog(onDismissRequest={pending=null},title={Text(if(language.rtl) "استيراد من النسخة القديمة؟" else "Import from the old version?")},text={
+            Column(verticalArrangement=Arrangement.spacedBy(6.dp)) {
+                Text(if(language.rtl) "فرق جديدة: ${plan.teams.size} · موجودة أصلاً: ${plan.alreadyFollowed} · متخطّاة: ${plan.skippedTeams}"
+                    else "New teams: ${plan.teams.size} · Already followed: ${plan.alreadyFollowed} · Teams skipped: ${plan.skippedTeams}")
+                if(plan.teams.isNotEmpty()) Text(plan.teams.take(6).joinToString(if(language.rtl) "، " else ", ") + if(plan.teams.size>6) "…" else "")
+                Text(if(language.rtl) "المباريات المحفوظة غير المنقولة: ${plan.skippedMatches}. الإعدادات الحالية ما بتتغيّر."
+                    else "Starred matches not imported: ${plan.skippedMatches}. Current settings are unchanged.")
+            }
+        },confirmButton={Button(onClick={
+            val snapshot=current()
+            val latest=planLegacyFollowMerge(snapshot.teams,parsed)
+            if(latest.teams.isNotEmpty()) restore(snapshot.copy(teams=latest.teams,competitions=emptySet()),false)
+            pending=null
+            status=if(language.rtl) "فرق مضافة: ${latest.teams.size} · مباريات لم تُنقل: ${latest.skippedMatches}"
+                else "Teams added: ${latest.teams.size} · Starred matches not imported: ${latest.skippedMatches}"
+        }){if(plan.teams.isEmpty()) Text(if(language.rtl) "تم" else "Done") else LText("دمج")}},
+            dismissButton={TextButton(onClick={pending=null}){LText("إلغاء")}})
+    }
+
 }
 
 @Composable

@@ -34,7 +34,8 @@ val Gold = Color(0xFFE8B93E)
 val Bg = Color(0xFF0D0D0D)
 val Card = Color(0xFF1C262B)
 
-data class Match(val id:String,val league:String,val home:String,val away:String,val homeLogo:String,val awayLogo:String,val date:String,val status:String,val score:String)
+data class Player(val name:String,val number:String,val photo:String,val pos:String)
+data class Match(val id:String,val league:String,val code:String,val home:String,val away:String,val homeLogo:String,val awayLogo:String,val date:String,val status:String,val score:String)
 
 class NativeMainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -62,11 +63,31 @@ suspend fun fetchMatches(): List<Match> = withContext(Dispatchers.IO) {
                     else { away=team.optString("displayName"); al=team.optString("logo"); aws=t.optString("score") }
                 }
                 val st = e.optJSONObject("status")?.optJSONObject("type")?.optString("shortDetail") ?: ""
-                out.add(Match(e.optString("id"),name,home,away,hl,al,e.optString("date"),st,if(hs.isEmpty()) "" else "$hs - $aws"))
+                out.add(Match(e.optString("id"),name,code,home,away,hl,al,e.optString("date"),st,if(hs.isEmpty()) "" else "$hs - $aws"))
             }
         } catch (_: Exception) {}
     }
     out.sortedBy { it.date }
+}
+
+suspend fun fetchLineup(m:Match, homeSide:Boolean): List<Player> = withContext(Dispatchers.IO) {
+    try {
+        val text = URL("https://site.api.espn.com/apis/site/v2/sports/soccer/"+m.code+"/summary?event="+m.id).readText()
+        val rosters = JSONObject(text).optJSONArray("rosters") ?: return@withContext emptyList()
+        for (i in 0 until rosters.length()) {
+            val r = rosters.getJSONObject(i)
+            if ((r.optString("homeAway")=="home") != homeSide) continue
+            val list = r.optJSONArray("roster") ?: continue
+            val out = mutableListOf<Player>()
+            for (j in 0 until list.length()) {
+                val p = list.getJSONObject(j); if (!p.optBoolean("starter")) continue
+                val a = p.optJSONObject("athlete") ?: continue
+                out.add(Player(a.optString("displayName"), p.optString("jersey"), a.optJSONObject("headshot")?.optString("href") ?: "", p.optJSONObject("position")?.optString("abbreviation") ?: ""))
+            }
+            if (out.size>=10) return@withContext out
+        }
+    } catch (_: Exception) {}
+    emptyList()
 }
 
 @Composable
@@ -152,8 +173,40 @@ fun MatchPage(m:Match, back:()->Unit) {
         }
         Spacer(Modifier.height(20.dp)); Text(m.status, color=Gold)
         Spacer(Modifier.height(30.dp))
-        Box(Modifier.fillMaxWidth().height(420.dp).clip(RoundedCornerShape(18.dp)).background(Color(0xFF2E7D32)), contentAlignment=Alignment.Center) {
-            Text("👥 التشكيلة على الملعب\n(الدفعة الجاية)", color=Color.White, textAlign=TextAlign.Center, fontSize=18.sp)
+        var side by remember { mutableStateOf(true) }
+        var players by remember { mutableStateOf<List<Player>>(emptyList()) }
+        LaunchedEffect(m,side) { players = fetchLineup(m,side) }
+        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(Card).padding(4.dp)) {
+            listOf(true to m.home, false to m.away).forEach { (isHome,label) ->
+                Box(Modifier.weight(1f).clip(RoundedCornerShape(24.dp)).background(if(side==isHome) Gold else Color.Transparent).clickable{side=isHome}.padding(12.dp), contentAlignment=Alignment.Center) {
+                    Text(label, color=if(side==isHome) Color.Black else Color.Gray, fontWeight=FontWeight.Bold, fontSize=13.sp, textAlign=TextAlign.Center)
+                }
+            }
+        }
+        Spacer(Modifier.height(12.dp))
+        Pitch(players)
+    }
+}
+
+@Composable
+fun Pitch(players:List<Player>) {
+    val rows = if (players.size>=11) listOf(players.subList(10,11),players.subList(7,10),players.subList(4,7),players.subList(1,4),players.subList(0,1)) else emptyList()
+    Box(Modifier.fillMaxWidth().height(520.dp).clip(RoundedCornerShape(18.dp)).background(Color(0xFF2E7D32)).padding(10.dp)) {
+        if (rows.isEmpty()) Text("التشكيلة الرسمية لم تنزل بعد", color=Color.White, modifier=Modifier.align(Alignment.Center))
+        else Column(Modifier.fillMaxSize(), verticalArrangement=Arrangement.SpaceEvenly) {
+            rows.forEach { row ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement=Arrangement.SpaceEvenly) {
+                    row.forEach { p ->
+                        Column(horizontalAlignment=Alignment.CenterHorizontally, modifier=Modifier.width(76.dp)) {
+                            Box(contentAlignment=Alignment.TopEnd) {
+                                AsyncImage(p.photo,null,Modifier.size(54.dp).clip(CircleShape).background(Color.White))
+                                Text(p.number, color=Color.White, fontSize=10.sp, modifier=Modifier.clip(CircleShape).background(Color.Black).padding(horizontal=5.dp,vertical=2.dp))
+                            }
+                            Text(p.name.substringAfterLast(" "), color=Color.White, fontSize=11.sp, textAlign=TextAlign.Center, maxLines=1)
+                        }
+                    }
+                }
+            }
         }
     }
 }

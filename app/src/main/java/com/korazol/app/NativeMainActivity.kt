@@ -28,6 +28,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -682,20 +686,36 @@ private fun HomeTimelineList(plan:HomeTimeline,state:androidx.compose.foundation
     today:String,yesterday:String,tomorrow:String,loading:Boolean,open:(Match)->Unit) {
     val language=LocalNativeLanguage.current
     var initiallyPositioned by rememberSaveable { mutableStateOf(false) }
+    var deliberatelyScrolled by rememberSaveable { mutableStateOf(false) }
+    val observeInput=remember {
+        object:NestedScrollConnection {
+            override fun onPreScroll(available:Offset,source:NestedScrollSource):Offset {
+                if(source==NestedScrollSource.UserInput && available.y!=0f) deliberatelyScrolled=true
+                return Offset.Zero
+            }
+        }
+    }
     val ready=plan.currentMatches>0 || !loading
-    LaunchedEffect(state,ready,plan.anchor,initiallyPositioned) {
-        if(ready && !initiallyPositioned) {
+    LaunchedEffect(state,ready,plan,deliberatelyScrolled) {
+        if (!ready || deliberatelyScrolled) return@LaunchedEffect
+        if (!initiallyPositioned) {
             state.scrollToItem(plan.anchor)
             initiallyPositioned=true
+        }
+        snapshotFlow {
+            state.layoutInfo.visibleItemsInfo
+                .firstOrNull { it.index==state.firstVisibleItemIndex }?.key as? String
+        }.collect { firstKey ->
+            if (plan.needsCurrentReanchor(firstKey,deliberatelyScrolled)) state.scrollToItem(plan.anchor)
         }
     }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val viewport=maxHeight
-        LazyColumn(state=state,modifier=Modifier.fillMaxSize().alpha(if(initiallyPositioned)1f else 0f),
+        LazyColumn(state=state,modifier=Modifier.fillMaxSize().nestedScroll(observeInput).alpha(if(initiallyPositioned)1f else 0f),
             contentPadding=PaddingValues(12.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
             items(plan.rows,key={it.key},contentType={ it.javaClass.simpleName }) { row ->
                 when(row) {
-                    is BoardRow.MatchRow -> MatchCard(row.match){open(row.match)}
+                    is BoardRow.MatchRow -> Box(Modifier.heightIn(min=42.dp)) { MatchCard(row.match){open(row.match)} }
                     is BoardRow.LeagueRow -> LText(row.league,color=Ninety.subtle,fontSize=12.sp)
                     is BoardRow.DateRow -> {
                         if(row.phase==BoardTime.EMPTY) {
@@ -724,8 +744,8 @@ private fun HomeTimelineList(plan:HomeTimeline,state:androidx.compose.foundation
                 }
             }
             // If the list ends immediately after the anchor, reserve just enough height for it to sit at the top.
-            if(plan.archivedMatches>0 && plan.currentMatches<8) item(key="board:bottom-room") {
-                val room=(viewport-((plan.currentMatches * 57 + 20).dp)).coerceAtLeast(0.dp)
+            val room=(viewport-(plan.currentMatches*42).dp).coerceAtLeast(0.dp)
+            if(plan.archivedMatches>0 && room>0.dp) item(key="board:bottom-room") {
                 Spacer(Modifier.height(room))
             }
         }

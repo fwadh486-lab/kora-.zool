@@ -37,3 +37,8 @@ internal fun buildHomeTimeline(matches:List<Match>,today:String,dayOf:(Match)->S
     if(live.isEmpty()&&upcoming.isEmpty()) group(today,BoardTime.EMPTY,emptyList(),true)
     return HomeTimeline(rows,anchor,live.size+upcoming.values.sumOf{it.size},archive.values.sumOf{it.size})
 }
+
+/** Retain an intentional scroll, but do not follow a reclassified live card into the archive. */
+internal fun HomeTimeline.needsCurrentReanchor(firstVisibleKey:String?,deliberatelyScrolled:Boolean):Boolean =
+    !deliberatelyScrolled && firstVisibleKey!=null &&
+        rows.indexOfFirst { it.key==firstVisibleKey } in 0 until anchor

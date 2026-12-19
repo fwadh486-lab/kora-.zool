@@ -49,4 +49,16 @@ class NativeTimelineTest {
         assertEquals(later.rows.size,later.rows.map{it.key}.distinct().size)
         assertEquals(listOf("old","recent","soon"),later.games())
     }
+
+    @Test fun aLiveCardFinishingMustNotPullAnUntouchedHomeIntoResults() {
+        val ongoing=fixture("same","live","2026-12-19T15:00:00Z")
+        val next=fixture("next","upcoming","2026-12-19T19:00:00Z")
+        val prior=board(ongoing,next)
+        val key=prior.rows.filterIsInstance<BoardRow.MatchRow>().first().key
+        assertFalse(prior.needsCurrentReanchor(key,false))
+        val refreshed=board(ongoing.copy(phase="finished"),next)
+        assertTrue(refreshed.needsCurrentReanchor(key,false))
+        assertFalse(refreshed.needsCurrentReanchor(key,true))
+        assertFalse(refreshed.needsCurrentReanchor(NATIVE_NOW_KEY,false))
+    }
 }

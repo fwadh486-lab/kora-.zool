@@ -227,7 +227,7 @@ fun SettingsPage() {
             }
         } else {
             Text("› رجوع للإعدادات", color=Gold, modifier=Modifier.clickable{open=null}.padding(8.dp))
-            Text(open!!, color=Color.White, fontSize=20.sp, fontWeight=FontWeight.Bold)
+            Text(open ?: "", color=Color.White, fontSize=20.sp, fontWeight=FontWeight.Bold)
             if (open=="إشعارات الجوال") {
                 listOf("goal" to "⚽ اسمع الهدف","lineup" to "👥 نزول التشكيلة","kickoff" to "⏱ بداية المباراة","halftime" to "⏸ نهاية الشوط","fulltime" to "🏁 نهاية المباراة","yellow" to "🟨 كرت أصفر","red" to "🟥 كرت أحمر","penalty" to "🎯 ركلة جزاء","disallowed" to "🚫 هدف ملغي","missed" to "😞 جزاء ضائعة").forEach { (type,label) ->
                     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Card).clickable{ NotificationSounds.preview(ctx,type) }.padding(16.dp)) {

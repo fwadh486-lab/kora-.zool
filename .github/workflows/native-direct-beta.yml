@@ -69,18 +69,18 @@ jobs:
           grep -Fq 'certificate SHA-256 digest:' "$RUNNER_TEMP/ninety-beta-signature.log"
           ! grep -Fq '5d0491c56b3ae5aa3766fd7aaab84f588a33501111f27c6197c9ff50ec6bc66c' "$RUNNER_TEMP/ninety-beta-signature.log"
           "$BT/aapt" dump badging "$APK" > "$RUNNER_TEMP/ninety-beta-badging.txt"
-          grep -Fq "package: name='com.ninetyplusscore.beta' versionCode='132' versionName='0.14.1-beta'" "$RUNNER_TEMP/ninety-beta-badging.txt"
+          grep -Fq "package: name='com.ninetyplusscore.beta' versionCode='133' versionName='0.14.2-beta'" "$RUNNER_TEMP/ninety-beta-badging.txt"
           grep -Fq "application-label:'90+ SCORE Beta'" "$RUNNER_TEMP/ninety-beta-badging.txt"
           ! grep -Fq 'com.google.android.gms.permission.AD_ID' "$RUNNER_TEMP/ninety-beta-badging.txt"
           ! grep -Fq 'application-debuggable' "$RUNNER_TEMP/ninety-beta-badging.txt"
           unzip -tq "$APK" >/dev/null
           mkdir -p beta-dist
-          cp "$APK" beta-dist/90Plus-SCORE-0.14.1-Beta.apk
+          cp "$APK" beta-dist/90Plus-SCORE-0.14.2-Beta.apk
           cd beta-dist
-          sha256sum 90Plus-SCORE-0.14.1-Beta.apk | tee SHA256SUMS.txt
+          sha256sum 90Plus-SCORE-0.14.2-Beta.apk | tee SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: 90Plus-SCORE-0.14.1-Beta-signed
+          name: 90Plus-SCORE-0.14.2-Beta-signed
           path: beta-dist/
           if-no-files-found: error
           retention-days: 14

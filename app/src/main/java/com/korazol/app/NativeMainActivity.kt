@@ -72,6 +72,7 @@ private val Card:Color @Composable get()=Ninety.surface
 class NativeMainActivity : ComponentActivity() {
     private val matchLink=mutableStateOf<NativeMatchLink?>(null)
     private val cachedPreview=mutableStateOf<Match?>(null)
+    private val introRequested=mutableStateOf(false)
     private fun capture(intent:android.content.Intent?) {
         val url=intent?.dataString ?: intent?.getStringExtra("url")
         val link=parseNativeMatchLink(url)
@@ -81,6 +82,7 @@ class NativeMainActivity : ComponentActivity() {
     override fun onNewIntent(intent:android.content.Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        introRequested.value=false
         capture(intent)
     }
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -89,7 +91,12 @@ class NativeMainActivity : ComponentActivity() {
         // Registration remains off until this exact Android package is configured and the user opts in.
         capture(intent)
         applyAppearance(NinetyAppearance.restored(getSharedPreferences("kz",0).getString(NinetyAppearance.PREF_KEY,null)))
-        setContent { App(lifecycle, matchLink, cachedPreview, ::applyAppearance) { finish() } }
+        val animationScale=runCatching {
+            android.provider.Settings.Global.getFloat(contentResolver,android.provider.Settings.Global.ANIMATOR_DURATION_SCALE,1f)
+        }.getOrDefault(1f)
+        introRequested.value=showNinetyIntro(savedInstanceState!=null,
+            intent?.action==android.content.Intent.ACTION_MAIN,matchLink.value!=null,animationScale)
+        setContent { App(lifecycle, matchLink, cachedPreview, introRequested, ::applyAppearance) { finish() } }
     }
 
     @Suppress("DEPRECATION")
@@ -370,7 +377,7 @@ private sealed interface NativeDetailRoute {
 }
 
 @Composable
-private fun App(activityLifecycle: Lifecycle, matchLink: MutableState<NativeMatchLink?>, cache: MutableState<Match?>, applyAppearance:(NinetyAppearance)->Unit, finishApp:()->Unit) {
+private fun App(activityLifecycle: Lifecycle, matchLink: MutableState<NativeMatchLink?>, cache: MutableState<Match?>, introRequested:MutableState<Boolean>, applyAppearance:(NinetyAppearance)->Unit, finishApp:()->Unit) {
     var tab by remember { mutableStateOf(0) }
     var detailTrail by remember { mutableStateOf<List<NativeDetailRoute>>(emptyList()) }
     fun closeDetail() { detailTrail=detailTrail.dropLast(1) }
@@ -575,6 +582,7 @@ private fun App(activityLifecycle: Lifecycle, matchLink: MutableState<NativeMatc
             confirmButton={TextButton(onClick={exitDialog=false;finishApp()}) { LText("خروج") }},
             dismissButton={Button(onClick={exitDialog=false}) { LText("متابعة المباريات") }}
         )
+        Box(Modifier.fillMaxSize()) {
         Scaffold(
             containerColor = Bg,
             topBar = {
@@ -653,6 +661,10 @@ private fun App(activityLifecycle: Lifecycle, matchLink: MutableState<NativeMatc
                         }
                     }
                 }
+            }
+        }
+            if(introRequested.value && matchLink.value==null) {
+                NinetyPitchIntro { introRequested.value=false }
             }
         }
     }

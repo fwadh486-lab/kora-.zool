@@ -1,3 +1,4 @@
+import {EXPANDED_TYPES} from './expanded-alerts.mjs';
 const encoder=new TextEncoder();
 const b64url=bytes=>btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const encode=value=>b64url(encoder.encode(JSON.stringify(value)));
@@ -46,7 +47,7 @@ async function accessToken(env){
   cached={email:account.client_email,token:data.access_token,project:account.project_id,expires:Date.now()+Math.min(Number(data.expires_in)||3600,3600)*1000};
   return cached;
 }
-const EVENT_TYPES=new Set(['goal-home','goal-away','kickoff','secondhalf','halftime','fulltime','yellow','red','test']);
+const EVENT_TYPES=new Set(['goal-home','goal-away','kickoff','secondhalf','halftime','fulltime','yellow','red','test',...EXPANDED_TYPES]);
 export function nativeMessage(token,message,rich=false){
   const title=String(message.title).slice(0,180),body=String(message.body).slice(0,500);
   // Deliver a trusted event category to the Android native notification channel

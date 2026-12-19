@@ -112,16 +112,19 @@ internal fun verifiedEspnGoalEvents(match:Match,data:JSONObject):List<NativeGoal
 internal data class NativeWorkerGoal(val route:String,val dedupe:String,val copy:NativeGoalCopy)
 internal fun parseNativeWorkerGoal(data:Map<String,String>,language:NativeLanguage,hide:Boolean):NativeWorkerGoal? {
     val type=data["type"]
-    if(type !in setOf("goal-home","goal-away"))return null
+    if(type !in setOf("goal-home","goal-away","general"))return null
     val route=data["url"] ?: return null
     val link=parseNativeMatchLink(route) ?: return null
     if(!link.id.startsWith("ss:") || link.day==null)return null
     val tag=data["tag"]?.takeIf{it.matches(Regex("korazol-[A-Za-z0-9._:+-]{3,150}"))} ?: return null
+    // The Worker intentionally strips the type and uses one quiet tag per hidden match.
+    val serverHidden=type=="general" && tag=="korazol-hidden-"+link.id
+    if(type=="general" && !serverHidden)return null
     val title=goalText(data["title"].orEmpty(),180)
     val lines=data["body"].orEmpty().take(650).lines().take(3).map{goalText(it,195)}
     val rtl=language.rtl
     val key="${link.id}|${link.day}|$tag"
-    if(hide) {
+    if(hide || serverHidden) {
         val heading=if(rtl)"تحديث مباراة" else "Match update"
         val body=if(rtl)"افتح مركز المباراة لعرض التفاصيل." else "Open Match Center for details."
         return NativeWorkerGoal(route,key,NativeGoalCopy(heading,body,body,true))

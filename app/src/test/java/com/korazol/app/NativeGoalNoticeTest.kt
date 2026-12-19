@@ -46,6 +46,13 @@ class NativeGoalNoticeTest {
         assertEquals(parsed.dedupe,hidden.dedupe)
         assertFalse(hidden.copy.expanded.contains("Harvey"))
     }
+    @Test fun acceptsProductionRedactedContractWithoutLeakingEvenIfLocalSettingJustChanged() {
+        val redacted=englishPayload+mapOf("type" to "general","tag" to "korazol-hidden-ss:fixture11","body" to "Brentford × Newcastle United")
+        val shown=requireNotNull(parseNativeWorkerGoal(redacted,NativeLanguage.EN,false))
+        assertTrue(shown.copy.hidden)
+        assertFalse(shown.copy.expanded.contains("Brentford"))
+        assertNull(parseNativeWorkerGoal(redacted+("tag" to "korazol-test"),NativeLanguage.EN,true))
+    }
     @Test fun dedupeRetainsNewest180OnlyFor48Hours() {
         val now=220_000_000L
         val base=(0L..190L).associate{"event$it" to now-it}+mapOf("expired" to 1L,"future" to now+1)

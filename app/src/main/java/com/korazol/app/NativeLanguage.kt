@@ -38,6 +38,17 @@ private val englishAlias by lazy {
 }
 
  private val nativeEnglish=mapOf(
+    "البطولات المتابَعة" to "Followed competitions",
+    "متابَعة" to "Following",
+    "مباريات متابعتك" to "Matches you follow",
+    "تابع فريق أو بطولة عشان تظهر مبارياتها هنا." to "Follow a team or competition to see its matches here.",
+    "تنبيهات الفرق والبطولات المتابَعة شغّالة." to "Alerts for followed teams and competitions are on.",
+    "مفعّلة للفرق والبطولات المتابَعة" to "Enabled for followed teams and competitions",
+    "تابع فريق أو بطولة أول عشان تفعّل التنبيهات." to "Follow a team or competition to enable alerts.",
+    "تابع البطولة" to "Follow competition",
+    "إعدادات التنبيهات" to "Alert settings",
+    "التنبيهات حسب اختيارك في الإعدادات." to "You’ll get the alert types you choose in Settings.",
+    "تنبيهات البطولة دي غير متاحة من المصدر حالياً." to "Competition alerts aren’t available from the provider yet.",
     "جرّب أشكال باقي التنبيهات" to "Preview other alert designs",
     "بداية المباراة" to "Kickoff",
     "نهاية الشوط الأول" to "Half time",

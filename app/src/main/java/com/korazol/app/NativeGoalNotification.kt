@@ -24,13 +24,15 @@ internal fun nativeGoalPushReady(context:Context):Boolean {
         context.resources.getIdentifier("google_app_id","string",context.packageName)!=0
 }
 
-internal fun nativeGoalPreferences(favorites:Set<String>,matches:List<Match>,language:NativeLanguage,hidden:Boolean,types:Set<String> = NativeAlertEvent.default):JSONObject {
+internal fun nativeGoalPreferences(favorites:Set<String>,matches:List<Match>,language:NativeLanguage,hidden:Boolean,types:Set<String> = NativeAlertEvent.default,
+    competitions:Set<String> = emptySet()):JSONObject {
     val teams=favorites.sorted().flatMap { favorite ->
         val key=arTeam(favorite)
         val aliases=matches.flatMap{listOf(it.home,it.away)}.distinct().filter{arTeam(it)==key}
         aliases.sorted().ifEmpty{listOf(NativeLanguage.EN.favorite(favorite))}
     }.distinct().take(60)
-    return JSONObject().put("teams",JSONArray(teams)).put("types",JSONArray(types.intersect(NativeAlertEvent.supported).sorted()))
+    return JSONObject().put("teams",JSONArray(teams)).put("leagues",JSONArray(competitionPushCodes(competitions)))
+        .put("selectionRule","any").put("types",JSONArray(types.intersect(NativeAlertEvent.supported).sorted()))
         .put("language",language.tag).put("noSpoilers",hidden)
         .put("favoriteMatchesEnabled",false).put("allLive",false)
 }

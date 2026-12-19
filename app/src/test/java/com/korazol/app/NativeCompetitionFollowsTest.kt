@@ -13,10 +13,14 @@ class NativeCompetitionFollowsTest {
     @Test fun followingIsOptionalAndLeagueOnlyCanEnableAlerts() {
         assertFalse(hasPushFollowSelection(emptySet(), emptySet()))
         assertFalse(hasPushFollowSelection(emptySet(), setOf("eng.fa")))
-        val follows = toggleCompetitionFollow(emptySet(), "esp.1")
+        val available = setOf("esp.1", "eng.fa")
+        val follows = toggleCompetitionFollow(emptySet(), "esp.1", available)
         assertTrue(hasPushFollowSelection(emptySet(), follows))
-        assertEquals(follows, toggleCompetitionFollow(follows, "eng.fa"))
-        assertTrue(toggleCompetitionFollow(follows, "esp.1").isEmpty())
+        assertEquals(follows, toggleCompetitionFollow(follows, "unknown", available))
+        assertTrue(toggleCompetitionFollow(follows, "esp.1", available).isEmpty())
+        val localOnly = toggleCompetitionFollow(emptySet(), "eng.fa", available)
+        assertEquals(setOf("eng.fa"), localOnly)
+        assertTrue(competitionPushCodes(localOnly).isEmpty())
     }
 
     @Test fun subscriptionKeepsTeamAndCompetitionAsAlternatives() {

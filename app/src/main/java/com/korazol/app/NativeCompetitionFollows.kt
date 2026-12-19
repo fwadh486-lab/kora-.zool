@@ -13,8 +13,8 @@ internal val nativeCompetitionPushCodes = mapOf(
 internal fun competitionPushCodes(follows: Set<String>): List<String> =
     follows.mapNotNull(nativeCompetitionPushCodes::get).distinct().sorted()
 
-internal fun toggleCompetitionFollow(follows: Set<String>, code: String): Set<String> =
-    if (code !in nativeCompetitionPushCodes) follows else if (code in follows) follows - code else follows + code
+internal fun toggleCompetitionFollow(follows: Set<String>, code: String, available: Set<String>): Set<String> =
+    if (code !in available) follows else if (code in follows) follows - code else follows + code
 
 internal fun hasPushFollowSelection(teams: Set<String>, competitions: Set<String>): Boolean =
     teams.isNotEmpty() || competitionPushCodes(competitions).isNotEmpty()

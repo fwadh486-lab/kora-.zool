@@ -422,10 +422,10 @@ private fun App(activityLifecycle: Lifecycle, matchLink: MutableState<NativeMatc
     }
     var followedCompetitions by remember {
         mutableStateOf(stored.getStringSet("nativeFollowedCompetitions",emptySet()).orEmpty()
-            .filterTo(linkedSetOf()) { it in nativeCompetitionPushCodes }.toSet())
+            .filterTo(linkedSetOf()) { it in boardLeagues }.toSet())
     }
     fun toggleCompetition(code:String) {
-        val next=toggleCompetitionFollow(followedCompetitions,code)
+        val next=toggleCompetitionFollow(followedCompetitions,code,boardLeagues.keys)
         if(next==followedCompetitions) return
         followedCompetitions=next
         stored.edit().putStringSet("nativeFollowedCompetitions",next).apply()
@@ -692,7 +692,19 @@ private fun Home(tab:Int, matches:List<Match>, loading:Boolean, failures:Int, we
     var query by rememberSaveable(tab) { mutableStateOf("") }
     var filters by rememberSaveable(tab) { mutableStateOf(tab==3) }
     var league by rememberSaveable(tab) { mutableStateOf<String?>(null) }
-    val scoped=remember(matches,tab,league) { if(tab==0 && league!=null) matches.filter{it.code==league} else matches }
+    var showAllHome by rememberSaveable(tab) { mutableStateOf(false) }
+    val hasFollows=favorites.isNotEmpty() || followedCompetitions.isNotEmpty()
+    val followingOnly=tab==0 && !showAllHome
+    val localFollows=tab==2 || followingOnly
+    val baseMatches=remember(matches,localFollows,favorites,followedCompetitions) {
+        if(localFollows) nativeMatchesInFollowScope(matches,favorites,followedCompetitions) else matches
+    }
+    val activeLeague=league.takeIf { selected -> selected!=null && tab==0 && baseMatches.any { it.code==selected } }
+    val scoped=remember(baseMatches,activeLeague) {
+        if(activeLeague==null) baseMatches else baseMatches.filter { it.code==activeLeague }
+    }
+    val scopeKey=if(followingOnly) "follow:"+favorites.hashCode()+":"+followedCompetitions.hashCode()+":"+activeLeague
+        else "all:"+activeLeague
     val language=LocalNativeLanguage.current
     val bar = Ninety.bg
     val muted = Ninety.subtle
@@ -703,8 +715,7 @@ private fun Home(tab:Int, matches:List<Match>, loading:Boolean, failures:Int, we
             val day = boardDay(m)
             val view = when (tab) {
                 1 -> m.phase=="live"
-                2 -> m.code in followedCompetitions ||
-                    favorites.any { f -> listOf(m.home,m.away,arTeam(m.home),arTeam(m.away)).any { it.equals(f,true) } }
+                2 -> true
                 3 -> query.isNotBlank()
                 else -> if (mode=="finished") m.phase=="finished" && day.isNotBlank() && day<=today
                     else m.phase=="live" || m.phase=="upcoming" && day>=today
@@ -731,8 +742,14 @@ private fun Home(tab:Int, matches:List<Match>, loading:Boolean, failures:Int, we
                 else TextButton(onClick=refresh,enabled=!loading){LText("تحديث",fontSize=11.sp)}
             }
             if(tab==0) {
-                HomeModeSwitch(mode){mode=it}
-                HomeQuickFilters(league,scoped, matches,{league=it},openSection)
+                HomeScopeSwitch(showAllHome) { all ->
+                    showAllHome=all
+                    league=null
+                }
+                if(!followingOnly || hasFollows) {
+                    HomeModeSwitch(mode){mode=it}
+                    HomeQuickFilters(activeLeague,scoped,baseMatches,{league=it},openSection,followingOnly)
+                }
             }
         }
         if (tab==1) TextButton(onClick={filters=!filters},modifier=Modifier.padding(horizontal=8.dp)) {
@@ -741,8 +758,17 @@ private fun Home(tab:Int, matches:List<Match>, loading:Boolean, failures:Int, we
         if (filters) OutlinedTextField(value=query,onValueChange={query=it},
             placeholder={LText("ابحث عن فريق أو بطولة")},singleLine=true,
             modifier=Modifier.fillMaxWidth().padding(horizontal=14.dp))
-        if(timeline!=null && boardListState!=null) {
-            HomeTimelineList(timeline,boardListState,today,boardDate(-1),tomorrow,loading,league,open)
+        if(followingOnly && !hasFollows) {
+            Column(Modifier.fillMaxWidth().padding(18.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+                LText("اختار المباريات الداير تشوفها",color=Ninety.ink,fontSize=18.sp,fontWeight=FontWeight.Bold)
+                LText("تابع بطولاتك وفرقك، ومبارياتها بتظهر هنا.",color=Ninety.subtle)
+                Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                    Button(onClick={openSection(7)}){LText("اختار البطولات",fontSize=12.sp)}
+                    OutlinedButton(onClick={openSection(3)}){LText("ابحث عن فريق",fontSize=12.sp)}
+                }
+            }
+        } else if(timeline!=null && boardListState!=null) {
+            HomeTimelineList(timeline,boardListState,today,boardDate(-1),tomorrow,loading,scopeKey,open,followingOnly)
         } else if (shown.isEmpty() && loading && matches.isEmpty()) {
             Box(Modifier.fillMaxSize(), contentAlignment=Alignment.Center){ CircularProgressIndicator(color=Gold) }
         } else {
@@ -786,6 +812,7 @@ private fun Home(tab:Int, matches:List<Match>, loading:Boolean, failures:Int, we
                         loading -> "جاري تحميل المباريات…"
                         tab==3 && query.isBlank() -> "اكتب اسم الفريق أو البطولة"
                         tab==2 && favorites.isEmpty() && followedCompetitions.isEmpty() -> "تابع فريق أو بطولة عشان تظهر مبارياتها هنا."
+                        followingOnly -> "ما في مباريات لمتابعتك هنا حالياً."
                         tab==1 -> "ما في مباريات مباشرة من المصادر المتاحة"
                         else -> "ما في مباريات مطابقة من المصادر المتاحة"
                     }, color=muted,modifier=Modifier.padding(8.dp))
@@ -814,6 +841,16 @@ private fun Home(tab:Int, matches:List<Match>, loading:Boolean, failures:Int, we
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun HomeScopeSwitch(showAll:Boolean,onPick:(Boolean)->Unit) {
+    Row(Modifier.fillMaxWidth().heightIn(min=40.dp),horizontalArrangement=Arrangement.spacedBy(6.dp),
+        verticalAlignment=Alignment.CenterVertically) {
+        LText("عرض المباريات",modifier=Modifier.weight(1f),color=Ninety.subtle,fontSize=11.sp)
+        FilterChip(selected=!showAll,onClick={onPick(false)},label={LText("متابعتي",fontSize=12.sp)})
+        FilterChip(selected=showAll,onClick={onPick(true)},label={LText("الكل",fontSize=12.sp)})
     }
 }
 
@@ -858,7 +895,8 @@ private fun BoardUpdateLabel(last:Long?,loading:Boolean,onRefresh:()->Unit) {
 }
 
 @Composable
-private fun HomeQuickFilters(selected:String?,visible:List<Match>,all:List<Match>,onPick:(String?)->Unit,openSection:(Int)->Unit) {
+private fun HomeQuickFilters(selected:String?,visible:List<Match>,all:List<Match>,onPick:(String?)->Unit,
+    openSection:(Int)->Unit,followingOnly:Boolean) {
     val language=LocalNativeLanguage.current
     var expanded by remember {mutableStateOf(false)}
     val choices=remember(all,language) { all.distinctBy{it.code}.sortedBy{language.text(it.league)} }
@@ -868,7 +906,7 @@ private fun HomeQuickFilters(selected:String?,visible:List<Match>,all:List<Match
                 label={LText(selected?.let{boardLeagues[it]} ?: "البطولات",fontSize=10.sp,maxLines=1)},
                 leadingIcon={NinetyNavIcon(11)})
             DropdownMenu(expanded=expanded,onDismissRequest={expanded=false},modifier=Modifier.heightIn(max=400.dp)){
-                DropdownMenuItem(text={LText("كل البطولات")},onClick={onPick(null);expanded=false})
+                DropdownMenuItem(text={LText(if(followingOnly) "كل بطولات متابعتك" else "كل البطولات")},onClick={onPick(null);expanded=false})
                 choices.forEach{m->DropdownMenuItem(text={LText(m.league)},onClick={onPick(m.code);expanded=false})}
                 if(visible.isEmpty()&&selected!=null) DropdownMenuItem(text={LText("فتح الأقسام")},onClick={expanded=false;openSection(7)})
             }
@@ -880,7 +918,7 @@ private fun HomeQuickFilters(selected:String?,visible:List<Match>,all:List<Match
 
 @Composable
 private fun HomeTimelineList(plan:HomeTimeline,state:androidx.compose.foundation.lazy.LazyListState,
-    today:String,yesterday:String,tomorrow:String,loading:Boolean,filter:String?,open:(Match)->Unit) {
+    today:String,yesterday:String,tomorrow:String,loading:Boolean,filter:String?,open:(Match)->Unit,followingOnly:Boolean) {
     val language=LocalNativeLanguage.current
     var initiallyPositioned by rememberSaveable(filter) { mutableStateOf(false) }
     var deliberatelyScrolled by rememberSaveable(filter) { mutableStateOf(false) }
@@ -894,7 +932,7 @@ private fun HomeTimelineList(plan:HomeTimeline,state:androidx.compose.foundation
         }
     }
     val ready=plan.currentMatches>0 || !loading
-    LaunchedEffect(state,ready,plan,deliberatelyScrolled) {
+    LaunchedEffect(state,ready,plan,deliberatelyScrolled,filter) {
         if (!ready || deliberatelyScrolled) return@LaunchedEffect
         if (!initiallyPositioned) {
             state.scrollToItem(plan.anchor)
@@ -930,7 +968,7 @@ private fun HomeTimelineList(plan:HomeTimeline,state:androidx.compose.foundation
                     is BoardRow.LeagueRow -> LeagueBand(row.league,row.sectionFirst)
                     is BoardRow.DateRow -> {
                         if(row.phase==BoardTime.EMPTY) {
-                            LText("ما في مباريات مباشرة أو جاية من المصادر المتاحة.",color=Ninety.subtle,
+                            LText(if(followingOnly) "ما في مباريات مباشرة أو جاية لمتابعتك حالياً." else "ما في مباريات مباشرة أو جاية من المصادر المتاحة.",color=Ninety.subtle,
                                 modifier=Modifier.padding(vertical=10.dp),fontSize=13.sp)
                             if(plan.archivedMatches>0) LText("مرّر للأعلى للنتائج السابقة",color=Ninety.gold,fontSize=12.sp)
                         } else {
@@ -1844,7 +1882,15 @@ private fun CompetitionsPage(matches:List<Match>,initial:String?,followedCompeti
                         LText(name,color=Ninety.ink,fontWeight=FontWeight.Bold,fontSize=14.sp)
                         if(key in followedCompetitions) LText("متابَعة",color=Ninety.gold,fontSize=11.sp)
                     }
-                    TextButton(onClick={pin(key)}) { LText(if(key in pins) "إلغاء التثبيت" else "تثبيت",fontSize=11.sp) }
+                    TextButton(onClick={pin(key)},contentPadding=PaddingValues(horizontal=6.dp)) {
+                        LText(if(key in pins) "إلغاء التثبيت" else "تثبيت",fontSize=11.sp)
+                    }
+                    val following=key in followedCompetitions
+                    if(following) OutlinedButton(onClick={toggleCompetition(key)},contentPadding=PaddingValues(horizontal=9.dp)) {
+                        LText("متابَع",fontSize=11.sp)
+                    } else Button(onClick={toggleCompetition(key)},contentPadding=PaddingValues(horizontal=9.dp)) {
+                        LText("تابع",fontSize=11.sp)
+                    }
                 }
             }
         }
@@ -1853,17 +1899,17 @@ private fun CompetitionsPage(matches:List<Match>,initial:String?,followedCompeti
             Column(Modifier.fillMaxWidth().padding(horizontal=12.dp,vertical=6.dp)) {
                 if(initial==null) TextButton(onClick={selected=null}) { LText("كل البطولات") }
                 LText(boardLeagues[code] ?: "البطولات",color=Gold,fontSize=19.sp,fontWeight=FontWeight.Bold)
-                if(code in nativeCompetitionPushCodes) {
-                    Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                        val following=code in followedCompetitions
-                        if(following) OutlinedButton(onClick={toggleCompetition(code)}) { LText("إلغاء المتابعة",fontSize=12.sp) }
-                        else Button(onClick={toggleCompetition(code)}) { LText("تابع البطولة",fontSize=12.sp) }
-                        TextButton(onClick=openAlertSettings) { LText("إعدادات التنبيهات",fontSize=11.sp) }
+                Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                    val following=code in followedCompetitions
+                    if(following) OutlinedButton(onClick={toggleCompetition(code)}) { LText("إلغاء المتابعة",fontSize=12.sp) }
+                    else Button(onClick={toggleCompetition(code)}) { LText("تابع البطولة",fontSize=12.sp) }
+                    if(code in nativeCompetitionPushCodes) TextButton(onClick=openAlertSettings) {
+                        LText("إعدادات التنبيهات",fontSize=11.sp)
                     }
-                    LText("التنبيهات حسب اختيارك في الإعدادات.",color=Ninety.subtle,fontSize=11.sp)
-                } else {
-                    LText("تنبيهات البطولة دي غير متاحة من المصدر حالياً.",color=Ninety.subtle,fontSize=11.sp)
                 }
+                LText(if(code in nativeCompetitionPushCodes) "التنبيهات حسب اختيارك في الإعدادات."
+                    else "المباريات تظهر في متابعتك؛ التنبيهات غير متاحة للبطولة دي.",
+                    color=Ninety.subtle,fontSize=11.sp)
                 Row(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
                     FilterChip(selected=!table,onClick={table=false},label={LText("المباريات")})
                     FilterChip(selected=table,onClick={table=true},label={LText("الترتيب")})

@@ -38,6 +38,16 @@ private val englishAlias by lazy {
 }
 
  private val nativeEnglish=mapOf(
+    "عرض المباريات" to "Show matches",
+    "الكل" to "All",
+    "اختار المباريات الداير تشوفها" to "Choose the matches you want to see",
+    "تابع بطولاتك وفرقك، ومبارياتها بتظهر هنا." to "Follow your competitions and teams to see their matches here.",
+    "اختار البطولات" to "Choose competitions",
+    "كل بطولات متابعتك" to "All competitions in your feed",
+    "ما في مباريات مباشرة أو جاية لمتابعتك حالياً." to "No live or upcoming matches in your feed right now.",
+    "ما في مباريات لمتابعتك هنا حالياً." to "No matches in your feed here right now.",
+    "تابع" to "Follow",
+    "المباريات تظهر في متابعتك؛ التنبيهات غير متاحة للبطولة دي." to "Matches appear in your feed; alerts are unavailable for this competition.",
     "البطولات المتابَعة" to "Followed competitions",
     "متابَعة" to "Following",
     "مباريات متابعتك" to "Matches you follow",

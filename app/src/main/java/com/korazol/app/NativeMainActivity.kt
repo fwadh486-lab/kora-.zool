@@ -399,6 +399,6 @@ fun StandingsPage() {
             }
         }
         if (rows.isEmpty()) CircularProgressIndicator(color=Gold)
-        rows.forEach { Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Card).padding(14.dp)){ Text(it,color=Color.White,fontSize=14.sp) } }
+        rows.forEach { Text(it,color=Color.White,fontSize=14.sp,modifier=Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Card).padding(14.dp)) }
     }
 }

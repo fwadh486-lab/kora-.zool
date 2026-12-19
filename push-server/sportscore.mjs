@@ -1,4 +1,5 @@
 import {normalizedName, selectedBy, notificationImage} from './events.mjs';
+import {parseExpandedIncidents,fullConfirmedXIs,expandedScheduleOpen,scanUpcomingDates} from "./expanded-alerts.mjs";
 
 const MINUTE=60000;
 const leagueCodes=new Map([
@@ -45,7 +46,8 @@ export function fromSportScore(raw){
   if(!status)return null;
   return {id:'ss:'+path[2],slug:path[1],source:'SportScore',home:raw.home,away:raw.away,
     league:leagueCodes.get(normalizedName(raw.competition))||'',homeScore:integer(raw.home_score),awayScore:integer(raw.away_score),
-    status,minute:integer(raw.live_minute),date:raw.time,cards:incidents(raw),goals:goals(raw),competition:raw.competition||'',
+    status,minute:integer(raw.live_minute),date:raw.time,confirmedScheduled:raw.status==='upcoming'&&String(raw.status_text).trim().toLowerCase()==='not started',
+    cards:incidents(raw),goals:goals(raw),competition:raw.competition||'',
     homeLogo:typeof raw.home_logo==='string'&&raw.home_logo.startsWith('https://')?raw.home_logo:'',awayLogo:typeof raw.away_logo==='string'&&raw.away_logo.startsWith('https://')?raw.away_logo:'',sourceUrl:'https://sportscore.com'+raw.url};
 }
 async function request(path,params){
@@ -160,13 +162,18 @@ export async function publicPlayerPhoto(name,team){
     return {name,photo:typeof logo==='string'&&/^https:\/\/img\.thesports\.com\/football\/player\//.test(logo)?logo:null,source:'SportScore'};
   });
 }
-async function detail(match){
+async function detail(match,now,expanded){
   const data=await request('/api/widget/match/',{slug:match.slug});
   const parsed=fromSportScore(data.match);
   // A slug can refer to a different meeting of the same teams. Never mix fixtures.
   if(!parsed||parsed.id!==match.id)throw Error('sportscore_fixture_mismatch');
   if(data.updated&&Date.now()-Date.parse(data.updated)>10*MINUTE)throw Error('sportscore_stale_detail');
-  return parsed;
+  if(!expanded)return parsed;
+  if(normalizedName(parsed.home)!==normalizedName(match.home)||normalizedName(parsed.away)!==normalizedName(match.away)||
+    Date.parse(parsed.date)!==Date.parse(match.date)||parsed.league!==match.league)return parsed;
+  const updated=Date.parse(data.updated);
+  if(!Number.isFinite(updated)||updated>now+2*MINUTE||now-updated>2*MINUTE)return parsed;
+  return {...parsed,expandedIncidents:parseExpandedIncidents(data.match),fullConfirmedXIs:fullConfirmedXIs(data.match)};
 }
 function espnTeamMatches(team,name){return [team?.displayName,team?.shortDisplayName,team?.name,team?.location].some(value=>value&&normalizedName(value)===normalizedName(name))}
 export function verifiedAssist(summary,match,scorer){
@@ -183,7 +190,7 @@ export function verifiedAssist(summary,match,scorer){
   }
   return assists.size===1?[...assists][0]:'';
 }
-export async function collectSportScore(now,old,active,onVisible){
+export async function collectSportScore(now,old,active,onVisible,expanded=null){
   const date=new Date(now),days=[date.toISOString().slice(0,10)];
   if(date.getUTCHours()<4)days.push(new Date(now-86400000).toISOString().slice(0,10));
   // A global live response is capped at 200. Scan the Premier League on
@@ -192,7 +199,10 @@ export async function collectSportScore(now,old,active,onVisible){
   const rotating=publicLeagues.slice(1);
   const offset=Math.floor(now/MINUTE)*2%rotating.length;
   const leagues=[publicLeagues[0],rotating[offset],rotating[(offset+1)%rotating.length]];
-  const upcomingRequest=date.getUTCMinutes()%5===0&&active.length?list(days[0],'upcoming').catch(()=>[]):Promise.resolve([]);
+  const expandedDays=scanUpcomingDates(now,expanded?.lineupSearch?75:expanded?.reminder?45:0);
+  const scanUpcoming=date.getUTCMinutes()%5===0&&active.length;
+  const upcomingRequest=scanUpcoming?Promise.all(expandedDays.map(day=>list(day,'upcoming').catch(()=>[]))).then(rows=>rows.flat()):Promise.resolve([]);
+  const lookAhead=expanded?.lineupSearch?75:expanded?.reminder?50:30;
   const lists=await Promise.allSettled([...days.map(day=>list(day,'live')),...leagues.map(league=>list(days[0],null,league))]);
   if(lists.every(result=>result.status==='rejected'))throw Error('sportscore_live_unavailable');
   const globalLive=lists.slice(0,days.length).flatMap(result=>result.status==='fulfilled'?result.value:[]);
@@ -202,7 +212,7 @@ export async function collectSportScore(now,old,active,onVisible){
     const existing=observed.get(match.id),row=old.get(match.id);
     const prior=row?JSON.parse(row.match_json):null;
     if(match.status==='NS'&&(live.has(existing?.status)||live.has(prior?.status)||finals.has(prior?.status)))continue;
-    if(live.has(match.status)||(match.status==='NS'&&Date.parse(match.date)>=now-10*MINUTE&&Date.parse(match.date)<=now+30*MINUTE)||(finals.has(match.status)&&old.has(match.id)))observed.set(match.id,match);
+    if(live.has(match.status)||(match.status==='NS'&&Date.parse(match.date)>=now-10*MINUTE&&Date.parse(match.date)<=now+lookAhead*MINUTE)||(finals.has(match.status)&&old.has(match.id)))observed.set(match.id,match);
   }
   const allLive=[...observed.values()].filter(match=>live.has(match.status));
   const selected=match=>active.some(device=>selectedBy(device.preferences,match));
@@ -211,7 +221,7 @@ export async function collectSportScore(now,old,active,onVisible){
   // optional upcoming list, incident detail, assist or portrait enrichment.
   if(onVisible)await onVisible(visible);
   const upcoming=await upcomingRequest;
-  for(const match of upcoming)if(match.status==='NS'&&Date.parse(match.date)>=now-10*MINUTE&&Date.parse(match.date)<=now+30*MINUTE&&selected(match)&&!visible.has(match.id))visible.set(match.id,match);
+  for(const match of upcoming)if(match.status==='NS'&&Date.parse(match.date)>=now-10*MINUTE&&Date.parse(match.date)<=now+lookAhead*MINUTE&&selected(match)&&!visible.has(match.id))visible.set(match.id,match);
   const candidates=new Map([...visible].filter(([,match])=>live.has(match.status)));
   for(const [id,row] of old){
     if(visible.has(id)||now-row.updated>10*MINUTE)continue;
@@ -223,11 +233,23 @@ export async function collectSportScore(now,old,active,onVisible){
   const age=match=>{const row=old.get(match.id);return row?JSON.parse(row.match_json).cardUpdated||0:0};
   const changed=match=>{const row=old.get(match.id);if(!row)return false;const prior=JSON.parse(row.match_json);return Number.isInteger(prior.homeScore)&&Number.isInteger(prior.awayScore)&&(match.homeScore>prior.homeScore||match.awayScore>prior.awayScore)};
   const ordered=[...candidates.values()].sort((a,b)=>(Number(!visible.has(b.id))-Number(!visible.has(a.id)))||Number(changed(b))-Number(changed(a))||age(a)-age(b));
-  const detailBudget=6-days.length-leagues.length;
+  // One extra next-day lookup near UTC midnight shares the existing detail
+  // quota. Otherwise at most one existing slot can look for a pre-match XI.
+  const detailBudget=Math.max(0,6-days.length-leagues.length-(scanUpcoming?expandedDays.length-1:0));
   const target=ordered.slice(0,detailBudget);
-  // A healthy connection can be verified even before anyone selects a match.
-  if(!target.length){const sample=allLive.find(match=>match.league);if(sample)target.push(sample)}
-  const results=await Promise.allSettled(target.map(detail));
+  if(expanded?.lineupSearch&&detailBudget>0) {
+    const checked=match=>old.get(match.id)?JSON.parse(old.get(match.id).match_json).lineupDetailChecked||0:0;
+    const head=[...visible.values()].filter(match=>expandedScheduleOpen(match,now)&&Date.parse(match.date)-now<=75*MINUTE&&
+      now-checked(match)>=3*MINUTE&&expanded.lineup(match)).sort((a,b)=>checked(a)-checked(b)||Date.parse(a.date)-Date.parse(b.date))[0];
+    // A single rotating pre-match slot, except when every slot is needed to
+    // maintain live monitoring. Do not increase the detail request budget.
+    if(head&&(target.length<detailBudget||detailBudget>1)){
+      if(target.length===detailBudget)target.pop();
+      target.push(head);
+    }
+  }
+  if(!target.length&&detailBudget>0){const sample=allLive.find(match=>match.league);if(sample)target.push(sample)}
+  const results=await Promise.allSettled(target.map(match=>detail(match,now,Boolean(expanded))));
   let detailCount=0;
   for(const result of results){
     if(result.status!=='fulfilled')continue;
@@ -237,7 +259,13 @@ export async function collectSportScore(now,old,active,onVisible){
     if(summary){
       // Summary and details are cached independently. Use the summary's score/status
       // when they disagree rather than creating a false reversal or a second goal.
-      visible.set(match.id,{...summary,cards:match.cards,goals:summary.homeScore===match.homeScore&&summary.awayScore===match.awayScore?match.goals:null,minute:summary.status===match.status?(match.minute??summary.minute):summary.minute});
+      const sameStatus=summary.status===match.status;
+      const extended=expanded?{
+        expandedIncidents:sameStatus&&Array.isArray(match.expandedIncidents)?match.expandedIncidents:null,
+        fullConfirmedXIs:sameStatus&&match.fullConfirmedXIs===true,
+        lineupDetailChecked:summary.status==='NS'?now:undefined
+      }:{};
+      visible.set(match.id,{...summary,...extended,cards:match.cards,goals:summary.homeScore===match.homeScore&&summary.awayScore===match.awayScore?match.goals:null,minute:sameStatus?(match.minute??summary.minute):summary.minute});
     }else if(finals.has(match.status)||live.has(match.status))visible.set(match.id,match);
   }
   return {matches:visible,liveCount:allLive.length,detailCount};

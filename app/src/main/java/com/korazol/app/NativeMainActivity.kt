@@ -122,7 +122,7 @@ fun App() {
             containerColor = Bg,
             bottomBar = {
                 NavigationBar(containerColor = Color(0xFF171717)) {
-                    listOf("اليوم" to "📅","مباشر" to "📡","متابعتي" to "⭐","أخبار" to "📰","الإعدادات" to "⚙️").forEachIndexed { i,(label,icon) ->
+                    listOf("اليوم" to "📅","مباشر" to "📡","متابعتي" to "⭐","أخبار" to "📰","الترتيب" to "🏆","الإعدادات" to "⚙️").forEachIndexed { i,(label,icon) ->
                         NavigationBarItem(selected=tab==i, onClick={tab=i;selected=null},
                             icon={Text(icon)}, label={Text(label,fontSize=11.sp)},
                             colors=NavigationBarItemDefaults.colors(selectedIconColor=Gold,selectedTextColor=Gold,indicatorColor=Color(0xFF2A2110)))
@@ -147,7 +147,7 @@ fun App() {
                 AnimatedContent(targetState = selected, transitionSpec = {
                     slideInHorizontally { it/3 } + fadeIn() togetherWith slideOutHorizontally { -it/3 } + fadeOut()
                 }, label="nav") { m ->
-                    if (m!=null) MatchPage(m) { selected=null } else when(tab){4->SettingsPage();3->NewsPage();else->Home(tab){selected=it}}
+                    if (m!=null) MatchPage(m) { selected=null } else when(tab){5->SettingsPage();4->StandingsPage();3->NewsPage();else->Home(tab){selected=it}}
                 }
             }
         }
@@ -366,5 +366,39 @@ fun NewsPage() {
                 }
             }
         }
+    }
+}
+
+@Composable
+fun StandingsPage() {
+    var rows by remember { mutableStateOf<List<String>>(emptyList()) }
+    var league by remember { mutableStateOf("eng.1") }
+    LaunchedEffect(league) {
+        rows = withContext(Dispatchers.IO) {
+            try {
+                val text = URL("https://site.api.espn.com/apis/v2/sports/soccer/"+league+"/standings").readText()
+                val entries = JSONObject(text).optJSONArray("children")?.optJSONObject(0)?.optJSONObject("standings")?.optJSONArray("entries")
+                val out = mutableListOf<String>()
+                if (entries!=null) for (i in 0 until entries.length()) {
+                    val e = entries.getJSONObject(i)
+                    val team = e.optJSONObject("team")?.optString("displayName") ?: ""
+                    var pts=""; var played=""; var gd=""
+                    val stats = e.optJSONArray("stats")
+                    if (stats!=null) for (j in 0 until stats.length()) { val st=stats.getJSONObject(j); when(st.optString("name")){"points"->pts=st.optString("displayValue");"gamesPlayed"->played=st.optString("displayValue");"pointDifferential"->gd=st.optString("displayValue")} }
+                    out.add((i+1).toString()+". "+team+"  •  لعب "+played+"  •  فارق "+gd+"  •  "+pts+" نقطة")
+                }
+                out
+            } catch(_:Exception){ emptyList() }
+        }
+    }
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement=Arrangement.spacedBy(10.dp)) {
+        Text("🏆 جدول الترتيب", color=Color.White, fontSize=24.sp, fontWeight=FontWeight.Black)
+        Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+            listOf("eng.1" to "إنجليزي","esp.1" to "إسباني","ksa.1" to "سعودي","sud.1" to "سوداني").forEach { (code,label) ->
+                Box(Modifier.clip(RoundedCornerShape(20.dp)).background(if(league==code) Gold else Card).clickable{league=code}.padding(horizontal=14.dp,vertical=8.dp)){ Text(label,color=if(league==code) Color.Black else Color.White,fontWeight=FontWeight.Bold,fontSize=13.sp) }
+            }
+        }
+        if (rows.isEmpty()) CircularProgressIndicator(color=Gold)
+        rows.forEach { Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Card).padding(14.dp)){ Text(it,color=Color.White,fontSize=14.sp) } }
     }
 }

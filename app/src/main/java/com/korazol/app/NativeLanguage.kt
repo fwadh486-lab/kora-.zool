@@ -38,6 +38,10 @@ private val englishAlias by lazy {
 }
 
  private val nativeEnglish=mapOf(
+    "حقوق صورة المدرب" to "Coach portrait credits",
+    "قصّ وتغيير حجم للصورة." to "Image cropped and resized.",
+    "مصدر الصورة" to "Image source",
+    "رخصة الصورة" to "Image license",
     "من سيفوز؟" to "Who will win?",
     "توقع شخصي محفوظ على جهازك." to "Your prediction stays on this device.",
     "تنبيهات الفريق" to "Team alerts",

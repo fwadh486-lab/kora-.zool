@@ -208,13 +208,9 @@ internal fun NativeTeamPage(team:NativeTeamRef,matches:List<Match>,favorites:Set
                                         LText("البطولة الرئيسية",color=Ninety.subtle,fontSize=11.sp)
                                         LText(leagueLabel,color=Ninety.ink,fontWeight=FontWeight.Bold,fontSize=13.sp)
                                     }
-                                    Column(Modifier.weight(1f).padding(5.dp)) {
-                                        LText("المدرب",color=Ninety.subtle,fontSize=11.sp)
-                                        dashboard.profile?.let { p ->
-                                            Text(if(language.rtl)p.coachAr else p.coachEn,color=Ninety.ink,fontWeight=FontWeight.Bold,
-                                                modifier=Modifier.clickable {openTeamReference(ctx,p.source)})
-                                            Text(p.appointment,color=Ninety.subtle,fontSize=10.sp)
-                                        } ?: LText("غير متوفر من المصدر",color=Ninety.ink,fontSize=12.sp)
+                                    Column(Modifier.weight(1f).padding(5.dp),horizontalAlignment=Alignment.CenterHorizontally,
+                                        verticalArrangement=Arrangement.spacedBy(4.dp)) {
+                                        DashboardCoachPortrait(dashboard.profile) { openTeamReference(ctx,it) }
                                     }
                                 }
                                 HorizontalDivider(color=Ninety.line)

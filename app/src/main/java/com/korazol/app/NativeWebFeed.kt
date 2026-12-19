@@ -67,7 +67,8 @@ internal fun parseNativeWebBoard(data:JSONObject, requestedDay:String, now:Long,
             val ascore=row.optString("awayScore").toIntOrNull()?.takeIf{it in 0..99}
             val score=if(kind!="upcoming" && hs!=null && ascore!=null) "$hs - $ascore" else ""
             add(Match(id,league,code,home,away,row.optString("homeLogo"),row.optString("awayLogo"),
-                date,state,score,kind,"sportscore",slug))
+                date,state,score,kind,"sportscore",slug,
+                if(kind=="live" && state!="HT") row.optString("minute").toIntOrNull()?.takeIf{it in 1..150} else null))
         }
     }.distinctBy{it.id}
     return NativeWebBoard(rows,fresh,data.optBoolean("partial",false))

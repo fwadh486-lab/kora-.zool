@@ -17,16 +17,19 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 internal object Ninety {
-    val bg=Color(0xFF0D0F10)
-    val surface=Color(0xFF171A1D)
-    val panel=Color(0xFF1D2024)
-    val scorePlate=Color(0xFF111416)
-    val line=Color(0xFF343940)
+    val bg=Color(0xFF0D1116)
+    val surface=Color(0xFF151C24)
+    val panel=Color(0xFF151B22)
+    val leaguePanel=Color(0xFF1B222B)
+    val scorePlate=Color(0xFF0D1218)
+    val line=Color(0xFF283540)
     val ink=Color(0xFFF5F5F3)
     val subtle=Color(0xFFB8C0C7)
     val gold=Color(0xFFE8B93E)
@@ -34,6 +37,14 @@ internal object Ninety {
     val goldInk=Color(0xFF171105)
     val live=Color(0xFFFF9399)
     val liveBg=Color(0xFF372125)
+    val font=FontFamily(Font(R.font.ninety_sans_regular,FontWeight.Normal),Font(R.font.ninety_sans_bold,FontWeight.Bold))
+    private val system=Typography()
+    val typography=Typography(
+        headlineSmall=system.headlineSmall.copy(fontFamily=font),titleLarge=system.titleLarge.copy(fontFamily=font),
+        titleMedium=system.titleMedium.copy(fontFamily=font),titleSmall=system.titleSmall.copy(fontFamily=font),
+        bodyLarge=system.bodyLarge.copy(fontFamily=font),bodyMedium=system.bodyMedium.copy(fontFamily=font),
+        bodySmall=system.bodySmall.copy(fontFamily=font),labelLarge=system.labelLarge.copy(fontFamily=font),
+        labelMedium=system.labelMedium.copy(fontFamily=font),labelSmall=system.labelSmall.copy(fontFamily=font))
     val shapes=Shapes(
         extraSmall=RoundedCornerShape(7.dp), small=RoundedCornerShape(10.dp),
         medium=RoundedCornerShape(14.dp),large=RoundedCornerShape(18.dp),extraLarge=RoundedCornerShape(24.dp)
@@ -59,6 +70,7 @@ internal fun NinetyBrand(modifier:Modifier=Modifier) {
 
 @Composable
 internal fun NinetyNavIcon(index:Int) {
+    val rtl=LocalLayoutDirection.current==LayoutDirection.Rtl
     val color=LocalContentColor.current
     Canvas(Modifier.size(21.dp)) {
         val w=size.width; val h=size.height
@@ -92,6 +104,36 @@ internal fun NinetyNavIcon(index:Int) {
                 drawCircle(color,w*.27f,Offset(w*.43f,h*.43f),style=Stroke(st))
                 line(.63f,.63f,.85f,.85f)
             }
+            5 -> {
+                drawRoundRect(color,Offset(w*.27f,h*.17f),Size(w*.46f,h*.42f),CornerRadius(w*.13f),style=Stroke(st))
+                line(.27f,.26f,.13f,.26f);line(.13f,.26f,.18f,.48f);line(.73f,.26f,.87f,.26f);line(.87f,.26f,.82f,.48f)
+                line(.50f,.59f,.50f,.82f);line(.33f,.84f,.67f,.84f)
+            }
+            6 -> {
+                drawCircle(color,w*.37f,Offset(w*.5f,h*.5f),style=Stroke(st))
+                drawOval(color,Offset(w*.35f,h*.13f),Size(w*.30f,h*.74f),style=Stroke(st))
+                line(.13f,.5f,.87f,.5f)
+            }
+            7 -> {
+                line(.20f,.24f,.84f,.24f);line(.20f,.43f,.72f,.43f)
+                line(.20f,.62f,.60f,.62f);line(.20f,.81f,.48f,.81f)
+            }
+            8 -> {
+                drawCircle(color,w*.27f,Offset(w*.5f,h*.5f),style=Stroke(st))
+                drawCircle(color,w*.10f,Offset(w*.5f,h*.5f),style=Stroke(st))
+                line(.5f,.08f,.5f,.22f);line(.5f,.78f,.5f,.92f)
+                line(.08f,.5f,.22f,.5f);line(.78f,.5f,.92f,.5f)
+                line(.2f,.2f,.3f,.3f);line(.7f,.7f,.8f,.8f);line(.2f,.8f,.3f,.7f);line(.7f,.3f,.8f,.2f)
+            }
+            9 -> {
+                val tip=if(rtl) .35f else .65f
+                val far=if(rtl) .64f else .36f
+                line(far,.22f,tip,.5f);line(tip,.5f,far,.78f)
+            }
+            10 -> {line(.29f,.29f,.71f,.71f);line(.71f,.29f,.29f,.71f)}
+            11 -> {line(.12f,.25f,.88f,.25f);line(.25f,.5f,.75f,.5f);line(.40f,.75f,.6f,.75f)}
+            12 -> {line(.22f,.6f,.5f,.32f);line(.5f,.32f,.78f,.6f)}
+            13 -> {line(.22f,.4f,.5f,.68f);line(.5f,.68f,.78f,.4f)}
             else -> {
                 line(.17f,.27f,.83f,.27f); line(.17f,.50f,.83f,.50f); line(.17f,.73f,.83f,.73f)
             }

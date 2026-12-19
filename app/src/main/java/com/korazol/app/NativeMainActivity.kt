@@ -405,6 +405,7 @@ private fun App(activityLifecycle: Lifecycle, matchLink: MutableState<NativeMatc
     var snapshots by remember { mutableStateOf<Map<String,List<Match>>>(emptyMap()) }
     var publicBoard by remember { mutableStateOf<List<Match>>(emptyList()) }
     var webFresh by remember { mutableStateOf(false) }
+    var lastBoardAt by remember { mutableStateOf<Long?>(null) }
     val pendingLink=matchLink.value
     val allMatches = remember(board,snapshots,publicBoard) { mergeBoard(board.values+listOf(publicBoard),snapshots.values) }
     val candidates=remember(board,snapshots,publicBoard) { board.values.flatten()+publicBoard+snapshots.values.flatten() }
@@ -437,6 +438,7 @@ private fun App(activityLifecycle: Lifecycle, matchLink: MutableState<NativeMatc
                     } }.awaitAll()
                 }
                 webFresh=results.any{it?.fresh==true}
+                if(webFresh) lastBoardAt=System.currentTimeMillis()
                 val available=results.filterNotNull()
                 publicBoard=if(available.isNotEmpty()) available.flatMap{it.rows}.distinctBy{it.id}
                     else publicBoard.filter{it.phase=="finished" || it.phase=="upcoming" && (kickoff(it)?.time ?: 0L)>System.currentTimeMillis()}
@@ -480,7 +482,10 @@ private fun App(activityLifecycle: Lifecycle, matchLink: MutableState<NativeMatc
         activityLifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             while (true) {
                 checking = true
-                failures = loadBoard { code, matches -> board = board + (code to matches) }
+                failures = loadBoard { code, matches ->
+                    board=board+(code to matches)
+                    lastBoardAt=System.currentTimeMillis()
+                }
                 checking = false
                 delay(60_000L)
             }
@@ -488,7 +493,8 @@ private fun App(activityLifecycle: Lifecycle, matchLink: MutableState<NativeMatc
     }
     CompositionLocalProvider(LocalNativeLanguage provides language, LocalHideResults provides hideResults,
         LocalLayoutDirection provides if(language.rtl) LayoutDirection.Rtl else LayoutDirection.Ltr) {
-    MaterialTheme(colorScheme=Ninety.colors, shapes=Ninety.shapes) {
+    MaterialTheme(colorScheme=Ninety.colors, shapes=Ninety.shapes, typography=Ninety.typography) {
+        if(more) NinetySections(language,onClose={more=false},onOpen={index -> more=false;tab=index;detailTrail=emptyList()})
         if(linkMissing) AlertDialog(onDismissRequest={linkMissing=false},
             title={LText("فتح المباراة")},text={LText("ما لقينا المباراة في القائمة الحالية.")},
             confirmButton={TextButton(onClick={linkMissing=false}){LText("إغلاق")}})
@@ -501,26 +507,18 @@ private fun App(activityLifecycle: Lifecycle, matchLink: MutableState<NativeMatc
         Scaffold(
             containerColor = Bg,
             topBar = {
-                if(onboarded && detailTrail.isEmpty()) Surface(color=Ninety.surface) {
-                    Column(Modifier.statusBarsPadding()) {
-                        Row(Modifier.fillMaxWidth().heightIn(min=56.dp).padding(horizontal=14.dp),
-                            verticalAlignment=Alignment.CenterVertically) {
-                            NinetyBrand(Modifier.weight(1f))
-                            Box {
-                                TextButton(onClick={more=true}) {
-                                    NinetyNavIcon(4)
-                                    Spacer(Modifier.width(5.dp))
-                                    LText("الأقسام",fontSize=12.sp)
-                                }
-                                DropdownMenu(expanded=more,onDismissRequest={more=false}) {
-                                    listOf(7 to "البطولات", 8 to "كورة السودان", 6 to "الترتيب", 4 to "أخبار وملخصات", 5 to "الإعدادات").forEach { (index,label)->
-                                        if(index==5) HorizontalDivider(color=Ninety.line)
-                                        DropdownMenuItem(text={LText(label,fontSize=14.sp)},onClick={tab=index;more=false})
-                                    }
-                                }
-                            }
+                if(onboarded && detailTrail.isEmpty()) Surface(color=Ninety.bg) {
+                    Row(Modifier.fillMaxWidth().statusBarsPadding().heightIn(min=50.dp).padding(horizontal=14.dp),
+                        verticalAlignment=Alignment.CenterVertically) {
+                        Box(Modifier.weight(1f),contentAlignment=Alignment.CenterStart) { NinetyBrand() }
+                        OutlinedButton(onClick={more=true},shape=RoundedCornerShape(9.dp),
+                            contentPadding=PaddingValues(horizontal=8.dp,vertical=4.dp),
+                            border=androidx.compose.foundation.BorderStroke(1.dp,Ninety.line),
+                            colors=ButtonDefaults.outlinedButtonColors(contentColor=Ninety.subtle)) {
+                            NinetyNavIcon(4)
+                            Spacer(Modifier.width(5.dp))
+                            LText("الأقسام",fontSize=11.sp,fontWeight=FontWeight.Bold)
                         }
-                        HorizontalDivider(color=Ninety.line)
                     }
                 }
             },
@@ -572,7 +570,9 @@ private fun App(activityLifecycle: Lifecycle, matchLink: MutableState<NativeMatc
                                 CompetitionsPage(allMatches, if(tab==8) "sud.1" else null, ::openMatch)
                             }
                             else -> tabState.SaveableStateProvider("board-$tab") {
-                                Home(tab, allMatches, checking, failures, webFresh, if(tab==0)listState else null, favorites, ::toggleTeam, { refresh++ }, ::openMatch)
+                                Home(tab, allMatches, checking, failures, webFresh, lastBoardAt,
+                                    if(tab==0)listState else null, favorites, ::toggleTeam, { refresh++ },
+                                    { index->tab=index;detailTrail=emptyList() }, ::openMatch)
                             }
                         }
                     }
@@ -584,17 +584,21 @@ private fun App(activityLifecycle: Lifecycle, matchLink: MutableState<NativeMatc
 }
 
 @Composable
-fun Home(tab:Int, matches:List<Match>, loading:Boolean, failures:Int, webFresh:Boolean, boardListState:androidx.compose.foundation.lazy.LazyListState?, favorites:Set<String>, toggleTeam:(String)->Unit, refresh:()->Unit, open:(Match)->Unit) {
+fun Home(tab:Int, matches:List<Match>, loading:Boolean, failures:Int, webFresh:Boolean, refreshedAt:Long?,
+    boardListState:androidx.compose.foundation.lazy.LazyListState?, favorites:Set<String>, toggleTeam:(String)->Unit,
+    refresh:()->Unit, openSection:(Int)->Unit, open:(Match)->Unit) {
     var mode by rememberSaveable(tab) { mutableStateOf("upcoming") }
     var query by rememberSaveable(tab) { mutableStateOf("") }
     var filters by rememberSaveable(tab) { mutableStateOf(tab==3) }
+    var league by rememberSaveable(tab) { mutableStateOf<String?>(null) }
+    val scoped=remember(matches,tab,league) { if(tab==0 && league!=null) matches.filter{it.code==league} else matches }
     val language=LocalNativeLanguage.current
     val bar = Ninety.bg
     val muted = Ninety.subtle
     val today = boardDate(0)
     val tomorrow = boardDate(1)
-    val shown = remember(matches, query, tab, mode, favorites, today,language) {
-        matches.filter { m ->
+    val shown = remember(scoped, query, tab, mode, favorites, today,language) {
+        scoped.filter { m ->
             val day = boardDay(m)
             val view = when (tab) {
                 1 -> m.phase=="live"
@@ -607,34 +611,36 @@ fun Home(tab:Int, matches:List<Match>, loading:Boolean, failures:Int, webFresh:B
         }
     }
     val timelineMode=tab==0 && mode=="upcoming" && query.isBlank()
-    val timeline=remember(matches,today,timelineMode) {
-        if(timelineMode) buildHomeTimeline(matches,today,::boardDay,::matchIdentity) else null
+    val timeline=remember(scoped,today,timelineMode) {
+        if(timelineMode) buildHomeTimeline(scoped,today,::boardDay,::matchIdentity) else null
     }
     val sections = remember(shown, mode) {
         val groups = shown.groupBy { if (it.phase=="live") "LIVE" else boardDay(it) }.entries
         groups.sortedWith(compareBy({ it.key!="LIVE" }, { if (mode=="finished") -(it.key.toIntOrNull() ?: 0) else it.key.toIntOrNull() ?: 0 }))
     }
     Column(Modifier.fillMaxSize()) {
-        Column(Modifier.fillMaxWidth().background(bar).padding(horizontal=14.dp,vertical=6.dp)) {
+        Column(Modifier.fillMaxWidth().background(bar).padding(horizontal=14.dp,vertical=3.dp),
+            verticalArrangement=Arrangement.spacedBy(5.dp)) {
             Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
                 LText(listOf("المباريات","مباشر","متابعتي","البحث").getOrElse(tab) { "المباريات" },
-                    color=Color.White, fontSize=21.sp, fontWeight=FontWeight.Bold)
+                    color=Ninety.ink,fontSize=23.sp,fontWeight=FontWeight.Black)
                 Spacer(Modifier.weight(1f))
-                TextButton(onClick=refresh, enabled=!loading) { LText("تحديث") }
+                if(tab==0) BoardUpdateLabel(refreshedAt,loading,refresh)
+                else TextButton(onClick=refresh,enabled=!loading){LText("تحديث",fontSize=11.sp)}
             }
-            if (tab==0) Row(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
-                FilterChip(selected=mode=="upcoming", onClick={mode="upcoming"}, label={LText("الآن والقادمة")})
-                FilterChip(selected=mode=="finished", onClick={mode="finished"}, label={LText("جميع النتائج")})
+            if(tab==0) {
+                HomeModeSwitch(mode){mode=it}
+                HomeQuickFilters(league,scoped, matches,{league=it},openSection)
             }
         }
-        if (tab!=3) TextButton(onClick={filters=!filters},modifier=Modifier.padding(horizontal=8.dp)) {
+        if (tab==1 || tab==2) TextButton(onClick={filters=!filters},modifier=Modifier.padding(horizontal=8.dp)) {
             LText(if(filters) "إخفاء البحث" else "البطولة والبحث")
         }
         if (filters) OutlinedTextField(value=query,onValueChange={query=it},
             placeholder={LText("ابحث عن فريق أو بطولة")},singleLine=true,
             modifier=Modifier.fillMaxWidth().padding(horizontal=14.dp))
         if(timeline!=null && boardListState!=null) {
-            HomeTimelineList(timeline,boardListState,today,boardDate(-1),tomorrow,loading,open)
+            HomeTimelineList(timeline,boardListState,today,boardDate(-1),tomorrow,loading,league,open)
         } else if (shown.isEmpty() && loading && matches.isEmpty()) {
             Box(Modifier.fillMaxSize(), contentAlignment=Alignment.Center){ CircularProgressIndicator(color=Gold) }
         } else {
@@ -671,8 +677,8 @@ fun Home(tab:Int, matches:List<Match>, loading:Boolean, failures:Int, webFresh:B
                             Text(language.matchCount(list.size),color=Ninety.subtle,fontSize=11.sp)
                         }
                     }
-                    list.groupBy { it.league }.forEach { (league, games) ->
-                        item(key="league:$day:$league") { LText(league,color=muted,fontSize=12.sp) }
+                    list.groupBy { it.league }.forEach { (label, games) ->
+                        item(key="league:$day:$label") { LText(label,color=muted,fontSize=12.sp) }
                         items(games,key={"${it.code}:${it.id}"}) { m -> MatchCard(m){open(m)} }
                     }
                 }
@@ -682,12 +688,74 @@ fun Home(tab:Int, matches:List<Match>, loading:Boolean, failures:Int, webFresh:B
 }
 
 @Composable
-private fun HomeTimelineList(plan:HomeTimeline,state:androidx.compose.foundation.lazy.LazyListState,
-    today:String,yesterday:String,tomorrow:String,loading:Boolean,open:(Match)->Unit) {
+private fun HomeModeSwitch(mode:String,onMode:(String)->Unit) {
+    val shape=RoundedCornerShape(11.dp)
+    Row(Modifier.fillMaxWidth().clip(shape).background(Ninety.leaguePanel).border(1.dp,Ninety.line,shape).padding(4.dp),
+        horizontalArrangement=Arrangement.spacedBy(4.dp),verticalAlignment=Alignment.CenterVertically) {
+        listOf("upcoming" to "الآن والقادمة","finished" to "جميع النتائج").forEach{(key,label)->
+            val active=mode==key
+            Surface(onClick={onMode(key)},modifier=Modifier.weight(1f).heightIn(min=37.dp),
+                shape=RoundedCornerShape(8.dp),color=if(active)Ninety.goldBg else Color.Transparent) {
+                Box(Modifier.padding(horizontal=3.dp,vertical=3.dp),contentAlignment=Alignment.Center) {
+                    LText(label,color=if(active)Ninety.gold else Ninety.subtle,fontSize=12.sp,fontWeight=FontWeight.Bold,maxLines=1)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun BoardUpdateLabel(last:Long?,loading:Boolean,onRefresh:()->Unit) {
     val language=LocalNativeLanguage.current
-    var initiallyPositioned by rememberSaveable { mutableStateOf(false) }
-    var deliberatelyScrolled by rememberSaveable { mutableStateOf(false) }
-    val observeInput=remember {
+    var now by remember {mutableLongStateOf(System.currentTimeMillis())}
+    LaunchedEffect(last) {
+        while(true){now=System.currentTimeMillis();delay(15_000)}
+    }
+    val age=last?.let{((now-it).coerceAtLeast(0)/60_000).toInt()}
+    val label=when {
+        last==null&&loading -> language.text("جاري التحديث")
+        age==null -> language.text("تحديث")
+        age==0 -> language.text("تحديث الآن")
+        age==1 -> language.text("تحديث قبل دقيقة")
+        age>=60 -> language.text("حدّث البيانات")
+        else -> if(language.rtl) "تحديث قبل $age د" else "Updated ${age}m ago"
+    }
+    TextButton(onClick=onRefresh,enabled=!loading,contentPadding=PaddingValues(horizontal=4.dp)) {
+        Box(Modifier.size(6.dp).background(if(age!=null&&age<=2)Color(0xFF8FD8A2) else Ninety.line,CircleShape))
+        Spacer(Modifier.width(6.dp))
+        Text(label,color=Ninety.subtle,fontSize=10.sp,maxLines=1)
+    }
+}
+
+@Composable
+private fun HomeQuickFilters(selected:String?,visible:List<Match>,all:List<Match>,onPick:(String?)->Unit,openSection:(Int)->Unit) {
+    val language=LocalNativeLanguage.current
+    var expanded by remember {mutableStateOf(false)}
+    val choices=remember(all,language) { all.distinctBy{it.code}.sortedBy{language.text(it.league)} }
+    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(5.dp),verticalAlignment=Alignment.CenterVertically) {
+        Box(Modifier.weight(1f)){
+            FilterChip(selected=true,onClick={expanded=true},modifier=Modifier.fillMaxWidth(),
+                label={LText(selected?.let{boardLeagues[it]} ?: "البطولات",fontSize=10.sp,maxLines=1)},
+                leadingIcon={NinetyNavIcon(11)})
+            DropdownMenu(expanded=expanded,onDismissRequest={expanded=false},modifier=Modifier.heightIn(max=400.dp)){
+                DropdownMenuItem(text={LText("كل البطولات")},onClick={onPick(null);expanded=false})
+                choices.forEach{m->DropdownMenuItem(text={LText(m.league)},onClick={onPick(m.code);expanded=false})}
+                if(visible.isEmpty()&&selected!=null) DropdownMenuItem(text={LText("فتح الأقسام")},onClick={expanded=false;openSection(7)})
+            }
+        }
+        FilterChip(selected=false,onClick={openSection(8)},label={LText("كورة السودان",fontSize=10.sp,maxLines=1)})
+        FilterChip(selected=false,onClick={openSection(2)},label={LText("المفضلة",fontSize=10.sp,maxLines=1)})
+    }
+}
+
+@Composable
+private fun HomeTimelineList(plan:HomeTimeline,state:androidx.compose.foundation.lazy.LazyListState,
+    today:String,yesterday:String,tomorrow:String,loading:Boolean,filter:String?,open:(Match)->Unit) {
+    val language=LocalNativeLanguage.current
+    var initiallyPositioned by rememberSaveable(filter) { mutableStateOf(false) }
+    var deliberatelyScrolled by rememberSaveable(filter) { mutableStateOf(false) }
+    val scope=rememberCoroutineScope()
+    val observeInput=remember(filter) {
         object:NestedScrollConnection {
             override fun onPreScroll(available:Offset,source:NestedScrollSource):Offset {
                 if(source==NestedScrollSource.UserInput && available.y!=0f) deliberatelyScrolled=true
@@ -709,14 +777,27 @@ private fun HomeTimelineList(plan:HomeTimeline,state:androidx.compose.foundation
             if (plan.needsCurrentReanchor(firstKey,deliberatelyScrolled)) state.scrollToItem(plan.anchor)
         }
     }
-    BoxWithConstraints(Modifier.fillMaxSize()) {
+    Column(Modifier.fillMaxSize()) {
+      Box(Modifier.fillMaxWidth().height(33.dp),contentAlignment=Alignment.CenterStart) {
+          if(plan.archivedMatches>0) Row(Modifier.padding(horizontal=12.dp).clip(RoundedCornerShape(7.dp)).clickable {
+              deliberatelyScrolled=true
+              scope.launch{state.animateScrollToItem((plan.anchor-3).coerceAtLeast(0))}
+          }.padding(horizontal=4.dp,vertical=3.dp),verticalAlignment=Alignment.CenterVertically){
+              CompositionLocalProviderColor(Ninety.subtle){NinetyNavIcon(12)}
+              Spacer(Modifier.width(4.dp))
+              LText("النتائج السابقة فوق",color=Ninety.subtle,fontSize=10.sp)
+          }
+      }
+      BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
         val viewport=maxHeight
         LazyColumn(state=state,modifier=Modifier.fillMaxSize().nestedScroll(observeInput).alpha(if(initiallyPositioned)1f else 0f),
-            contentPadding=PaddingValues(12.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
+            contentPadding=PaddingValues(start=12.dp,end=12.dp,bottom=58.dp)) {
             items(plan.rows,key={it.key},contentType={ it.javaClass.simpleName }) { row ->
                 when(row) {
-                    is BoardRow.MatchRow -> Box(Modifier.heightIn(min=42.dp)) { MatchCard(row.match){open(row.match)} }
-                    is BoardRow.LeagueRow -> LText(row.league,color=Ninety.subtle,fontSize=12.sp)
+                    is BoardRow.MatchRow -> Box(Modifier.heightIn(min=45.dp)) {
+                        MatchCard(row.match,grouped=true,groupFirst=row.groupFirst,groupLast=row.groupLast){open(row.match)}
+                    }
+                    is BoardRow.LeagueRow -> LeagueBand(row.league,row.sectionFirst)
                     is BoardRow.DateRow -> {
                         if(row.phase==BoardTime.EMPTY) {
                             LText("ما في مباريات مباشرة أو جاية من المصادر المتاحة.",color=Ninety.subtle,
@@ -732,10 +813,10 @@ private fun HomeTimelineList(plan:HomeTimeline,state:androidx.compose.foundation
                                     SimpleDateFormat(if(language.rtl)"EEEE، d MMMM" else "EEEE, d MMMM",language.locale).format(it)
                                 } ?: language.text("المباريات")
                             }
-                            Row(Modifier.fillMaxWidth().padding(top=8.dp,bottom=3.dp),verticalAlignment=Alignment.CenterVertically) {
+                            Row(Modifier.fillMaxWidth().padding(top=10.dp,bottom=5.dp),verticalAlignment=Alignment.CenterVertically) {
                                 if(row.phase==BoardTime.LIVE) Box(Modifier.padding(end=6.dp).size(7.dp).background(Ninety.live,CircleShape))
                                 val label=if(row.phase==BoardTime.ARCHIVE) dayLabel+" · "+language.text("النتائج السابقة") else dayLabel
-                                Text(label,color=if(row.phase==BoardTime.LIVE)Ninety.live else Ninety.ink,
+                                Text(label,color=Ninety.ink,
                                     fontWeight=FontWeight.Bold,fontSize=15.sp,modifier=Modifier.weight(1f),maxLines=2)
                                 Text(language.matchCount(row.count),color=Ninety.subtle,fontSize=11.sp,modifier=Modifier.padding(start=6.dp))
                             }
@@ -752,35 +833,80 @@ private fun HomeTimelineList(plan:HomeTimeline,state:androidx.compose.foundation
         if(!initiallyPositioned) Box(Modifier.fillMaxSize().background(Ninety.bg),contentAlignment=Alignment.Center) {
             CircularProgressIndicator(color=Ninety.gold)
         }
+        val threshold=with(androidx.compose.ui.platform.LocalDensity.current){24.dp.roundToPx()}
+        val away=deliberatelyScrolled && initiallyPositioned &&
+            (state.firstVisibleItemIndex!=plan.anchor || state.firstVisibleItemScrollOffset>threshold)
+        if(away) Surface(onClick={
+            scope.launch {
+                state.scrollToItem(plan.anchor)
+                deliberatelyScrolled=false
+            }
+        },modifier=Modifier.align(Alignment.BottomStart).padding(13.dp),shape=RoundedCornerShape(12.dp),
+            contentColor=Ninety.gold, color=Ninety.goldBg,shadowElevation=5.dp) {
+            Row(Modifier.padding(horizontal=10.dp,vertical=7.dp),verticalAlignment=Alignment.CenterVertically){
+                NinetyNavIcon(if(state.firstVisibleItemIndex<plan.anchor)13 else 12)
+                Spacer(Modifier.width(4.dp))
+                LText("رجوع للآن",color=Ninety.gold,fontSize=11.sp,fontWeight=FontWeight.Bold)
+            }
+        }
+      }
     }
 }
 
 @Composable
-fun MatchCard(m:Match, onClick:()->Unit) {
+private fun LeagueBand(label:String,first:Boolean) {
+    val top=RoundedCornerShape(topStart=12.dp,topEnd=12.dp)
+    Row(Modifier.fillMaxWidth().padding(top=if(first)0.dp else 7.dp).clip(top).background(Ninety.leaguePanel)
+        .padding(horizontal=9.dp,vertical=4.dp),verticalAlignment=Alignment.CenterVertically,
+        horizontalArrangement=Arrangement.spacedBy(5.dp)) {
+        CompositionLocalProviderColor(Ninety.gold){ Box(Modifier.size(17.dp),contentAlignment=Alignment.Center){NinetyNavIcon(5)} }
+        LText(label,color=Ninety.subtle,fontSize=11.sp)
+    }
+}
+
+@Composable
+fun MatchCard(m:Match, grouped:Boolean=false,groupFirst:Boolean=true,groupLast:Boolean=true,onClick:()->Unit) {
     val language=LocalNativeLanguage.current
     val hidden=LocalHideResults.current
-    val time = kickoff(m)?.let { SimpleDateFormat("HH:mm",language.locale).format(it) } ?: "—"
-    val tile=RoundedCornerShape(14.dp)
-    Row(Modifier.fillMaxWidth().clip(tile).background(Ninety.panel).border(1.dp,Ninety.line,tile).clickable{onClick()}
-        .padding(horizontal=8.dp,vertical=9.dp), verticalAlignment=Alignment.CenterVertically) {
-        Row(Modifier.weight(1f), verticalAlignment=Alignment.CenterVertically) {
-            AsyncImage(m.homeLogo,null,Modifier.size(22.dp))
-            Text(language.team(m.home), color=Color.White, modifier=Modifier.weight(1f).padding(start=4.dp),
-                fontSize=13.sp,maxLines=2,overflow=androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-        }
-        Column(Modifier.width(62.dp).clip(RoundedCornerShape(9.dp))
-            .background(if(m.phase=="live") Ninety.liveBg else Ninety.scorePlate).padding(vertical=5.dp),
-            horizontalAlignment=Alignment.CenterHorizontally) {
-            if(m.phase=="upcoming") Text(time,color=Ninety.ink,fontWeight=FontWeight.SemiBold,fontSize=12.sp)
-            else if(hidden) Text("—",color=Ninety.subtle,fontSize=12.sp)
-            else MatchScore(m,if(m.phase=="live")Ninety.ink else Ninety.gold,14)
-            if(m.phase!="upcoming") LText(matchStateLabel(m),
-                color=if(m.phase=="live")Ninety.live else Ninety.subtle,fontSize=9.sp,maxLines=1)
-        }
-        Row(Modifier.weight(1f), verticalAlignment=Alignment.CenterVertically) {
-            Text(language.team(m.away), color=Color.White, modifier=Modifier.weight(1f).padding(end=4.dp),
-                textAlign=TextAlign.End,fontSize=13.sp,maxLines=2,overflow=androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-            AsyncImage(m.awayLogo,null,Modifier.size(22.dp))
+    val time=kickoff(m)?.let{SimpleDateFormat("HH:mm",language.locale).format(it)} ?: "—"
+    val tile=when {
+        !grouped -> RoundedCornerShape(14.dp)
+        groupLast -> RoundedCornerShape(bottomStart=12.dp,bottomEnd=12.dp)
+        else -> RoundedCornerShape(0.dp)
+    }
+    val frame=Modifier.fillMaxWidth().clip(tile).background(Ninety.panel).let {
+        if(grouped) it else it.border(1.dp,Ninety.line,tile)
+    }.clickable{onClick()}
+    Column(frame) {
+        if(grouped && !groupFirst) HorizontalDivider(color=Ninety.line)
+        Row(Modifier.fillMaxWidth().heightIn(min=50.dp).padding(horizontal=8.dp,vertical=4.dp),
+            verticalAlignment=Alignment.CenterVertically) {
+            Row(Modifier.weight(1f),verticalAlignment=Alignment.CenterVertically) {
+                AsyncImage(m.homeLogo,null,Modifier.size(23.dp))
+                Text(language.team(m.home),color=Ninety.ink,modifier=Modifier.weight(1f).padding(start=5.dp),
+                    fontSize=12.sp,fontWeight=FontWeight.Bold,maxLines=2,overflow=androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            }
+            Column(Modifier.width(59.dp).clip(RoundedCornerShape(9.dp)).background(Ninety.scorePlate).padding(vertical=4.dp),
+                horizontalAlignment=Alignment.CenterHorizontally) {
+                if(m.phase=="upcoming") {
+                    Text(time,color=Ninety.ink,fontWeight=FontWeight.Bold,fontSize=12.sp)
+                    LText("لم تبدأ",color=Ninety.subtle,fontSize=9.sp,maxLines=1)
+                } else {
+                    if(hidden) Text("—",color=Ninety.subtle,fontSize=12.sp)
+                    else MatchScore(m,Ninety.gold,14)
+                    val liveMinute=if(m.phase=="live") m.minute?.toString() ?: m.status.filter{it.isDigit()||it=='+'}.takeIf{
+                        it.isNotBlank() && it.length<=5 && m.status.contains("'")
+                    } else null
+                    if(liveMinute!=null) Text("$liveMinute′",color=Ninety.live,fontSize=9.sp,maxLines=1)
+                    else LText(matchStateLabel(m),color=if(m.phase=="live")Ninety.live else Ninety.subtle,fontSize=9.sp,maxLines=1)
+                }
+            }
+            Row(Modifier.weight(1f),verticalAlignment=Alignment.CenterVertically) {
+                Text(language.team(m.away),color=Ninety.ink,modifier=Modifier.weight(1f).padding(end=5.dp),
+                    textAlign=TextAlign.End,fontSize=12.sp,fontWeight=FontWeight.Bold,maxLines=2,
+                    overflow=androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                AsyncImage(m.awayLogo,null,Modifier.size(23.dp))
+            }
         }
     }
 }

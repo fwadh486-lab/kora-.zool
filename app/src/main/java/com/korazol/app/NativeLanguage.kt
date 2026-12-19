@@ -37,7 +37,15 @@ private val englishAlias by lazy {
 
 private val nativeEnglish=mapOf(
     "الخروج من 90+ SCORE؟" to "Exit 90+ SCORE?", "تقدر ترجع تتابع المباريات في أي وقت." to "You can come back to your matches anytime.",
-    "خروج" to "Exit","متابعة المباريات" to "Keep watching","الأقسام" to "Menu",
+    "خروج" to "Exit","متابعة المباريات" to "Keep watching","الأقسام" to "Menu","أهم الصفحات في قائمة واحدة" to "The main pages, in one menu",
+    "المباريات والترتيب في مكان واحد" to "Fixtures and standings in one place",
+    "مباريات ونتائج الدوري السوداني" to "Sudanese league fixtures and scores",
+    "جداول الدوريات والبطولات" to "League and cup tables",
+    "آخر الأخبار وأبرز اللقطات" to "News and match highlights",
+    "التطبيق" to "App","اللغة والمفضلة والتنبيهات" to "Language, favorites and alerts",
+    "رجوع للآن" to "Back to now","النتائج السابقة فوق" to "Past results above",
+    "جاري التحديث" to "Refreshing","تحديث الآن" to "Updated just now","تحديث قبل دقيقة" to "Updated 1m ago",
+    "حدّث البيانات" to "Refresh scores","فتح الأقسام" to "Open sections",
     "أخبار وملخصات" to "News & highlights","الترتيب" to "Standings","الإعدادات" to "Settings",
     "اليوم" to "Today","بكرة" to "Tomorrow","مباشر" to "Live","متابعتي" to "Following","البحث" to "Search",
     "المباريات" to "Matches","الآن والقادمة" to "Live & upcoming",

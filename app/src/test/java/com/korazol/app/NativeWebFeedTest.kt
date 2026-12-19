@@ -12,7 +12,7 @@ class NativeWebFeedTest {
     private val leagues=mapOf("sud.1" to "الدوري السوداني")
     private fun row()=JSONObject(mapOf("id" to "ss:test1","slug" to "blue-v-red","home" to "Blue Club",
         "away" to "Red Club","date" to kickoff,"league" to "sd","phase" to "live","live" to true,
-        "status" to "2H","homeScore" to 2,"awayScore" to 0,"score" to "2 - 0"))
+        "status" to "2H","minute" to 61,"homeScore" to 2,"awayScore" to 0,"score" to "2 - 0"))
     private fun feed()=JSONObject(mapOf("date" to day,"updated" to "${day}T16:24:00Z","stale" to false,"partial" to false))
         .put("matches",JSONArray().put(row()))
     @Test fun freshSudanMatchAndCorrectScoreSides() {
@@ -23,6 +23,7 @@ class NativeWebFeedTest {
         assertEquals("live",m.phase)
         assertEquals(ScoreSides("2","0"),scoreSides(m.score))
         assertEquals("blue-v-red",m.sourceSlug)
+        assertEquals(61,m.minute)
     }
     @Test fun staleOrCachedLiveDataIsNotPresentedAsLive() {
         assertTrue(parseNativeWebBoard(feed(),day,now+600_000,leagues)!!.rows.isEmpty())

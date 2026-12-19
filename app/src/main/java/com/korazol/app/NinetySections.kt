@@ -1,0 +1,85 @@
+package com.korazol.app
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+
+private data class MenuSection(val tab:Int,val icon:Int,val label:String,val detail:String)
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun NinetySections(language:NativeLanguage,onClose:()->Unit,onOpen:(Int)->Unit) {
+    val sheet=rememberModalBottomSheetState(skipPartiallyExpanded=true)
+    val main=listOf(
+        MenuSection(7,5,"البطولات","المباريات والترتيب في مكان واحد"),
+        MenuSection(8,6,"كورة السودان","مباريات ونتائج الدوري السوداني"),
+        MenuSection(6,7,"الترتيب","جداول الدوريات والبطولات"),
+        MenuSection(4,3,"أخبار وملخصات","آخر الأخبار وأبرز اللقطات")
+    )
+    val settings=MenuSection(5,8,"الإعدادات","اللغة والمفضلة والتنبيهات")
+    ModalBottomSheet(onDismissRequest=onClose,sheetState=sheet,containerColor=Color(0xFF151B22),
+        shape=RoundedCornerShape(topStart=24.dp,topEnd=24.dp),scrimColor=Color(0xB7070B10),
+        dragHandle={BottomSheetDefaults.DragHandle(color=Color(0xFF58646C),height=3.dp,width=34.dp)}) {
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(start=16.dp,end=16.dp,bottom=14.dp),
+            verticalArrangement=Arrangement.spacedBy(8.dp)) {
+            Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
+                Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(3.dp)){
+                    Text(language.text("الأقسام"),color=Ninety.ink,fontSize=22.sp,fontWeight=FontWeight.Black)
+                    Text(language.text("أهم الصفحات في قائمة واحدة"),color=Ninety.subtle,fontSize=11.sp)
+                }
+                Surface(onClick=onClose,modifier=Modifier.size(42.dp).semantics{contentDescription=language.text("إغلاق")},
+                    shape=CircleShape,color=Color.Transparent,border=androidx.compose.foundation.BorderStroke(1.dp,Ninety.line),
+                    contentColor=Ninety.subtle) {
+                    Box(contentAlignment=Alignment.Center){NinetyNavIcon(10)}
+                }
+            }
+            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Color(0xFF1A222B))
+                .border(1.dp,Ninety.line,RoundedCornerShape(14.dp))) {
+                main.forEachIndexed { i,item ->
+                    if(i>0) HorizontalDivider(color=Ninety.line)
+                    SectionRow(language,item,onOpen)
+                }
+            }
+            Text(language.text("التطبيق"),color=Ninety.gold,fontSize=11.sp,modifier=Modifier.padding(top=4.dp))
+            Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Color(0xFF1A222B))
+                .border(1.dp,Ninety.line,RoundedCornerShape(14.dp))) {
+                SectionRow(language,settings,onOpen)
+            }
+        }
+    }
+}
+
+@Composable
+private fun SectionRow(language:NativeLanguage,item:MenuSection,onOpen:(Int)->Unit) {
+    Row(Modifier.fillMaxWidth().heightIn(min=54.dp).clickable{onOpen(item.tab)}.padding(horizontal=10.dp,vertical=6.dp),
+        verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
+        Surface(modifier=Modifier.size(33.dp),shape=RoundedCornerShape(9.dp),color=Color(0xFF28281F),contentColor=Ninety.gold) {
+            Box(contentAlignment=Alignment.Center){NinetyNavIcon(item.icon)}
+        }
+        Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(1.dp)) {
+            Text(language.text(item.label),color=Ninety.ink,fontSize=13.sp,fontWeight=FontWeight.Bold)
+            Text(language.text(item.detail),color=Ninety.subtle,fontSize=10.sp)
+        }
+        CompositionLocalProviderColor(Ninety.subtle){NinetyNavIcon(9)}
+    }
+}
+
+@Composable
+internal fun CompositionLocalProviderColor(color:Color,content:@Composable ()->Unit) =
+    androidx.compose.runtime.CompositionLocalProvider(LocalContentColor provides color,content=content)

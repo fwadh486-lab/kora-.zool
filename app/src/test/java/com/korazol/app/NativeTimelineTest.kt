@@ -50,6 +50,16 @@ class NativeTimelineTest {
         assertEquals(listOf("old","recent","soon"),later.games())
     }
 
+    @Test fun leagueCardGroupingKeepsFixtureIdentity() {
+        val one=fixture("one","live","2026-12-19T11:00:00Z")
+        val two=fixture("two","live","2026-12-19T13:00:00Z")
+        val third=fixture("three","live","2026-12-19T14:00:00Z").copy(code="sud.1",league="Sudan")
+        val rows=board(one,two,third).rows.filterIsInstance<BoardRow.MatchRow>()
+        assertEquals(listOf("board:match:one","board:match:two","board:match:three"),rows.map{it.key})
+        assertEquals(listOf(true,false,true),rows.map{it.groupFirst})
+        assertEquals(listOf(false,true,true),rows.map{it.groupLast})
+    }
+
     @Test fun aLiveCardFinishingMustNotPullAnUntouchedHomeIntoResults() {
         val ongoing=fixture("same","live","2026-12-19T15:00:00Z")
         val next=fixture("next","upcoming","2026-12-19T19:00:00Z")

@@ -7,8 +7,8 @@ internal enum class BoardTime { ARCHIVE, LIVE, UPCOMING, EMPTY }
 internal sealed interface BoardRow {
     val key:String
     data class DateRow(override val key:String,val day:String,val phase:BoardTime,val count:Int,val sample:Match?) : BoardRow
-    data class LeagueRow(override val key:String,val league:String) : BoardRow
-    data class MatchRow(override val key:String,val match:Match) : BoardRow
+    data class LeagueRow(override val key:String,val league:String,val sectionFirst:Boolean=true) : BoardRow
+    data class MatchRow(override val key:String,val match:Match,val groupFirst:Boolean=true,val groupLast:Boolean=true) : BoardRow
 }
 
 internal data class HomeTimeline(val rows:List<BoardRow>,val anchor:Int,val currentMatches:Int,val archivedMatches:Int)
@@ -23,9 +23,11 @@ internal fun buildHomeTimeline(matches:List<Match>,today:String,dayOf:(Match)->S
     fun group(day:String,phase:BoardTime,matchesForDay:List<Match>,start:Boolean=false) {
         val section="board:${phase.name}:$day"
         rows+=BoardRow.DateRow(if(start)NATIVE_NOW_KEY else section,day,phase,matchesForDay.size,matchesForDay.firstOrNull())
-        matchesForDay.groupBy{it.code}.forEach { (code, matchesForLeague) ->
-            rows+=BoardRow.LeagueRow("$section:$code",matchesForLeague.first().league)
-            matchesForLeague.forEach { rows+=BoardRow.MatchRow("board:match:"+tileId(it),it) }
+        matchesForDay.groupBy{it.code}.entries.forEachIndexed { leagueIndex, (code, matchesForLeague) ->
+            rows+=BoardRow.LeagueRow("$section:$code",matchesForLeague.first().league,leagueIndex==0)
+            matchesForLeague.forEachIndexed { index,m ->
+                rows+=BoardRow.MatchRow("board:match:"+tileId(m),m,index==0,index==matchesForLeague.lastIndex)
+            }
         }
     }
     archive.forEach{(day,matchList)->group(day,BoardTime.ARCHIVE,matchList)}

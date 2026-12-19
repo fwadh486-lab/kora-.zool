@@ -28,6 +28,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -381,6 +382,17 @@ private fun App(activityLifecycle: Lifecycle, matchLink: MutableState<NativeMatc
         favorites=if(team in favorites) favorites-team else favorites+team
         stored.edit().putStringSet("favTeams",favorites.toSet()).apply()
     }
+    fun backupState()=NativeBackup(favorites,stored.getStringSet("nativePinnedLeagues",emptySet()).orEmpty(),
+        language,hideResults)
+    fun applyBackup(backup:NativeBackup,restoreAppearance:Boolean) {
+        val merged=mergeNativeBackup(backupState(),backup,restoreAppearance,boardLeagues.keys)
+        stored.edit().putStringSet("favTeams",merged.teams.toSet())
+            .putStringSet("nativePinnedLeagues",merged.competitions.toSet()).putString("appLanguage",merged.language.tag)
+            .putBoolean("hideResultsNative",merged.hideResults).apply()
+        favorites=merged.teams
+        language=merged.language
+        hideResults=merged.hideResults
+    }
     var onboarded by remember { mutableStateOf(ctx0.getSharedPreferences("kz",0).getBoolean("onboarded",false)) }
     var board by remember { mutableStateOf<Map<String,List<Match>>>(emptyMap()) }
     var refresh by remember { mutableIntStateOf(0) }
@@ -548,7 +560,8 @@ private fun App(activityLifecycle: Lifecycle, matchLink: MutableState<NativeMatc
                         }
                         is NativeDetailRoute.TeamView -> NativeTeamPage(route.team,allMatches,favorites,::toggleTeam,::openMatch,::closeDetail)
                         null -> when(tab) {
-                            5 -> SettingsPage(favorites, ::toggleTeam, language, ::setLanguage, allMatches, hideResults, ::setHidden)
+                            5 -> SettingsPage(favorites, ::toggleTeam, language, ::setLanguage, allMatches, hideResults, ::setHidden,
+                                ::backupState,::applyBackup)
                             4 -> NewsPage()
                             6 -> StandingsPage()
                             7,8 -> tabState.SaveableStateProvider("competition-$tab") {
@@ -589,6 +602,10 @@ fun Home(tab:Int, matches:List<Match>, loading:Boolean, failures:Int, webFresh:B
             view && (query.isBlank() || listOf(m.home,m.away,arTeam(m.home),arTeam(m.away),m.league,language.text(m.league)).any { it.contains(query.trim(),true) })
         }
     }
+    val timelineMode=tab==0 && mode=="upcoming" && query.isBlank()
+    val timeline=remember(matches,today,timelineMode) {
+        if(timelineMode) buildHomeTimeline(matches,today,::boardDay,::matchIdentity) else null
+    }
     val sections = remember(shown, mode) {
         val groups = shown.groupBy { if (it.phase=="live") "LIVE" else boardDay(it) }.entries
         groups.sortedWith(compareBy({ it.key!="LIVE" }, { if (mode=="finished") -(it.key.toIntOrNull() ?: 0) else it.key.toIntOrNull() ?: 0 }))
@@ -602,7 +619,7 @@ fun Home(tab:Int, matches:List<Match>, loading:Boolean, failures:Int, webFresh:B
                 TextButton(onClick=refresh, enabled=!loading) { LText("تحديث") }
             }
             if (tab==0) Row(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
-                FilterChip(selected=mode=="upcoming", onClick={mode="upcoming"}, label={LText("المباريات القادمة")})
+                FilterChip(selected=mode=="upcoming", onClick={mode="upcoming"}, label={LText("الآن والقادمة")})
                 FilterChip(selected=mode=="finished", onClick={mode="finished"}, label={LText("جميع النتائج")})
             }
         }
@@ -612,11 +629,14 @@ fun Home(tab:Int, matches:List<Match>, loading:Boolean, failures:Int, webFresh:B
         if (filters) OutlinedTextField(value=query,onValueChange={query=it},
             placeholder={LText("ابحث عن فريق أو بطولة")},singleLine=true,
             modifier=Modifier.fillMaxWidth().padding(horizontal=14.dp))
-        if (shown.isEmpty() && loading && matches.isEmpty()) {
+        if(timeline!=null && boardListState!=null) {
+            HomeTimelineList(timeline,boardListState,today,boardDate(-1),tomorrow,loading,open)
+        } else if (shown.isEmpty() && loading && matches.isEmpty()) {
             Box(Modifier.fillMaxSize(), contentAlignment=Alignment.Center){ CircularProgressIndicator(color=Gold) }
         } else {
             if (failures>0 && !loading) LText(if(!webFresh && failures>=boardLeagues.size-2) "المباشر ما اتحدّث؛ النتائج والمواعيد من آخر بيانات متاحة" else "بعض البطولات ما اتحدّثت",color=muted, modifier=Modifier.padding(horizontal=14.dp))
-            val state=boardListState ?: androidx.compose.foundation.lazy.rememberLazyListState()
+            // Dedicated scroll state for All results and search; don't overwrite the Home position.
+            val state=androidx.compose.foundation.lazy.rememberLazyListState()
             LazyColumn(state=state,contentPadding=PaddingValues(12.dp), verticalArrangement=Arrangement.spacedBy(6.dp)) {
                 if(tab==2) items(favorites.sorted(),key={"favorite:$it"}) { name ->
                     FilterChip(selected=true,onClick={toggleTeam(name)},label={Text(language.favorite(name)+" · "+language.text("إلغاء المتابعة"))})
@@ -653,6 +673,64 @@ fun Home(tab:Int, matches:List<Match>, loading:Boolean, failures:Int, webFresh:B
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun HomeTimelineList(plan:HomeTimeline,state:androidx.compose.foundation.lazy.LazyListState,
+    today:String,yesterday:String,tomorrow:String,loading:Boolean,open:(Match)->Unit) {
+    val language=LocalNativeLanguage.current
+    var initiallyPositioned by rememberSaveable { mutableStateOf(false) }
+    val ready=plan.currentMatches>0 || !loading
+    LaunchedEffect(state,ready,plan.anchor,initiallyPositioned) {
+        if(ready && !initiallyPositioned) {
+            state.scrollToItem(plan.anchor)
+            initiallyPositioned=true
+        }
+    }
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val viewport=maxHeight
+        LazyColumn(state=state,modifier=Modifier.fillMaxSize().alpha(if(initiallyPositioned)1f else 0f),
+            contentPadding=PaddingValues(12.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
+            items(plan.rows,key={it.key},contentType={ it.javaClass.simpleName }) { row ->
+                when(row) {
+                    is BoardRow.MatchRow -> MatchCard(row.match){open(row.match)}
+                    is BoardRow.LeagueRow -> LText(row.league,color=Ninety.subtle,fontSize=12.sp)
+                    is BoardRow.DateRow -> {
+                        if(row.phase==BoardTime.EMPTY) {
+                            LText("ما في مباريات مباشرة أو جاية من المصادر المتاحة.",color=Ninety.subtle,
+                                modifier=Modifier.padding(vertical=10.dp),fontSize=13.sp)
+                            if(plan.archivedMatches>0) LText("مرّر للأعلى للنتائج السابقة",color=Ninety.gold,fontSize=12.sp)
+                        } else {
+                            val dayLabel=when(row.day) {
+                                "LIVE" -> language.text("شغّالة الآن")
+                                today -> language.text("اليوم")
+                                yesterday -> language.text("أمس")
+                                tomorrow -> language.text("بكرة")
+                                else -> row.sample?.let(::kickoff)?.let{
+                                    SimpleDateFormat(if(language.rtl)"EEEE، d MMMM" else "EEEE, d MMMM",language.locale).format(it)
+                                } ?: language.text("المباريات")
+                            }
+                            Row(Modifier.fillMaxWidth().padding(top=8.dp,bottom=3.dp),verticalAlignment=Alignment.CenterVertically) {
+                                if(row.phase==BoardTime.LIVE) Box(Modifier.padding(end=6.dp).size(7.dp).background(Ninety.live,CircleShape))
+                                val label=if(row.phase==BoardTime.ARCHIVE) dayLabel+" · "+language.text("النتائج السابقة") else dayLabel
+                                Text(label,color=if(row.phase==BoardTime.LIVE)Ninety.live else Ninety.ink,
+                                    fontWeight=FontWeight.Bold,fontSize=15.sp,modifier=Modifier.weight(1f),maxLines=2)
+                                Text(language.matchCount(row.count),color=Ninety.subtle,fontSize=11.sp,modifier=Modifier.padding(start=6.dp))
+                            }
+                        }
+                    }
+                }
+            }
+            // If the list ends immediately after the anchor, reserve just enough height for it to sit at the top.
+            if(plan.archivedMatches>0 && plan.currentMatches<8) item(key="board:bottom-room") {
+                val room=(viewport-((plan.currentMatches * 57 + 20).dp)).coerceAtLeast(0.dp)
+                Spacer(Modifier.height(room))
+            }
+        }
+        if(!initiallyPositioned) Box(Modifier.fillMaxSize().background(Ninety.bg),contentAlignment=Alignment.Center) {
+            CircularProgressIndicator(color=Ninety.gold)
         }
     }
 }
@@ -925,7 +1003,7 @@ private fun NativePitch(rows:List<List<Player>>) {
 
 @Composable
 private fun SettingsPage(favorites:Set<String>, toggleTeam:(String)->Unit, language:NativeLanguage, setLanguage:(NativeLanguage)->Unit, matches:List<Match>,
-    hideResults:Boolean, setHidden:(Boolean)->Unit) {
+    hideResults:Boolean, setHidden:(Boolean)->Unit, backupState:()->NativeBackup, restoreBackup:(NativeBackup,Boolean)->Unit) {
     val ctx=androidx.compose.ui.platform.LocalContext.current
     var requested by remember { mutableStateOf<Match?>(null) }
     var result by rememberSaveable { mutableStateOf("") }
@@ -982,6 +1060,7 @@ private fun SettingsPage(favorites:Set<String>, toggleTeam:(String)->Unit, langu
                 if(result.isNotBlank()) LText(result,color=Ninety.subtle,fontSize=12.sp)
             }
         }
+        item { NativeBackupPanel(backupState,restoreBackup) }
         item { LText("عن التطبيق",color=Gold,fontWeight=FontWeight.Bold) }
         item { LText("90+ SCORE · نسخة أندرويد تجريبية\nالمؤسس والمالك: حاتم فؤاد",color=Color.White) }
         item {
@@ -993,6 +1072,66 @@ private fun SettingsPage(favorites:Set<String>, toggleTeam:(String)->Unit, langu
         }
         item { LText("المفضلة محفوظة على الجهاز. مزامنة الحساب والإشعارات لسه ما متاحة في النسخة التجريبية.",
             color=Ninety.subtle,fontSize=13.sp) }
+    }
+}
+
+@Composable
+private fun NativeBackupPanel(current:()->NativeBackup, restore:(NativeBackup,Boolean)->Unit) {
+    val ctx=androidx.compose.ui.platform.LocalContext.current
+    val scope=rememberCoroutineScope()
+    val language=LocalNativeLanguage.current
+    var pending by remember { mutableStateOf<NativeBackup?>(null) }
+    var appearance by remember { mutableStateOf(false) }
+    var status by rememberSaveable { mutableStateOf("") }
+    val export=rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        if(uri!=null) {
+            val copy=current()
+            scope.launch {
+                val ok=withContext(Dispatchers.IO) {
+                    try {
+                        val data=encodeNativeBackup(copy)
+                        val output=ctx.contentResolver.openOutputStream(uri,"w")
+                        output?.use { it.write(data) }
+                        output!=null
+                    } catch(e:CancellationException) { throw e } catch(_:Exception) {false}
+                }
+                status=if(ok) "حُفظ ملف المفضلة والإعدادات." else "ما قدرنا نحفظ الملف."
+            }
+        }
+    }
+    val importFile=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if(uri!=null) scope.launch {
+            val parsed=withContext(Dispatchers.IO) {
+                try { ctx.contentResolver.openInputStream(uri)?.use(::readNativeBackup) }
+                catch(e:CancellationException){throw e} catch(_:Exception){null}
+            }
+            if(parsed==null){status="الملف ما صالح. ما اتغيّر أي شي."}
+            else {appearance=false;pending=parsed}
+        }
+    }
+    Column(Modifier.fillMaxWidth().background(Ninety.surface,Ninety.shapes.medium).padding(11.dp),
+        verticalArrangement=Arrangement.spacedBy(4.dp)) {
+        LText("نسخة احتياطية محلية",color=Ninety.gold,fontWeight=FontWeight.Bold)
+        LText("احفظ مفضلتك وإعداداتك في ملف، من غير حساب.",color=Ninety.subtle,fontSize=12.sp)
+        Row(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
+            TextButton(onClick={export.launch("90PlusScore-settings.json")}) { LText("حفظ ملف") }
+            TextButton(onClick={importFile.launch(arrayOf("application/json","text/plain","application/octet-stream"))}) { LText("استيراد ملف") }
+        }
+        if(status.isNotBlank()) LText(status,color=Ninety.subtle,fontSize=12.sp)
+    }
+    pending?.let { parsed ->
+        AlertDialog(onDismissRequest={pending=null},title={LText("دمج المفضلة؟")},text={
+            Column(verticalArrangement=Arrangement.spacedBy(5.dp)) {
+                Text(if(language.rtl) "الملف فيه ${parsed.teams.size} فرق و${parsed.competitions.size} بطولات."
+                    else "The file contains ${parsed.teams.size} teams and ${parsed.competitions.size} competitions.")
+                LText("حتنضاف المفضلة الجديدة من غير حذف الحاجات الموجودة.")
+                Row(verticalAlignment=Alignment.CenterVertically) {
+                    Checkbox(checked=appearance,onCheckedChange={appearance=it})
+                    LText("استرجع لغة التطبيق وإخفاء النتائج كمان")
+                }
+            }
+        },confirmButton={Button(onClick={restore(parsed,appearance);pending=null;status="اتدمجت المفضلة من غير حذف الموجود."}){LText("دمج")}},
+            dismissButton={TextButton(onClick={pending=null}){LText("إلغاء")}})
     }
 }
 

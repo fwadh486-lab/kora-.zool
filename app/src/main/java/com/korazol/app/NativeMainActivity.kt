@@ -400,17 +400,10 @@ fun StandingsPage() {
                 Box(Modifier.clip(RoundedCornerShape(20.dp)).background(if(league==code) Gold else Card).clickable{league=code}.padding(horizontal=14.dp,vertical=8.dp)){ Text(label,color=if(league==code) Color.Black else Color.White,fontWeight=FontWeight.Bold,fontSize=13.sp) }
             }
         }
-        Row(Modifier.fillMaxWidth().padding(horizontal=10.dp)) {
-            Text("#",color=Color.Gray,modifier=Modifier.width(28.dp),fontSize=12.sp)
-            Text("الفريق",color=Color.Gray,modifier=Modifier.weight(1f),fontSize=12.sp)
-            Text("لعب",color=Color.Gray,modifier=Modifier.width(36.dp),textAlign=TextAlign.Center,fontSize=12.sp)
-            Text("فارق",color=Color.Gray,modifier=Modifier.width(44.dp),textAlign=TextAlign.Center,fontSize=12.sp)
-            Text("نقاط",color=Gold,modifier=Modifier.width(44.dp),textAlign=TextAlign.Center,fontSize=12.sp,fontWeight=FontWeight.Bold)
-        }
-        if (rows.isEmpty()) CircularProgressIndicator(color=Gold)
+                if (rows.isEmpty()) CircularProgressIndicator(color=Gold)
         rows.forEach { r ->
             Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Card).padding(horizontal=10.dp,vertical=12.dp), verticalAlignment=Alignment.CenterVertically) {
-                Text(r[0],color=if(r[0].toInt()<=4) Gold else Color.White,modifier=Modifier.width(28.dp),fontWeight=FontWeight.Black)
+                Text(r[0],color=Gold,modifier=Modifier.width(28.dp),fontWeight=FontWeight.Black)
                 AsyncImage(r[1],null,Modifier.size(28.dp))
                 Spacer(Modifier.width(8.dp))
                 Text(r[2],color=Color.White,modifier=Modifier.weight(1f),fontSize=14.sp,maxLines=1)

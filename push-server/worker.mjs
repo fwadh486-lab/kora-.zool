@@ -3,9 +3,11 @@ import {fromFixture, transitions, newCards, selectedBy, preferenceAllows, notifi
 import {collectSportScore,publicFixtures,publicMatchDetails,publicPlayerPhoto} from './sportscore.mjs';
 import {nativeConfigured,nativeConfigStatus,probeNativeAuthorization,sendNative} from './fcm.mjs';
 import {accountRoute} from './account.mjs';
+import {EXPANDED_TYPES,inReminderWindow,expandedScheduleOpen,newExpandedIncidents,makeExpandedEvent,expandedPendingCurrent} from './expanded-alerts.mjs';
 
 const MINUTE = 60000, EVENT_TTL = 10 * MINUTE;
-const eventTypes = ['goal','kickoff','halftime','fulltime','yellow','red'];
+const eventTypes = ['goal','kickoff','halftime','fulltime','yellow','red',...EXPANDED_TYPES];
+const expandedOn=env=>env.EXPANDED_ALERTS_ENABLED==='true'&&env.SPORTSCORE_ENABLED==='true';
 const tokenPattern = /^[a-f0-9-]{72}$/i;
 const base64Pattern = /^[A-Za-z0-9_-]+$/;
 const pushHosts = new Set(['fcm.googleapis.com','updates.push.services.mozilla.com','web.push.apple.com']);
@@ -134,7 +136,7 @@ async function route(request, env, ctx) {
   if(path==='/config' && request.method==='GET') {
     const diagnostic=url.searchParams.get('check')==='native';
     const probe=diagnostic&&env.DB?await env.DB.prepare("SELECT value FROM service_state WHERE key='native_auth_probe_v2'").first():null;
-    return json({enabled:configured(env),followRulesVersion:1,nativeEnabled:nativeConfigured(env),...(diagnostic?{nativeStatus:nativeConfigStatus(env),nativeAuthorization:probe?.value||'pending'}:{}),publicKey:configured(env)?env.VAPID_PUBLIC_KEY:null,...await feedStatus(env)});
+    return json({enabled:configured(env),followRulesVersion:1,...(expandedOn(env)?{expandedAlertTypesVersion:1}:{}),nativeEnabled:nativeConfigured(env),...(diagnostic?{nativeStatus:nativeConfigStatus(env),nativeAuthorization:probe?.value||'pending'}:{}),publicKey:configured(env)?env.VAPID_PUBLIC_KEY:null,...await feedStatus(env)});
   }
   if(path==='/fixtures'&&request.method==='GET'&&env.SPORTSCORE_ENABLED==='true'){
     const date=url.searchParams.get('date')||'';
@@ -234,6 +236,7 @@ async function deliverPendingEvents(env,now,active,freshMatches,attempted,goalsO
   for(const row of events){
     let event=JSON.parse(row.event_json);
     if(goalsOnly&&!isGoal(event.type))continue;
+    if(EXPANDED_TYPES.includes(event.type)&&(!expandedOn(env)||!expandedPendingCurrent(event,freshMatches.get(event.match.id),now)))continue;
     if(event.match?.source==='SportScore'&&isGoal(event.type)){
       const latest=freshMatches.get(event.match.id);
       // Do not retry a failed goal push without a fresh observation, or if
@@ -260,6 +263,12 @@ async function pollMatches(env, now) {
   const devices=await env.DB.prepare('SELECT id,subscription,preferences,updated FROM devices').all();
   const active=devices.results.map(row=>({...row,preferences:JSON.parse(row.preferences)})).filter(d=>(d.preferences.types.length||(d.preferences.teamAlerts||[]).some(r=>r.types.length))&&(d.preferences.allLive||(d.preferences.teams||[]).length||(d.preferences.leagues||[]).length||(d.preferences.favoriteMatchesEnabled!==false&&(d.preferences.matches||[]).length)));
   const useFree=env.SPORTSCORE_ENABLED==='true';
+  const wants=(match,type)=>active.some(device=>preferenceAllows(device.preferences,{match,type}));
+  const expanded=expandedOn(env)&&active.some(d=>EXPANDED_TYPES.some(t=>d.preferences.types.includes(t)||
+    (d.preferences.teamAlerts||[]).some(r=>r.types.includes(t)))) ? {
+      reminder:active.some(d=>d.preferences.types.includes('kickoff-45')),
+      lineupSearch:active.some(d=>d.preferences.types.includes('lineup')),lineup:match=>wants(match,'lineup')
+    }:null;
   if(!active.length&&!useFree) return;
   let freshMatches=new Map();
   const attempted=new Set();
@@ -282,7 +291,7 @@ async function pollMatches(env, now) {
             if(goals.length)await env.DB.batch(goals.map(kind=>insertMatchEvent(env,match,kind,now)));
           }
           await deliverPendingEvents(env,now,active,visible,attempted,true);
-        }:null);matches=result.matches;
+        }:null,expanded);matches=result.matches;
         await env.DB.batch([['sportscore_last_success',now],['sportscore_live_count',result.liveCount],['sportscore_detail_count',result.detailCount]].map(([key,value])=>env.DB.prepare('INSERT INTO service_state(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value').bind(key,value)));
         console.info('SportScore live matches: '+result.liveCount+' verified details: '+result.detailCount);
       }catch(error){console.warn('SportScore feed unavailable: '+error.message)}
@@ -301,7 +310,7 @@ async function pollMatches(env, now) {
     for(const match of matches.values()){
       if(!active.some(d=>selectedBy(d.preferences,match)))continue;
       const row=old.get(match.id),prior=row?JSON.parse(row.match_json):null;
-      if(match.status==='NS'&&Date.parse(match.date)>now+30*MINUTE)continue;
+      if(match.status==='NS'&&Date.parse(match.date)>now+(expanded?.lineupSearch?75:expanded?.reminder?50:30)*MINUTE)continue;
       if(['FT','AET','PEN','AWD','WO'].includes(match.status)&&(!prior||prior.status===match.status))continue;
       const fresh=row&&now-row.updated<=EVENT_TTL;
       const kinds=fresh&&(!useFree||sameSportFixture(prior,match))?transitions(prior,match):[];
@@ -313,10 +322,25 @@ async function pollMatches(env, now) {
       match.cardUpdated=hasCardData?now:prior?.cardUpdated||0;
       if(match.cards===null)match.cards=prior?.cards??null;
       else if(Array.isArray(prior?.cards))match.cards=[...new Map([...prior.cards,...match.cards].map(card=>[card.id,card])).values()];
-      const revision=(row?.revision||0)+(kinds.length||cards.length?1:0);
+      const extras=[];
+      if(expanded&&match.source==='SportScore'){
+        if(inReminderWindow(match,now)&&wants(match,'kickoff-45'))extras.push(await makeExpandedEvent(match,'kickoff-45',String(Date.parse(match.date))));
+        if(expandedScheduleOpen(match,now)&&match.fullConfirmedXIs===true&&wants(match,'lineup'))extras.push(await makeExpandedEvent(match,'lineup','confirmed'));
+        if(fresh&&sameSportFixture(prior,match))for(const e of newExpandedIncidents(prior,match,now))
+          if(wants(match,e.type))extras.push(await makeExpandedEvent(match,e.type,e.key,e));
+        const latest=match.expandedIncidents;
+        match.expandedDetailUpdated=Array.isArray(latest)?now:(prior?.expandedDetailUpdated||0);
+        if(Array.isArray(latest)){
+          const existing=Array.isArray(prior?.expandedIncidents)?prior.expandedIncidents:[];
+          match.expandedIncidents=[...new Map([...existing,...latest].map(e=>[e.key,e])).values()].slice(-100);
+        }else if(Array.isArray(prior?.expandedIncidents))match.expandedIncidents=prior.expandedIncidents;
+        match.lineupDetailChecked=match.lineupDetailChecked||prior?.lineupDetailChecked||0;
+      }
+      const revision=(row?.revision||0)+(kinds.length||cards.length||extras.length?1:0);
       const statements=[env.DB.prepare('INSERT INTO match_state(fixture_id,match_json,revision,updated) VALUES(?,?,?,?) ON CONFLICT(fixture_id) DO UPDATE SET match_json=excluded.match_json,revision=excluded.revision,updated=excluded.updated WHERE match_state.updated<excluded.updated').bind(match.id,JSON.stringify(match),revision,now)];
       for(const kind of kinds)statements.push(insertMatchEvent(env,match,kind,now));
       for(const card of cards){const event={id:match.id+':card:'+card.id,type:card.type,card,match};statements.push(env.DB.prepare('INSERT OR IGNORE INTO events(id,event_json,created) VALUES(?,?,?)').bind(event.id,JSON.stringify(event),now))}
+      for(const event of extras)statements.push(env.DB.prepare('INSERT OR IGNORE INTO events(id,event_json,created) VALUES(?,?,?)').bind(event.id,JSON.stringify(event),now));
       await env.DB.batch(statements);
     }
   }

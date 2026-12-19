@@ -37,6 +37,18 @@ private val englishAlias by lazy {
 }
 
 private val nativeEnglish=mapOf(
+    "خصّص تجربتك في 90+ SCORE" to "Make 90+ SCORE yours",
+    "العرض" to "Display", "أظهر النتائج عند الطلب فقط" to "Reveal scores only when you choose",
+    "المتابعة والتنبيهات" to "Following & alerts",
+    "مفعّلة للفرق المتابَعة" to "On for followed teams",
+    "متوقفة على هذا الجهاز" to "Off on this device",
+    "اختبار الإشعارات" to "Notification tests", "معاينة على جهازك" to "Preview on this device",
+    "المفضّلات محفوظة على الجهاز. مزامنة الحساب غير متاحة حالياً." to "Favorites are saved on this device. Account sync is not available yet.",
+    "المؤسس والمالك: حاتم فؤاد" to "Founder and owner: Hatem Fouad",
+    "ادمج مفضّلاتك بدون حذف الموجود" to "Merge your favorites without removing existing ones",
+    "ابحث عن فريق" to "Find a team","مباريات الفرق المتابَعة" to "Followed team matches",
+    "إدارة المتابعة" to "Manage following",
+
     "اختبر إشعار من السيرفر" to "Test a server notification",
     "اتأكد استلام إشعار السيرفر على جهازك." to "Your device received the server notification.",
     "لسه ما اتأكد وصول إشعار السيرفر. راجع إذن التنبيهات أو جرّب بعد دقيقة." to "Server notification receipt isn't confirmed yet. Check your notification permission or try again in a minute.",

@@ -28,6 +28,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -336,11 +338,11 @@ private suspend fun fetchMatchDetails(m:Match):MatchDetails? = withContext(Dispa
     finally { c.disconnect() }
 }
 
-private val LocalNativeLanguage=staticCompositionLocalOf { NativeLanguage.AR }
+internal val LocalNativeLanguage=staticCompositionLocalOf { NativeLanguage.AR }
 private val LocalHideResults=staticCompositionLocalOf { false }
 
 @Composable
-private fun LText(value:String, modifier:Modifier=Modifier, color:Color=Color.Unspecified,
+internal fun LText(value:String, modifier:Modifier=Modifier, color:Color=Color.Unspecified,
     fontSize:androidx.compose.ui.unit.TextUnit=androidx.compose.ui.unit.TextUnit.Unspecified,
     fontWeight:FontWeight?=null, textAlign:TextAlign?=null, maxLines:Int=Int.MAX_VALUE,
     overflow:androidx.compose.ui.text.style.TextOverflow=androidx.compose.ui.text.style.TextOverflow.Clip) {
@@ -599,7 +601,7 @@ private fun App(activityLifecycle: Lifecycle, matchLink: MutableState<NativeMatc
                         is NativeDetailRoute.PlayerView -> NativePlayerPage(route.ref,language,::closeDetail)
                         null -> when(tab) {
                             5 -> SettingsPage(favorites, ::toggleTeam, language, ::setLanguage, allMatches, hideResults, ::setHidden,
-                                ::backupState,::applyBackup)
+                                ::backupState,::applyBackup) { tab=2;detailTrail=emptyList() }
                             4 -> NewsPage()
                             6 -> StandingsPage()
                             7,8 -> tabState.SaveableStateProvider("competition-$tab") {
@@ -608,7 +610,7 @@ private fun App(activityLifecycle: Lifecycle, matchLink: MutableState<NativeMatc
                             else -> tabState.SaveableStateProvider("board-$tab") {
                                 Home(tab, allMatches, checking, failures, webFresh, lastBoardAt,
                                     if(tab==0)listState else null, favorites, ::toggleTeam, { refresh++ },
-                                    { index->tab=index;detailTrail=emptyList() }, ::openMatch)
+                                    { index->tab=index;detailTrail=emptyList() }, ::openMatch, ::openTeam)
                             }
                         }
                     }
@@ -620,9 +622,9 @@ private fun App(activityLifecycle: Lifecycle, matchLink: MutableState<NativeMatc
 }
 
 @Composable
-fun Home(tab:Int, matches:List<Match>, loading:Boolean, failures:Int, webFresh:Boolean, refreshedAt:Long?,
+private fun Home(tab:Int, matches:List<Match>, loading:Boolean, failures:Int, webFresh:Boolean, refreshedAt:Long?,
     boardListState:androidx.compose.foundation.lazy.LazyListState?, favorites:Set<String>, toggleTeam:(String)->Unit,
-    refresh:()->Unit, openSection:(Int)->Unit, open:(Match)->Unit) {
+    refresh:()->Unit, openSection:(Int)->Unit, open:(Match)->Unit, openTeam:(NativeTeamRef)->Unit) {
     var mode by rememberSaveable(tab) { mutableStateOf("upcoming") }
     var query by rememberSaveable(tab) { mutableStateOf("") }
     var filters by rememberSaveable(tab) { mutableStateOf(tab==3) }
@@ -669,7 +671,7 @@ fun Home(tab:Int, matches:List<Match>, loading:Boolean, failures:Int, webFresh:B
                 HomeQuickFilters(league,scoped, matches,{league=it},openSection)
             }
         }
-        if (tab==1 || tab==2) TextButton(onClick={filters=!filters},modifier=Modifier.padding(horizontal=8.dp)) {
+        if (tab==1) TextButton(onClick={filters=!filters},modifier=Modifier.padding(horizontal=8.dp)) {
             LText(if(filters) "إخفاء البحث" else "البطولة والبحث")
         }
         if (filters) OutlinedTextField(value=query,onValueChange={query=it},
@@ -684,8 +686,23 @@ fun Home(tab:Int, matches:List<Match>, loading:Boolean, failures:Int, webFresh:B
             // Dedicated scroll state for All results and search; don't overwrite the Home position.
             val state=androidx.compose.foundation.lazy.rememberLazyListState()
             LazyColumn(state=state,contentPadding=PaddingValues(12.dp), verticalArrangement=Arrangement.spacedBy(6.dp)) {
-                if(tab==2) items(favorites.sorted(),key={"favorite:$it"}) { name ->
-                    FilterChip(selected=true,onClick={toggleTeam(name)},label={Text(language.favorite(name)+" · "+language.text("إلغاء المتابعة"))})
+                if(tab==2) {
+                    item(key="following-heading") {
+                        Row(Modifier.fillMaxWidth().padding(start=2.dp),verticalAlignment=Alignment.CenterVertically) {
+                            LText("فرقك المفضلة",Modifier.weight(1f),Ninety.gold,15.sp,FontWeight.Bold)
+                            TextButton(onClick={openSection(3)}) { LText("ابحث عن فريق",fontSize=12.sp) }
+                        }
+                    }
+                    if(favorites.isNotEmpty()) {
+                        val entries=favorites.sorted()
+                        items(entries,key={"favorite:$it"}) { name ->
+                            val ref=remember(name,matches) { favoriteTeamRef(name,matches) }
+                            FollowedTeamRow(name,ref,language,openTeam,toggleTeam)
+                        }
+                        item(key="following-matches-heading") {
+                            LText("مباريات الفرق المتابَعة",Modifier.padding(top=14.dp,bottom=4.dp),Ninety.gold,15.sp,FontWeight.Bold)
+                        }
+                    }
                 }
                 if (shown.isEmpty()) item {
                     LText(when {
@@ -1269,7 +1286,7 @@ private fun NativePitch(rows:List<List<Player>>,onPlayer:(Player)->Unit) {
 
 @Composable
 private fun SettingsPage(favorites:Set<String>, toggleTeam:(String)->Unit, language:NativeLanguage, setLanguage:(NativeLanguage)->Unit, matches:List<Match>,
-    hideResults:Boolean, setHidden:(Boolean)->Unit, backupState:()->NativeBackup, restoreBackup:(NativeBackup,Boolean)->Unit) {
+    hideResults:Boolean, setHidden:(Boolean)->Unit, backupState:()->NativeBackup, restoreBackup:(NativeBackup,Boolean)->Unit, openFollowing:()->Unit) {
     val ctx=androidx.compose.ui.platform.LocalContext.current
     var requested by remember { mutableStateOf("") }
     var result by rememberSaveable { mutableStateOf("") }
@@ -1277,6 +1294,7 @@ private fun SettingsPage(favorites:Set<String>, toggleTeam:(String)->Unit, langu
     val registrationReady=remember(ctx) { nativeGoalPushReady(ctx) }
     var subscribed by remember(ctx) { mutableStateOf(NativePush.prefs(ctx).getBoolean("enabled",false)) }
     var testRequestedAt by rememberSaveable { mutableStateOf(0L) }
+    var testTools by rememberSaveable { mutableStateOf(false) }
     val matchPrefs=remember(ctx) { ctx.getSharedPreferences("kz",0) }
     LaunchedEffect(testRequestedAt) {
         if(testRequestedAt>0) {
@@ -1336,63 +1354,78 @@ private fun SettingsPage(favorites:Set<String>, toggleTeam:(String)->Unit, langu
             permission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
         } else if(action=="demo") showLocalAlert() else if(action=="enable") changePush("enable")
     }
-    LazyColumn(contentPadding=PaddingValues(14.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
-        item { LText("الإعدادات",color=Color.White,fontSize=21.sp,fontWeight=FontWeight.Bold) }
-        item {
-            Column(Modifier.fillMaxWidth().background(Ninety.surface,Ninety.shapes.medium).padding(11.dp)) {
-                LanguagePicker(language,setLanguage)
-                HorizontalDivider(Modifier.padding(vertical=6.dp),color=Ninety.line)
-                Row(verticalAlignment=Alignment.CenterVertically) {
-                    LText("إخفاء النتائج",modifier=Modifier.weight(1f),color=Ninety.ink)
-                    Switch(checked=hideResults,onCheckedChange=setHidden)
+    LazyColumn(contentPadding=PaddingValues(start=16.dp,end=16.dp,top=10.dp,bottom=22.dp),
+        verticalArrangement=Arrangement.spacedBy(14.dp)) {
+        item(key="settings-intro") {
+            Column(Modifier.padding(horizontal=2.dp,vertical=3.dp),verticalArrangement=Arrangement.spacedBy(3.dp)) {
+                LText("الإعدادات",color=Ninety.ink,fontSize=23.sp,fontWeight=FontWeight.Bold)
+                LText("خصّص تجربتك في 90+ SCORE",color=Ninety.subtle,fontSize=13.sp)
+            }
+        }
+        item(key="settings-display") {
+            PreferenceGroup("العرض") {
+                Column(Modifier.padding(start=13.dp,end=13.dp,top=8.dp,bottom=8.dp)) { LanguagePicker(language,setLanguage) }
+                PreferenceDivider()
+                PreferenceRow(icon=1,title="إخفاء النتائج",hint=language.text("أظهر النتائج عند الطلب فقط")) {
+                    Switch(checked=hideResults,onCheckedChange=setHidden,
+                        modifier=Modifier.semantics { contentDescription=language.text("إخفاء النتائج") })
                 }
-                LText("ما بظهر السكور أو الأحداث إلا لما تختار تفتحها.",color=Ninety.subtle,fontSize=12.sp)
             }
         }
-        item { LText("فرقك المفضلة",color=Gold,fontWeight=FontWeight.Bold) }
-        if(favorites.isEmpty()) item { LText("اختار متابعة من أي مباراة عشان تضيف فريق.",color=Ninety.subtle) }
-        items(favorites.sorted()) { team ->
-            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Card).padding(8.dp),
-                verticalAlignment=Alignment.CenterVertically) {
-                Text(language.favorite(team),color=Color.White,modifier=Modifier.weight(1f))
-                TextButton(onClick={toggleTeam(team)}) { LText("إلغاء المتابعة") }
-            }
-        }
-        item {
-            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Card).padding(12.dp),
-                verticalArrangement=Arrangement.spacedBy(6.dp)) {
-                LText("إشعارات الأهداف",color=Gold,fontWeight=FontWeight.Bold)
-                LText("جرّب شكل الهدف والمسجّل والصانع من مباراة برينتفورد ونيوكاسل.",color=Ninety.subtle,fontSize=12.sp)
-                Button(onClick={requestAlert("demo")}) { LText("جرّب إشعار هدف") }
-                HorizontalDivider(color=Ninety.line)
-                if(!registrationReady) {
-                    LText("تنبيهات المباريات الحية لسه ما اتربطت بالنسخة التجريبية.",color=Ninety.subtle,fontSize=12.sp)
-                } else {
-                    LText("تنبيهات الأهداف للفرق المتابَعة بس.",color=Ninety.subtle,fontSize=12.sp)
-                    if(!subscribed && favorites.isEmpty()) LText("تابع فريق أول عشان تفعّل تنبيه أهدافه.",color=Ninety.subtle,fontSize=12.sp)
-                    OutlinedButton(enabled=!pushBusy && (subscribed||favorites.isNotEmpty()),
-                        onClick={if(subscribed) changePush("disable") else requestAlert("enable")}) {
-                        LText(if(subscribed) "أوقف التنبيهات الحية" else "فعّل تنبيهات الأهداف")
+        item(key="settings-follow") {
+            PreferenceGroup("المتابعة والتنبيهات") {
+                PreferenceRow(icon=2,title="فرقك المفضلة",
+                    hint=if(language.rtl) "عدد الفرق المتابَعة: ${favorites.size}" else "Followed teams: ${favorites.size}",
+                    onClick=openFollowing) { PreferenceIcon(9,Ninety.subtle) }
+                PreferenceDivider()
+                PreferenceRow(icon=1,title="إشعارات الأهداف",
+                    hint=language.text(when {
+                        !registrationReady -> "تنبيهات المباريات الحية لسه ما اتربطت بالنسخة التجريبية."
+                        subscribed -> "مفعّلة للفرق المتابَعة"
+                        favorites.isEmpty() -> "تابع فريق أول عشان تفعّل تنبيه أهدافه."
+                        else -> "متوقفة على هذا الجهاز"
+                    })) {
+                    Switch(checked=subscribed,enabled=registrationReady && !pushBusy && (subscribed||favorites.isNotEmpty()),
+                        modifier=Modifier.semantics { contentDescription=language.text("إشعارات الأهداف") },
+                        onCheckedChange={if(it) requestAlert("enable") else changePush("disable")})
+                }
+                PreferenceDivider()
+                PreferenceRow(icon=8,title="اختبار الإشعارات",onClick={testTools=!testTools}) {
+                    PreferenceIcon(if(testTools) 12 else 13,Ninety.subtle)
+                }
+                if(testTools) {
+                    PreferenceDivider()
+                    PreferenceRow(icon=1,title="جرّب إشعار هدف",hint=language.text("معاينة على جهازك"),onClick={requestAlert("demo")}) {
+                        PreferenceIcon(9,Ninety.subtle)
                     }
-                    if(subscribed) OutlinedButton(enabled=!pushBusy && testRequestedAt==0L,onClick={requestServerTest()}) {
-                        LText("اختبر إشعار من السيرفر")
+                    if(subscribed) {
+                        PreferenceDivider()
+                        PreferenceRow(icon=6,title="اختبر إشعار من السيرفر",enabled=!pushBusy && testRequestedAt==0L,
+                            onClick={requestServerTest()}) { PreferenceIcon(9,Ninety.subtle) }
                     }
                 }
-                if(result.isNotBlank()) LText(result,color=Ninety.subtle,fontSize=12.sp)
+                if(result.isNotBlank()) {
+                    PreferenceDivider()
+                    LText(result,Modifier.padding(horizontal=14.dp,vertical=11.dp),Ninety.subtle,13.sp)
+                }
             }
         }
-        item { NativeBackupPanel(backupState,restoreBackup) }
-        item { LText("عن التطبيق",color=Gold,fontWeight=FontWeight.Bold) }
-        item { LText("90+ SCORE · نسخة أندرويد تجريبية\nالمؤسس والمالك: حاتم فؤاد",color=Color.White) }
-        item {
-            TextButton(onClick={
-                val intent=android.content.Intent(android.content.Intent.ACTION_VIEW,
-                    android.net.Uri.parse("https://fwadh486-lab.github.io/kora-.zool/privacy.html"))
-                try { ctx.startActivity(intent) } catch (_:android.content.ActivityNotFoundException) { }
-            }) { LText("سياسة الخصوصية") }
+        item(key="settings-backup") { NativeBackupPanel(backupState,restoreBackup) }
+        item(key="settings-about") {
+            PreferenceGroup("عن التطبيق") {
+                Column(Modifier.padding(14.dp),verticalArrangement=Arrangement.spacedBy(5.dp)) {
+                    NinetyBrand()
+                    LText("المؤسس والمالك: حاتم فؤاد",color=Ninety.ink,fontSize=14.sp)
+                    LText("المفضّلات محفوظة على الجهاز. مزامنة الحساب غير متاحة حالياً.",color=Ninety.subtle,fontSize=12.sp)
+                }
+                PreferenceDivider()
+                PreferenceRow(icon=6,title="سياسة الخصوصية",onClick={
+                    val intent=android.content.Intent(android.content.Intent.ACTION_VIEW,
+                        android.net.Uri.parse("https://fwadh486-lab.github.io/kora-.zool/privacy.html"))
+                    try { ctx.startActivity(intent) } catch (_:android.content.ActivityNotFoundException) {}
+                }) { PreferenceIcon(9,Ninety.subtle) }
+            }
         }
-        item { LText("المفضلة محفوظة على الجهاز. مزامنة الحساب والإشعارات لسه ما متاحة في النسخة التجريبية.",
-            color=Ninety.subtle,fontSize=13.sp) }
     }
 }
 
@@ -1430,15 +1463,15 @@ private fun NativeBackupPanel(current:()->NativeBackup, restore:(NativeBackup,Bo
             else {appearance=false;pending=parsed}
         }
     }
-    Column(Modifier.fillMaxWidth().background(Ninety.surface,Ninety.shapes.medium).padding(11.dp),
-        verticalArrangement=Arrangement.spacedBy(4.dp)) {
-        LText("نسخة احتياطية محلية",color=Ninety.gold,fontWeight=FontWeight.Bold)
-        LText("احفظ مفضلتك وإعداداتك في ملف، من غير حساب.",color=Ninety.subtle,fontSize=12.sp)
-        Row(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
-            TextButton(onClick={export.launch("90PlusScore-settings.json")}) { LText("حفظ ملف") }
-            TextButton(onClick={importFile.launch(arrayOf("application/json","text/plain","application/octet-stream"))}) { LText("استيراد ملف") }
+    PreferenceGroup("نسخة احتياطية محلية") {
+        PreferenceRow(icon=13,title="حفظ ملف",hint=language.text("احفظ مفضلتك وإعداداتك في ملف، من غير حساب."),
+            onClick={export.launch("90PlusScore-settings.json")}) { PreferenceIcon(9,Ninety.subtle) }
+        PreferenceDivider()
+        PreferenceRow(icon=12,title="استيراد ملف",hint=language.text("ادمج مفضّلاتك بدون حذف الموجود"),
+            onClick={importFile.launch(arrayOf("application/json","text/plain","application/octet-stream"))}) {
+            PreferenceIcon(9,Ninety.subtle)
         }
-        if(status.isNotBlank()) LText(status,color=Ninety.subtle,fontSize=12.sp)
+        if(status.isNotBlank()) LText(status,Modifier.padding(13.dp),Ninety.subtle,12.sp)
     }
     pending?.let { parsed ->
         AlertDialog(onDismissRequest={pending=null},title={LText("دمج المفضلة؟")},text={
@@ -1649,7 +1682,7 @@ private fun matchStateLabel(m: Match): String =
 @Composable
 private fun LanguagePicker(language:NativeLanguage, choose:(NativeLanguage)->Unit) {
     Column(verticalArrangement=Arrangement.spacedBy(2.dp)) {
-        LText("لغة التطبيق",color=Ninety.subtle,fontSize=13.sp)
+        LText("لغة التطبيق",color=Ninety.ink,fontSize=14.sp,fontWeight=FontWeight.Bold)
         Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
             FilterChip(selected=language==NativeLanguage.AR,onClick={choose(NativeLanguage.AR)},label={Text("العربية")})
             FilterChip(selected=language==NativeLanguage.EN,onClick={choose(NativeLanguage.EN)},label={Text("English")})

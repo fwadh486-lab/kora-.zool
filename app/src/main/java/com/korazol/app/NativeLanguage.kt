@@ -38,6 +38,10 @@ private val englishAlias by lazy {
 }
 
  private val nativeEnglish=mapOf(
+    "رجوع للبطولة" to "Back to competition",
+    "الفرق" to "Teams",
+    "الفرق غير متاحة من المصدر حالياً." to "Teams aren’t available from the provider right now.",
+    "الفرق الظاهرة في المباريات المتاحة" to "Teams in the available fixtures",
     "عرض المباريات" to "Show matches",
     "الكل" to "All",
     "اختار المباريات الداير تشوفها" to "Choose the matches you want to see",

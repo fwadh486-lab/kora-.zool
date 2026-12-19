@@ -7,7 +7,7 @@ internal enum class BoardTime { ARCHIVE, LIVE, UPCOMING, EMPTY }
 internal sealed interface BoardRow {
     val key:String
     data class DateRow(override val key:String,val day:String,val phase:BoardTime,val count:Int,val sample:Match?) : BoardRow
-    data class LeagueRow(override val key:String,val league:String,val sectionFirst:Boolean=true) : BoardRow
+    data class LeagueRow(override val key:String,val league:String,val sectionFirst:Boolean=true,val code:String="") : BoardRow
     data class MatchRow(override val key:String,val match:Match,val groupFirst:Boolean=true,val groupLast:Boolean=true) : BoardRow
 }
 
@@ -24,7 +24,7 @@ internal fun buildHomeTimeline(matches:List<Match>,today:String,dayOf:(Match)->S
         val section="board:${phase.name}:$day"
         rows+=BoardRow.DateRow(if(start)NATIVE_NOW_KEY else section,day,phase,matchesForDay.size,matchesForDay.firstOrNull())
         matchesForDay.groupBy{it.code}.entries.forEachIndexed { leagueIndex, (code, matchesForLeague) ->
-            rows+=BoardRow.LeagueRow("$section:$code",matchesForLeague.first().league,leagueIndex==0)
+            rows+=BoardRow.LeagueRow("$section:$code",matchesForLeague.first().league,leagueIndex==0,code)
             matchesForLeague.forEachIndexed { index,m ->
                 rows+=BoardRow.MatchRow("board:match:"+tileId(m),m,index==0,index==matchesForLeague.lastIndex)
             }

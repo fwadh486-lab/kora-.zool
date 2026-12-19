@@ -44,6 +44,11 @@ class NativeMainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         NotificationSounds.installChannels(this)
+        try { com.google.firebase.FirebaseApp.initializeApp(this, com.google.firebase.FirebaseOptions.Builder().setApiKey("AIzaSyABiNQQvqOQryKL-WklHSRGMHx9nSTtAzs").setApplicationId("1:177027984448:android:130d933a771ebe6a2343a5").setProjectId("kora-zol").setGcmSenderId("177027984448").build()) } catch (_: Exception) {}
+        if (android.os.Build.VERSION.SDK_INT>=33) requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS),7)
+        val fav = getSharedPreferences("kz",0).getStringSet("favTeams",emptySet()) ?: emptySet()
+        val prefs = org.json.JSONObject().put("teams", org.json.JSONArray(fav.toList())).put("matches", org.json.JSONArray()).put("leagues", org.json.JSONArray(listOf("sd","sa","en","es","cl","cafcl"))).put("selectionRule","any").put("favoriteMatchesEnabled",true).put("types", org.json.JSONArray(listOf("goal","kickoff","halftime","fulltime","yellow","red"))).put("allLive",false).put("language","ar")
+        NativePush.command(this,"enable",prefs) { }
         setContent { App() }
     }
 }

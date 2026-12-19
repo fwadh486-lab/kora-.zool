@@ -228,12 +228,12 @@ fun MatchCard(m:Match, onClick:()->Unit) {
     val time = try { SimpleDateFormat("HH:mm",Locale.getDefault()).format(SimpleDateFormat("yyyy-MM-dd'T'HH:mm'Z'",Locale.US).apply{timeZone=TimeZone.getTimeZone("UTC")}.parse(m.date)!!) } catch(_:Exception){ m.status }
     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Card2).clickable{onClick()}.padding(16.dp),
         verticalAlignment=Alignment.CenterVertically) {
-        Text(m.home, color=Color.White, modifier=Modifier.weight(1f), textAlign=TextAlign.End, fontSize=14.sp)
+        Text(arTeam(m.home), color=Color.White, modifier=Modifier.weight(1f), textAlign=TextAlign.End, fontSize=14.sp)
         AsyncImage(m.homeLogo,null,Modifier.size(42.dp).padding(horizontal=6.dp))
         Text(if(m.score.isEmpty()||m.status.contains(":")) time else m.score, color=Gold, fontWeight=FontWeight.Black, fontSize=17.sp,
             modifier=Modifier.clip(RoundedCornerShape(20.dp)).background(Color.Black).padding(horizontal=12.dp,vertical=5.dp))
         AsyncImage(m.awayLogo,null,Modifier.size(42.dp).padding(horizontal=6.dp))
-        Text(m.away, color=Color.White, modifier=Modifier.weight(1f), fontSize=14.sp)
+        Text(arTeam(m.away), color=Color.White, modifier=Modifier.weight(1f), fontSize=14.sp)
     }
 }
 
@@ -245,11 +245,11 @@ fun MatchPage(m:Match, back:()->Unit) {
         Spacer(Modifier.height(24.dp))
         Row(verticalAlignment=Alignment.CenterVertically) {
             Column(horizontalAlignment=Alignment.CenterHorizontally, modifier=Modifier.weight(1f)) {
-                AsyncImage(m.homeLogo,null,Modifier.size(80.dp)); Text(m.home,color=Color.White,textAlign=TextAlign.Center)
+                AsyncImage(m.homeLogo,null,Modifier.size(80.dp)); Text(arTeam(m.home),color=Color.White,textAlign=TextAlign.Center)
             }
             Text(if(m.score.isEmpty()) "VS" else m.score, color=Color.White, fontSize=34.sp, fontWeight=FontWeight.Black)
             Column(horizontalAlignment=Alignment.CenterHorizontally, modifier=Modifier.weight(1f)) {
-                AsyncImage(m.awayLogo,null,Modifier.size(80.dp)); Text(m.away,color=Color.White,textAlign=TextAlign.Center)
+                AsyncImage(m.awayLogo,null,Modifier.size(80.dp)); Text(arTeam(m.away),color=Color.White,textAlign=TextAlign.Center)
             }
         }
         Spacer(Modifier.height(20.dp)); Text(m.status, color=Gold)

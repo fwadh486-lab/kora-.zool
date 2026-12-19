@@ -46,7 +46,7 @@ android {
         applicationId 'com.korazol.app.nativepreview'
         minSdk 24
         targetSdk 36
-        versionCode 109
+        versionCode 110
         versionName '0.12.1'
     }
     sourceSets.main.res.srcDir(generatedBrand)

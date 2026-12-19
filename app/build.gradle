@@ -4,6 +4,15 @@ plugins {
     id 'org.jetbrains.kotlin.plugin.compose'
 }
 
+// Do not reuse the web-wrapper Android client for the differently named preview package.
+def firebaseConfig = file('google-services.json')
+if (firebaseConfig.exists()) {
+    def registeredClients = new groovy.json.JsonSlurper().parse(firebaseConfig).client ?: []
+    if (registeredClients.any { it.client_info?.android_client_info?.package_name == 'com.korazol.app.nativepreview' }) {
+        apply plugin: 'com.google.gms.google-services'
+    }
+}
+
 def generatedBrand = layout.buildDirectory.dir('generated/brand/res')
 def copyBrand = tasks.register('copyBrand') {
     def outFile = generatedBrand.map { it.file('drawable-nodpi/korazol_icon.png') }
@@ -46,8 +55,8 @@ android {
         applicationId 'com.korazol.app.nativepreview'
         minSdk 24
         targetSdk 36
-        versionCode 123
-        versionName '0.13.2-native-preview'
+        versionCode 124
+        versionName '0.13.3-native-preview'
     }
     sourceSets.main.res.srcDir(generatedBrand)
     signingConfigs {

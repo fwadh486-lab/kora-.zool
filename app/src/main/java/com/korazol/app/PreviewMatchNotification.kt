@@ -25,13 +25,8 @@ internal object PreviewMatchNotification {
     fun post(context: Context, match: Match, language: NativeLanguage): Boolean {
         val manager=context.getSystemService(NotificationManager::class.java) ?: return false
         if(needsPermission(context) || !manager.areNotificationsEnabled()) return false
-        val routeId=if(match.id.contains(':')) match.id else "${match.code}:${match.id}"
-        val uri=Uri.parse("https://fwadh486-lab.github.io/kora-.zool/match-details.html").buildUpon()
-            .appendQueryParameter("id",routeId).build()
-        // Cache the exact public match shown on this alert so a cold/offline tap never opens a different fixture.
-        val route=parseNativeMatchLink(uri.toString()) ?: return false
-        val target=Intent(context, NativeMainActivity::class.java).setAction(ACTION).setData(uri)
-            .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+        val uri=routeFor(match) ?: return false
+        val target=cachedIntent(context,match,uri,includeScore=true) ?: return false
         val pending=PendingIntent.getActivity(context,NOTIFICATION_ID,target,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val b=if(Build.VERSION.SDK_INT>=26) {
@@ -46,12 +41,25 @@ internal object PreviewMatchNotification {
             .setContentTitle(language.text("تنبيه تجريبي")+" · "+language.team(match.home)+" × "+language.team(match.away))
             .setContentText(language.text("اضغط تفتح مركز المباراة داخل التطبيق."))
             .setOnlyAlertOnce(true).setAutoCancel(true).setContentIntent(pending)
+        return try { manager.notify(NOTIFICATION_ID,b.build()); true } catch(_:SecurityException) { false }
+    }
+
+    fun routeFor(match:Match):Uri? {
+        val routeId=if(match.id.contains(':')) match.id else "${match.code}:${match.id}"
+        val uri=Uri.parse("https://fwadh486-lab.github.io/kora-.zool/match-details.html")
+            .buildUpon().appendQueryParameter("id",routeId).build()
+        return uri.takeIf{parseNativeMatchLink(it.toString())!=null}
+    }
+
+    fun cachedIntent(context:Context,match:Match,uri:Uri,includeScore:Boolean):Intent? {
+        val route=parseNativeMatchLink(uri.toString()) ?: return null
         val saved=JSONObject().put("route",route.id).put("savedAt",System.currentTimeMillis())
             .put("id",match.id).put("league",match.league).put("code",match.code)
             .put("home",match.home).put("away",match.away).put("date",match.date)
-            .put("score",match.score).put("provider",match.provider)
+            .put("score",if (includeScore) match.score else "").put("provider",match.provider)
         context.getSharedPreferences("kz",0).edit().putString(CACHE_KEY,saved.toString()).apply()
-        return try { manager.notify(NOTIFICATION_ID,b.build()); true } catch(_:SecurityException) { false }
+        return Intent(context, NativeMainActivity::class.java).setAction(ACTION).setData(uri)
+            .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
     }
 
     fun cached(context:Context,intent:Intent?,link:NativeMatchLink?):Match? {

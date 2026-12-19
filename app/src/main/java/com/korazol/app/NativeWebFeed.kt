@@ -74,7 +74,7 @@ internal fun parseNativeWebBoard(data:JSONObject, requestedDay:String, now:Long,
     return NativeWebBoard(rows,fresh,data.optBoolean("partial",false))
 }
 
-internal data class Moment(val id:String,val minute:String,val type:String,val person:String,val home:Boolean)
+internal data class Moment(val id:String,val minute:String,val type:String,val person:String,val home:Boolean,val assist:String="")
 internal data class MatchStat(val home:Boolean,val label:String,val shown:String)
 internal data class MatchDetails(
     val moments:List<Moment>, val homeXI:List<Player>,val awayXI:List<Player>,

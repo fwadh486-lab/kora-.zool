@@ -84,7 +84,7 @@ class NativeMainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         NotificationSounds.installChannels(this)
-        // The preview never enrolls the device in production alerts while routing is being ported.
+        // Registration remains off until this exact Android package is configured and the user opts in.
         capture(intent)
         setContent { App(lifecycle, matchLink, cachedPreview) { finish() } }
     }
@@ -231,7 +231,7 @@ private fun mergeBoard(live: Collection<List<Match>>, snapshots: Collection<List
         .distinctBy(::matchIdentity).sortedBy { kickoff(it)?.time ?: Long.MAX_VALUE }
 }
 private fun resolveMatch(link:NativeMatchLink, raw:List<Match>, displayed:List<Match>):Match? {
-    val exact=raw.filter { link.matches(it.id,it.code,boardDay(it)) }
+    val exact=raw.filter { link.matches(it.id,it.code,kickoff(it)?.let{date->utcFeedDay(date.time).replace("-","")}.orEmpty()) }
     val only=exact.distinctBy(::matchIdentity).singleOrNull() ?: return null
     return displayed.filter { matchIdentity(it)==matchIdentity(only) }.singleOrNull() ?: only
 }
@@ -252,6 +252,7 @@ private fun parseMatchDetails(m:Match,data:JSONObject): MatchDetails? {
     val awayId=away.optString("id")
     if(homeId.isBlank() || awayId.isBlank() || homeId==awayId) return null
     val rows=data.optJSONArray("keyEvents")
+    val verifiedGoals=verifiedEspnGoalEvents(m,data).associateBy{it.id}
     val moments=buildList {
         for (j in 0 until (rows?.length() ?: 0)) {
             val row=rows?.optJSONObject(j) ?: continue
@@ -270,7 +271,7 @@ private fun parseMatchDetails(m:Match,data:JSONObject): MatchDetails? {
             if(team!=homeId && team!=awayId) continue
             val athlete=row.optJSONArray("participants")?.optJSONObject(0)?.optJSONObject("athlete")
             val person=athlete?.optString("displayName").orEmpty()
-            add(Moment(id,minute,type,person,team==homeId))
+            add(Moment(id,minute,type,person,team==homeId,verifiedGoals[id]?.assist.orEmpty()))
         }
     }.distinctBy { it.id }
     val rosters=data.optJSONArray("rosters")
@@ -412,6 +413,19 @@ private fun App(activityLifecycle: Lifecycle, matchLink: MutableState<NativeMatc
     val pendingLink=matchLink.value
     val allMatches = remember(board,snapshots,publicBoard) { mergeBoard(board.values+listOf(publicBoard),snapshots.values) }
     val candidates=remember(board,snapshots,publicBoard) { board.values.flatten()+publicBoard+snapshots.values.flatten() }
+    val pushReady=remember(ctx0) { nativeGoalPushReady(ctx0) }
+    val syncPrefs=remember(favorites,allMatches,language,hideResults) {
+        if(pushReady) nativeGoalPreferences(favorites,allMatches,language,hideResults) else null
+    }
+    LaunchedEffect(syncPrefs?.toString()) {
+        if(syncPrefs!=null) {
+            delay(550)
+            val prefs=NativePush.prefs(ctx0)
+            if(prefs.getBoolean("enabled",false) && prefs.getString("preferences","")!=syncPrefs.toString()) {
+                NativePush.command(ctx0,"sync",syncPrefs) { }
+            }
+        }
+    }
     LaunchedEffect(refresh) {
         activityLifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             if(publicBoard.isEmpty()) {
@@ -449,7 +463,7 @@ private fun App(activityLifecycle: Lifecycle, matchLink: MutableState<NativeMatc
             }
         }
     }
-    LaunchedEffect(pendingLink,onboarded,allMatches,candidates) {
+    LaunchedEffect(pendingLink,onboarded,allMatches,candidates,cache.value) {
         if(pendingLink!=null && onboarded) {
             val match=resolveMatch(pendingLink,candidates,allMatches) ?: cache.value
             if(match!=null) {
@@ -457,6 +471,20 @@ private fun App(activityLifecycle: Lifecycle, matchLink: MutableState<NativeMatc
                 cache.value=null
                 matchLink.value=null
             }
+        }
+    }
+    LaunchedEffect(pendingLink,onboarded) {
+        val day=pendingLink?.day
+        if(pendingLink!=null && day!=null && pendingLink.id.startsWith("ss:") && onboarded) {
+            val iso=day.take(4)+"-"+day.substring(4,6)+"-"+day.takeLast(2)
+            val target=runCatching{ nativeInstant(iso+"T00:00Z")?.time }.getOrNull()
+            val now=System.currentTimeMillis()
+            if(target!=null && now-target in -86_400_000L..7L*86_400_000L) try {
+                val data=fetchMatchData("/fixtures?date=$iso")
+                val rows=withContext(Dispatchers.Default) { parseNativeWebBoard(JSONObject(data),iso,now,boardLeagues)?.rows }
+                val fixture=rows.orEmpty().singleOrNull{pendingLink.matches(it.id,it.code,day)}
+                if(fixture!=null && matchLink.value==pendingLink) cache.value=fixture
+            } catch(e:CancellationException){throw e}catch(_:Exception){}
         }
     }
     LaunchedEffect(pendingLink,onboarded) {
@@ -1027,6 +1055,8 @@ private fun MatchPage(m:Match, favorites:Set<String>, toggleTeam:(String)->Unit,
                                 moment.type=="هدف" -> " · "+language.text("اسم المسجّل غير متاح")
                                 else -> ""
                             },color=Color.White,fontSize=13.sp)
+                            if(moment.assist.isNotBlank()) Text((if(language.rtl)"الصانع: " else "Assist: ")+language.player(moment.assist),
+                                color=Ninety.gold,fontSize=11.sp)
                             Text(language.team(if(moment.home)m.home else m.away),color=muted,fontSize=11.sp)
                         }
                     }
@@ -1241,22 +1271,41 @@ private fun NativePitch(rows:List<List<Player>>,onPlayer:(Player)->Unit) {
 private fun SettingsPage(favorites:Set<String>, toggleTeam:(String)->Unit, language:NativeLanguage, setLanguage:(NativeLanguage)->Unit, matches:List<Match>,
     hideResults:Boolean, setHidden:(Boolean)->Unit, backupState:()->NativeBackup, restoreBackup:(NativeBackup,Boolean)->Unit) {
     val ctx=androidx.compose.ui.platform.LocalContext.current
-    var requested by remember { mutableStateOf<Match?>(null) }
+    var requested by remember { mutableStateOf("") }
     var result by rememberSaveable { mutableStateOf("") }
-    fun showLocalAlert(match:Match) {
-        result=if(PreviewMatchNotification.post(ctx,match,language)) "التنبيه التجريبي وصل للوحة الإشعارات."
+    var pushBusy by remember { mutableStateOf(false) }
+    val registrationReady=remember(ctx) { nativeGoalPushReady(ctx) }
+    var subscribed by remember(ctx) { mutableStateOf(NativePush.prefs(ctx).getBoolean("enabled",false)) }
+    val rule=nativeGoalPreferences(favorites,matches,language,hideResults)
+    fun showLocalAlert() {
+        result=if(NativeGoalNotification.postDemo(ctx,language,hideResults)) "التنبيه التجريبي وصل للوحة الإشعارات."
             else "ما قدرنا نعرض التنبيه. تأكد من إذن الإشعارات."
     }
-    val permission=rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        val match=requested
-        requested=null
-        if(granted && match!=null) showLocalAlert(match)
-        else result="ما قدرنا نعرض التنبيه. تأكد من إذن الإشعارات."
+    fun changePush(action:String) {
+        if(!registrationReady || pushBusy) return
+        pushBusy=true
+        NativePush.command(ctx,action,rule) {
+            response -> android.os.Handler(android.os.Looper.getMainLooper()).post {
+                pushBusy=false
+                subscribed=NativePush.prefs(ctx).getBoolean("enabled",false)
+                result=if(!response.optBoolean("ok")) "ما اتأكد اتصال التنبيهات بالسيرفر."
+                    else if(subscribed) "تنبيهات أهداف الفرق المتابَعة شغّالة."
+                    else "وقفت تنبيهات المباريات على الجهاز."
+            }
+        }
     }
-    val probe=matches.sortedWith(compareBy<Match>(
-        { if(arTeam(it.home) in favorites || arTeam(it.away) in favorites) 0 else 1 },
-        { if(it.phase=="live") 0 else if(it.phase=="upcoming") 1 else 2 },
-        { if(it.phase=="finished") -(kickoff(it)?.time ?: 0L) else kickoff(it)?.time ?: Long.MAX_VALUE })).firstOrNull()
+    val permission=rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        val action=requested
+        requested=""
+        if(!granted) result="ما قدرنا نعرض التنبيه. تأكد من إذن الإشعارات."
+        else if(action=="demo") showLocalAlert() else if(action=="enable") changePush("enable")
+    }
+    fun requestAlert(action:String) {
+        if(PreviewMatchNotification.needsPermission(ctx)) {
+            requested=action
+            permission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+        } else if(action=="demo") showLocalAlert() else if(action=="enable") changePush("enable")
+    }
     LazyColumn(contentPadding=PaddingValues(14.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
         item { LText("الإعدادات",color=Color.White,fontSize=21.sp,fontWeight=FontWeight.Bold) }
         item {
@@ -1282,17 +1331,20 @@ private fun SettingsPage(favorites:Set<String>, toggleTeam:(String)->Unit, langu
         item {
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Card).padding(12.dp),
                 verticalArrangement=Arrangement.spacedBy(6.dp)) {
-                LText("اختبار فتح المباراة من التنبيه",color=Gold,fontWeight=FontWeight.Bold)
-                LText("تنبيه على جهازك بس. ما بيشغّل إشعارات المباريات الحقيقية.",color=Ninety.subtle,fontSize=12.sp)
-                if(probe!=null) {
-                    Text(language.team(probe.home)+" × "+language.team(probe.away),color=Color.White,fontSize=13.sp)
-                    Button(onClick={
-                        if(PreviewMatchNotification.needsPermission(ctx)) {
-                            requested=probe
-                            permission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
-                        } else showLocalAlert(probe)
-                    }) { LText("إرسال تنبيه تجريبي") }
-                } else LText("حدّث المباريات أول عشان تختبر التنبيه.",color=Ninety.subtle,fontSize=12.sp)
+                LText("إشعارات الأهداف",color=Gold,fontWeight=FontWeight.Bold)
+                LText("جرّب شكل الهدف والمسجّل والصانع من مباراة برينتفورد ونيوكاسل.",color=Ninety.subtle,fontSize=12.sp)
+                Button(onClick={requestAlert("demo")}) { LText("جرّب إشعار هدف") }
+                HorizontalDivider(color=Ninety.line)
+                if(!registrationReady) {
+                    LText("تنبيهات المباريات الحية لسه ما اتربطت بالنسخة التجريبية.",color=Ninety.subtle,fontSize=12.sp)
+                } else {
+                    LText("تنبيهات الأهداف للفرق المتابَعة بس.",color=Ninety.subtle,fontSize=12.sp)
+                    if(!subscribed && favorites.isEmpty()) LText("تابع فريق أول عشان تفعّل تنبيه أهدافه.",color=Ninety.subtle,fontSize=12.sp)
+                    OutlinedButton(enabled=!pushBusy && (subscribed||favorites.isNotEmpty()),
+                        onClick={if(subscribed) changePush("disable") else requestAlert("enable")}) {
+                        LText(if(subscribed) "أوقف التنبيهات الحية" else "فعّل تنبيهات الأهداف")
+                    }
+                }
                 if(result.isNotBlank()) LText(result,color=Ninety.subtle,fontSize=12.sp)
             }
         }

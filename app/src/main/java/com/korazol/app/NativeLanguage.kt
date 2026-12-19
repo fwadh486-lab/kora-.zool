@@ -37,6 +37,16 @@ private val englishAlias by lazy {
 }
 
 private val nativeEnglish=mapOf(
+    "إشعارات الأهداف" to "Goal notifications","جرّب إشعار هدف" to "Try a goal notification",
+    "جرّب شكل الهدف والمسجّل والصانع من مباراة برينتفورد ونيوكاسل." to "Preview the goal, scorer and assist from Brentford vs Newcastle.",
+    "تنبيهات المباريات الحية لسه ما اتربطت بالنسخة التجريبية." to "Live notifications are not connected to this preview yet.",
+    "تابع فريق أول عشان تفعّل تنبيه أهدافه." to "Follow a team to enable its goal alerts.",
+    "تنبيهات الأهداف للفرق المتابَعة بس." to "Goal alerts for followed teams only.",
+    "أوقف التنبيهات الحية" to "Turn off live alerts","فعّل تنبيهات الأهداف" to "Enable goal alerts",
+    "ما اتأكد اتصال التنبيهات بالسيرفر." to "Could not verify the notification connection.",
+    "تنبيهات أهداف الفرق المتابَعة شغّالة." to "Goal alerts are on for followed teams.",
+    "وقفت تنبيهات المباريات على الجهاز." to "Live alerts are off on this device.",
+
     "الخروج من 90+ SCORE؟" to "Exit 90+ SCORE?", "تقدر ترجع تتابع المباريات في أي وقت." to "You can come back to your matches anytime.",
     "خروج" to "Exit","متابعة المباريات" to "Keep watching","الأقسام" to "Menu","أهم الصفحات في قائمة واحدة" to "The main pages, in one menu",
     "المباريات والترتيب في مكان واحد" to "Fixtures and standings in one place",

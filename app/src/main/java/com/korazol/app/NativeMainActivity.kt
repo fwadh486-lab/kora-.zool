@@ -956,14 +956,20 @@ private fun MatchPage(m:Match, favorites:Set<String>, toggleTeam:(String)->Unit,
     val lineup=if(homeSide)matchDetails?.homeXI.orEmpty() else matchDetails?.awayXI.orEmpty()
     // An archived XI must not inherit a portrait from a present-day squad.
     val fixtureAge=kickoff(m)?.let { System.currentTimeMillis()-it.time }
-    val needsRoster=tab==1 && lineup.size==11 && lineup.any{it.portrait.isBlank()} &&
+    val needsRoster=tab==1 && lineup.size==11 && lineup.any{it.portrait.isBlank() && nativeOpenPortrait(it,selectedTeam)==null} &&
         fixtureAge!=null && fixtureAge in -3L*86_400_000L..14L*86_400_000L
     val squads=remember(m.id,m.code) { mutableStateMapOf<NativeTeamRef,List<NativeSquadPlayer>>() }
     LaunchedEffect(m.id,selectedTeam,needsRoster) {
         if(needsRoster && selectedTeam !in squads) squads[selectedTeam]=fetchLineupSquad(selectedTeam)
     }
     val selectedSquad=squads[selectedTeam].orEmpty()
-    val shownLineup=remember(lineup,selectedSquad) { lineup.map { enrichLineupPortrait(it,selectedSquad) } }
+    val shownLineup=remember(lineup,selectedSquad,selectedTeam) {
+        lineup.map { player ->
+            val verified=enrichLineupPortrait(player,selectedSquad)
+            val photo=nativeOpenPortrait(verified,selectedTeam)
+            if(photo!=null) verified.copy(athleteId=photo.playerId,portrait=photo.uri) else verified
+        }
+    }
     val muted=Ninety.subtle
     LazyColumn(contentPadding=PaddingValues(14.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
         item {
@@ -1051,7 +1057,14 @@ private fun MatchPage(m:Match, favorites:Set<String>, toggleTeam:(String)->Unit,
                 if(players.size==11) {
                     val exactRows=formationRows(players,formation)
                     val pitchRows=exactRows.ifEmpty { approximateFormationRows(players,formation) }
-                    if(formation.isNotBlank()) item { Text(language.text("الخطة")+": "+formation,color=muted,fontSize=13.sp) }
+                    if(formation.isNotBlank()) item {
+                        Row(horizontalArrangement=Arrangement.spacedBy(5.dp)) {
+                            LText("الخطة",color=muted,fontSize=13.sp)
+                            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                                Text(formation,color=muted,fontSize=13.sp)
+                            }
+                        }
+                    }
                     if(pitchRows.isNotEmpty()) item {
                         Row(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
                             FilterChip(selected=pitchWanted,onClick={pitchWanted=true},label={LText("الملعب")})
@@ -1159,10 +1172,13 @@ private fun NativeTeamPage(team:NativeTeamRef,matches:List<Match>,favorites:Set<
                     item { LText(when(group){"G"->"الحراس";"D"->"المدافعون";"M"->"الوسط";"F"->"المهاجمون";else->"اللاعبون"},
                         color=Ninety.gold,fontWeight=FontWeight.Bold) }
                     items(members,key={it.id}) { member ->
+                        val listed=Player(member.name,member.shirt,"",member.position,athleteId=member.id,portrait=member.photo)
+                        val local=nativeOpenPortrait(listed,team)
+                        val photo=local?.uri ?: member.photo
                         Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Ninety.panel).clickable {
-                            onPlayer(NativePlayerRef(Player(member.name,member.shirt,"",member.position,athleteId=member.id,portrait=member.photo),team))
+                            onPlayer(NativePlayerRef(listed.copy(portrait=photo),team))
                         }.padding(horizontal=10.dp,vertical=7.dp),verticalAlignment=Alignment.CenterVertically) {
-                            NativeLineupAvatar(member.photo,diameter=32.dp)
+                            NativeLineupAvatar(photo,diameter=32.dp)
                             Column(Modifier.weight(1f).padding(horizontal=6.dp)){
                                 Text(language.player(member.name),color=Ninety.ink,fontSize=13.sp,fontWeight=FontWeight.Bold)
                                 Text(prettyPlayerRole(member.position,language),color=muted,fontSize=11.sp)

@@ -10,6 +10,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -52,15 +53,29 @@ internal fun NativePlayerPage(ref:NativePlayerRef,language:NativeLanguage,back:(
     val role=prettyPlayerRole(facts?.position?.ifBlank{ref.player.pos} ?: ref.player.pos,language)
     val club=facts?.club?.ifBlank{ref.team.name} ?: ref.team.name
     val unknown=language.text("غير متوفر من المصدر")
+    val officialPhoto=nativeOpenPortrait(ref.player,ref.team)
+    val photo=officialPhoto?.uri ?: ref.player.portrait.ifBlank { facts?.photo.orEmpty() }
+    val uriHandler=LocalUriHandler.current
     LazyColumn(contentPadding=PaddingValues(14.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
         item {
             TextButton(onClick=back){Text(language.text("رجوع"))}
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Ninety.leaguePanel).padding(14.dp),
                 horizontalAlignment=Alignment.CenterHorizontally, verticalArrangement=Arrangement.spacedBy(6.dp)) {
-                NativeLineupAvatar(facts?.photo.orEmpty().ifBlank{ref.player.portrait},diameter=68.dp)
+                NativeLineupAvatar(photo,diameter=100.dp)
                 Text(language.player(name),color=Ninety.ink,fontSize=21.sp,fontWeight=FontWeight.Black,textAlign=TextAlign.Center)
                 if(role.isNotBlank()) Text(role,color=Ninety.gold,fontSize=13.sp)
                 Text(language.team(club),color=Ninety.subtle,fontSize=12.sp)
+                if(officialPhoto!=null) {
+                    val credit=if(language.rtl) "الصورة: " else "Photo: "
+                    val crop=if(language.rtl) "قصّ للصورة" else "Cropped"
+                    TextButton(onClick={uriHandler.openUri(officialPhoto.source)}) {
+                        Text(credit+officialPhoto.author+" · "+officialPhoto.taken+" · "+crop,
+                            color=Ninety.subtle,fontSize=10.sp,textAlign=TextAlign.Center)
+                    }
+                    TextButton(onClick={uriHandler.openUri(officialPhoto.licenseUrl)}) {
+                        Text(officialPhoto.license,color=Ninety.subtle,fontSize=10.sp)
+                    }
+                }
             }
         }
         item {

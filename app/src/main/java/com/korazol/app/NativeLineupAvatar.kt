@@ -38,8 +38,8 @@ internal fun NativeLineupAvatar(portrait:String, jerseyAsset:String="", shirt:St
         }
         if(imageUrl.isNotBlank()) AsyncImage(request,null,Modifier.fillMaxSize().padding(2.dp),
             contentScale=ContentScale.Fit,onLoading={ready=false},onSuccess={ready=true},onError={ready=false})
-        if(shirt.matches(Regex("[0-9]{1,3}"))) {
-            Text(shirt,Modifier.align(Alignment.BottomCenter).background(Color(0xFF101B16),CircleShape)
+        if((!ready || portrait.isNotBlank()) && shirt.matches(Regex("[0-9]{1,3}"))) {
+            Text(shirt,Modifier.align(Alignment.BottomEnd).background(Color(0xFF101B16),CircleShape)
                 .padding(horizontal=5.dp),color=Ninety.gold,fontSize=10.sp,fontWeight=FontWeight.Black)
         }
     }

@@ -572,6 +572,8 @@ private fun App(activityLifecycle: Lifecycle, matchLink: MutableState<NativeMatc
         LocalNinetyAppearance provides appearance,
         LocalLayoutDirection provides if(language.rtl) LayoutDirection.Rtl else LayoutDirection.Ltr) {
     MaterialTheme(colorScheme=Ninety.colors, shapes=Ninety.shapes, typography=Ninety.typography) {
+        NinetyBetaUpdates(activityLifecycle, eligibleToShow = onboarded && !introRequested.value &&
+            !more && !exitDialog && !linkMissing && matchLink.value == null && detailTrail.isEmpty() && tab == 0)
         if(more) NinetySections(language,onClose={more=false},onOpen={index -> more=false;tab=index;detailTrail=emptyList()})
         if(linkMissing) AlertDialog(onDismissRequest={linkMissing=false},
             title={LText("فتح المباراة")},text={LText("ما لقينا المباراة في القائمة الحالية.")},

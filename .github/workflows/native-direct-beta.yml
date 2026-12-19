@@ -69,18 +69,75 @@ jobs:
           grep -Fq 'certificate SHA-256 digest:' "$RUNNER_TEMP/ninety-beta-signature.log"
           ! grep -Fq '5d0491c56b3ae5aa3766fd7aaab84f588a33501111f27c6197c9ff50ec6bc66c' "$RUNNER_TEMP/ninety-beta-signature.log"
           "$BT/aapt" dump badging "$APK" > "$RUNNER_TEMP/ninety-beta-badging.txt"
-          grep -Fq "package: name='com.ninetyplusscore.beta' versionCode='136' versionName='0.14.5-beta'" "$RUNNER_TEMP/ninety-beta-badging.txt"
+          grep -Fq "package: name='com.ninetyplusscore.beta' versionCode='137' versionName='0.14.6-beta'" "$RUNNER_TEMP/ninety-beta-badging.txt"
           grep -Fq "application-label:'90+ SCORE Beta'" "$RUNNER_TEMP/ninety-beta-badging.txt"
           ! grep -Fq 'com.google.android.gms.permission.AD_ID' "$RUNNER_TEMP/ninety-beta-badging.txt"
           ! grep -Fq 'application-debuggable' "$RUNNER_TEMP/ninety-beta-badging.txt"
           unzip -tq "$APK" >/dev/null
           mkdir -p beta-dist
-          cp "$APK" beta-dist/90Plus-SCORE-0.14.5-Beta.apk
+          cp "$APK" beta-dist/90Plus-SCORE-0.14.6-Beta.apk
           cd beta-dist
-          sha256sum 90Plus-SCORE-0.14.5-Beta.apk | tee SHA256SUMS.txt
+          sha256sum 90Plus-SCORE-0.14.6-Beta.apk | tee SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: 90Plus-SCORE-0.14.5-Beta-signed
+          name: 90Plus-SCORE-0.14.6-Beta-signed
           path: beta-dist/
           if-no-files-found: error
           retention-days: 14
+
+  # This deliberately only publishes the explicitly authorized 0.14.6 push.
+  # Future private builds never update the download catalog automatically.
+  publish_beta_link:
+    if: github.repository == 'fwadh486-lab/kora-.zool' && github.ref == 'refs/heads/feat/ninety-free-test' && github.event.head_commit.message == 'Release 90Plus Beta 0.14.6 and enable update notices'
+    needs: beta
+    permissions:
+      contents: write
+      actions: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: 90Plus-SCORE-0.14.6-Beta-signed
+          path: signed-beta
+      - name: Verify and publish the signed APK to the dedicated download branch
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version=0.14.6
+          code=137
+          branch=ninety-beta-download
+          asset="90Plus-SCORE-${version}-Beta.apk"
+          (cd signed-beta && sha256sum --check --strict SHA256SUMS.txt)
+          bt="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
+          "$bt/apksigner" verify --verbose --print-certs "signed-beta/$asset" > "$RUNNER_TEMP/beta-download-signature.txt"
+          grep -Fq 'Verified using v2 scheme (APK Signature Scheme v2): true' "$RUNNER_TEMP/beta-download-signature.txt"
+          grep -Fq 'certificate SHA-256 digest: 43ceef710ff54c5839a8a097ca386524e07c8c56eb76284d5d34ccb1f87bfe5c' "$RUNNER_TEMP/beta-download-signature.txt"
+          "$bt/aapt" dump badging "signed-beta/$asset" > "$RUNNER_TEMP/beta-download-badging.txt"
+          grep -Fq "package: name='com.ninetyplusscore.beta' versionCode='${code}' versionName='${version}-beta'" "$RUNNER_TEMP/beta-download-badging.txt"
+
+          folder="$(mktemp -d)"
+          trap 'rm -rf "$folder"' EXIT
+          git init -q -b "$branch" "$folder"
+          git -C "$folder" config user.name '90Plus Beta delivery'
+          git -C "$folder" config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          echo "::add-mask::$auth"
+          git -C "$folder" config http.https://github.com/.extraheader "AUTHORIZATION: basic $auth"
+          git -C "$folder" remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          found="$(git -C "$folder" ls-remote --heads origin "refs/heads/$branch")"
+          if [[ -n "$found" ]]; then
+            git -C "$folder" fetch -q --depth=1 origin "refs/heads/$branch"
+            git -C "$folder" checkout -q -B "$branch" FETCH_HEAD
+            [[ "$(jq -er '.versionCode' "$folder/latest.json")" -lt "$code" ]]
+          fi
+          mkdir -p "$folder/apk"
+          [[ ! -e "$folder/apk/$asset" ]]
+          cp "signed-beta/$asset" "$folder/apk/$asset"
+          sha="$(sha256sum "signed-beta/$asset" | cut -d' ' -f1)"
+          jq -n --arg version "$version" --argjson versionCode "$code" --arg sha256 "$sha"             '{schema:1,package:"com.ninetyplusscore.beta",channel:"direct-beta",versionCode:$versionCode,version:$version,sha256:$sha256}'             > "$folder/latest.json"
+          git -C "$folder" add -- latest.json "apk/$asset"
+          git -C "$folder" commit -qm "Publish 90Plus SCORE Beta $version"
+          git -C "$folder" push origin "HEAD:refs/heads/$branch"

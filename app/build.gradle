@@ -46,11 +46,18 @@ android {
         applicationId 'com.korazol.app.nativepreview'
         minSdk 24
         targetSdk 36
-        versionCode 15
+        versionCode 100
         versionName '0.12.1'
     }
     sourceSets.main.res.srcDir(generatedBrand)
     signingConfigs {
+        preview {
+            storeFile layout.buildDirectory.file('preview.p12').get().asFile
+            storeType 'PKCS12'
+            storePassword 'preview123'
+            keyAlias 'preview'
+            keyPassword 'preview123'
+        }
         release {
             def storePath = System.getenv('KORAZOL_KEYSTORE_PATH')
             if (storePath) {
@@ -62,6 +69,9 @@ android {
         }
     }
     buildTypes {
+        debug {
+            signingConfig signingConfigs.preview
+        }
         release {
             minifyEnabled true
             shrinkResources true
@@ -75,7 +85,13 @@ android {
         targetCompatibility JavaVersion.VERSION_17
     }
 }
-tasks.named('preBuild').configure { dependsOn(copyBrand) }
+def decodePreviewKey = tasks.register('decodePreviewKey') {
+    def src = file('preview.p12')
+    def out = layout.buildDirectory.file('preview.p12')
+    inputs.file(src); outputs.file(out)
+    doLast { def f=out.get().asFile; f.parentFile.mkdirs(); f.bytes = java.util.Base64.decoder.decode(src.text.trim()) }
+}
+tasks.named('preBuild').configure { dependsOn(copyBrand, decodePreviewKey) }
 dependencies {
     implementation platform('com.google.firebase:firebase-bom:34.14.1')
     implementation 'com.google.firebase:firebase-messaging'

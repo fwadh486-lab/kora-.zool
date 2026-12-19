@@ -64,10 +64,9 @@ import java.net.URL
 import java.text.SimpleDateFormat
 import java.util.*
 
-val Gold = Ninety.gold
-val Bg = Ninety.bg
-val Card = Ninety.surface
-val Card2 = Ninety.panel
+private val Gold:Color @Composable get()=Ninety.gold
+private val Bg:Color @Composable get()=Ninety.bg
+private val Card:Color @Composable get()=Ninety.surface
 
 
 class NativeMainActivity : ComponentActivity() {
@@ -89,7 +88,22 @@ class NativeMainActivity : ComponentActivity() {
         NotificationSounds.installChannels(this)
         // Registration remains off until this exact Android package is configured and the user opts in.
         capture(intent)
-        setContent { App(lifecycle, matchLink, cachedPreview) { finish() } }
+        applyAppearance(NinetyAppearance.restored(getSharedPreferences("kz",0).getString(NinetyAppearance.PREF_KEY,null)))
+        setContent { App(lifecycle, matchLink, cachedPreview, ::applyAppearance) { finish() } }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun applyAppearance(appearance:NinetyAppearance) {
+        val daylight=appearance==NinetyAppearance.DAYLIGHT
+        val tint=0xFF000000.toInt() or appearance.palette.top
+        if(android.os.Build.VERSION.SDK_INT<35) {
+            window.statusBarColor=tint
+            window.navigationBarColor=if(android.os.Build.VERSION.SDK_INT>=26 || !daylight) tint else 0xFF232D3A.toInt()
+        }
+        androidx.core.view.WindowCompat.getInsetsController(window,window.decorView).apply {
+            isAppearanceLightStatusBars=daylight
+            isAppearanceLightNavigationBars=daylight
+        }
     }
 }
 
@@ -356,7 +370,7 @@ private sealed interface NativeDetailRoute {
 }
 
 @Composable
-private fun App(activityLifecycle: Lifecycle, matchLink: MutableState<NativeMatchLink?>, cache: MutableState<Match?>, finishApp:()->Unit) {
+private fun App(activityLifecycle: Lifecycle, matchLink: MutableState<NativeMatchLink?>, cache: MutableState<Match?>, applyAppearance:(NinetyAppearance)->Unit, finishApp:()->Unit) {
     var tab by remember { mutableStateOf(0) }
     var detailTrail by remember { mutableStateOf<List<NativeDetailRoute>>(emptyList()) }
     fun closeDetail() { detailTrail=detailTrail.dropLast(1) }
@@ -380,6 +394,14 @@ private fun App(activityLifecycle: Lifecycle, matchLink: MutableState<NativeMatc
     val ctx0 = androidx.compose.ui.platform.LocalContext.current
     val stored=remember(ctx0) { ctx0.getSharedPreferences("kz",0) }
     var language by remember { mutableStateOf(NativeLanguage.fromStored(stored.getString("appLanguage","ar"))) }
+    var appearance by remember { mutableStateOf(NinetyAppearance.restored(stored.getString(NinetyAppearance.PREF_KEY,null))) }
+    fun setAppearance(next:NinetyAppearance) {
+        if(next==appearance)return
+        appearance=next
+        stored.edit().putString(NinetyAppearance.PREF_KEY,next.key).apply()
+    }
+    LaunchedEffect(appearance) { applyAppearance(appearance) }
+
     var hideResults by remember { mutableStateOf(stored.getBoolean("hideResultsNative",false)) }
     fun setHidden(hidden:Boolean) { hideResults=hidden; stored.edit().putBoolean("hideResultsNative",hidden).apply() }
     fun setLanguage(next:NativeLanguage) {
@@ -540,6 +562,7 @@ private fun App(activityLifecycle: Lifecycle, matchLink: MutableState<NativeMatc
         }
     }
     CompositionLocalProvider(LocalNativeLanguage provides language, LocalHideResults provides hideResults,
+        LocalNinetyAppearance provides appearance,
         LocalLayoutDirection provides if(language.rtl) LayoutDirection.Rtl else LayoutDirection.Ltr) {
     MaterialTheme(colorScheme=Ninety.colors, shapes=Ninety.shapes, typography=Ninety.typography) {
         if(more) NinetySections(language,onClose={more=false},onOpen={index -> more=false;tab=index;detailTrail=emptyList()})
@@ -555,7 +578,7 @@ private fun App(activityLifecycle: Lifecycle, matchLink: MutableState<NativeMatc
         Scaffold(
             containerColor = Bg,
             topBar = {
-                if(onboarded && detailTrail.isEmpty()) Surface(color=Ninety.bg) {
+                if(onboarded && detailTrail.isEmpty()) Surface(color=Ninety.appBar) {
                     Row(Modifier.fillMaxWidth().statusBarsPadding().heightIn(min=50.dp).padding(horizontal=14.dp),
                         verticalAlignment=Alignment.CenterVertically) {
                         Box(Modifier.weight(1f),contentAlignment=Alignment.CenterStart) { NinetyBrand() }
@@ -571,7 +594,7 @@ private fun App(activityLifecycle: Lifecycle, matchLink: MutableState<NativeMatc
                 }
             },
             bottomBar = {
-                NavigationBar(containerColor=Ninety.surface,tonalElevation=0.dp) {
+                NavigationBar(containerColor=Ninety.appBar,tonalElevation=0.dp) {
                     listOf("اليوم","مباشر","متابعتي","البحث").forEachIndexed { i,label ->
                         NavigationBarItem(selected=tab==i, onClick={if(tab!=i) tab=i;detailTrail=emptyList()},
                             icon={NinetyNavIcon(i)}, label={LText(label,fontSize=11.sp,maxLines=1)},
@@ -587,15 +610,15 @@ private fun App(activityLifecycle: Lifecycle, matchLink: MutableState<NativeMatc
                 } else if (!onboarded) {
                     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement=Arrangement.spacedBy(12.dp)) {
                         LanguagePicker(language,::setLanguage)
-                        LText("اختر فرقك المفضلة", color=Color.White, fontSize=24.sp, fontWeight=FontWeight.Black)
+                        LText("اختر فرقك المفضلة", color=Ninety.ink, fontSize=24.sp, fontWeight=FontWeight.Black)
                         listOf("الهلال السوداني","المريخ","الهلال السعودي","النصر","الأهلي","الزمالك","ريال مدريد","برشلونة","مانشستر سيتي","ليفربول","أرسنال","بايرن ميونخ").forEach { team ->
                             val sel=team in favorites
-                            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(if(sel) Gold else Card).clickable{toggleTeam(team)}.padding(16.dp), verticalAlignment=Alignment.CenterVertically) {
-                                Text(language.favorite(team), color=if(sel) Color.Black else Color.White, modifier=Modifier.weight(1f), fontWeight=FontWeight.Bold)
-                                LText(if(sel) "✓" else "＋", color=if(sel) Color.Black else Gold, fontWeight=FontWeight.Black)
+                            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(if(sel) Ninety.brandGold else Card).clickable{toggleTeam(team)}.padding(16.dp), verticalAlignment=Alignment.CenterVertically) {
+                                Text(language.favorite(team), color=if(sel) Ninety.goldInk else Ninety.ink, modifier=Modifier.weight(1f), fontWeight=FontWeight.Bold)
+                                LText(if(sel) "✓" else "＋", color=if(sel) Ninety.goldInk else Gold, fontWeight=FontWeight.Black)
                             }
                         }
-                        Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Gold).clickable{ ctx0.getSharedPreferences("kz",0).edit().putBoolean("onboarded",true).apply(); onboarded=true }.padding(16.dp), contentAlignment=Alignment.Center){ LText("ابدأ المتابعة", color=Color.Black, fontWeight=FontWeight.Black) }
+                        Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Ninety.brandGold).clickable{ ctx0.getSharedPreferences("kz",0).edit().putBoolean("onboarded",true).apply(); onboarded=true }.padding(16.dp), contentAlignment=Alignment.Center){ LText("ابدأ المتابعة", color=Ninety.goldInk, fontWeight=FontWeight.Black) }
                     }
                 } else AnimatedContent(targetState = detailTrail.lastOrNull(), transitionSpec = {
                     slideInHorizontally { it/3 } + fadeIn() togetherWith slideOutHorizontally { -it/3 } + fadeOut()
@@ -615,7 +638,7 @@ private fun App(activityLifecycle: Lifecycle, matchLink: MutableState<NativeMatc
                         }
                         is NativeDetailRoute.PlayerView -> NativePlayerPage(route.ref,language,::closeDetail)
                         null -> when(tab) {
-                            5 -> SettingsPage(favorites, ::toggleTeam, language, ::setLanguage, allMatches, hideResults, ::setHidden,
+                            5 -> SettingsPage(favorites, ::toggleTeam, language, ::setLanguage, appearance, ::setAppearance, allMatches, hideResults, ::setHidden,
                                 ::backupState,::applyBackup,activeAlertTypes,expandedAlerts,::setAlertType) { tab=2;detailTrail=emptyList() }
                             4 -> NewsPage()
                             6 -> StandingsPage()
@@ -789,7 +812,7 @@ private fun BoardUpdateLabel(last:Long?,loading:Boolean,onRefresh:()->Unit) {
         else -> if(language.rtl) "تحديث قبل $age د" else "Updated ${age}m ago"
     }
     TextButton(onClick=onRefresh,enabled=!loading,contentPadding=PaddingValues(horizontal=4.dp)) {
-        Box(Modifier.size(6.dp).background(if(age!=null&&age<=2)Color(0xFF8FD8A2) else Ninety.line,CircleShape))
+        Box(Modifier.size(6.dp).background(if(age!=null&&age<=2)Ninety.sync else Ninety.line,CircleShape))
         Spacer(Modifier.width(6.dp))
         Text(label,color=Ninety.subtle,fontSize=10.sp,maxLines=1)
     }
@@ -1152,7 +1175,7 @@ private fun MatchPage(m:Match, favorites:Set<String>, toggleTeam:(String)->Unit,
                                 moment.person.isNotBlank() -> " · "+language.player(moment.person)
                                 moment.type=="هدف" -> " · "+language.text("اسم المسجّل غير متاح")
                                 else -> ""
-                            },color=Color.White,fontSize=13.sp)
+                            },color=Ninety.ink,fontSize=13.sp)
                             if(moment.assist.isNotBlank()) Text((if(language.rtl)"الصانع: " else "Assist: ")+language.player(moment.assist),
                                 color=Ninety.gold,fontSize=11.sp)
                             Text(language.team(if(moment.home)m.home else m.away),color=muted,fontSize=11.sp)
@@ -1216,7 +1239,7 @@ private fun MatchPage(m:Match, favorites:Set<String>, toggleTeam:(String)->Unit,
             2 -> {
                 val stats=matchDetails?.stats.orEmpty()
                 if(stats.isEmpty()) item { LText(if(loading) "جاري تحميل الإحصائيات…" else "الإحصائيات غير متاحة من المصدر.",color=muted) }
-                items(stats) { value -> Text(language.team(if(value.home)m.home else m.away)+" · "+language.text(value.label)+": "+value.shown,color=Color.White,fontSize=13.sp,
+                items(stats) { value -> Text(language.team(if(value.home)m.home else m.away)+" · "+language.text(value.label)+": "+value.shown,color=Ninety.ink,fontSize=13.sp,
                     modifier=Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Card).padding(10.dp)) }
             }
         }
@@ -1366,7 +1389,8 @@ private fun NativePitch(rows:List<List<Player>>,onPlayer:(Player)->Unit) {
 }
 
 @Composable
-private fun SettingsPage(favorites:Set<String>, toggleTeam:(String)->Unit, language:NativeLanguage, setLanguage:(NativeLanguage)->Unit, matches:List<Match>,
+private fun SettingsPage(favorites:Set<String>, toggleTeam:(String)->Unit, language:NativeLanguage, setLanguage:(NativeLanguage)->Unit,
+    appearance:NinetyAppearance,setAppearance:(NinetyAppearance)->Unit,matches:List<Match>,
     hideResults:Boolean, setHidden:(Boolean)->Unit, backupState:()->NativeBackup, restoreBackup:(NativeBackup,Boolean)->Unit, alertTypes:Set<String>, expandedAlerts:Boolean,
     setAlertType:(String,Boolean)->Unit,openFollowing:()->Unit) {
     val ctx=androidx.compose.ui.platform.LocalContext.current
@@ -1453,6 +1477,8 @@ private fun SettingsPage(favorites:Set<String>, toggleTeam:(String)->Unit, langu
         }
         item(key="settings-display") {
             PreferenceGroup("العرض") {
+                AppearancePicker(appearance,setAppearance)
+                PreferenceDivider()
                 Column(Modifier.padding(start=13.dp,end=13.dp,top=8.dp,bottom=8.dp)) { LanguagePicker(language,setLanguage) }
                 PreferenceDivider()
                 PreferenceRow(icon=1,title="إخفاء النتائج",hint=language.text("أظهر النتائج عند الطلب فقط")) {
@@ -1625,7 +1651,7 @@ fun NewsPage() {
         }
     }
     Column(Modifier.fillMaxSize().padding(16.dp)) {
-        LText("أخبار وملخصات", color=Color.White, fontSize=24.sp, fontWeight=FontWeight.Black)
+        LText("أخبار وملخصات", color=Ninety.ink, fontSize=24.sp, fontWeight=FontWeight.Black)
         if(!language.rtl) LText("المحتوى من المصدر باللغة العربية.",color=Ninety.subtle,fontSize=12.sp)
         Spacer(Modifier.height(12.dp))
         if(items.isEmpty()) CircularProgressIndicator(color=Gold)
@@ -1633,7 +1659,7 @@ fun NewsPage() {
             items(items) { (title,link) ->
                 val nctx = androidx.compose.ui.platform.LocalContext.current
                 Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Card).clickable{ if(link.isNotEmpty()) nctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(link))) }.padding(12.dp), verticalAlignment=Alignment.CenterVertically) {
-                    Spacer(Modifier.width(10.dp)); LText(title,color=Color.White,fontSize=15.sp)
+                    Spacer(Modifier.width(10.dp)); LText(title,color=Ninety.ink,fontSize=15.sp)
                 }
             }
         }
@@ -1689,7 +1715,7 @@ private fun StandingsPage(initial:String="eng.1", chooser:Boolean=true) {
     }
     LazyColumn(contentPadding=PaddingValues(12.dp),verticalArrangement=Arrangement.spacedBy(4.dp)) {
         if(chooser) item {
-            LText("جدول الترتيب",color=Color.White,fontSize=22.sp,fontWeight=FontWeight.Bold)
+            LText("جدول الترتيب",color=Ninety.ink,fontSize=22.sp,fontWeight=FontWeight.Bold)
             Row(horizontalArrangement=Arrangement.spacedBy(5.dp)) {
                 listOf("eng.1" to "إنجليزي","esp.1" to "إسباني","ksa.1" to "سعودي","sud.1" to "سوداني").forEach {(code,label) ->
                     FilterChip(selected=league==code,onClick={league=code},label={LText(label,fontSize=11.sp)})
@@ -1718,12 +1744,12 @@ private fun StandingsPage(initial:String="eng.1", chooser:Boolean=true) {
                     Text(row.rank,color=Gold,modifier=Modifier.width(24.dp),fontSize=12.sp)
                     Row(Modifier.weight(1f),verticalAlignment=Alignment.CenterVertically) {
                         AsyncImage(row.crest,null,Modifier.size(20.dp))
-                        Text(language.team(row.name),color=Color.White,fontSize=12.sp,maxLines=2,
+                        Text(language.team(row.name),color=Ninety.ink,fontSize=12.sp,maxLines=2,
                             modifier=Modifier.weight(1f).padding(start=5.dp),
                             overflow=androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                     }
-                    Text(row.played,color=Color.White,modifier=Modifier.width(42.dp),textAlign=TextAlign.Center,fontSize=12.sp)
-                    Text(row.diff,color=Color.White,modifier=Modifier.width(43.dp),textAlign=TextAlign.Center,fontSize=12.sp)
+                    Text(row.played,color=Ninety.ink,modifier=Modifier.width(42.dp),textAlign=TextAlign.Center,fontSize=12.sp)
+                    Text(row.diff,color=Ninety.ink,modifier=Modifier.width(43.dp),textAlign=TextAlign.Center,fontSize=12.sp)
                     Text(row.points,color=Gold,modifier=Modifier.width(46.dp),textAlign=TextAlign.Center,fontWeight=FontWeight.Bold,fontSize=13.sp)
                 }
             }
@@ -1748,11 +1774,11 @@ private fun CompetitionsPage(matches:List<Match>,initial:String?,open:(Match)->U
     if(code==null) {
         val names=boardLeagues.entries.sortedWith(compareBy({it.key !in pins},{language.text(it.value)}))
         LazyColumn(contentPadding=PaddingValues(12.dp),verticalArrangement=Arrangement.spacedBy(7.dp)) {
-            item { LText("البطولات",color=Color.White,fontSize=22.sp,fontWeight=FontWeight.Bold) }
+            item { LText("البطولات",color=Ninety.ink,fontSize=22.sp,fontWeight=FontWeight.Bold) }
             items(names,key={it.key}){(key,name) ->
                 Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Card)
                     .clickable{selected=key}.padding(horizontal=10.dp,vertical=4.dp),verticalAlignment=Alignment.CenterVertically) {
-                    LText(name,color=Color.White,modifier=Modifier.weight(1f),fontWeight=FontWeight.Bold,fontSize=14.sp)
+                    LText(name,color=Ninety.ink,modifier=Modifier.weight(1f),fontWeight=FontWeight.Bold,fontSize=14.sp)
                     TextButton(onClick={pin(key)}) { LText(if(key in pins) "إلغاء التثبيت" else "تثبيت",fontSize=11.sp) }
                 }
             }
@@ -1800,6 +1826,21 @@ private fun matchStateLabel(m: Match): String =
         "other" -> clockPauseLabel(m.status) ?: "بانتظار البداية"
         else -> "لم تبدأ"
     }
+
+@Composable
+private fun AppearancePicker(current:NinetyAppearance,onSelect:(NinetyAppearance)->Unit) {
+    Column(Modifier.fillMaxWidth().padding(horizontal=13.dp,vertical=8.dp)) {
+        LText("مظهر التطبيق",color=Ninety.ink,fontSize=14.sp,fontWeight=FontWeight.Bold)
+        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+            NinetyAppearance.entries.forEach { option ->
+                FilterChip(selected=option==current,onClick={onSelect(option)},modifier=Modifier.weight(1f),
+                    colors=FilterChipDefaults.filterChipColors(selectedContainerColor=Ninety.goldBg,
+                        selectedLabelColor=Ninety.gold,labelColor=Ninety.ink),
+                    label={LText(option.label,fontSize=12.sp,textAlign=TextAlign.Center)})
+            }
+        }
+    }
+}
 
 @Composable
 private fun LanguagePicker(language:NativeLanguage, choose:(NativeLanguage)->Unit) {

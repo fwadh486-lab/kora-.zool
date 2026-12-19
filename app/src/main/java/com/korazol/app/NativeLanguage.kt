@@ -37,6 +37,7 @@ private val englishAlias by lazy {
 }
 
  private val nativeEnglish=mapOf(
+    "مظهر التطبيق" to "Appearance", "فحمي متوازن" to "Balanced charcoal", "فاتح نهاري" to "Daylight",
     "التنبيه الحي غير مفعّل • معاينة فقط" to "Live alert inactive • preview only",
     "اسمع" to "Play", "دي معاينة للصوت؛ التنبيه الحي لسه ما اتفعّل." to "Sound preview only. The live alert is not active.",
     "بانتظار البداية" to "Waiting for kickoff", "الموعد غير متاح" to "Kickoff time unavailable",

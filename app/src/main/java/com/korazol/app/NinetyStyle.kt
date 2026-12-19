@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
@@ -23,20 +25,27 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
+internal val LocalNinetyAppearance=staticCompositionLocalOf { NinetyAppearance.CHARCOAL }
+private fun themedColor(rgb:Int)=Color(0xFF000000L or rgb.toLong())
+
 internal object Ninety {
-    val bg=Color(0xFF0D1116)
-    val surface=Color(0xFF151C24)
-    val panel=Color(0xFF151B22)
-    val leaguePanel=Color(0xFF1B222B)
-    val scorePlate=Color(0xFF0D1218)
-    val line=Color(0xFF283540)
-    val ink=Color(0xFFF5F5F3)
-    val subtle=Color(0xFFB8C0C7)
-    val gold=Color(0xFFE8B93E)
-    val goldBg=Color(0xFF382D18)
-    val goldInk=Color(0xFF171105)
-    val live=Color(0xFFFF9399)
-    val liveBg=Color(0xFF372125)
+    val bg:Color @Composable @ReadOnlyComposable get()=themedColor(LocalNinetyAppearance.current.palette.background)
+    val appBar:Color @Composable @ReadOnlyComposable get()=themedColor(LocalNinetyAppearance.current.palette.top)
+    val surface:Color @Composable @ReadOnlyComposable get()=themedColor(LocalNinetyAppearance.current.palette.card)
+    val panel:Color @Composable @ReadOnlyComposable get()=themedColor(LocalNinetyAppearance.current.palette.card)
+    val leaguePanel:Color @Composable @ReadOnlyComposable get()=themedColor(LocalNinetyAppearance.current.palette.league)
+    val scorePlate:Color @Composable @ReadOnlyComposable get()=themedColor(LocalNinetyAppearance.current.palette.score)
+    val line:Color @Composable @ReadOnlyComposable get()=themedColor(LocalNinetyAppearance.current.palette.line)
+    val outline:Color @Composable @ReadOnlyComposable get()=themedColor(LocalNinetyAppearance.current.palette.outline)
+    val ink:Color @Composable @ReadOnlyComposable get()=themedColor(LocalNinetyAppearance.current.palette.ink)
+    val subtle:Color @Composable @ReadOnlyComposable get()=themedColor(LocalNinetyAppearance.current.palette.muted)
+    val gold:Color @Composable @ReadOnlyComposable get()=themedColor(LocalNinetyAppearance.current.palette.accent)
+    val goldBg:Color @Composable @ReadOnlyComposable get()=themedColor(LocalNinetyAppearance.current.palette.accentSurface)
+    val brandGold=Color(0xFFEFC358)
+    val goldInk=Color(0xFF241704)
+    val live:Color @Composable @ReadOnlyComposable get()=themedColor(LocalNinetyAppearance.current.palette.live)
+    val liveBg:Color @Composable @ReadOnlyComposable get()=themedColor(LocalNinetyAppearance.current.palette.liveSurface)
+    val sync:Color @Composable @ReadOnlyComposable get()=themedColor(LocalNinetyAppearance.current.palette.sync)
     val font=FontFamily(Font(R.font.ninety_sans_regular,FontWeight.Normal),Font(R.font.ninety_sans_bold,FontWeight.Bold))
     private val system=Typography()
     val typography=Typography(
@@ -49,19 +58,34 @@ internal object Ninety {
         extraSmall=RoundedCornerShape(7.dp), small=RoundedCornerShape(10.dp),
         medium=RoundedCornerShape(14.dp),large=RoundedCornerShape(18.dp),extraLarge=RoundedCornerShape(24.dp)
     )
-    val colors=darkColorScheme(
-        primary=gold,onPrimary=goldInk,primaryContainer=goldBg,onPrimaryContainer=gold,
-        secondary=gold,secondaryContainer=goldBg,onSecondaryContainer=gold,
-        background=bg,onBackground=ink,surface=surface,onSurface=ink,
-        surfaceVariant=panel,onSurfaceVariant=subtle,outline=line,outlineVariant=line,error=live
-    )
+    private fun scheme(mode:NinetyAppearance):ColorScheme {
+        val p=mode.palette
+        val base=if(mode==NinetyAppearance.DAYLIGHT) lightColorScheme() else darkColorScheme()
+        return base.copy(primary=themedColor(p.accent),onPrimary=themedColor(p.onAccent),
+            primaryContainer=themedColor(p.accentSurface),onPrimaryContainer=themedColor(p.accent),
+            secondary=themedColor(p.accent),onSecondary=themedColor(p.onAccent),
+            secondaryContainer=themedColor(p.accentSurface),onSecondaryContainer=themedColor(p.accent),
+            tertiary=themedColor(p.sync),onTertiary=themedColor(p.onAccent),
+            background=themedColor(p.background),onBackground=themedColor(p.ink),
+            surface=themedColor(p.card),onSurface=themedColor(p.ink),
+            surfaceVariant=themedColor(p.league),onSurfaceVariant=themedColor(p.muted),
+            surfaceTint=themedColor(p.accent),outline=themedColor(p.outline),outlineVariant=themedColor(p.line),
+            error=themedColor(p.live),onError=themedColor(p.onAccent),errorContainer=themedColor(p.liveSurface),
+            onErrorContainer=themedColor(p.live),surfaceContainerLowest=themedColor(p.top),
+            surfaceContainerLow=themedColor(p.card),surfaceContainer=themedColor(p.card),
+            surfaceContainerHigh=themedColor(p.league),surfaceContainerHighest=themedColor(p.league))
+    }
+    private val charcoal=scheme(NinetyAppearance.CHARCOAL)
+    private val daylight=scheme(NinetyAppearance.DAYLIGHT)
+    val colors:ColorScheme @Composable @ReadOnlyComposable get()=
+        if(LocalNinetyAppearance.current==NinetyAppearance.DAYLIGHT) daylight else charcoal
 }
 
 @Composable
 internal fun NinetyBrand(modifier:Modifier=Modifier) {
     androidx.compose.runtime.CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         Row(modifier,verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(7.dp)) {
-            Text("90+",modifier=Modifier.background(Ninety.gold,RoundedCornerShape(8.dp)).padding(horizontal=7.dp,vertical=3.dp),
+            Text("90+",modifier=Modifier.background(Ninety.brandGold,RoundedCornerShape(8.dp)).padding(horizontal=7.dp,vertical=3.dp),
                 color=Ninety.goldInk,fontSize=17.sp,fontWeight=FontWeight.Black)
             Text("SCORE",color=Ninety.ink,fontSize=16.sp,letterSpacing=1.sp,fontWeight=FontWeight.Black)
         }

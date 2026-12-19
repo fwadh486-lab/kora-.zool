@@ -33,9 +33,9 @@ internal fun NinetySections(language:NativeLanguage,onClose:()->Unit,onOpen:(Int
         MenuSection(4,3,"أخبار وملخصات","آخر الأخبار وأبرز اللقطات")
     )
     val settings=MenuSection(5,8,"الإعدادات","اللغة والمفضلة والتنبيهات")
-    ModalBottomSheet(onDismissRequest=onClose,sheetState=sheet,containerColor=Color(0xFF151B22),
+    ModalBottomSheet(onDismissRequest=onClose,sheetState=sheet,containerColor=Ninety.appBar,
         shape=RoundedCornerShape(topStart=24.dp,topEnd=24.dp),scrimColor=Color(0xB7070B10),
-        dragHandle={BottomSheetDefaults.DragHandle(color=Color(0xFF58646C),height=3.dp,width=34.dp)}) {
+        dragHandle={BottomSheetDefaults.DragHandle(color=Ninety.outline,height=3.dp,width=34.dp)}) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(start=16.dp,end=16.dp,bottom=14.dp),
             verticalArrangement=Arrangement.spacedBy(8.dp)) {
             Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
@@ -49,7 +49,7 @@ internal fun NinetySections(language:NativeLanguage,onClose:()->Unit,onOpen:(Int
                     Box(contentAlignment=Alignment.Center){NinetyNavIcon(10)}
                 }
             }
-            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Color(0xFF1A222B))
+            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Ninety.surface)
                 .border(1.dp,Ninety.line,RoundedCornerShape(14.dp))) {
                 main.forEachIndexed { i,item ->
                     if(i>0) HorizontalDivider(color=Ninety.line)
@@ -57,7 +57,7 @@ internal fun NinetySections(language:NativeLanguage,onClose:()->Unit,onOpen:(Int
                 }
             }
             Text(language.text("التطبيق"),color=Ninety.gold,fontSize=11.sp,modifier=Modifier.padding(top=4.dp))
-            Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Color(0xFF1A222B))
+            Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Ninety.surface)
                 .border(1.dp,Ninety.line,RoundedCornerShape(14.dp))) {
                 SectionRow(language,settings,onOpen)
             }
@@ -69,7 +69,7 @@ internal fun NinetySections(language:NativeLanguage,onClose:()->Unit,onOpen:(Int
 private fun SectionRow(language:NativeLanguage,item:MenuSection,onOpen:(Int)->Unit) {
     Row(Modifier.fillMaxWidth().heightIn(min=54.dp).clickable{onOpen(item.tab)}.padding(horizontal=10.dp,vertical=6.dp),
         verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
-        Surface(modifier=Modifier.size(33.dp),shape=RoundedCornerShape(9.dp),color=Color(0xFF28281F),contentColor=Ninety.gold) {
+        Surface(modifier=Modifier.size(33.dp),shape=RoundedCornerShape(9.dp),color=Ninety.goldBg,contentColor=Ninety.gold) {
             Box(contentAlignment=Alignment.Center){NinetyNavIcon(item.icon)}
         }
         Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(1.dp)) {

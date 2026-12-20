@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {fromSportScore,collectSportScore,verifiedAssist,publicFixtures} from './sportscore.mjs';
-import {newCards,transitions,notificationFor,isFreshSportScoreKickoff} from './events.mjs';
+import {newCards,transitions,notificationFor,isFreshSportScoreKickoff,selectedBy} from './events.mjs';
 
 const now=Date.parse('2026-11-20T18:30:00Z');
 const base={home:'Al Ahli SC',away:'Al Nassr',home_score:'1',away_score:'1',status:'live',status_text:'Half time',time:'2026-11-20T17:30:00Z',competition:'Saudi Professional League',url:'/football/match/al-nassr-fc-vs-al-ahli-sfc/pxwrxlhy4w35ryk/'};
@@ -111,4 +111,30 @@ test('last complete fixture snapshot survives a temporary upstream failure',asyn
     outage=true;
     const later=await publicFixtures('2026-11-20',stamp+6*60000);assert.equal(later.partial,true);assert.equal(later.stale,true);assert.equal(later.updated,first.updated);assert.equal(later.matches.length,1);
   }finally{globalThis.fetch=original;if(oldCaches===undefined)delete globalThis.caches;else globalThis.caches=oldCaches}
+});
+
+test('Saudi Super Cup uses the verified provider slug and follows stay separate from Saudi Pro League',async()=>{
+  const cup={...base,home:'Al Nassr',away:'Al Kholood',competition:'Saudi Arabia Super Cup',
+    url:'/football/match/al-nassr-fc-vs-al-kholood/y0or5jh9lxl8qwz/'};
+  const actual=globalThis.fetch;
+  globalThis.fetch=async url=>{
+    const u=new URL(url);
+    if(u.pathname==='/api/widget/match/')return Response.json({match:cup});
+    const byLeague=u.searchParams.get('competition')==='saudi-arabia-super-cup';
+    const live=u.searchParams.get('status')==='live';
+    return Response.json({sport:'football',matches:byLeague||live?[cup]:[]});
+  };
+  try {
+    const day=await publicFixtures('2026-11-20',now);
+    assert.equal(day.matches.length,1);
+    const row=day.matches[0];
+    assert.equal(row.id,'ss:y0or5jh9lxl8qwz');
+    assert.equal(row.league,'sasc');
+    assert.equal(row.phase,'live');
+    assert.ok(selectedBy({teams:['Al Nassr']},row));
+    assert.ok(selectedBy({leagues:['sasc']},row));
+    assert.ok(!selectedBy({leagues:['sa']},row));
+    const polled=await collectSportScore(now,new Map(),[{preferences:{teams:[],matches:[],leagues:['sasc']}}]);
+    assert.equal(polled.matches.get(row.id).league,'sasc');
+  } finally {globalThis.fetch=actual}
 });

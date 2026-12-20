@@ -108,3 +108,5 @@ jobs:
 # Release: confirmed VAR checks and verdicts, and bounded exact-scorer enrichment.
 
 # Guard: do not replay an ended or expired VAR review.
+
+# Release: distinct Saudi Super Cup coverage for fixtures and push.

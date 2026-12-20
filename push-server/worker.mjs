@@ -73,7 +73,7 @@ function cleanPreferences(raw, prior) {
     return id && home && away && Number.isFinite(Date.parse(date)) ? [{id,home,away,date}] : [];
   }) : [];
   const types = Array.isArray(raw?.types) ? eventTypes.filter(t=>raw.types.includes(t)) : [];
-  const validLeagues=new Set(['en','es','sa','sd','de','it','fr','cl','afcelite','eng2','pt','nl','br','rw','qa','el','cafcl','euro','nations','friendly','clubfriendly','nonfifa']);
+  const validLeagues=new Set(['en','es','sa','sasc','sd','de','it','fr','cl','afcelite','eng2','pt','nl','br','rw','qa','el','cafcl','euro','nations','friendly','clubfriendly','nonfifa']);
   const leagues=Array.isArray(raw?.leagues)?[...new Set(raw.leagues.filter(v=>validLeagues.has(v)))].slice(0,60):[];
   const selectedTeamKeys=new Set(teams.map(normalizedName)), teamAlerts=[], seen=new Set();
   const teamRules=Array.isArray(raw?.teamAlerts)?raw.teamAlerts:prior?.teamAlerts;

@@ -7,14 +7,14 @@ const MINUTE=60000;
 const leagueCodes=new Map([
   ['englishpremierleague','en'],['premierleague','en'],['englishfootballleaguechampionship','eng2'],['englishchampionship','eng2'],['eflchampionship','eng2'],
   ['spanishlaliga','es'],['laliga','es'],['bundesliga','de'],['germanbundesliga','de'],['italianseriea','it'],['seriea','it'],['frenchligue1','fr'],['ligue1','fr'],
-  ['saudiprofessionalleague','sa'],['saudiproleague','sa'],['roshnsaudileague','sa'],['uefachampionsleague','cl'],['brazilianseriea','br'],
+  ['saudiprofessionalleague','sa'],['saudiproleague','sa'],['roshnsaudileague','sa'],['saudiarabiasupercup','sasc'],['saudisupercup','sasc'],['uefachampionsleague','cl'],['brazilianseriea','br'],
   ['dutcheredivisie','nl'],['eredivisie','nl'],['portugueseprimeraliga','pt'],['portugueseliga','pt'],['ligaportugal','pt'],['sudanpremierleague','sd'],['sudanesepremierleague','sd'],['sudaneseleague','sd'],['internationalfriendly','friendly'],['internationalfriendlies','friendly'],
   ['rwandannationalleague','rw'],['rwandapremierleague','rw'],['qatarstarsleague','qa'],['qataristarsleague','qa'],['cafchampionsleague','cafcl'],['championsleagueelite','afcelite'],['afcchampionsleagueelite','afcelite'],['uefaeuropaleague','el'],['uefanationsleague','nations'],['uefaeuropeanchampionship','euro']
 ]);
 const statusCodes=new Map([['not started','NS'],['delayed','NS'],['1st half','1H'],['half time','HT'],['2nd half','2H'],['extra time','ET'],['extra time half time','BT'],['penalties','P'],['finished','FT'],['after extra time','AET'],['after penalties','PEN'],['postponed','PST'],['cancelled','CANC'],['abandoned','ABD'],['interrupted','INT']]);
 const finals=new Set(['FT','AET','PEN','AWD','WO','CANC','ABD','PST']);
 const live=new Set(['1H','HT','2H','ET','BT','P','LIVE','INT']);
-const publicLeagues=['english-premier-league','spanish-la-liga','bundesliga','italian-serie-a','french-ligue-1','saudi-professional-league','afc-champions-league-elite','uefa-champions-league','brazilian-serie-a','dutch-eredivisie','portuguese-primeira-liga','english-football-league-championship','sudanese-premier-league','rwandan-national-league','qatar-stars-league','caf-champions-league','uefa-europa-league','uefa-nations-league','uefa-european-championship'];
+const publicLeagues=['english-premier-league','spanish-la-liga','bundesliga','italian-serie-a','french-ligue-1','saudi-professional-league','saudi-arabia-super-cup','afc-champions-league-elite','uefa-champions-league','brazilian-serie-a','dutch-eredivisie','portuguese-primeira-liga','english-football-league-championship','sudanese-premier-league','rwandan-national-league','qatar-stars-league','caf-champions-league','uefa-europa-league','uefa-nations-league','uefa-european-championship'];
 function integer(value){return typeof value==='number'&&Number.isInteger(value)&&value>=0?value:typeof value==='string'&&/^\d+$/.test(value)?Number(value):null}
 function incidentPhoto(raw,event){
   if(!['home','away'].includes(event.side)||!event.player)return '';
@@ -71,7 +71,7 @@ function toPublicMatch(match){
 }
 async function fixtureCache(date,ttl,loader,now){
   const cache=globalThis.caches?.default;
-  const key=new Request('https://korazol-push.fwadh486.workers.dev/__sports-cache/fixture-snapshot-v3-'+date);
+  const key=new Request('https://korazol-push.fwadh486.workers.dev/__sports-cache/fixture-snapshot-v4-'+date);
   let saved=null;
   if(cache){try{const r=await cache.match(key);if(r){const c=await r.json();if(Array.isArray(c.matches)&&Number.isFinite(c.cachedAt)&&now>=c.cachedAt&&now-c.cachedAt<=86400000)saved=c}}catch{}}
   if(saved&&now-saved.cachedAt<ttl*1000)return saved;
@@ -108,7 +108,7 @@ export async function publicFixtures(date,now=Date.now()){
     return {matches:responses.flatMap((r,i)=>r.status==='fulfilled'?r.value.map(m=>({...m,providerSlug:publicLeagues[i]})):[]),partial:responses.some(r=>r.status==='rejected'),failedLeagues:publicLeagues.filter((_,i)=>responses[i].status==='rejected'),updated:new Date(now).toISOString()};
   },now);
   let liveResult={matches:[],partial:false};
-  if(recent)try{liveResult=await cacheRead('live-v1-'+date,60,async()=>({matches:await list(date,'live'),partial:false}))}catch{liveResult.partial=true}
+  if(recent)try{liveResult=await cacheRead('live-v2-'+date,60,async()=>({matches:await list(date,'live'),partial:false}))}catch{liveResult.partial=true}
   const byId=new Map([...snapshots.matches,...liveResult.matches].filter(m=>m.league).map(m=>[m.id,m]));
   return {source:'SportScore',date,updated:snapshots.updated,partial:snapshots.partial||liveResult.partial,stale:Boolean(snapshots.stale),matches:[...byId.values()].map(toPublicMatch)};
 }
@@ -137,7 +137,7 @@ export function normalizeMatchDetails(raw,updated){
 }
 export async function publicMatchDetails(id,slug){
   if(!/^ss:[a-z0-9]{1,64}$/i.test(id)||!/^[a-z0-9-]{1,200}$/i.test(slug))throw Error('invalid_match');
-  return cacheRead('match-v2-'+id.slice(3)+'-'+slug,60,async()=>{
+  return cacheRead('match-v3-'+id.slice(3)+'-'+slug,60,async()=>{
     const data=await request('/api/widget/match/',{slug});
     const result=normalizeMatchDetails(data.match,data.updated);
     if(result.id!==id)throw Error('sportscore_fixture_mismatch');

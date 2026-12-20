@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-20T08:43:20.859387+00:00",
+  "updated": "2026-12-20T15:12:56.262466+00:00",
   "date": "2026-12-20",
   "source": "ESPN",
   "partial": true,
@@ -14,9 +14,9 @@
       "homeLogo": "",
       "awayLogo": "",
       "date": "2026-12-20T12:45Z",
-      "score": "— : —",
-      "status": "Scheduled",
-      "phase": "upcoming",
+      "score": "3 - 3",
+      "status": "FT",
+      "phase": "finished",
       "live": false,
       "source": "ESPN"
     },
@@ -28,9 +28,9 @@
       "away": "Anápolis",
       "homeLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/9968.png",
       "awayLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/18424.png",
-      "date": "2026-12-20T20:00Z",
+      "date": "2026-12-20T21:00Z",
       "score": "— : —",
-      "status": "TBD",
+      "status": "Scheduled",
       "phase": "upcoming",
       "live": false,
       "source": "ESPN"

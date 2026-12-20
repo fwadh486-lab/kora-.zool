@@ -1,0 +1,5 @@
+Cairo — The Cairo Project Authors
+Upstream family: https://github.com/google/fonts/tree/main/ofl/cairo
+Sources: Cairo[slnt,wght].ttf and OFL.txt
+Two static instances at slnt=0, wght=400 and wght=600. Glyphs were not edited.
+See Cairo-OFL.txt for the complete SIL Open Font License, Version 1.1.

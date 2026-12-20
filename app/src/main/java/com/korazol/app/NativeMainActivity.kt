@@ -602,7 +602,7 @@ private fun App(activityLifecycle: Lifecycle, matchLink: MutableState<NativeMatc
     CompositionLocalProvider(LocalNativeLanguage provides language, LocalHideResults provides hideResults,
         LocalNinetyAppearance provides appearance,
         LocalLayoutDirection provides if(language.rtl) LayoutDirection.Rtl else LayoutDirection.Ltr) {
-    MaterialTheme(colorScheme=Ninety.colors, shapes=Ninety.shapes, typography=Ninety.typography) {
+    MaterialTheme(colorScheme=Ninety.colors, shapes=Ninety.shapes, typography=Ninety.typographyFor(language)) {
         NinetyBetaUpdates(activityLifecycle, eligibleToShow = onboarded && !introRequested.value &&
             !more && !exitDialog && !linkMissing && matchLink.value == null && detailTrail.isEmpty() && tab == 0)
         if(more) NinetySections(language,onClose={more=false},onOpen={index -> more=false;tab=index;detailTrail=emptyList()})
@@ -1124,9 +1124,9 @@ fun MatchCard(m:Match, grouped:Boolean=false,groupFirst:Boolean=true,groupLast:B
 private fun MatchScore(m:Match, color:Color, size:Int) {
     val scores=scoreSides(m.score)
     Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(4.dp)) {
-        Text(scores.home,color=color,fontSize=size.sp,fontWeight=FontWeight.Bold)
-        Text(":",color=color,fontSize=size.sp)
-        Text(scores.away,color=color,fontSize=size.sp,fontWeight=FontWeight.Bold)
+        Text(scores.home,color=color,fontSize=size.sp,fontFamily=Ninety.font,fontWeight=FontWeight.Bold)
+        Text(":",color=color,fontSize=size.sp,fontFamily=Ninety.font)
+        Text(scores.away,color=color,fontSize=size.sp,fontFamily=Ninety.font,fontWeight=FontWeight.Bold)
     }
 }
 

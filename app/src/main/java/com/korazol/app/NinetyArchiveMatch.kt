@@ -64,11 +64,11 @@ internal fun ArchiveMatchBar(match:Match,hidden:Boolean,tab:Int,onTab:(Int)->Uni
                                 if(hidden) Text("—",color=Ninety.subtle)
                                 else ArchiveScore(scoreSides(match.score),Ninety.ink,20)
                                 if(match.phase=="live") {
-                                    val liveState=verifiedLiveClock(match,now)
-                                        ?: language.text(clockPauseLabel(match.status) ?: "مباشر")
-                                    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-                                        Text(liveState,color=Ninety.live,fontSize=10.sp,lineHeight=11.sp,textAlign=TextAlign.Center)
-                                    }
+                                    val clock=verifiedLiveClock(match,now)
+                                    if(clock!=null) CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                                        Text(clock,color=Ninety.live,fontSize=10.sp,lineHeight=11.sp,textAlign=TextAlign.Center,fontFamily=Ninety.font)
+                                    } else Text(language.text(clockPauseLabel(match.status) ?: "مباشر"),
+                                        color=Ninety.live,fontSize=10.sp,lineHeight=13.sp,textAlign=TextAlign.Center)
                                 }
                             }
                         }
@@ -122,9 +122,9 @@ private fun ArchiveTabs(labels:List<String>,selection:Int,select:(Int)->Unit) {
 private fun ArchiveScore(score:ScoreSides,tint:Color,size:Int,modifier:Modifier=Modifier) {
     // This mirrors as a row with the crests, not as ambiguous bidirectional punctuation.
     Row(modifier,verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(4.dp)) {
-        Text(score.home,color=tint,fontSize=size.sp,fontWeight=FontWeight.Bold,softWrap=false)
-        Text("–",color=tint,fontSize=size.sp,softWrap=false)
-        Text(score.away,color=tint,fontSize=size.sp,fontWeight=FontWeight.Bold,softWrap=false)
+        Text(score.home,color=tint,fontSize=size.sp,fontFamily=Ninety.font,fontWeight=FontWeight.Bold,softWrap=false)
+        Text("–",color=tint,fontSize=size.sp,fontFamily=Ninety.font,softWrap=false)
+        Text(score.away,color=tint,fontSize=size.sp,fontFamily=Ninety.font,fontWeight=FontWeight.Bold,softWrap=false)
     }
 }
 
@@ -236,7 +236,7 @@ private fun ArchiveMoment(moment:Moment,total:ScoreSides,language:NativeLanguage
             moment,score,note,language) else Spacer(Modifier.weight(1f))
         Box(Modifier.widthIn(min=40.dp).padding(top=6.dp),contentAlignment=Alignment.Center) {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-                Text(formattedArchiveMinute(moment.minute),color=Ninety.ink,fontSize=12.sp,
+                Text(formattedArchiveMinute(moment.minute),color=Ninety.ink,fontSize=12.sp,fontFamily=Ninety.font,
                     fontWeight=FontWeight.Bold,softWrap=false,modifier=Modifier.background(Ninety.surface).padding(horizontal=3.dp))
             }
         }

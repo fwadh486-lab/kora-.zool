@@ -47,13 +47,37 @@ internal object Ninety {
     val liveBg:Color @Composable @ReadOnlyComposable get()=themedColor(LocalNinetyAppearance.current.palette.liveSurface)
     val sync:Color @Composable @ReadOnlyComposable get()=themedColor(LocalNinetyAppearance.current.palette.sync)
     val font=FontFamily(Font(R.font.ninety_sans_regular,FontWeight.Normal),Font(R.font.ninety_sans_bold,FontWeight.Bold))
+    // Design option 4. Bundle static Cairo 400/600 for offline and pre-API 26 support.
+    private val arabicFont=FontFamily(
+        Font(R.font.ninety_cairo_regular,FontWeight.Normal),
+        Font(R.font.ninety_cairo_semibold,FontWeight.SemiBold),
+        Font(R.font.ninety_cairo_semibold,FontWeight.Bold)
+    )
     private val system=Typography()
-    val typography=Typography(
+    private val originalTypography=Typography(
         headlineSmall=system.headlineSmall.copy(fontFamily=font),titleLarge=system.titleLarge.copy(fontFamily=font),
         titleMedium=system.titleMedium.copy(fontFamily=font),titleSmall=system.titleSmall.copy(fontFamily=font),
         bodyLarge=system.bodyLarge.copy(fontFamily=font),bodyMedium=system.bodyMedium.copy(fontFamily=font),
         bodySmall=system.bodySmall.copy(fontFamily=font),labelLarge=system.labelLarge.copy(fontFamily=font),
         labelMedium=system.labelMedium.copy(fontFamily=font),labelSmall=system.labelSmall.copy(fontFamily=font))
+    private val arabicTypography=Typography(
+        displayLarge=system.displayLarge.copy(fontFamily=arabicFont),
+        displayMedium=system.displayMedium.copy(fontFamily=arabicFont),
+        displaySmall=system.displaySmall.copy(fontFamily=arabicFont),
+        headlineLarge=system.headlineLarge.copy(fontFamily=arabicFont,fontWeight=FontWeight.SemiBold),
+        headlineMedium=system.headlineMedium.copy(fontFamily=arabicFont,fontWeight=FontWeight.SemiBold),
+        headlineSmall=system.headlineSmall.copy(fontFamily=arabicFont,fontWeight=FontWeight.SemiBold),
+        titleLarge=system.titleLarge.copy(fontFamily=arabicFont,fontWeight=FontWeight.SemiBold),
+        titleMedium=system.titleMedium.copy(fontFamily=arabicFont,fontWeight=FontWeight.SemiBold),
+        titleSmall=system.titleSmall.copy(fontFamily=arabicFont,fontWeight=FontWeight.SemiBold),
+        bodyLarge=system.bodyLarge.copy(fontFamily=arabicFont),
+        bodyMedium=system.bodyMedium.copy(fontFamily=arabicFont),
+        bodySmall=system.bodySmall.copy(fontFamily=arabicFont),
+        labelLarge=system.labelLarge.copy(fontFamily=arabicFont),
+        labelMedium=system.labelMedium.copy(fontFamily=arabicFont),
+        labelSmall=system.labelSmall.copy(fontFamily=arabicFont)
+    )
+    fun typographyFor(language:NativeLanguage)=if(language==NativeLanguage.AR) arabicTypography else originalTypography
     val shapes=Shapes(
         extraSmall=RoundedCornerShape(7.dp), small=RoundedCornerShape(10.dp),
         medium=RoundedCornerShape(14.dp),large=RoundedCornerShape(18.dp),extraLarge=RoundedCornerShape(24.dp)
@@ -86,8 +110,8 @@ internal fun NinetyBrand(modifier:Modifier=Modifier) {
     androidx.compose.runtime.CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         Row(modifier,verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(7.dp)) {
             Text("90+",modifier=Modifier.background(Ninety.brandGold,RoundedCornerShape(8.dp)).padding(horizontal=7.dp,vertical=3.dp),
-                color=Ninety.goldInk,fontSize=17.sp,fontWeight=FontWeight.Black)
-            Text("SCORE",color=Ninety.ink,fontSize=16.sp,letterSpacing=1.sp,fontWeight=FontWeight.Black)
+                color=Ninety.goldInk,fontSize=17.sp,fontFamily=Ninety.font,fontWeight=FontWeight.Black)
+            Text("SCORE",color=Ninety.ink,fontSize=16.sp,letterSpacing=1.sp,fontFamily=Ninety.font,fontWeight=FontWeight.Black)
         }
     }
 }

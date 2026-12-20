@@ -107,7 +107,7 @@ private val englishAlias by lazy {
     "بداية الشوط الثاني" to "Second half",
     "نهاية المباراة" to "Full time",
     "تأكيد الخروج" to "Confirm exit", "واصل المتابعة" to "Keep watching",
-    "مظهر التطبيق" to "Appearance", "فحمي متوازن" to "Balanced charcoal", "فاتح نهاري" to "Daylight",
+    "مظهر التطبيق" to "Appearance", "أسود وكحلي" to "Black and navy", "فحمي متوازن" to "Balanced charcoal", "فاتح نهاري" to "Daylight",
     "التنبيه الحي غير مفعّل • معاينة فقط" to "Live alert inactive • preview only",
     "اسمع" to "Play", "دي معاينة للصوت؛ التنبيه الحي لسه ما اتفعّل." to "Sound preview only. The live alert is not active.",
     "بانتظار البداية" to "Waiting for kickoff", "الموعد غير متاح" to "Kickoff time unavailable",

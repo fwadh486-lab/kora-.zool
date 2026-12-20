@@ -95,14 +95,14 @@ internal fun NativePlayerPage(ref:NativePlayerRef,language:NativeLanguage,matche
                 Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(3.dp)) {
                     val number=jersey.takeIf{it.isNotBlank()}?.let { if(language.rtl) "رقم $it" else "No. $it" }
                     val summary=listOfNotNull(role.takeIf{it.isNotBlank()},number).joinToString(" · ")
-                    if(summary.isNotBlank()) Text(summary,color=Ninety.gold,fontSize=11.sp,fontWeight=FontWeight.Bold)
-                    Text(language.player(name),color=Ninety.ink,fontSize=22.sp,fontWeight=FontWeight.Black)
+                    if(summary.isNotBlank()) Text(summary,color=Ninety.gold,fontSize=Ninety.readable(11,1),fontWeight=FontWeight.Bold)
+                    Text(language.player(name),color=Ninety.ink,fontSize=Ninety.readable(22,1),fontWeight=FontWeight.Black)
                     Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(5.dp)) {
                         if(sameClub && ref.team.crest.isNotBlank()) AsyncImage(ref.team.crest,null,Modifier.size(17.dp))
-                        Text(language.team(club),color=Ninety.ink,fontSize=12.sp)
+                        Text(language.team(club),color=Ninety.ink,fontSize=Ninety.readable(12,1))
                     }
                     if(nations.isNotEmpty()) Text(nations.joinToString(" · "){language.team(it.name)},
-                        color=Ninety.subtle,fontSize=11.sp,maxLines=2,overflow=TextOverflow.Ellipsis)
+                        color=Ninety.subtle,fontSize=Ninety.readable(11,1),maxLines=2,overflow=TextOverflow.Ellipsis)
                 }
             }
             if(credit!=null) Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp),
@@ -124,7 +124,7 @@ internal fun NativePlayerPage(ref:NativePlayerRef,language:NativeLanguage,matche
                     TextButton(onClick={tab=index},modifier=Modifier.weight(1f).background(
                         if(tab==index) Ninety.goldBg else Ninety.panel,RoundedCornerShape(10.dp)),
                         contentPadding=PaddingValues(3.dp)) {
-                        Text(label,color=if(tab==index) Ninety.gold else Ninety.ink,fontSize=12.sp,textAlign=TextAlign.Center)
+                        Text(label,color=if(tab==index) Ninety.gold else Ninety.ink,fontSize=Ninety.readable(12,1),textAlign=TextAlign.Center)
                     }
                 }
             }
@@ -144,8 +144,8 @@ internal fun NativePlayerPage(ref:NativePlayerRef,language:NativeLanguage,matche
             val displayed=if(tab==0) stats.take(3) else stats
             if(displayed.isNotEmpty() || (!loading && tab==2)) item("player-season") {
                 PlayerPanel(language.text("إحصائيات الموسم")) {
-                    facts?.season?.takeIf{it.isNotBlank()}?.let{Text(it,color=Ninety.subtle,fontSize=11.sp)}
-                    if(displayed.isEmpty()) Text(unknown,color=Ninety.subtle,fontSize=12.sp)
+                    facts?.season?.takeIf{it.isNotBlank()}?.let{Text(it,color=Ninety.subtle,fontSize=Ninety.readable(11,1))}
+                    if(displayed.isEmpty()) Text(unknown,color=Ninety.subtle,fontSize=Ninety.readable(12,1))
                     else PlayerTiles(displayed.map { language.text(it.label) to it.value },unknown,highlight=true)
                 }
             }
@@ -155,7 +155,7 @@ internal fun NativePlayerPage(ref:NativePlayerRef,language:NativeLanguage,matche
             if(games.isNotEmpty() || tab==1) item("player-fixtures") {
                 PlayerPanel(if(tab==0) language.text("المباراة القادمة") else
                     if(language.rtl) "مباريات النادي القادمة" else "Upcoming club fixtures") {
-                    if(games.isEmpty()) Text(unknown,color=Ninety.subtle,fontSize=12.sp)
+                    if(games.isEmpty()) Text(unknown,color=Ninety.subtle,fontSize=Ninety.readable(12,1))
                     games.forEach { PlayerFixture(it,language,openMatch) }
                 }
             }
@@ -163,7 +163,7 @@ internal fun NativePlayerPage(ref:NativePlayerRef,language:NativeLanguage,matche
         if(!loading && tab==0) item("player-transfer") {
             val move=info?.latestTransfer
             PlayerPanel(language.text("آخر انتقال مؤكد")) {
-                if(move==null) Text(unknown,color=Ninety.subtle,fontSize=12.sp)
+                if(move==null) Text(unknown,color=Ninety.subtle,fontSize=Ninety.readable(12,1))
                 else {
                     PlayerInfoLine(language.text("من"),language.team(move.from))
                     PlayerInfoLine(language.text("إلى"),language.team(move.to))
@@ -175,7 +175,7 @@ internal fun NativePlayerPage(ref:NativePlayerRef,language:NativeLanguage,matche
                         "loan return","end of loan" -> "نهاية الإعارة"
                         else -> "انتقال"
                     }
-                    Text(language.text(type),color=Ninety.subtle,fontSize=11.sp)
+                    Text(language.text(type),color=Ninety.subtle,fontSize=Ninety.readable(11,1))
                     if(move.amount.isNotBlank() && !move.amount.equals("undisclosed",true))
                         PlayerInfoLine(language.text("القيمة"),move.amount)
                 }
@@ -188,7 +188,7 @@ internal fun NativePlayerPage(ref:NativePlayerRef,language:NativeLanguage,matche
             Row(Modifier.fillMaxWidth().background(Ninety.panel,RoundedCornerShape(10.dp)).padding(10.dp),
                 horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically) {
                 Text(language.team(c.name),modifier=Modifier.weight(1f),color=Ninety.ink,fontSize=13.sp)
-                Text(c.seasons,color=Ninety.subtle,fontSize=11.sp)
+                Text(c.seasons,color=Ninety.subtle,fontSize=Ninety.readable(11,1))
             }
         }
     }
@@ -198,7 +198,7 @@ internal fun NativePlayerPage(ref:NativePlayerRef,language:NativeLanguage,matche
 private fun PlayerPanel(title:String,content:@Composable ColumnScope.()->Unit) {
     Column(Modifier.fillMaxWidth().background(Ninety.panel,RoundedCornerShape(15.dp)).padding(11.dp),
         verticalArrangement=Arrangement.spacedBy(7.dp)) {
-        Text(title,color=Ninety.ink,fontWeight=FontWeight.Bold,fontSize=14.sp)
+        Text(title,color=Ninety.ink,fontWeight=FontWeight.Bold,fontSize=Ninety.readable(14,1))
         content()
     }
 }
@@ -216,7 +216,7 @@ private fun PlayerTiles(tiles:List<Pair<String,String>>,unknown:String,highlight
                             .background(Ninety.leaguePanel,RoundedCornerShape(9.dp)).padding(horizontal=4.dp,vertical=5.dp),
                             horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center) {
                             Text(if(value==unknown) "—" else value,color=if(highlight) Ninety.gold else Ninety.ink,
-                                fontSize=if(highlight) 18.sp else 14.sp,fontWeight=FontWeight.Bold,textAlign=TextAlign.Center)
+                                fontSize=if(highlight) 18.sp else Ninety.readable(14,1),fontWeight=FontWeight.Bold,textAlign=TextAlign.Center)
                             Text(label,color=Ninety.subtle,fontSize=10.sp,textAlign=TextAlign.Center)
                         }
                     }
@@ -238,7 +238,7 @@ private fun PlayerFixture(game:Match,language:NativeLanguage,openMatch:(Match)->
             if(index==1) Text(time,color=Ninety.gold,fontSize=10.sp,textAlign=TextAlign.Center,modifier=Modifier.weight(1.1f))
             Column(Modifier.weight(1f),horizontalAlignment=Alignment.CenterHorizontally) {
                 if(logo.isNotBlank()) AsyncImage(logo,null,Modifier.size(26.dp))
-                Text(language.team(name),color=Ninety.ink,fontSize=11.sp,textAlign=TextAlign.Center,maxLines=2,
+                Text(language.team(name),color=Ninety.ink,fontSize=Ninety.readable(11,1),textAlign=TextAlign.Center,maxLines=2,
                     overflow=TextOverflow.Ellipsis)
             }
         }
@@ -248,7 +248,7 @@ private fun PlayerFixture(game:Match,language:NativeLanguage,openMatch:(Match)->
 @Composable
 private fun PlayerInfoLine(label:String,value:String) {
     Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(7.dp),verticalAlignment=Alignment.CenterVertically) {
-        Text(label,modifier=Modifier.weight(1f),color=Ninety.subtle,fontSize=11.sp)
-        Text(value,modifier=Modifier.weight(1f),color=Ninety.ink,fontSize=12.sp,textAlign=TextAlign.End)
+        Text(label,modifier=Modifier.weight(1f),color=Ninety.subtle,fontSize=Ninety.readable(11,1))
+        Text(value,modifier=Modifier.weight(1f),color=Ninety.ink,fontSize=Ninety.readable(12,1),textAlign=TextAlign.End)
     }
 }

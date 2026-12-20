@@ -15,6 +15,8 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.*
@@ -36,6 +38,7 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.font.FontFamily
@@ -650,7 +653,7 @@ private fun App(activityLifecycle: Lifecycle, matchLink: MutableState<NativeMatc
                             colors=ButtonDefaults.outlinedButtonColors(contentColor=Ninety.subtle)) {
                             NinetyNavIcon(4)
                             Spacer(Modifier.width(5.dp))
-                            LText("الأقسام",fontSize=11.sp,fontWeight=FontWeight.Bold)
+                            LText("الأقسام",fontSize=Ninety.readable(11,1),fontWeight=FontWeight.Bold)
                         }
                     }
                 }
@@ -662,7 +665,7 @@ private fun App(activityLifecycle: Lifecycle, matchLink: MutableState<NativeMatc
                 if(!compactRoute) NavigationBar(containerColor=Ninety.appBar,tonalElevation=0.dp) {
                     listOf("اليوم","مباشر","متابعتي","البحث","ملخصات").forEachIndexed { i,label ->
                         NavigationBarItem(selected=tab==i, onClick={if(tab!=i) tab=i;detailTrail=emptyList()},
-                            icon={NinetyNavIcon(if(i==4) 14 else i)}, label={Text(if(i==4 && !language.rtl) "Highlights" else language.text(label),fontSize=if(i==4) 10.sp else 11.sp,maxLines=1)},
+                            icon={NinetyNavIcon(if(i==4) 14 else i)}, label={Text(if(i==4 && !language.rtl) "Highlights" else language.text(label),fontSize=Ninety.readable(if(i==4) 10 else 11,1),maxLines=1)},
                             colors=NavigationBarItemDefaults.colors(selectedIconColor=Ninety.gold,selectedTextColor=Ninety.gold,
                                 unselectedIconColor=Ninety.subtle,unselectedTextColor=Ninety.subtle,indicatorColor=Ninety.goldBg))
                     }
@@ -801,7 +804,7 @@ private fun Home(tab:Int, matches:List<Match>, loading:Boolean, failures:Int, fe
             verticalArrangement=Arrangement.spacedBy(5.dp)) {
             Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
                 LText(listOf("المباريات","مباشر","متابعتي","البحث").getOrElse(tab) { "المباريات" },
-                    color=Ninety.ink,fontSize=23.sp,fontWeight=FontWeight.Black)
+                    color=Ninety.ink,fontSize=Ninety.readable(23),fontWeight=FontWeight.Black)
                 Spacer(Modifier.weight(1f))
                 if(tab==0 || tab==1) BoardUpdateLabel(health,refreshedAt,loading,refresh)
                 else TextButton(onClick=refresh,enabled=!loading){LText("تحديث",fontSize=11.sp)}
@@ -920,11 +923,20 @@ private fun Home(tab:Int, matches:List<Match>, loading:Boolean, failures:Int, fe
 
 @Composable
 private fun HomeScopeSwitch(showAll:Boolean,mode:String,onPick:(String)->Unit) {
-    Row(Modifier.fillMaxWidth().heightIn(min=40.dp),horizontalArrangement=Arrangement.spacedBy(7.dp),
+    val dark=Ninety.referenceDark
+    Row(Modifier.fillMaxWidth().heightIn(min=40.dp).selectableGroup(),
+        horizontalArrangement=Arrangement.spacedBy(if(dark) 0.dp else 7.dp),
         verticalAlignment=Alignment.CenterVertically) {
         listOf(Triple("following","متابعتي",!showAll && mode!="live"),Triple("all","كل المباريات",showAll && mode!="live"),
             Triple("live","مباشر",mode=="live")).forEach{(id,label,on)->
-            FilterChip(selected=on,onClick={onPick(id)},label={LText(label,fontSize=12.sp,maxLines=1)})
+            if(dark) Box(Modifier.weight(1f).heightIn(min=44.dp)
+                .selectable(selected=on,role=Role.Tab,onClick={onPick(id)})
+                .padding(horizontal=3.dp),contentAlignment=Alignment.Center) {
+                LText(label,color=if(on) Ninety.ink else Ninety.subtle,fontSize=Ninety.readable(12),
+                    maxLines=2,textAlign=TextAlign.Center,fontWeight=if(on) FontWeight.Bold else FontWeight.Medium)
+                if(on) Spacer(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(2.dp)
+                    .background(Ninety.selectionLine))
+            } else FilterChip(selected=on,onClick={onPick(id)},label={LText(label,fontSize=12.sp,maxLines=1)})
         }
     }
 }
@@ -1045,7 +1057,7 @@ private fun HomeTimelineList(plan:HomeTimeline,state:androidx.compose.foundation
                                 if(row.phase==BoardTime.LIVE) Box(Modifier.padding(end=6.dp).size(7.dp).background(Ninety.live,CircleShape))
                                 val label=if(row.phase==BoardTime.ARCHIVE) dayLabel+" · "+language.text("النتائج السابقة") else dayLabel
                                 Text(label,color=Ninety.ink,
-                                    fontWeight=FontWeight.Bold,fontSize=15.sp,modifier=Modifier.weight(1f),maxLines=2)
+                                    fontWeight=FontWeight.Bold,fontSize=Ninety.readable(15),modifier=Modifier.weight(1f),maxLines=2)
                                 Text(language.matchCount(row.count),color=Ninety.subtle,fontSize=11.sp,modifier=Modifier.padding(start=6.dp))
                             }
                         }
@@ -1084,12 +1096,12 @@ private fun HomeTimelineList(plan:HomeTimeline,state:androidx.compose.foundation
 @Composable
 private fun LeagueBand(label:String,first:Boolean,open:(()->Unit)?=null) {
     val top=RoundedCornerShape(topStart=12.dp,topEnd=12.dp)
-    val direction=Modifier.fillMaxWidth().padding(top=if(first)0.dp else 7.dp).clip(top).background(Ninety.leaguePanel)
+    val direction=Modifier.fillMaxWidth().padding(top=if(first)0.dp else if(Ninety.referenceDark) 10.dp else 7.dp).clip(top).background(Ninety.leaguePanel)
     val target=if(open==null) direction else direction.heightIn(min=40.dp).clickable(role=Role.Button,onClick=open)
     Row(target.padding(horizontal=9.dp,vertical=4.dp),verticalAlignment=Alignment.CenterVertically,
         horizontalArrangement=Arrangement.spacedBy(5.dp)) {
         CompositionLocalProviderColor(Ninety.gold){ Box(Modifier.size(17.dp),contentAlignment=Alignment.Center){NinetyNavIcon(5)} }
-        LText(label,Modifier.weight(1f),if(open==null)Ninety.subtle else Ninety.ink,12.sp,FontWeight.Bold)
+        LText(label,Modifier.weight(1f),if(open==null)Ninety.subtle else Ninety.ink,Ninety.readable(12),FontWeight.Bold)
         if(open!=null) CompositionLocalProviderColor(Ninety.gold) { NinetyNavIcon(9) }
     }
 }
@@ -1104,34 +1116,41 @@ fun MatchCard(m:Match, grouped:Boolean=false,groupFirst:Boolean=true,groupLast:B
         groupLast -> RoundedCornerShape(bottomStart=12.dp,bottomEnd=12.dp)
         else -> RoundedCornerShape(0.dp)
     }
+    val dark=Ninety.referenceDark
+    val accent=Ninety.selectionLine
+    val rtl=LocalLayoutDirection.current==LayoutDirection.Rtl
     val frame=Modifier.fillMaxWidth().clip(tile).background(Ninety.panel).let {
-        if(grouped) it else it.border(1.dp,Ninety.line,tile)
+        if(dark) it.drawBehind {
+            val width=1.5.dp.toPx()
+            drawRect(accent,topLeft=Offset(if(rtl) size.width-width else 0f,0f),
+                size=Size(width,size.height))
+        } else if(grouped) it else it.border(1.dp,Ninety.line,tile)
     }.clickable{onClick()}
     Column(frame) {
-        if(grouped && !groupFirst) HorizontalDivider(color=Ninety.line)
-        Row(Modifier.fillMaxWidth().heightIn(min=50.dp).padding(horizontal=8.dp,vertical=4.dp),
+        if(grouped && (dark || !groupFirst)) HorizontalDivider(color=Ninety.line)
+        Row(Modifier.fillMaxWidth().heightIn(min=if(dark) 54.dp else 50.dp).padding(horizontal=8.dp,vertical=4.dp),
             verticalAlignment=Alignment.CenterVertically) {
             Row(Modifier.weight(1f),verticalAlignment=Alignment.CenterVertically) {
                 AsyncImage(m.homeLogo,null,Modifier.size(23.dp))
                 Text(language.team(m.home),color=Ninety.ink,modifier=Modifier.weight(1f).padding(start=5.dp),
-                    fontSize=12.sp,fontWeight=FontWeight.Bold,maxLines=2,overflow=androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                    fontSize=Ninety.readable(12),fontWeight=FontWeight.Bold,maxLines=2,overflow=androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             }
-            Column(Modifier.width(59.dp).clip(RoundedCornerShape(9.dp)).background(Ninety.scorePlate).padding(vertical=4.dp),
+            Column(Modifier.width(if(dark) 63.dp else 59.dp).clip(RoundedCornerShape(9.dp)).background(Ninety.scorePlate).padding(vertical=4.dp),
                 horizontalAlignment=Alignment.CenterHorizontally) {
                 if(m.phase=="upcoming") {
-                    Text(time,color=Ninety.ink,fontWeight=FontWeight.Bold,fontSize=12.sp)
-                    LText("لم تبدأ",color=Ninety.subtle,fontSize=9.sp,maxLines=1)
+                    Text(time,color=Ninety.ink,fontWeight=FontWeight.Bold,fontSize=Ninety.readable(12))
+                    LText("لم تبدأ",color=Ninety.subtle,fontSize=Ninety.readable(9,1),maxLines=1)
                 } else {
-                    if(hidden) Text("—",color=Ninety.subtle,fontSize=12.sp)
-                    else MatchScore(m,Ninety.gold,14)
+                    if(hidden) Text("—",color=Ninety.subtle,fontSize=Ninety.readable(12))
+                    else MatchScore(m,if(dark) Ninety.ink else Ninety.gold,14)
                     val liveMinute=verifiedLiveClock(m,System.currentTimeMillis())
-                    if(liveMinute!=null) ClockText(liveMinute,9,Ninety.live)
-                    else LText(matchStateLabel(m),color=if(m.phase=="live")Ninety.live else Ninety.subtle,fontSize=9.sp,maxLines=1)
+                    if(liveMinute!=null) ClockText(liveMinute,if(dark) 10 else 9,Ninety.live)
+                    else LText(matchStateLabel(m),color=if(m.phase=="live")Ninety.live else Ninety.subtle,fontSize=Ninety.readable(9,1),maxLines=1)
                 }
             }
             Row(Modifier.weight(1f),verticalAlignment=Alignment.CenterVertically) {
                 Text(language.team(m.away),color=Ninety.ink,modifier=Modifier.weight(1f).padding(end=5.dp),
-                    textAlign=TextAlign.End,fontSize=12.sp,fontWeight=FontWeight.Bold,maxLines=2,
+                    textAlign=TextAlign.End,fontSize=Ninety.readable(12),fontWeight=FontWeight.Bold,maxLines=2,
                     overflow=androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                 AsyncImage(m.awayLogo,null,Modifier.size(23.dp))
             }
@@ -1168,7 +1187,7 @@ private fun MatchHeaderTeam(m:Match,home:Boolean,favorites:Set<String>,openTeam:
         AsyncImage(crest,null,Modifier.size(46.dp))
         TextButton(onClick={openTeam(NativeTeamRef(source,crest,m.code))},
             contentPadding=PaddingValues(horizontal=3.dp,vertical=3.dp)) {
-            Text(language.team(source),color=Ninety.ink,fontSize=13.sp,textAlign=TextAlign.Center,
+            Text(language.team(source),color=Ninety.ink,fontSize=Ninety.readable(13),textAlign=TextAlign.Center,
                 maxLines=3,overflow=androidx.compose.ui.text.style.TextOverflow.Ellipsis)
         }
         TextButton(onClick={toggleTeam(team)},contentPadding=PaddingValues(horizontal=3.dp,vertical=2.dp)) {

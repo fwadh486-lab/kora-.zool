@@ -41,6 +41,10 @@ internal object Ninety {
     val subtle:Color @Composable @ReadOnlyComposable get()=themedColor(LocalNinetyAppearance.current.palette.muted)
     val gold:Color @Composable @ReadOnlyComposable get()=themedColor(LocalNinetyAppearance.current.palette.accent)
     val goldBg:Color @Composable @ReadOnlyComposable get()=themedColor(LocalNinetyAppearance.current.palette.accentSurface)
+    val selectionLine=themedColor(NinetyAppearance.REFERENCE_BLUE)
+    val referenceDark:Boolean @Composable @ReadOnlyComposable get()=LocalNinetyAppearance.current.referenceDark
+    @Composable @ReadOnlyComposable fun readable(base:Int,extra:Int=2)=
+        LocalNinetyAppearance.current.readableSp(base,extra).sp
     val brandGold=Color(0xFFEFC358)
     val goldInk=Color(0xFF241704)
     val live:Color @Composable @ReadOnlyComposable get()=themedColor(LocalNinetyAppearance.current.palette.live)
@@ -77,7 +81,20 @@ internal object Ninety {
         labelMedium=system.labelMedium.copy(fontFamily=arabicFont),
         labelSmall=system.labelSmall.copy(fontFamily=arabicFont)
     )
-    fun typographyFor(language:NativeLanguage)=if(language==NativeLanguage.AR) arabicTypography else originalTypography
+    private fun enlarged(t:Typography)=t.copy(
+        bodyLarge=t.bodyLarge.copy(fontSize=17.sp),
+        bodyMedium=t.bodyMedium.copy(fontSize=15.sp),
+        bodySmall=t.bodySmall.copy(fontSize=13.sp),
+        labelLarge=t.labelLarge.copy(fontSize=15.sp),
+        labelMedium=t.labelMedium.copy(fontSize=13.sp),
+        labelSmall=t.labelSmall.copy(fontSize=12.sp)
+    )
+    private val darkArabicTypography=enlarged(arabicTypography)
+    private val darkEnglishTypography=enlarged(originalTypography)
+    @Composable @ReadOnlyComposable fun typographyFor(language:NativeLanguage)=
+        if(referenceDark) {
+            if(language==NativeLanguage.AR) darkArabicTypography else darkEnglishTypography
+        } else if(language==NativeLanguage.AR) arabicTypography else originalTypography
     val shapes=Shapes(
         extraSmall=RoundedCornerShape(7.dp), small=RoundedCornerShape(10.dp),
         medium=RoundedCornerShape(14.dp),large=RoundedCornerShape(18.dp),extraLarge=RoundedCornerShape(24.dp)

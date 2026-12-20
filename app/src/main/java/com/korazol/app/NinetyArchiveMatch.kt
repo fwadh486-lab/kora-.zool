@@ -129,7 +129,7 @@ private fun ArchiveScore(score:ScoreSides,tint:Color,size:Int,modifier:Modifier=
 }
 
 internal fun LazyListScope.archiveMatchEvents(match:Match,details:MatchDetails?,loading:Boolean,all:Boolean,
-    setAll:(Boolean)->Unit,language:NativeLanguage,stage:MatchTimelineStage) {
+    setAll:(Boolean)->Unit,language:NativeLanguage,stage:MatchTimelineStage,onComment:((CommentatorGoal)->Unit)?=null) {
     val rtl=language.rtl
     val moments=details?.moments.orEmpty()
     val total=scoreSides(match.score)
@@ -162,7 +162,8 @@ internal fun LazyListScope.archiveMatchEvents(match:Match,details:MatchDetails?,
                 ArchiveMilestone(if(rtl) "نهاية الشوط الأول" else "Half time",half!!,connect=true)
             }
             is ArchiveTimelineEntry.Event -> item("archive-event:${entry.moment.id}") {
-                ArchiveMoment(entry.moment,total,language)
+                val goal=if(onComment!=null) commentatorGoal(match,entry.moment,language) else null
+                ArchiveMoment(entry.moment,total,language,if(goal!=null && onComment!=null) { { onComment(goal) } } else null)
             }
         }
     }
@@ -215,7 +216,7 @@ private fun ArchiveMilestone(label:String,score:ScoreSides?,connect:Boolean,live
 }
 
 @Composable
-private fun ArchiveMoment(moment:Moment,total:ScoreSides,language:NativeLanguage) {
+private fun ArchiveMoment(moment:Moment,total:ScoreSides,language:NativeLanguage,onComment:(()->Unit)?) {
     val rtl=language.rtl
     val note=when(moment.note) {
         "free-kick" -> if(rtl) "ركلة حرة" else "Free kick"
@@ -233,7 +234,7 @@ private fun ArchiveMoment(moment:Moment,total:ScoreSides,language:NativeLanguage
     val score=archiveGoalScore(moment,total)
     Row(archiveRail().heightIn(min=58.dp).padding(vertical=4.dp,horizontal=9.dp),verticalAlignment=Alignment.Top) {
         if(moment.home) ArchiveMomentContent(Modifier.weight(1f),true,person,eventName,eventColor,
-            moment,score,note,language) else Spacer(Modifier.weight(1f))
+            moment,score,note,language,onComment) else Spacer(Modifier.weight(1f))
         Box(Modifier.widthIn(min=40.dp).padding(top=6.dp),contentAlignment=Alignment.Center) {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                 Text(formattedArchiveMinute(moment.minute),color=Ninety.ink,fontSize=12.sp,fontFamily=Ninety.font,
@@ -241,13 +242,13 @@ private fun ArchiveMoment(moment:Moment,total:ScoreSides,language:NativeLanguage
             }
         }
         if(!moment.home) ArchiveMomentContent(Modifier.weight(1f),false,person,eventName,eventColor,
-            moment,score,note,language) else Spacer(Modifier.weight(1f))
+            moment,score,note,language,onComment) else Spacer(Modifier.weight(1f))
     }
 }
 
 @Composable
 private fun ArchiveMomentContent(modifier:Modifier,start:Boolean,person:String,eventName:String,tint:Color,moment:Moment,
-    score:ScoreSides?,note:String,language:NativeLanguage) {
+    score:ScoreSides?,note:String,language:NativeLanguage,onComment:(()->Unit)?) {
     val rtl=language.rtl
     Row(modifier.padding(top=4.dp),horizontalArrangement=Arrangement.spacedBy(5.dp),
         verticalAlignment=Alignment.Top) {
@@ -262,6 +263,10 @@ private fun ArchiveMomentContent(modifier:Modifier,start:Boolean,person:String,e
                 color=Ninety.subtle,fontSize=10.sp,lineHeight=14.sp,textAlign=align)
             if(note.isNotBlank()) Text(note,color=Ninety.subtle,fontSize=10.sp,lineHeight=14.sp,textAlign=align)
             if(score!=null) ArchiveScore(score,Ninety.ink,11)
+            if(onComment!=null) TextButton(onClick=onComment,contentPadding=PaddingValues(horizontal=4.dp,vertical=2.dp)) {
+                Text(if(rtl) "علّق بصوتك" else "Record a reaction",color=Ninety.gold,fontSize=11.sp,
+                    textAlign=align,lineHeight=13.sp)
+            }
         }
         if(start) ArchiveEventGlyph(moment.type,eventName,tint)
     }

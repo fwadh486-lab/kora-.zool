@@ -1198,6 +1198,8 @@ private fun MatchHeaderClock(m:Match,scheduled:Long?,now:Long,hidden:Boolean,mod
 private fun MatchPage(m:Match, favorites:Set<String>, toggleTeam:(String)->Unit, lifecycle:Lifecycle,
     openTeam:(NativeTeamRef)->Unit, openPlayer:(NativePlayerRef)->Unit, back:()->Unit, backLabel:String) {
     val language=LocalNativeLanguage.current
+    val commentFeatures=commentatorAvailable(androidx.compose.ui.platform.LocalContext.current.packageName)
+    var commentGoal by remember(m.id,m.code) { mutableStateOf<CommentatorGoal?>(null) }
     var revealed by rememberSaveable(m.id) { mutableStateOf(false) }
     val hidden=LocalHideResults.current && !revealed
     var tab by rememberSaveable(m.id) { mutableIntStateOf(0) }
@@ -1260,6 +1262,7 @@ private fun MatchPage(m:Match, favorites:Set<String>, toggleTeam:(String)->Unit,
     val stage=matchTimelineStage(headerMatch.phase,headerMatch.status)
     val compact=stage.hasStarted
     var timelineAll by rememberSaveable(m.code,m.id) { mutableStateOf(false) }
+    if(!hidden) commentGoal?.let { NativeCommentatorSheet(it,lifecycle) { commentGoal=null } }
     Column(Modifier.fillMaxSize()) {
     if(compact) ArchiveMatchBar(headerMatch,hidden,tab,{tab=it},back,backLabel,openTeam,nowMs)
     LazyColumn(Modifier.weight(1f),contentPadding=PaddingValues(if(compact) 8.dp else 14.dp),
@@ -1291,7 +1294,8 @@ private fun MatchPage(m:Match, favorites:Set<String>, toggleTeam:(String)->Unit,
         } else when (tab) {
             0 -> {
                 item("timeline-gap") { Spacer(Modifier.height(12.dp)) }
-                archiveMatchEvents(headerMatch,matchDetails,loading,timelineAll,{timelineAll=it},language,stage)
+                archiveMatchEvents(headerMatch,matchDetails,loading,timelineAll,{timelineAll=it},language,stage,
+                    if(commentFeatures && stage.hasStarted) { goal:CommentatorGoal -> commentGoal=goal } else null)
             }
             1 -> {
                 val players=shownLineup

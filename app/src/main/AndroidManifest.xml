@@ -2,6 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+    <uses-feature android:name="android.hardware.microphone" android:required="false"/>
     <queries>
         <intent>
             <action android:name="android.intent.action.VIEW" />
@@ -19,6 +21,11 @@
         <service android:name=".KoraMessagingService" android:exported="false">
             <intent-filter><action android:name="com.google.firebase.MESSAGING_EVENT"/></intent-filter>
         </service>
+        <provider android:name=".CommentatorClipProvider"
+            android:authorities="${applicationId}.commentator" android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/commentator_paths" />
+        </provider>
         <receiver android:name=".MuteMatchReceiver" android:exported="false"/>
         <activity android:name=".NativeMainActivity" android:exported="true" android:launchMode="singleTop" android:enableOnBackInvokedCallback="true">
             <intent-filter>

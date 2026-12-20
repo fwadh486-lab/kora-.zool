@@ -69,26 +69,26 @@ jobs:
           grep -Fq 'certificate SHA-256 digest:' "$RUNNER_TEMP/ninety-beta-signature.log"
           ! grep -Fq '5d0491c56b3ae5aa3766fd7aaab84f588a33501111f27c6197c9ff50ec6bc66c' "$RUNNER_TEMP/ninety-beta-signature.log"
           "$BT/aapt" dump badging "$APK" > "$RUNNER_TEMP/ninety-beta-badging.txt"
-          grep -Fq "package: name='com.ninetyplusscore.beta' versionCode='148' versionName='0.14.17-beta'" "$RUNNER_TEMP/ninety-beta-badging.txt"
+          grep -Fq "package: name='com.ninetyplusscore.beta' versionCode='149' versionName='0.14.18-beta'" "$RUNNER_TEMP/ninety-beta-badging.txt"
           grep -Fq "application-label:'90+ SCORE Beta'" "$RUNNER_TEMP/ninety-beta-badging.txt"
           ! grep -Fq 'com.google.android.gms.permission.AD_ID' "$RUNNER_TEMP/ninety-beta-badging.txt"
           ! grep -Fq 'application-debuggable' "$RUNNER_TEMP/ninety-beta-badging.txt"
           unzip -tq "$APK" >/dev/null
           mkdir -p beta-dist
-          cp "$APK" beta-dist/90Plus-SCORE-0.14.17-Beta.apk
+          cp "$APK" beta-dist/90Plus-SCORE-0.14.18-Beta.apk
           cd beta-dist
-          sha256sum 90Plus-SCORE-0.14.17-Beta.apk | tee SHA256SUMS.txt
+          sha256sum 90Plus-SCORE-0.14.18-Beta.apk | tee SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: 90Plus-SCORE-0.14.17-Beta-signed
+          name: 90Plus-SCORE-0.14.18-Beta-signed
           path: beta-dist/
           if-no-files-found: error
           retention-days: 14
 
-  # This deliberately only publishes the explicitly authorized 0.14.17 push.
+  # This deliberately only publishes the explicitly authorized 0.14.18 push.
   # Future private builds never update the download catalog automatically.
   publish_beta_link:
-    if: github.repository == 'fwadh486-lab/kora-.zool' && github.ref == 'refs/heads/feat/ninety-free-test' && github.event.head_commit.message == 'Release 90Plus Beta 0.14.17 with Cairo Arabic typography'
+    if: github.repository == 'fwadh486-lab/kora-.zool' && github.ref == 'refs/heads/feat/ninety-free-test' && github.event.head_commit.message == 'Release 90Plus Beta 0.14.18 with local fan commentary clips'
     needs: beta
     permissions:
       contents: write
@@ -98,7 +98,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: 90Plus-SCORE-0.14.17-Beta-signed
+          name: 90Plus-SCORE-0.14.18-Beta-signed
           path: signed-beta
       - name: Verify and publish the signed APK to the dedicated download branch
         shell: bash
@@ -106,8 +106,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          version=0.14.17
-          code=148
+          version=0.14.18
+          code=149
           branch=ninety-beta-download
           asset="90Plus-SCORE-${version}-Beta.apk"
           (cd signed-beta && sha256sum --check --strict SHA256SUMS.txt)

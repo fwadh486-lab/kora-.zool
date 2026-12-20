@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-20T05:04:17.068041+00:00",
+  "updated": "2026-12-20T12:20:56.475337+00:00",
   "leagues": {
     "cl": [
       {
@@ -1224,24 +1224,24 @@
       },
       {
         "rank": 8,
-        "team": "Bologna FC 1909",
-        "crest": "https://crests.football-data.org/103.png",
-        "played": 15,
-        "won": 6,
-        "draw": 4,
-        "lost": 5,
-        "gd": 2,
-        "points": 22,
-        "form": null
-      },
-      {
-        "rank": 9,
         "team": "Atalanta BC",
         "crest": "https://crests.football-data.org/102.png",
         "played": 15,
         "won": 6,
         "draw": 4,
         "lost": 5,
+        "gd": 1,
+        "points": 22,
+        "form": null
+      },
+      {
+        "rank": 9,
+        "team": "Bologna FC 1909",
+        "crest": "https://crests.football-data.org/103.png",
+        "played": 16,
+        "won": 6,
+        "draw": 4,
+        "lost": 6,
         "gd": 1,
         "points": 22,
         "form": null
@@ -1308,6 +1308,18 @@
       },
       {
         "rank": 15,
+        "team": "ACF Fiorentina",
+        "crest": "https://crests.football-data.org/99.png",
+        "played": 16,
+        "won": 4,
+        "draw": 3,
+        "lost": 9,
+        "gd": -10,
+        "points": 15,
+        "form": null
+      },
+      {
+        "rank": 16,
         "team": "US Sassuolo Calcio",
         "crest": "https://crests.football-data.org/471.png",
         "played": 16,
@@ -1319,7 +1331,7 @@
         "form": null
       },
       {
-        "rank": 16,
+        "rank": 17,
         "team": "US Lecce",
         "crest": "https://crests.football-data.org/5890.png",
         "played": 16,
@@ -1328,18 +1340,6 @@
         "lost": 11,
         "gd": -18,
         "points": 13,
-        "form": null
-      },
-      {
-        "rank": 17,
-        "team": "ACF Fiorentina",
-        "crest": "https://crests.football-data.org/99.png",
-        "played": 15,
-        "won": 3,
-        "draw": 3,
-        "lost": 9,
-        "gd": -11,
-        "points": 12,
         "form": null
       },
       {
@@ -1926,6 +1926,18 @@
       },
       {
         "rank": 8,
+        "team": "NEC",
+        "crest": "https://crests.football-data.org/1915.png",
+        "played": 17,
+        "won": 6,
+        "draw": 5,
+        "lost": 6,
+        "gd": 0,
+        "points": 23,
+        "form": null
+      },
+      {
+        "rank": 9,
         "team": "FC Groningen",
         "crest": "https://crests.football-data.org/677.png",
         "played": 16,
@@ -1933,18 +1945,6 @@
         "draw": 5,
         "lost": 6,
         "gd": 0,
-        "points": 20,
-        "form": null
-      },
-      {
-        "rank": 9,
-        "team": "NEC",
-        "crest": "https://crests.football-data.org/1915.png",
-        "played": 16,
-        "won": 5,
-        "draw": 5,
-        "lost": 6,
-        "gd": -1,
         "points": 20,
         "form": null
       },
@@ -2036,11 +2036,11 @@
         "rank": 17,
         "team": "ADO Den Haag",
         "crest": "https://crests.football-data.org/680.png",
-        "played": 15,
+        "played": 16,
         "won": 2,
         "draw": 4,
-        "lost": 9,
-        "gd": -13,
+        "lost": 10,
+        "gd": -14,
         "points": 10,
         "form": null
       },
@@ -5677,25 +5677,25 @@
     ]
   },
   "leagueUpdated": {
-    "cl": "2026-12-20T05:04:17.068041+00:00",
-    "en": "2026-12-20T05:04:17.068041+00:00",
-    "es": "2026-12-20T05:04:17.068041+00:00",
-    "de": "2026-12-20T05:04:17.068041+00:00",
-    "it": "2026-12-20T05:04:17.068041+00:00",
-    "fr": "2026-12-20T05:04:17.068041+00:00",
-    "br": "2026-12-20T05:04:17.068041+00:00",
-    "nl": "2026-12-20T05:04:17.068041+00:00",
-    "pt": "2026-12-20T05:04:17.068041+00:00",
-    "eng2": "2026-12-20T05:04:17.068041+00:00",
-    "sa": "2026-12-20T05:05:31.232166+00:00",
-    "sd": "2026-12-20T05:05:31.360556+00:00",
-    "rw": "2026-12-20T05:05:31.478905+00:00",
-    "qa": "2026-12-20T05:05:31.594220+00:00",
-    "el": "2026-12-20T05:05:31.713991+00:00",
-    "cafcl": "2026-12-20T05:05:31.822136+00:00",
-    "afcelite": "2026-12-20T05:05:31.953602+00:00",
-    "nations": "2026-12-20T05:05:32.064848+00:00",
-    "euro": "2026-12-20T05:05:32.179054+00:00"
+    "cl": "2026-12-20T12:20:56.475337+00:00",
+    "en": "2026-12-20T12:20:56.475337+00:00",
+    "es": "2026-12-20T12:20:56.475337+00:00",
+    "de": "2026-12-20T12:20:56.475337+00:00",
+    "it": "2026-12-20T12:20:56.475337+00:00",
+    "fr": "2026-12-20T12:20:56.475337+00:00",
+    "br": "2026-12-20T12:20:56.475337+00:00",
+    "nl": "2026-12-20T12:20:56.475337+00:00",
+    "pt": "2026-12-20T12:20:56.475337+00:00",
+    "eng2": "2026-12-20T12:20:56.475337+00:00",
+    "sa": "2026-12-20T12:22:11.609923+00:00",
+    "sd": "2026-12-20T12:22:11.781445+00:00",
+    "rw": "2026-12-20T12:22:11.960191+00:00",
+    "qa": "2026-12-20T12:22:12.136275+00:00",
+    "el": "2026-12-20T12:22:12.537466+00:00",
+    "cafcl": "2026-12-20T12:22:12.714588+00:00",
+    "afcelite": "2026-12-20T12:22:13.199852+00:00",
+    "nations": "2026-12-20T12:22:13.371675+00:00",
+    "euro": "2026-12-20T12:22:13.545874+00:00"
   },
   "leagueSource": {
     "cl": "football-data.org",

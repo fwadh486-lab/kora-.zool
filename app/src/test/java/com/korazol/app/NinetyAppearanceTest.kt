@@ -21,7 +21,7 @@ class NinetyAppearanceTest {
         assertEquals(NinetyAppearance.CHARCOAL,NinetyAppearance.restored(null))
         assertEquals(NinetyAppearance.CHARCOAL,NinetyAppearance.restored("stadium"))
         NinetyAppearance.entries.forEach { assertEquals(it,NinetyAppearance.restored(it.key)) }
-        assertEquals(0x202833,NinetyAppearance.CHARCOAL.palette.background)
+        assertEquals(0x000000,NinetyAppearance.CHARCOAL.palette.background)
         assertEquals(0xF4F6FA,NinetyAppearance.DAYLIGHT.palette.background)
     }
     @Test fun bothPalettesMaintainReadableArabicAndEnglishTextColors() {

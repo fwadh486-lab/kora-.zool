@@ -2,7 +2,7 @@
   "schema": 1,
   "package": "com.ninetyplusscore.beta",
   "channel": "direct-beta",
-  "versionCode": 145,
-  "version": "0.14.14",
-  "sha256": "5d69e749367f95b274c628caab683c0d9763597ffe44ca99f072caf5151b395f"
+  "versionCode": 146,
+  "version": "0.14.15",
+  "sha256": "512307dfeddd0a820152b481a6e8cd2e9833fdf2f2f88fc609eedfd7b2fa0420"
 }

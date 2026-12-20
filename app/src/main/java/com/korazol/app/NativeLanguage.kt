@@ -234,7 +234,7 @@ private val englishAlias by lazy {
     "إخفاء النتائج" to "Hide results",
     "ما بظهر السكور أو الأحداث إلا لما تختار تفتحها." to "Scores and events stay hidden until you reveal them.",
     "إظهار النتيجة والأحداث" to "Reveal score and events", "المحتوى من المصدر باللغة العربية." to "News articles are provided in Arabic.",
-    "الدوري الإنجليزي" to "Premier League","الدوري الإسباني" to "La Liga","الدوري السعودي" to "Saudi Pro League",
+    "الدوري الإنجليزي" to "Premier League","الدوري الإسباني" to "La Liga","الدوري السعودي" to "Saudi Pro League","كأس السوبر السعودي" to "Saudi Super Cup",
     "الدوري السوداني" to "Sudan Premier League","دوري أبطال أوروبا" to "UEFA Champions League","الدوري القطري" to "Qatar Stars League",
     "التشامبيونشيب الإنجليزي" to "EFL Championship","الدوري الرواندي" to "Rwanda Premier League",
     "الدوري الألماني" to "Bundesliga","الدوري الإيطالي" to "Serie A","الدوري الفرنسي" to "Ligue 1",

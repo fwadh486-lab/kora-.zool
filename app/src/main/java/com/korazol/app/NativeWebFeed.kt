@@ -22,7 +22,7 @@ internal fun nativeInstant(value:String):Date? {
 }
 internal fun utcFeedDay(time:Long):String=SimpleDateFormat("yyyy-MM-dd",Locale.US)
     .apply { timeZone=TimeZone.getTimeZone("UTC") }.format(Date(time))
-internal val nativeWebLeagues=mapOf("en" to "eng.1", "es" to "esp.1", "sa" to "ksa.1", "sd" to "sud.1",
+internal val nativeWebLeagues=mapOf("en" to "eng.1", "es" to "esp.1", "sa" to "ksa.1", "sasc" to "ksa.super_cup", "sd" to "sud.1",
     "cl" to "uefa.champions", "it" to "ita.1", "de" to "ger.1", "fr" to "fra.1",
     "br" to "bra.1", "nl" to "ned.1", "pt" to "por.1", "cafcl" to "caf.champions",
     "afccl" to "afc.champions", "uel" to "uefa.europa", "qa" to "qat.1", "eng2" to "eng.2", "rw" to "rwa.1",

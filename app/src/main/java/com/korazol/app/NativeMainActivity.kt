@@ -115,7 +115,7 @@ class NativeMainActivity : ComponentActivity() {
     }
 }
 
-internal val boardLeagues = mapOf("eng.1" to "الدوري الإنجليزي","esp.1" to "الدوري الإسباني","ksa.1" to "الدوري السعودي","sud.1" to "الدوري السوداني","uefa.champions" to "دوري أبطال أوروبا","qat.1" to "الدوري القطري","eng.2" to "التشامبيونشيب الإنجليزي","rwa.1" to "الدوري الرواندي","ger.1" to "الدوري الألماني","ita.1" to "الدوري الإيطالي","fra.1" to "الدوري الفرنسي","caf.champions" to "دوري أبطال أفريقيا","afc.champions" to "دوري أبطال آسيا","uefa.europa" to "الدوري الأوروبي","uefa.europa.conf" to "دوري المؤتمر الأوروبي","eng.fa" to "كأس إنجلترا","esp.copa_del_rey" to "كأس إسبانيا","ned.1" to "الدوري الهولندي","por.1" to "الدوري البرتغالي","bra.1" to "الدوري البرازيلي","usa.1" to "الدوري الأمريكي","caf.nations" to "كأس أمم أفريقيا","fifa.world" to "كأس العالم","fifa.friendly" to "وديات المنتخبات")
+internal val boardLeagues = mapOf("eng.1" to "الدوري الإنجليزي","esp.1" to "الدوري الإسباني","ksa.1" to "الدوري السعودي","ksa.super_cup" to "كأس السوبر السعودي","sud.1" to "الدوري السوداني","uefa.champions" to "دوري أبطال أوروبا","qat.1" to "الدوري القطري","eng.2" to "التشامبيونشيب الإنجليزي","rwa.1" to "الدوري الرواندي","ger.1" to "الدوري الألماني","ita.1" to "الدوري الإيطالي","fra.1" to "الدوري الفرنسي","caf.champions" to "دوري أبطال أفريقيا","afc.champions" to "دوري أبطال آسيا","uefa.europa" to "الدوري الأوروبي","uefa.europa.conf" to "دوري المؤتمر الأوروبي","eng.fa" to "كأس إنجلترا","esp.copa_del_rey" to "كأس إسبانيا","ned.1" to "الدوري الهولندي","por.1" to "الدوري البرتغالي","bra.1" to "الدوري البرازيلي","usa.1" to "الدوري الأمريكي","caf.nations" to "كأس أمم أفريقيا","fifa.world" to "كأس العالم","fifa.friendly" to "وديات المنتخبات")
 
 private fun boardDate(offset: Int): String {
     val day = Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, offset) }
@@ -159,7 +159,7 @@ private fun fetchLeague(code:String, name:String, range:String): List<Match> {
 private suspend fun loadBoard(onLeague: (String, List<Match>) -> Unit): Int = coroutineScope {
     val gate = Semaphore(5)
     val date = boardDate(0)
-    boardLeagues.filterKeys { it !in setOf("rwa.1","sud.1") }.map { (code,name) ->
+    boardLeagues.filterKeys { it !in setOf("rwa.1","sud.1","ksa.super_cup") }.map { (code,name) ->
         async {
             val matches = try {
                 gate.withPermit { withContext(Dispatchers.IO) { fetchLeague(code,name,date) } }
@@ -1722,7 +1722,7 @@ private fun parseStandings(data:JSONObject):List<StandingsGroup> = buildList {
 }
 
 private suspend fun nativeStandings(league:String):List<StandingsGroup> = withContext(Dispatchers.IO) {
-    if(league !in boardLeagues) return@withContext emptyList()
+    if(league !in boardLeagues || league=="ksa.super_cup") return@withContext emptyList()
     val c=URL("https://site.api.espn.com/apis/v2/sports/soccer/$league/standings").openConnection() as HttpURLConnection
     c.connectTimeout=4500; c.readTimeout=4500
     try { c.inputStream.bufferedReader().use { parseStandings(JSONObject(it.readText())) } }
@@ -1852,7 +1852,7 @@ private fun CompetitionHub(code:String,matches:List<Match>,followedCompetitions:
                 if(code !in nativeCompetitionPushCodes) LText("المباريات تظهر في متابعتك؛ التنبيهات غير متاحة للبطولة دي.",
                     color=Ninety.subtle,fontSize=11.sp)
                 Row(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
-                    listOf("matches" to "المباريات","standings" to "الترتيب","teams" to "الفرق").forEach { (key,label) ->
+                    listOf("matches" to "المباريات","standings" to "الترتيب","teams" to "الفرق").filterNot{code=="ksa.super_cup" && it.first=="standings"}.forEach { (key,label) ->
                         FilterChip(selected=pane==key,onClick={pane=key},label={LText(label,fontSize=12.sp)})
                     }
                 }

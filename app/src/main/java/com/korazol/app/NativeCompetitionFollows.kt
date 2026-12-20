@@ -3,7 +3,7 @@ package com.korazol.app
 // Board and live push use different league IDs. Only map leagues explicitly
 // recognized by the deployed push feed; unknown or unverified IDs never widen alerts.
 internal val nativeCompetitionPushCodes = mapOf(
-    "eng.1" to "en", "esp.1" to "es", "ksa.1" to "sa", "sud.1" to "sd",
+    "eng.1" to "en", "esp.1" to "es", "ksa.1" to "sa", "ksa.super_cup" to "sasc", "sud.1" to "sd",
     "uefa.champions" to "cl", "qat.1" to "qa", "eng.2" to "eng2",
     "rwa.1" to "rw", "ger.1" to "de", "ita.1" to "it", "fra.1" to "fr",
     "caf.champions" to "cafcl", "afc.champions" to "afcelite", "uefa.europa" to "el",

@@ -25,6 +25,16 @@ class NativeWebFeedTest {
         assertEquals("blue-v-red",m.sourceSlug)
         assertEquals(61,m.minute)
     }
+    @Test fun saudiSuperCupIsSeparateFromRoshnAndHasMatchDetails() {
+        val cup = row().put("league","sasc").put("home","Al Nassr").put("away","Al Kholood")
+        val data = feed().put("matches",JSONArray().put(cup))
+        val m = checkNotNull(parseNativeWebBoard(data,day,now,boardLeagues)).rows.single()
+        assertEquals("ksa.super_cup",m.code)
+        assertEquals("كأس السوبر السعودي",m.league)
+        assertEquals("live",m.phase)
+        assertNotNull(parseNativeWebDetails(m,cup))
+        assertEquals(listOf("sa","sasc"),competitionPushCodes(setOf("ksa.1","ksa.super_cup")))
+    }
     @Test fun staleOrCachedLiveDataIsNotPresentedAsLive() {
         assertTrue(parseNativeWebBoard(feed(),day,now+600_000,leagues)!!.rows.isEmpty())
         assertTrue(parseNativeWebBoard(feed().put("stale",true),day,now,leagues)!!.rows.isEmpty())

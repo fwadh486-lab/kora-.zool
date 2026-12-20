@@ -77,7 +77,7 @@ class NativeMainActivity : ComponentActivity() {
     private fun capture(intent:android.content.Intent?) {
         val url=intent?.dataString ?: intent?.getStringExtra("url")
         val link=parseNativeMatchLink(url)
-        cachedPreview.value=PreviewMatchNotification.cached(this,intent,link)
+        cachedPreview.value=NativePinnedMatch.cached(this,intent,link) ?: PreviewMatchNotification.cached(this,intent,link)
         matchLink.value=link
     }
     override fun onNewIntent(intent:android.content.Intent) {
@@ -156,7 +156,7 @@ private fun fetchLeague(code:String, name:String, range:String): List<Match> {
     return out.distinctBy { it.id }
 }
 
-private suspend fun loadBoard(onLeague: (String, List<Match>) -> Unit): Int = coroutineScope {
+private suspend fun loadBoard(onLeague: (String, List<Match>?) -> Unit): Int = coroutineScope {
     val gate = Semaphore(5)
     val date = boardDate(0)
     boardLeagues.filterKeys { it !in setOf("rwa.1","sud.1","ksa.super_cup") }.map { (code,name) ->
@@ -164,7 +164,7 @@ private suspend fun loadBoard(onLeague: (String, List<Match>) -> Unit): Int = co
             val matches = try {
                 gate.withPermit { withContext(Dispatchers.IO) { fetchLeague(code,name,date) } }
             } catch (e: CancellationException) { throw e } catch (_: Exception) { null }
-            onLeague(code,matches.orEmpty())
+            onLeague(code,matches)
             matches==null
         }
     }.awaitAll().count { it }
@@ -352,7 +352,7 @@ private fun parseMatchDetails(m:Match,data:JSONObject): MatchDetails? {
         verifiedArchiveHalfScore(home,away))
 }
 
-private suspend fun fetchMatchDetails(m:Match):MatchDetails? = withContext(Dispatchers.IO) {
+internal suspend fun fetchMatchDetails(m:Match):MatchDetails? = withContext(Dispatchers.IO) {
     if(m.provider=="sportscore") {
         if(!m.id.matches(Regex("ss:[a-zA-Z0-9]{1,64}")) || !m.sourceSlug.matches(Regex("[a-z0-9-]{1,200}"))) return@withContext null
         return@withContext try {
@@ -431,10 +431,15 @@ private fun App(activityLifecycle: Lifecycle, matchLink: MutableState<NativeMatc
     LaunchedEffect(appearance) { applyAppearance(appearance) }
 
     var hideResults by remember { mutableStateOf(stored.getBoolean("hideResultsNative",false)) }
-    fun setHidden(hidden:Boolean) { hideResults=hidden; stored.edit().putBoolean("hideResultsNative",hidden).apply() }
+    fun setHidden(hidden:Boolean) {
+        hideResults=hidden
+        stored.edit().putBoolean("hideResultsNative",hidden).apply()
+        NativePinnedMatch.presentationChanged(ctx0)
+    }
     fun setLanguage(next:NativeLanguage) {
         language=next
         stored.edit().putString("appLanguage",next.tag).apply()
+        NativePinnedMatch.presentationChanged(ctx0)
     }
     var favorites by remember { mutableStateOf(stored.getStringSet("favTeams",emptySet()).orEmpty().toSet()) }
     fun toggleTeam(team:String) {
@@ -469,7 +474,8 @@ private fun App(activityLifecycle: Lifecycle, matchLink: MutableState<NativeMatc
     var failures by remember { mutableIntStateOf(0) }
     var snapshots by remember { mutableStateOf<Map<String,List<Match>>>(emptyMap()) }
     var publicBoard by remember { mutableStateOf<List<Match>>(emptyList()) }
-    var webFresh by remember { mutableStateOf(false) }
+    var feedQuality by remember { mutableStateOf(BoardFeedQuality.CHECKING) }
+    var primaryFeedAt by remember { mutableStateOf<Long?>(null) }
     var lastBoardAt by remember { mutableStateOf<Long?>(null) }
     val pendingLink=matchLink.value
     val allMatches = remember(board,snapshots,publicBoard) { mergeBoard(board.values+listOf(publicBoard),snapshots.values) }
@@ -531,11 +537,20 @@ private fun App(activityLifecycle: Lifecycle, matchLink: MutableState<NativeMatc
                         } catch(e:CancellationException) { throw e } catch(_:Exception) { null }
                     } }.awaitAll()
                 }
-                webFresh=results.any{it?.fresh==true}
-                if(webFresh) lastBoardAt=System.currentTimeMillis()
-                val available=results.filterNotNull()
-                publicBoard=if(available.isNotEmpty()) available.flatMap{it.rows}.distinctBy{it.id}
-                    else publicBoard.filter{it.phase=="finished" || it.phase=="upcoming" && (kickoff(it)?.time ?: 0L)>System.currentTimeMillis()}
+                val primary=results.firstOrNull()
+                feedQuality=classifyBoardFeed(primary?.fresh==true,primary?.partial==true,results.size>1 &&
+                    results.drop(1).any{it==null || !it.fresh || it.partial})
+                primaryFeedAt=primary?.takeIf{it.fresh}?.observedAt
+                val polledAt=System.currentTimeMillis()
+                val rows=results.filterNotNull().flatMap{it.rows}
+                val trustedDays=days.zip(results).filter{(_,r)->r?.fresh==true && !r.partial}.map{it.first}.toSet()
+                publicBoard=(rows+publicBoard.filter{old->
+                    val time=kickoff(old)?.time ?: return@filter false
+                    val day=utcFeedDay(time)
+                    day in days && day !in trustedDays && (old.phase=="finished" ||
+                        (old.phase=="upcoming" && time>polledAt) ||
+                        (old.phase=="live" && old.sourceProgress?.observedAt?.let{polledAt-it in 0..MATCH_CLOCK_FRESH_MS}==true))
+                }).distinctBy{it.id}
                 delay(75_000)
             }
         }
@@ -591,8 +606,16 @@ private fun App(activityLifecycle: Lifecycle, matchLink: MutableState<NativeMatc
             while (true) {
                 checking = true
                 failures = loadBoard { code, matches ->
-                    board=board+(code to matches)
-                    lastBoardAt=System.currentTimeMillis()
+                    val now=System.currentTimeMillis()
+                    if(matches!=null) {
+                        board=board+(code to matches)
+                        lastBoardAt=now
+                    } else {
+                        // Preserve useful results/schedules on failure, not a stale ESPN live badge.
+                        board=board+(code to board[code].orEmpty().filter{row->row.phase=="finished" ||
+                            (row.phase=="upcoming" && (kickoff(row)?.time ?: 0L)>now) ||
+                            (row.phase=="live" && row.sourceProgress?.observedAt?.let{now-it in 0..MATCH_CLOCK_FRESH_MS}==true)})
+                    }
                 }
                 checking = false
                 delay(60_000L)
@@ -676,7 +699,7 @@ private fun App(activityLifecycle: Lifecycle, matchLink: MutableState<NativeMatc
                                         is NativeDetailRoute.TeamView -> "رجوع للفريق"
                                         is NativeDetailRoute.CompetitionView -> "رجوع للبطولة"
                                         else -> "رجوع للمباريات"
-                                    })
+                                    },activeRoute=detailTrail.lastOrNull()==route)
                             }
                         }
                         is NativeDetailRoute.TeamView -> tabState.SaveableStateProvider("team:${route.team.league}:${route.team.name}") {
@@ -701,7 +724,7 @@ private fun App(activityLifecycle: Lifecycle, matchLink: MutableState<NativeMatc
                                     false,{tab=0;detailTrail=emptyList()}) {tab=5;detailTrail=emptyList()}
                             }
                             else -> tabState.SaveableStateProvider("board-$tab") {
-                                Home(tab, allMatches, checking, failures, webFresh, lastBoardAt,
+                                Home(tab, allMatches, checking, failures, feedQuality, primaryFeedAt, lastBoardAt,
                                     if(tab==0)listState else null, favorites, ::toggleTeam, followedCompetitions, ::toggleCompetition, { refresh++ },
                                     { index->tab=index;detailTrail=emptyList() }, ::openMatch, ::openTeam, ::openCompetition)
                             }
@@ -719,7 +742,7 @@ private fun App(activityLifecycle: Lifecycle, matchLink: MutableState<NativeMatc
 }
 
 @Composable
-private fun Home(tab:Int, matches:List<Match>, loading:Boolean, failures:Int, webFresh:Boolean, refreshedAt:Long?,
+private fun Home(tab:Int, matches:List<Match>, loading:Boolean, failures:Int, feed:BoardFeedQuality, primaryAt:Long?, refreshedAt:Long?,
     boardListState:androidx.compose.foundation.lazy.LazyListState?, favorites:Set<String>, toggleTeam:(String)->Unit,
     followedCompetitions:Set<String>, toggleCompetition:(String)->Unit,
     refresh:()->Unit, openSection:(Int)->Unit, open:(Match)->Unit, openTeam:(NativeTeamRef)->Unit,
@@ -731,6 +754,9 @@ private fun Home(tab:Int, matches:List<Match>, loading:Boolean, failures:Int, we
     var showAllHome by rememberSaveable(tab) { mutableStateOf(false) }
     val hasFollows=favorites.isNotEmpty() || followedCompetitions.isNotEmpty()
     val followingOnly=tab==0 && !showAllHome
+    var healthNow by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(primaryAt) { while(true){ healthNow=System.currentTimeMillis();delay(15_000L) } }
+    val health=boardFeedAt(feed,primaryAt,healthNow)
     val localFollows=tab==2 || followingOnly
     val baseMatches=remember(matches,localFollows,favorites,followedCompetitions) {
         if(localFollows) nativeMatchesInFollowScope(matches,favorites,followedCompetitions) else matches
@@ -753,8 +779,11 @@ private fun Home(tab:Int, matches:List<Match>, loading:Boolean, failures:Int, we
                 1 -> m.phase=="live"
                 2 -> true
                 3 -> query.isNotBlank()
-                else -> if (mode=="finished") m.phase=="finished" && day.isNotBlank() && day<=today
-                    else m.phase=="live" || m.phase=="upcoming" && day>=today
+                else -> when(mode) {
+                    "finished" -> m.phase=="finished" && day.isNotBlank() && day<=today
+                    "live" -> m.phase=="live"
+                    else -> m.phase=="live" || m.phase=="upcoming" && day>=today
+                }
             }
             view && (query.isBlank() || listOf(m.home,m.away,arTeam(m.home),arTeam(m.away),m.league,language.text(m.league)).any { it.contains(query.trim(),true) })
         }
@@ -774,16 +803,18 @@ private fun Home(tab:Int, matches:List<Match>, loading:Boolean, failures:Int, we
                 LText(listOf("المباريات","مباشر","متابعتي","البحث").getOrElse(tab) { "المباريات" },
                     color=Ninety.ink,fontSize=23.sp,fontWeight=FontWeight.Black)
                 Spacer(Modifier.weight(1f))
-                if(tab==0) BoardUpdateLabel(refreshedAt,loading,refresh)
+                if(tab==0 || tab==1) BoardUpdateLabel(health,refreshedAt,loading,refresh)
                 else TextButton(onClick=refresh,enabled=!loading){LText("تحديث",fontSize=11.sp)}
             }
             if(tab==0) {
-                HomeScopeSwitch(showAllHome) { all ->
-                    showAllHome=all
-                    league=null
+                HomeScopeSwitch(showAllHome,mode) { filter ->
+                    when(filter) {
+                        "following" -> {showAllHome=false;mode="upcoming";league=null}
+                        "all" -> {showAllHome=true;mode="upcoming";league=null}
+                        "live" -> {mode=if(mode=="live")"upcoming" else "live";if(!hasFollows)showAllHome=true}
+                    }
                 }
                 if(!followingOnly || hasFollows) {
-                    HomeModeSwitch(mode){mode=it}
                     HomeQuickFilters(activeLeague,scoped,baseMatches,{league=it},openSection,followingOnly)
                 }
             }
@@ -804,11 +835,14 @@ private fun Home(tab:Int, matches:List<Match>, loading:Boolean, failures:Int, we
                 }
             }
         } else if(timeline!=null && boardListState!=null) {
-            HomeTimelineList(timeline,boardListState,today,boardDate(-1),tomorrow,loading,scopeKey,open,followingOnly,openCompetition)
+            HomeTimelineList(timeline,boardListState,today,boardDate(-1),tomorrow,loading,health,scopeKey,open,followingOnly,openCompetition){mode="finished"}
         } else if (shown.isEmpty() && loading && matches.isEmpty()) {
             Box(Modifier.fillMaxSize(), contentAlignment=Alignment.Center){ CircularProgressIndicator(color=Gold) }
         } else {
-            if (failures>0 && !loading) LText(if(!webFresh && failures>=boardLeagues.size-2) "المباشر ما اتحدّث؛ النتائج والمواعيد من آخر بيانات متاحة" else "بعض البطولات ما اتحدّثت",color=muted, modifier=Modifier.padding(horizontal=14.dp))
+            if(tab==0 && mode=="finished") TextButton(onClick={mode="upcoming"},modifier=Modifier.padding(horizontal=12.dp)) {
+                LText("رجوع للآن",fontSize=12.sp)
+            }
+            if (failures>0 && !loading && tab !in 0..1) LText("بعض البطولات ما اتحدّثت",color=muted, modifier=Modifier.padding(horizontal=14.dp))
             // Dedicated scroll state for All results and search; don't overwrite the Home position.
             val state=androidx.compose.foundation.lazy.rememberLazyListState()
             LazyColumn(state=state,contentPadding=PaddingValues(12.dp), verticalArrangement=Arrangement.spacedBy(6.dp)) {
@@ -849,7 +883,8 @@ private fun Home(tab:Int, matches:List<Match>, loading:Boolean, failures:Int, we
                         loading -> "جاري تحميل المباريات…"
                         tab==3 && query.isBlank() -> "اكتب اسم الفريق أو البطولة"
                         tab==2 && favorites.isEmpty() && followedCompetitions.isEmpty() -> "تابع فريق أو بطولة عشان تظهر مبارياتها هنا."
-                        followingOnly -> "ما في مباريات لمتابعتك هنا حالياً."
+                        (tab==0 || tab==1) && health != BoardFeedQuality.FRESH -> boardEmptyLabel(health,followingOnly,mode=="live" || tab==1)
+                        followingOnly -> boardEmptyLabel(health,true,mode=="live")
                         tab==1 -> "ما في مباريات مباشرة من المصادر المتاحة"
                         else -> "ما في مباريات مطابقة من المصادر المتاحة"
                     }, color=muted,modifier=Modifier.padding(8.dp))
@@ -884,52 +919,33 @@ private fun Home(tab:Int, matches:List<Match>, loading:Boolean, failures:Int, we
 }
 
 @Composable
-private fun HomeScopeSwitch(showAll:Boolean,onPick:(Boolean)->Unit) {
-    Row(Modifier.fillMaxWidth().heightIn(min=40.dp),horizontalArrangement=Arrangement.spacedBy(6.dp),
+private fun HomeScopeSwitch(showAll:Boolean,mode:String,onPick:(String)->Unit) {
+    Row(Modifier.fillMaxWidth().heightIn(min=40.dp),horizontalArrangement=Arrangement.spacedBy(7.dp),
         verticalAlignment=Alignment.CenterVertically) {
-        LText("عرض المباريات",modifier=Modifier.weight(1f),color=Ninety.subtle,fontSize=11.sp)
-        FilterChip(selected=!showAll,onClick={onPick(false)},label={LText("متابعتي",fontSize=12.sp)})
-        FilterChip(selected=showAll,onClick={onPick(true)},label={LText("الكل",fontSize=12.sp)})
-    }
-}
-
-@Composable
-private fun HomeModeSwitch(mode:String,onMode:(String)->Unit) {
-    val shape=RoundedCornerShape(11.dp)
-    Row(Modifier.fillMaxWidth().clip(shape).background(Ninety.leaguePanel).border(1.dp,Ninety.line,shape).padding(4.dp),
-        horizontalArrangement=Arrangement.spacedBy(4.dp),verticalAlignment=Alignment.CenterVertically) {
-        listOf("upcoming" to "الآن والقادمة","finished" to "جميع النتائج").forEach{(key,label)->
-            val active=mode==key
-            Surface(onClick={onMode(key)},modifier=Modifier.weight(1f).heightIn(min=37.dp),
-                shape=RoundedCornerShape(8.dp),color=if(active)Ninety.goldBg else Color.Transparent) {
-                Box(Modifier.padding(horizontal=3.dp,vertical=3.dp),contentAlignment=Alignment.Center) {
-                    LText(label,color=if(active)Ninety.gold else Ninety.subtle,fontSize=12.sp,fontWeight=FontWeight.Bold,maxLines=1)
-                }
-            }
+        listOf(Triple("following","متابعتي",!showAll && mode!="live"),Triple("all","كل المباريات",showAll && mode!="live"),
+            Triple("live","مباشر",mode=="live")).forEach{(id,label,on)->
+            FilterChip(selected=on,onClick={onPick(id)},label={LText(label,fontSize=12.sp,maxLines=1)})
         }
     }
 }
 
 @Composable
-private fun BoardUpdateLabel(last:Long?,loading:Boolean,onRefresh:()->Unit) {
-    val language=LocalNativeLanguage.current
-    var now by remember {mutableLongStateOf(System.currentTimeMillis())}
-    LaunchedEffect(last) {
-        while(true){now=System.currentTimeMillis();delay(15_000)}
+private fun BoardUpdateLabel(health:BoardFeedQuality,last:Long?,loading:Boolean,onRefresh:()->Unit) {
+    val label=when(health) {
+        BoardFeedQuality.CHECKING -> "جاري التحديث"
+        BoardFeedQuality.FRESH -> "البيانات محدّثة"
+        BoardFeedQuality.PARTIAL -> "تحديث جزئي"
+        BoardFeedQuality.STALE -> if(last==null)"المصدر غير متاح" else "بيانات غير محدثة"
     }
-    val age=last?.let{((now-it).coerceAtLeast(0)/60_000).toInt()}
-    val label=when {
-        last==null&&loading -> language.text("جاري التحديث")
-        age==null -> language.text("تحديث")
-        age==0 -> language.text("تحديث الآن")
-        age==1 -> language.text("تحديث قبل دقيقة")
-        age>=60 -> language.text("حدّث البيانات")
-        else -> if(language.rtl) "تحديث قبل $age د" else "Updated ${age}m ago"
+    val dot=when(health) {
+        BoardFeedQuality.FRESH -> Ninety.sync
+        BoardFeedQuality.PARTIAL,BoardFeedQuality.STALE -> Ninety.gold
+        BoardFeedQuality.CHECKING -> Ninety.line
     }
     TextButton(onClick=onRefresh,enabled=!loading,contentPadding=PaddingValues(horizontal=4.dp)) {
-        Box(Modifier.size(6.dp).background(if(age!=null&&age<=2)Ninety.sync else Ninety.line,CircleShape))
+        Box(Modifier.size(6.dp).background(dot,CircleShape))
         Spacer(Modifier.width(6.dp))
-        Text(label,color=Ninety.subtle,fontSize=10.sp,maxLines=1)
+        LText(label,color=Ninety.subtle,fontSize=10.sp,maxLines=2)
     }
 }
 
@@ -957,8 +973,8 @@ private fun HomeQuickFilters(selected:String?,visible:List<Match>,all:List<Match
 
 @Composable
 private fun HomeTimelineList(plan:HomeTimeline,state:androidx.compose.foundation.lazy.LazyListState,
-    today:String,yesterday:String,tomorrow:String,loading:Boolean,filter:String?,open:(Match)->Unit,followingOnly:Boolean,
-    openCompetition:(String)->Unit) {
+    today:String,yesterday:String,tomorrow:String,loading:Boolean,health:BoardFeedQuality,filter:String?,
+    open:(Match)->Unit,followingOnly:Boolean,openCompetition:(String)->Unit,openResults:()->Unit) {
     val language=LocalNativeLanguage.current
     var initiallyPositioned by rememberSaveable(filter) { mutableStateOf(false) }
     var deliberatelyScrolled by rememberSaveable(filter) { mutableStateOf(false) }
@@ -986,7 +1002,8 @@ private fun HomeTimelineList(plan:HomeTimeline,state:androidx.compose.foundation
         }
     }
     Column(Modifier.fillMaxSize()) {
-      Box(Modifier.fillMaxWidth().height(33.dp),contentAlignment=Alignment.CenterStart) {
+      Row(Modifier.fillMaxWidth().heightIn(min=33.dp).padding(horizontal=6.dp),
+          horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically) {
           if(plan.archivedMatches>0) Row(Modifier.padding(horizontal=12.dp).clip(RoundedCornerShape(7.dp)).clickable {
               deliberatelyScrolled=true
               scope.launch{state.animateScrollToItem((plan.anchor-3).coerceAtLeast(0))}
@@ -994,7 +1011,9 @@ private fun HomeTimelineList(plan:HomeTimeline,state:androidx.compose.foundation
               CompositionLocalProviderColor(Ninety.subtle){NinetyNavIcon(12)}
               Spacer(Modifier.width(4.dp))
               LText("النتائج السابقة فوق",color=Ninety.subtle,fontSize=10.sp)
-          }
+          } else Spacer(Modifier.width(4.dp))
+          TextButton(onClick=openResults,contentPadding=PaddingValues(horizontal=7.dp,vertical=2.dp),
+              modifier=Modifier.heightIn(min=38.dp)){LText("جميع النتائج",fontSize=11.sp)}
       }
       BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
         val viewport=maxHeight
@@ -1009,7 +1028,7 @@ private fun HomeTimelineList(plan:HomeTimeline,state:androidx.compose.foundation
                         row.code.takeIf { it in boardLeagues }?.let { code -> { openCompetition(code) } })
                     is BoardRow.DateRow -> {
                         if(row.phase==BoardTime.EMPTY) {
-                            LText(if(followingOnly) "ما في مباريات مباشرة أو جاية لمتابعتك حالياً." else "ما في مباريات مباشرة أو جاية من المصادر المتاحة.",color=Ninety.subtle,
+                            LText(boardEmptyLabel(health,followingOnly,false),color=Ninety.subtle,
                                 modifier=Modifier.padding(vertical=10.dp),fontSize=13.sp)
                             if(plan.archivedMatches>0) LText("مرّر للأعلى للنتائج السابقة",color=Ninety.gold,fontSize=12.sp)
                         } else {
@@ -1196,7 +1215,7 @@ private fun MatchHeaderClock(m:Match,scheduled:Long?,now:Long,hidden:Boolean,mod
 
 @Composable
 private fun MatchPage(m:Match, favorites:Set<String>, toggleTeam:(String)->Unit, lifecycle:Lifecycle,
-    openTeam:(NativeTeamRef)->Unit, openPlayer:(NativePlayerRef)->Unit, back:()->Unit, backLabel:String) {
+    openTeam:(NativeTeamRef)->Unit, openPlayer:(NativePlayerRef)->Unit, back:()->Unit, backLabel:String, activeRoute:Boolean) {
     val language=LocalNativeLanguage.current
     val commentFeatures=commentatorAvailable(androidx.compose.ui.platform.LocalContext.current.packageName)
     var commentGoal by remember(m.id,m.code) { mutableStateOf<CommentatorGoal?>(null) }
@@ -1240,6 +1259,30 @@ private fun MatchPage(m:Match, favorites:Set<String>, toggleTeam:(String)->Unit,
     }
     val headerMatch=withVerifiedProgress(m,details?.progress,nowMs)
     val matchDetails=details
+    val pinContext=androidx.compose.ui.platform.LocalContext.current
+    var pinned by remember(m.id,m.code,m.date) { mutableStateOf(NativePinnedMatch.isPinned(pinContext,headerMatch)) }
+    var pinNotice by remember(m.id,m.code,m.date) { mutableStateOf<String?>(null) }
+    fun flipPin() {
+        val success=NativePinnedMatch.toggle(pinContext,headerMatch)
+        pinned=NativePinnedMatch.isPinned(pinContext,headerMatch)
+        pinNotice=if(success) (if(pinned) "المباراة مثبّتة في الإشعارات" else null)
+            else "ما قدرنا نثبّت المباراة. تأكد من إذن الإشعارات."
+    }
+    val pinPermission=rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if(granted && activeRoute && headerMatch.phase=="live") flipPin()
+        else if(!granted) pinNotice="ما قدرنا نثبّت المباراة. تأكد من إذن الإشعارات."
+    }
+    LaunchedEffect(activeRoute,headerMatch,matchDetails,nowMs) {
+        if(activeRoute && lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) {
+            pinned=NativePinnedMatch.isPinned(pinContext,headerMatch)
+            if(pinned) {
+                NativePinnedMatch.refresh(pinContext,headerMatch,matchDetails)
+                pinned=NativePinnedMatch.isPinned(pinContext,headerMatch)
+                if(!pinned) pinNotice=null
+            }
+        }
+    }
+
     val selectedTeam=if(homeSide) NativeTeamRef(m.home,m.homeLogo,m.code) else NativeTeamRef(m.away,m.awayLogo,m.code)
     val lineup=if(homeSide)matchDetails?.homeXI.orEmpty() else matchDetails?.awayXI.orEmpty()
     // An archived XI must not inherit a portrait from a present-day squad.
@@ -1262,10 +1305,14 @@ private fun MatchPage(m:Match, favorites:Set<String>, toggleTeam:(String)->Unit,
     val stage=matchTimelineStage(headerMatch.phase,headerMatch.status)
     val compact=stage.hasStarted
     var timelineAll by rememberSaveable(m.code,m.id) { mutableStateOf(false) }
+    val catchUp=rememberNativeCatchUp(headerMatch,matchDetails,hidden,tab==0,lifecycle,active=activeRoute)
+    val matchListState=androidx.compose.foundation.lazy.rememberLazyListState()
+    val matchScope=rememberCoroutineScope()
+
     if(!hidden) commentGoal?.let { NativeCommentatorSheet(it,lifecycle) { commentGoal=null } }
     Column(Modifier.fillMaxSize()) {
     if(compact) ArchiveMatchBar(headerMatch,hidden,tab,{tab=it},back,backLabel,openTeam,nowMs)
-    LazyColumn(Modifier.weight(1f),contentPadding=PaddingValues(if(compact) 8.dp else 14.dp),
+    LazyColumn(Modifier.weight(1f),state=matchListState,contentPadding=PaddingValues(if(compact) 8.dp else 14.dp),
         verticalArrangement=Arrangement.spacedBy(if(tab==0 && !hidden) 0.dp else 8.dp)) {
         item {
             if(!compact) TextButton(onClick=back) { LText(backLabel) }
@@ -1279,6 +1326,14 @@ private fun MatchPage(m:Match, favorites:Set<String>, toggleTeam:(String)->Unit,
                     MatchHeaderTeam(m,true,favorites,openTeam,toggleTeam,Modifier.weight(1f))
                     MatchHeaderClock(headerMatch,scheduled,nowMs,hidden,Modifier.weight(1.45f))
                     MatchHeaderTeam(m,false,favorites,openTeam,toggleTeam,Modifier.weight(1f))
+                }
+                if(headerMatch.phase=="live" && NativePinnedMatch.supported(headerMatch)) {
+                    OutlinedButton(onClick={
+                        if(!pinned && PreviewMatchNotification.needsPermission(pinContext))
+                            pinPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+                        else flipPin()
+                    }) { LText(if(pinned) "إيقاف التثبيت" else "ثبّت المباراة",fontSize=12.sp) }
+                    pinNotice?.let{LText(it,color=muted,fontSize=11.sp,textAlign=TextAlign.Center)}
                 }
             }
         }
@@ -1294,6 +1349,13 @@ private fun MatchPage(m:Match, favorites:Set<String>, toggleTeam:(String)->Unit,
         } else when (tab) {
             0 -> {
                 item("timeline-gap") { Spacer(Modifier.height(12.dp)) }
+                if(catchUp!=null) item("match-catch-up") {
+                    NativeCatchUpCard(catchUp) {
+                        timelineAll=true
+                        // Header and timeline gap come first, followed by the summary.
+                        matchScope.launch { matchListState.animateScrollToItem(if(compact) 3 else 4) }
+                    }
+                }
                 archiveMatchEvents(headerMatch,matchDetails,loading,timelineAll,{timelineAll=it},language,stage,
                     if(commentFeatures && stage.hasStarted) { goal:CommentatorGoal -> commentGoal=goal } else null)
             }

@@ -27,6 +27,8 @@
             <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/commentator_paths" />
         </provider>
         <receiver android:name=".MuteMatchReceiver" android:exported="false"/>
+        <receiver android:name=".NativePinnedMatchStopReceiver" android:exported="false"/>
+        <service android:name=".NativePinnedMatchJob" android:permission="android.permission.BIND_JOB_SERVICE" android:exported="true"/>
         <activity android:name=".NativeMainActivity" android:exported="true" android:launchMode="singleTop" android:enableOnBackInvokedCallback="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>

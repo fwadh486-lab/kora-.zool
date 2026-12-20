@@ -22,7 +22,12 @@ public class KoraMessagingService extends FirebaseMessagingService {
     @Override public void onMessageReceived(RemoteMessage message){
         if (NativeEventNoticeKt.appUsesNativeMatchAlerts(getPackageName())) {
             // Only data messages use the native renderer; never show duplicate system payloads.
-            if (message.getNotification() == null) NativeGoalNotification.receive(this,message.getData());
+            if (message.getNotification() == null) {
+                Map<String,String> nativeData=message.getData();
+                // A push only wakes the pinned card; its actual score is independently fetched.
+                NativePinnedMatch.requestRefreshFromPush(this,nativeData);
+                NativeGoalNotification.receive(this,nativeData);
+            }
             return;
         }
         if(!NativePush.allowed(this)||!NativePush.prefs(this).getBoolean("enabled",false))return;

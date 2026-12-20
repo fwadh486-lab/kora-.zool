@@ -29,14 +29,15 @@ internal val nativeWebLeagues=mapOf("en" to "eng.1", "es" to "esp.1", "sa" to "k
     "afcon" to "caf.nations", "caf-nations" to "caf.nations", "world" to "fifa.world",
     "worldcup" to "fifa.world", "wc" to "fifa.world", "fifa.world" to "fifa.world",
     "frnd" to "fifa.friendly", "friendly" to "fifa.friendly")
-internal data class NativeWebBoard(val rows:List<Match>,val fresh:Boolean,val partial:Boolean)
+internal data class NativeWebBoard(val rows:List<Match>,val fresh:Boolean,val partial:Boolean,val observedAt:Long?)
 
 internal fun parseNativeWebBoard(data:JSONObject, requestedDay:String, now:Long, leagues:Map<String,String>,
     allowLive:Boolean=true):NativeWebBoard? {
     if(data.optString("date")!=requestedDay) return null
     val items=data.optJSONArray("matches") ?: return null
     if(items.length()>800) return null
-    val age=nativeInstant(data.optString("updated"))?.let{ now-it.time }
+    val observedAt=nativeInstant(data.optString("updated"))?.time
+    val age=observedAt?.let{now-it}
     val fresh=allowLive && data.has("stale") && !data.optBoolean("stale",true) && age!=null && age in -60_000L..300_000L
     val rows=buildList {
         for(i in 0 until items.length()) {
@@ -72,7 +73,7 @@ internal fun parseNativeWebBoard(data:JSONObject, requestedDay:String, now:Long,
                 if(kind=="live") sportScoreMatchProgress(row,now,now-(age?:0L).coerceAtLeast(0)) else null))
         }
     }.distinctBy{it.id}
-    return NativeWebBoard(rows,fresh,data.optBoolean("partial",false))
+    return NativeWebBoard(rows,fresh,data.optBoolean("partial",true),observedAt)
 }
 
 internal data class Moment(val id:String,val minute:String,val type:String,val person:String,val home:Boolean,val assist:String="",

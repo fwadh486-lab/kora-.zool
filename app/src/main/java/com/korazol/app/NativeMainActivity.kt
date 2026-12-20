@@ -282,7 +282,7 @@ private fun parseMatchDetails(m:Match,data:JSONObject): MatchDetails? {
             val kind=row.optJSONObject("type")?.optString("type").orEmpty().lowercase(Locale.ROOT)
             if(id.isBlank() || minute.isBlank() || row.optBoolean("shootout")) continue
             val type=when {
-                row.optBoolean("scoringPlay") && kind.startsWith("goal") && !kind.contains("own") -> "هدف"
+                row.optBoolean("scoringPlay") && kind.startsWith("goal") && !kind.contains("own") && !kind.contains("disallow") && !kind.contains("overturn") -> "هدف"
                 kind=="yellow-card" -> "بطاقة صفراء"
                 kind=="red-card" || kind=="yellow-red-card" -> "بطاقة حمراء"
                 kind=="substitution" -> "تبديل"
@@ -292,7 +292,17 @@ private fun parseMatchDetails(m:Match,data:JSONObject): MatchDetails? {
             if(team!=homeId && team!=awayId) continue
             val athlete=row.optJSONArray("participants")?.optJSONObject(0)?.optJSONObject("athlete")
             val person=athlete?.optString("displayName").orEmpty()
-            add(Moment(id,minute,type,person,team==homeId,verifiedGoals[id]?.assist.orEmpty()))
+            val goal=verifiedGoals[id]
+            val period=row.optJSONObject("period")?.optInt("number")?.takeIf{it in 1..4}
+            val note=when {
+                type=="هدف" && kind.contains("free-kick") -> "free-kick"
+                type=="هدف" && kind.contains("penalty") -> "penalty"
+                else -> ""
+            }
+            val outgoing=if(type=="تبديل") row.optJSONArray("participants")?.optJSONObject(1)
+                ?.optJSONObject("athlete")?.optString("displayName").orEmpty() else ""
+            add(Moment(id,minute,type,person,team==homeId,goal?.assist.orEmpty(),period,
+                goal?.let{ScoreSides(it.homeScore.toString(),it.awayScore.toString())},note,outgoing))
         }
     }.distinctBy { it.id }
     val rosters=data.optJSONArray("rosters")
@@ -338,7 +348,8 @@ private fun parseMatchDetails(m:Match,data:JSONObject): MatchDetails? {
     return MatchDetails(moments,eleven(hr),eleven(ar),hr?.optString("formation").orEmpty(),
         ar?.optString("formation").orEmpty(),stats,data.optJSONObject("gameInfo")?.optJSONObject("venue")?.optString("fullName").orEmpty(),
         espnMatchProgress(event.optJSONObject("status") ?: header.optJSONObject("status"),
-            home.optString("score"),away.optString("score"),System.currentTimeMillis()))
+            home.optString("score"),away.optString("score"),System.currentTimeMillis()),
+        verifiedArchiveHalfScore(home,away))
 }
 
 private suspend fun fetchMatchDetails(m:Match):MatchDetails? = withContext(Dispatchers.IO) {
@@ -622,7 +633,10 @@ private fun App(activityLifecycle: Lifecycle, matchLink: MutableState<NativeMatc
                 }
             },
             bottomBar = {
-                NavigationBar(containerColor=Ninety.appBar,tonalElevation=0.dp) {
+                val route=detailTrail.lastOrNull() as? NativeDetailRoute.MatchView
+                val active=route?.match
+                val finishedRoute=active!=null && (allMatches.firstOrNull { matchIdentity(it)==matchIdentity(active) } ?: active).phase=="finished"
+                if(!finishedRoute) NavigationBar(containerColor=Ninety.appBar,tonalElevation=0.dp) {
                     listOf("اليوم","مباشر","متابعتي","البحث","ملخصات").forEachIndexed { i,label ->
                         NavigationBarItem(selected=tab==i, onClick={if(tab!=i) tab=i;detailTrail=emptyList()},
                             icon={NinetyNavIcon(if(i==4) 14 else i)}, label={Text(if(i==4 && !language.rtl) "Highlights" else language.text(label),fontSize=if(i==4) 10.sp else 11.sp,maxLines=1)},
@@ -1243,9 +1257,14 @@ private fun MatchPage(m:Match, favorites:Set<String>, toggleTeam:(String)->Unit,
         }
     }
     val muted=Ninety.subtle
-    LazyColumn(contentPadding=PaddingValues(14.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+    val archived=headerMatch.phase=="finished"
+    var archivedAll by rememberSaveable(m.code,m.id) { mutableStateOf(false) }
+    Column(Modifier.fillMaxSize()) {
+    if(archived) ArchiveMatchBar(headerMatch,hidden,tab,{tab=it},back,backLabel,openTeam)
+    LazyColumn(Modifier.weight(1f),contentPadding=PaddingValues(if(archived) 8.dp else 14.dp),
+        verticalArrangement=Arrangement.spacedBy(if(archived && tab==0 && !hidden) 0.dp else 8.dp)) {
         item {
-            TextButton(onClick=back) { LText(backLabel) }
+            if(!archived) TextButton(onClick=back) { LText(backLabel) }
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
                 .background(Brush.verticalGradient(listOf(Ninety.panel,Ninety.surface)))
                 .border(1.dp,Ninety.line,RoundedCornerShape(18.dp)).padding(14.dp),
@@ -1259,7 +1278,7 @@ private fun MatchPage(m:Match, favorites:Set<String>, toggleTeam:(String)->Unit,
                 }
             }
         }
-        item {
+        if(!archived) item {
             Row(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
                 listOf("الأحداث","التشكيلة","الإحصائيات").forEachIndexed { i,label ->
                     FilterChip(selected=tab==i,onClick={tab=i},label={LText(label,fontSize=12.sp)})
@@ -1269,7 +1288,10 @@ private fun MatchPage(m:Match, favorites:Set<String>, toggleTeam:(String)->Unit,
         if(hidden && tab!=1) item {
             Button(onClick={revealed=true}) { LText("إظهار النتيجة والأحداث") }
         } else when (tab) {
-            0 -> {
+            0 -> if(archived) {
+                item("archive-gap") { Spacer(Modifier.height(12.dp)) }
+                archiveMatchEvents(headerMatch,matchDetails,loading,archivedAll,{archivedAll=it},language)
+            } else {
                 if(matchDetails?.venue?.isNotBlank()==true) item { Text(language.text("الملعب")+": "+matchDetails.venue,color=muted,fontSize=13.sp) }
                 val moments=matchDetails?.moments.orEmpty()
                 items(moments.asReversed(),key={it.id}) { moment ->
@@ -1349,6 +1371,7 @@ private fun MatchPage(m:Match, favorites:Set<String>, toggleTeam:(String)->Unit,
                     modifier=Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Card).padding(10.dp)) }
             }
         }
+    }
     }
 }
 

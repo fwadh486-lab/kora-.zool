@@ -75,12 +75,13 @@ internal fun parseNativeWebBoard(data:JSONObject, requestedDay:String, now:Long,
     return NativeWebBoard(rows,fresh,data.optBoolean("partial",false))
 }
 
-internal data class Moment(val id:String,val minute:String,val type:String,val person:String,val home:Boolean,val assist:String="")
+internal data class Moment(val id:String,val minute:String,val type:String,val person:String,val home:Boolean,val assist:String="",
+    val period:Int?=null,val eventScore:ScoreSides?=null,val note:String="",val outgoing:String="")
 internal data class MatchStat(val home:Boolean,val label:String,val shown:String)
 internal data class MatchDetails(
     val moments:List<Moment>, val homeXI:List<Player>,val awayXI:List<Player>,
     val homeFormation:String,val awayFormation:String,val stats:List<MatchStat>,val venue:String,
-    val progress:SourceMatchProgress?=null
+    val progress:SourceMatchProgress?=null,val halfScore:ScoreSides?=null
 )
 private fun feedTeamKey(name:String)=arTeam(name.trim()).lowercase(Locale.ROOT).filter{it.isLetterOrDigit()}
 
@@ -124,7 +125,8 @@ internal fun parseNativeWebDetails(match:Match, data:JSONObject):MatchDetails? {
                 "substitution" -> "تبديل"
                 else -> continue
             }
-            add(Moment("worker:$i","$minute'",type,row.optString("player").trim().take(100),home))
+            add(Moment("worker:$i","$minute'",type,row.optString("player").trim().take(100),home,
+                eventScore=if(type=="هدف") ScoreSides(scoredHome.toString(),scoredAway.toString()) else null))
         }
     }
     val XIs=data.optJSONArray("verifiedLineups")

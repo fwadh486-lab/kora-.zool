@@ -1184,10 +1184,16 @@ private fun MatchHeaderTeam(m:Match,home:Boolean,favorites:Set<String>,openTeam:
     val crest=if(home)m.homeLogo else m.awayLogo
     val team=arTeam(source)
     Column(modifier,horizontalAlignment=Alignment.CenterHorizontally) {
-        AsyncImage(crest,null,Modifier.size(46.dp))
-        TextButton(onClick={openTeam(NativeTeamRef(source,crest,m.code))},
-            contentPadding=PaddingValues(horizontal=3.dp,vertical=3.dp)) {
-            Text(language.team(source),color=Ninety.ink,fontSize=Ninety.readable(13),textAlign=TextAlign.Center,
+        val teamLabel=language.team(source)
+        Column(Modifier.fillMaxWidth().heightIn(min=48.dp).clip(RoundedCornerShape(12.dp))
+            .clickable(role=Role.Button,onClickLabel=language.text("افتح صفحة الفريق")) {
+                openTeam(NativeTeamRef(source,crest,m.code))
+            }.padding(horizontal=3.dp,vertical=6.dp),
+            horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(5.dp)) {
+            if(crest.isBlank()) Box(Modifier.size(46.dp),contentAlignment=Alignment.Center) {
+                CompositionLocalProviderColor(Ninety.gold){NinetyNavIcon(5)}
+            } else AsyncImage(crest,null,Modifier.size(46.dp))
+            Text(teamLabel,color=Ninety.ink,fontSize=Ninety.readable(13),textAlign=TextAlign.Center,
                 maxLines=3,overflow=androidx.compose.ui.text.style.TextOverflow.Ellipsis)
         }
         TextButton(onClick={toggleTeam(team)},contentPadding=PaddingValues(horizontal=3.dp,vertical=2.dp)) {

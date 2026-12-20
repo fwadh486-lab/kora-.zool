@@ -38,6 +38,7 @@ private val englishAlias by lazy {
 }
 
  private val nativeEnglish=mapOf(
+    "افتح صفحة الفريق" to "Open team page",
     "حقوق صورة المدرب" to "Coach portrait credits",
     "قصّ وتغيير حجم للصورة." to "Image cropped and resized.",
     "مصدر الصورة" to "Image source",

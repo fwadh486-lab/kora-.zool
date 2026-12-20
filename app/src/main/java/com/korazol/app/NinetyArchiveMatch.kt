@@ -72,8 +72,13 @@ internal fun ArchiveMatchBar(match:Match,hidden:Boolean,tab:Int,onTab:(Int)->Uni
                                 }
                             }
                         }
-                        IconButton(onClick={openTeam(team)}) {
-                            AsyncImage(team.crest,language.team(team.name),Modifier.size(29.dp))
+                        val teamLabel=language.team(team.name)
+                        val openLabel=language.text("افتح صفحة الفريق")
+                        IconButton(onClick={openTeam(team)},modifier=Modifier.semantics {
+                            contentDescription="$openLabel: $teamLabel"
+                        }) {
+                            if(team.crest.isBlank()) CompositionLocalProviderColor(Ninety.gold){NinetyNavIcon(5)}
+                            else AsyncImage(team.crest,null,Modifier.size(29.dp))
                         }
                     }
             }

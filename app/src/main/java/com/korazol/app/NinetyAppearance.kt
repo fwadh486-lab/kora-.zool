@@ -21,6 +21,8 @@ internal enum class NinetyAppearance(val key:String,val label:String,val palette
 
     companion object {
         const val REFERENCE_BLUE=0x289AFF
+        const val PLAYER_TILE_DARK=0x0E161D
+        const val PLAYER_TILE_LINE_DARK=0x32424F
         const val PREF_KEY="nativeAppearance"
         fun restored(key:String?):NinetyAppearance=entries.firstOrNull { it.key==key } ?: CHARCOAL
     }

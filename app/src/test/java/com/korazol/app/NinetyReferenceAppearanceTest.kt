@@ -29,6 +29,15 @@ class NinetyReferenceAppearanceTest {
         assertTrue(contrast(NinetyAppearance.REFERENCE_BLUE,p.card)>=3)
         assertEquals(14,theme.readableSp(12))
     }
+    @Test fun distinguishesInsetPlayerFactsAndStatisticsInBlackTheme() {
+        val p=NinetyAppearance.CHARCOAL.palette
+        val inner=NinetyAppearance.PLAYER_TILE_DARK
+        val line=NinetyAppearance.PLAYER_TILE_LINE_DARK
+        assertTrue(inner!=p.card)
+        assertTrue(contrast(inner,line)>=1.5)
+        assertTrue(contrast(p.muted,inner)>=4.5)
+        assertTrue(contrast(p.accent,inner)>=4.5)
+    }
     @Test fun noMigrationOrSizeChangeForDaylight() {
         assertEquals(NinetyAppearance.DAYLIGHT,NinetyAppearance.restored("daylight"))
         assertEquals(NinetyAppearance.CHARCOAL,NinetyAppearance.restored("charcoal"))

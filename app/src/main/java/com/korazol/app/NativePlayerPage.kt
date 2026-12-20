@@ -1,6 +1,7 @@
 package com.korazol.app
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -212,8 +213,12 @@ private fun PlayerTiles(tiles:List<Pair<String,String>>,unknown:String,highlight
             tiles.chunked(cols).forEach { row ->
                 Row(horizontalArrangement=Arrangement.spacedBy(5.dp)) {
                     row.forEach { (label,value) ->
-                        Column(Modifier.weight(1f).heightIn(min=53.dp)
-                            .background(Ninety.leaguePanel,RoundedCornerShape(9.dp)).padding(horizontal=4.dp,vertical=5.dp),
+                        val shape=RoundedCornerShape(9.dp)
+                        val dark=Ninety.referenceDark
+                        val tile=Modifier.weight(1f).heightIn(min=if(dark) 61.dp else 53.dp)
+                            .background(if(dark) Ninety.darkPlayerTile else Ninety.leaguePanel,shape)
+                            .let{if(dark) it.border(1.dp,Ninety.darkPlayerTileLine,shape) else it}
+                        Column(tile.padding(horizontal=if(dark) 5.dp else 4.dp,vertical=if(dark) 6.dp else 5.dp),
                             horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center) {
                             Text(if(value==unknown) "—" else value,color=if(highlight) Ninety.gold else Ninety.ink,
                                 fontSize=if(highlight) 18.sp else Ninety.readable(14,1),fontWeight=FontWeight.Bold,textAlign=TextAlign.Center)

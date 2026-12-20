@@ -226,6 +226,8 @@ private fun ArchiveMoment(moment:Moment,total:ScoreSides,language:NativeLanguage
     val eventColor=when(moment.type) {
         "بطاقة حمراء" -> Ninety.live
         "بطاقة صفراء" -> Ninety.gold
+        "هدف ملغى" -> Ninety.live
+        "مراجعة VAR" -> Ninety.gold
         "تبديل" -> Ninety.sync
         else -> Ninety.ink
     }
@@ -256,6 +258,7 @@ private fun ArchiveMomentContent(modifier:Modifier,start:Boolean,person:String,e
         Column(Modifier.weight(1f),horizontalAlignment=if(start) Alignment.End else Alignment.Start,
             verticalArrangement=Arrangement.spacedBy(2.dp)) {
             val align=if(start) TextAlign.End else TextAlign.Start
+            if(moment.type=="هدف ملغى" && moment.person.isNotBlank()) Text(eventName,color=tint,fontSize=11.sp,lineHeight=14.sp,textAlign=align)
             Text(person,color=Ninety.ink,fontSize=12.sp,fontWeight=FontWeight.Bold,textAlign=align,lineHeight=16.sp)
             if(moment.assist.isNotBlank()) Text(language.player(moment.assist),color=Ninety.subtle,fontSize=11.sp,
                 lineHeight=14.sp,textAlign=align)
@@ -277,6 +280,8 @@ private fun ArchiveEventGlyph(type:String,label:String,tint:Color) {
     Box(Modifier.size(16.dp).semantics { contentDescription=label },contentAlignment=Alignment.Center) {
         when(type) {
             "بطاقة صفراء","بطاقة حمراء" -> Box(Modifier.size(8.dp,12.dp).background(tint,RoundedCornerShape(1.5.dp)))
+            "هدف ملغى" -> Text("⊘",color=tint,fontWeight=FontWeight.Bold,fontSize=14.sp)
+            "مراجعة VAR" -> Text("V",color=tint,fontWeight=FontWeight.Bold,fontSize=12.sp)
             "تبديل" -> Text("⇄",color=tint,fontWeight=FontWeight.Bold,fontSize=13.sp)
             else -> Text("⚽︎",color=tint,fontSize=12.sp)
         }

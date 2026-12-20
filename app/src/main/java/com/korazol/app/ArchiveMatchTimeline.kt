@@ -43,7 +43,7 @@ internal fun formattedArchiveMinute(raw:String):String {
 }
 
 internal fun archiveTimeline(moments:List<Moment>,all:Boolean,showHalf:Boolean):List<ArchiveTimelineEntry> {
-    val shown=moments.withIndex().filter { all || it.value.type in setOf("هدف","بطاقة حمراء") }
+    val shown=moments.withIndex().filter { all || it.value.type in setOf("هدف","بطاقة حمراء","هدف ملغى","مراجعة VAR") }
         .sortedWith(compareByDescending<IndexedValue<Moment>> { it.value.period ?: if ((minuteParts(it.value.minute)?.groupValues?.get(1)?.toIntOrNull() ?: 0)>45) 2 else 1 }
             .thenByDescending { minuteParts(it.value.minute)?.groupValues?.get(1)?.toIntOrNull() ?: -1 }
             .thenByDescending { minuteParts(it.value.minute)?.groupValues?.get(2)?.toIntOrNull() ?: 0 }

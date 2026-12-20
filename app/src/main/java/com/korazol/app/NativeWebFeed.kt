@@ -123,7 +123,7 @@ internal fun parseNativeWebDetails(match:Match, data:JSONObject):MatchDetails? {
                 "yellow card" -> "بطاقة صفراء"
                 "red card","second yellow card" -> "بطاقة حمراء"
                 "substitution" -> "تبديل"
-                else -> continue
+                else -> workerVarType(row.optString("type")) ?: continue
             }
             add(Moment("worker:$i","$minute'",type,row.optString("player").trim().take(100),home,
                 eventScore=if(type=="هدف") ScoreSides(scoredHome.toString(),scoredAway.toString()) else null))

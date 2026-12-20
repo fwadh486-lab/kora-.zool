@@ -33,7 +33,7 @@ class NativeEventNoticeTest {
         }
     }
     @Test fun everyEventUsesASeparateBundledSoundAndGoalStaysUnchanged() {
-        val expected=listOf("goal","yellow","red","disallowed","penalty","substitution","reminder45","lineup","kickoff","halftime","secondhalf","fulltime")
+        val expected=listOf("goal","yellow","red","var_review","disallowed","penalty","substitution","reminder45","lineup","kickoff","halftime","secondhalf","fulltime")
         assertEquals(expected,NativeAlertEvent.entries.map { it.sound })
     }
     @Test fun betaUsesNativeRendererAndPhaseTagsFollowWorkerContract() {

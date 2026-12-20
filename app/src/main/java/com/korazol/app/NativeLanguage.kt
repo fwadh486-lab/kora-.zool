@@ -178,7 +178,7 @@ private val englishAlias by lazy {
     "شغّالة الآن" to "Live now", "انتهت" to "Full time","لم تبدأ" to "Not started","بين الشوطين" to "Half-time",
     "رجوع للمباريات" to "Back to matches","متابَع" to "Following","متابعة" to "Follow",
     "الأحداث" to "Events","التشكيلة" to "Lineup","الإحصائيات" to "Stats","الملعب" to "Venue",
-    "هدف" to "Goal","بطاقة صفراء" to "Yellow card","بطاقة حمراء" to "Red card","تبديل" to "Substitution",
+    "هدف" to "Goal","هدف ملغى" to "Goal disallowed","مراجعة VAR" to "VAR review","بطاقة صفراء" to "Yellow card","بطاقة حمراء" to "Red card","تبديل" to "Substitution",
     "اسم المسجّل غير متاح" to "Scorer unavailable","جاري تحميل الأحداث…" to "Loading events…",
     "الأحداث بتظهر بعد بداية المباراة" to "Events will appear after kickoff.",
     "المصدر ما نشر تفاصيل كل الأهداف." to "The source hasn’t reported every goal.",

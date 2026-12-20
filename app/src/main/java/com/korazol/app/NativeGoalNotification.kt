@@ -64,6 +64,7 @@ internal object NativeGoalNotification {
             when(event) {
                 NativeAlertEvent.YELLOW,NativeAlertEvent.RED -> if(ar) "الدقيقة 67′ · لاعب تجريبي" else "67′ · Example player"
                 NativeAlertEvent.SUBSTITUTION -> if(ar) "دخل: لاعب البديل\nخرج: لاعب أساسي" else "On: Example substitute\nOff: Example starter"
+                NativeAlertEvent.REVIEW -> if(ar) "الحكم يراجع الحالة في الفار" else "The referee is reviewing the incident"
                 NativeAlertEvent.CANCELLED -> if(ar) "أُلغي الهدف بعد المراجعة" else "Goal disallowed after review"
                 NativeAlertEvent.PENALTY -> if(ar) "الحكم احتسب ركلة جزاء" else "The referee awarded a penalty"
                 NativeAlertEvent.LINEUP -> if(ar) "التشكيلة الرسمية متاحة في مركز المباراة" else "The confirmed lineup is in Match Center"

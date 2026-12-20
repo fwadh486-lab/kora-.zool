@@ -9,6 +9,7 @@ internal enum class NativeAlertEvent(val type:String,val ar:String,val en:String
     GOAL("goal","الأهداف","Goals","⚽","goal"),
     YELLOW("yellow","بطاقة صفراء","Yellow card","🟨","yellow"),
     RED("red","بطاقة حمراء","Red card","🟥","red"),
+    REVIEW("var-review","مراجعة VAR","VAR review","VAR","var_review"),
     CANCELLED("var-cancelled","هدف ملغي","Disallowed goal","⊘","disallowed"),
     PENALTY("penalty","ركلة جزاء","Penalty awarded","◎","penalty"),
     SUBSTITUTION("substitution","تبديل لاعب","Substitution","⇄","substitution"),

@@ -21,14 +21,14 @@ final class NotificationSounds {
     private static final String[] TYPES = {
         "goal", "kickoff", "secondhalf", "halftime",
         "fulltime", "yellow", "red", "penalty", "disallowed", "missed", "lineup", "general",
-        "substitution", "reminder45"
+        "substitution", "reminder45", "var_review"
     };
     private static final String[] TITLES = {
         "⚽ الأهداف · جرس", "⏱ البداية · صافرة حكم", "▶ الشوط الثاني · صافرة حكم",
         "⏸ نهاية الشوط · صافرتان", "🏁 نهاية المباراة · ثلاث صافرات",
         "🟨 الكرت الأصفر", "🟥 الكرت الأحمر",
         "🎯 ركلة جزاء", "🚫 هدف ملغي", "😞 ركلة جزاء ضائعة", "👥 نزول التشكيلة الرسمية", "🔔 تنبيهات 90+ SCORE",
-        "🔄 تبديل لاعب", "⏱ تذكير المباراة",
+        "🔄 تبديل لاعب", "⏱ تذكير المباراة", "مراجعة VAR",
     };
     private static MediaPlayer currentPreview;
 
@@ -74,6 +74,7 @@ final class NotificationSounds {
             case "missed": return R.raw.korazol_missed;
             case "lineup": return R.raw.korazol_lineup;
             case "substitution": return R.raw.korazol_substitution;
+            case "var_review": return R.raw.korazol_var_review;
             case "reminder45": return R.raw.korazol_reminder45;
             default: return R.raw.korazol_general;
         }

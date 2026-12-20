@@ -304,7 +304,7 @@ private fun parseMatchDetails(m:Match,data:JSONObject): MatchDetails? {
             add(Moment(id,minute,type,person,team==homeId,goal?.assist.orEmpty(),period,
                 goal?.let{ScoreSides(it.homeScore.toString(),it.awayScore.toString())},note,outgoing))
         }
-    }.distinctBy { it.id }
+    }.distinctBy { it.id } + espnVarMoments(m,data)
     val rosters=data.optJSONArray("rosters")
     fun roster(side:String,id:String):JSONObject? =
         (0 until (rosters?.length() ?: 0)).mapNotNull { rosters?.optJSONObject(it) }.firstOrNull {

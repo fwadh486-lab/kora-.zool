@@ -2,6 +2,21 @@ package com.korazol.app
 
 import org.json.JSONObject
 
+internal enum class MatchTimelineStage(val arabic:String,val english:String,val showScore:Boolean,val hasStarted:Boolean) {
+    UPCOMING("قبل المباراة","Before kickoff",false,false),
+    LIVE("مباشر","Live",true,true),
+    HALFTIME("بين الشوطين","Half time",true,true),
+    FINISHED("نهاية المباراة","Full time",true,true),
+    OTHER("حالة المباراة","Match status",false,false)
+}
+
+internal fun matchTimelineStage(phase:String,status:String):MatchTimelineStage = when(phase) {
+    "live" -> if(clockPauseLabel(status)=="بين الشوطين") MatchTimelineStage.HALFTIME else MatchTimelineStage.LIVE
+    "finished" -> MatchTimelineStage.FINISHED
+    "upcoming" -> MatchTimelineStage.UPCOMING
+    else -> MatchTimelineStage.OTHER
+}
+
 internal fun verifiedArchiveHalfScore(home:JSONObject,away:JSONObject):ScoreSides? {
     fun first(team:JSONObject):String? {
         val lines=team.optJSONArray("linescores") ?: return null

@@ -635,8 +635,8 @@ private fun App(activityLifecycle: Lifecycle, matchLink: MutableState<NativeMatc
             bottomBar = {
                 val route=detailTrail.lastOrNull() as? NativeDetailRoute.MatchView
                 val active=route?.match
-                val finishedRoute=active!=null && (allMatches.firstOrNull { matchIdentity(it)==matchIdentity(active) } ?: active).phase=="finished"
-                if(!finishedRoute) NavigationBar(containerColor=Ninety.appBar,tonalElevation=0.dp) {
+                val compactRoute=active!=null && (allMatches.firstOrNull { matchIdentity(it)==matchIdentity(active) } ?: active).phase in setOf("live","finished")
+                if(!compactRoute) NavigationBar(containerColor=Ninety.appBar,tonalElevation=0.dp) {
                     listOf("اليوم","مباشر","متابعتي","البحث","ملخصات").forEachIndexed { i,label ->
                         NavigationBarItem(selected=tab==i, onClick={if(tab!=i) tab=i;detailTrail=emptyList()},
                             icon={NinetyNavIcon(if(i==4) 14 else i)}, label={Text(if(i==4 && !language.rtl) "Highlights" else language.text(label),fontSize=if(i==4) 10.sp else 11.sp,maxLines=1)},
@@ -1257,14 +1257,15 @@ private fun MatchPage(m:Match, favorites:Set<String>, toggleTeam:(String)->Unit,
         }
     }
     val muted=Ninety.subtle
-    val archived=headerMatch.phase=="finished"
-    var archivedAll by rememberSaveable(m.code,m.id) { mutableStateOf(false) }
+    val stage=matchTimelineStage(headerMatch.phase,headerMatch.status)
+    val compact=stage.hasStarted
+    var timelineAll by rememberSaveable(m.code,m.id) { mutableStateOf(false) }
     Column(Modifier.fillMaxSize()) {
-    if(archived) ArchiveMatchBar(headerMatch,hidden,tab,{tab=it},back,backLabel,openTeam)
-    LazyColumn(Modifier.weight(1f),contentPadding=PaddingValues(if(archived) 8.dp else 14.dp),
-        verticalArrangement=Arrangement.spacedBy(if(archived && tab==0 && !hidden) 0.dp else 8.dp)) {
+    if(compact) ArchiveMatchBar(headerMatch,hidden,tab,{tab=it},back,backLabel,openTeam,nowMs)
+    LazyColumn(Modifier.weight(1f),contentPadding=PaddingValues(if(compact) 8.dp else 14.dp),
+        verticalArrangement=Arrangement.spacedBy(if(tab==0 && !hidden) 0.dp else 8.dp)) {
         item {
-            if(!archived) TextButton(onClick=back) { LText(backLabel) }
+            if(!compact) TextButton(onClick=back) { LText(backLabel) }
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
                 .background(Brush.verticalGradient(listOf(Ninety.panel,Ninety.surface)))
                 .border(1.dp,Ninety.line,RoundedCornerShape(18.dp)).padding(14.dp),
@@ -1278,7 +1279,7 @@ private fun MatchPage(m:Match, favorites:Set<String>, toggleTeam:(String)->Unit,
                 }
             }
         }
-        if(!archived) item {
+        if(!compact) item {
             Row(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
                 listOf("الأحداث","التشكيلة","الإحصائيات").forEachIndexed { i,label ->
                     FilterChip(selected=tab==i,onClick={tab=i},label={LText(label,fontSize=12.sp)})
@@ -1288,38 +1289,9 @@ private fun MatchPage(m:Match, favorites:Set<String>, toggleTeam:(String)->Unit,
         if(hidden && tab!=1) item {
             Button(onClick={revealed=true}) { LText("إظهار النتيجة والأحداث") }
         } else when (tab) {
-            0 -> if(archived) {
-                item("archive-gap") { Spacer(Modifier.height(12.dp)) }
-                archiveMatchEvents(headerMatch,matchDetails,loading,archivedAll,{archivedAll=it},language)
-            } else {
-                if(matchDetails?.venue?.isNotBlank()==true) item { Text(language.text("الملعب")+": "+matchDetails.venue,color=muted,fontSize=13.sp) }
-                val moments=matchDetails?.moments.orEmpty()
-                items(moments.asReversed(),key={it.id}) { moment ->
-                    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Card).padding(11.dp),
-                        verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                        LText(moment.minute,color=Gold,fontWeight=FontWeight.Bold,modifier=Modifier.width(44.dp))
-                        Column(Modifier.weight(1f)) {
-                            Text(language.text(moment.type) + when {
-                                moment.person.isNotBlank() -> " · "+language.player(moment.person)
-                                moment.type=="هدف" -> " · "+language.text("اسم المسجّل غير متاح")
-                                else -> ""
-                            },color=Ninety.ink,fontSize=13.sp)
-                            if(moment.assist.isNotBlank()) Text((if(language.rtl)"الصانع: " else "Assist: ")+language.player(moment.assist),
-                                color=Ninety.gold,fontSize=11.sp)
-                            Text(language.team(if(moment.home)m.home else m.away),color=muted,fontSize=11.sp)
-                        }
-                    }
-                }
-                val count=m.score.split(" - ").mapNotNull{it.toIntOrNull()}.takeIf{it.size==2}?.sum()
-                val scored=moments.count{it.type=="هدف"}
-                if(moments.isEmpty() || (count!=null && count>scored)) item {
-                    LText(when {
-                        loading && moments.isEmpty() -> "جاري تحميل الأحداث…"
-                        m.phase=="upcoming" -> "الأحداث بتظهر بعد بداية المباراة"
-                        moments.isNotEmpty() -> "المصدر ما نشر تفاصيل كل الأهداف."
-                        else -> "تفاصيل الأحداث غير متاحة من المصدر."
-                    },color=muted,fontSize=13.sp)
-                }
+            0 -> {
+                item("timeline-gap") { Spacer(Modifier.height(12.dp)) }
+                archiveMatchEvents(headerMatch,matchDetails,loading,timelineAll,{timelineAll=it},language,stage)
             }
             1 -> {
                 val players=shownLineup

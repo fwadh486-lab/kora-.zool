@@ -33,7 +33,7 @@ import coil.compose.AsyncImage
 
 @Composable
 internal fun ArchiveMatchBar(match:Match,hidden:Boolean,tab:Int,onTab:(Int)->Unit,back:()->Unit,
-    backLabel:String,openTeam:(NativeTeamRef)->Unit) {
+    backLabel:String,openTeam:(NativeTeamRef)->Unit,now:Long) {
     val language=LocalNativeLanguage.current
     val context=LocalContext.current
     val route=PreviewMatchNotification.routeFor(match)?.let { base ->
@@ -60,8 +60,17 @@ internal fun ArchiveMatchBar(match:Match,hidden:Boolean,tab:Int,onTab:(Int)->Uni
                 listOf(NativeTeamRef(match.home,match.homeLogo,match.code),NativeTeamRef(match.away,match.awayLogo,match.code))
                     .forEachIndexed { index,team ->
                         if(index==1) {
-                            if(hidden) Text("—",color=Ninety.subtle,modifier=Modifier.padding(horizontal=4.dp))
-                            else ArchiveScore(scoreSides(match.score),Ninety.ink,20,Modifier.padding(horizontal=4.dp))
+                            Column(Modifier.padding(horizontal=4.dp),horizontalAlignment=Alignment.CenterHorizontally) {
+                                if(hidden) Text("—",color=Ninety.subtle)
+                                else ArchiveScore(scoreSides(match.score),Ninety.ink,20)
+                                if(match.phase=="live") {
+                                    val liveState=verifiedLiveClock(match,now)
+                                        ?: language.text(clockPauseLabel(match.status) ?: "مباشر")
+                                    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                                        Text(liveState,color=Ninety.live,fontSize=10.sp,lineHeight=11.sp,textAlign=TextAlign.Center)
+                                    }
+                                }
+                            }
                         }
                         IconButton(onClick={openTeam(team)}) {
                             AsyncImage(team.crest,language.team(team.name),Modifier.size(29.dp))
@@ -120,7 +129,7 @@ private fun ArchiveScore(score:ScoreSides,tint:Color,size:Int,modifier:Modifier=
 }
 
 internal fun LazyListScope.archiveMatchEvents(match:Match,details:MatchDetails?,loading:Boolean,all:Boolean,
-    setAll:(Boolean)->Unit,language:NativeLanguage) {
+    setAll:(Boolean)->Unit,language:NativeLanguage,stage:MatchTimelineStage) {
     val rtl=language.rtl
     val moments=details?.moments.orEmpty()
     val total=scoreSides(match.score)
@@ -130,7 +139,7 @@ internal fun LazyListScope.archiveMatchEvents(match:Match,details:MatchDetails?,
             cap!=null && p.toIntOrNull()?.let{it in 0..cap}==true
         }
     }
-    val rows=archiveTimeline(moments,all,half!=null)
+    val rows=archiveTimeline(moments,all,half!=null && stage!=MatchTimelineStage.HALFTIME)
     item("archive-heading") {
         Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(topStart=14.dp,topEnd=14.dp)).background(Ninety.surface)) {
             Text(if(rtl) "مجريات المباراة" else "Match timeline",color=Ninety.ink,fontSize=14.sp,
@@ -139,10 +148,12 @@ internal fun LazyListScope.archiveMatchEvents(match:Match,details:MatchDetails?,
             ArchiveTabs(if(rtl) listOf("الأبرز","عرض الكل") else listOf("Highlights","All events"),if(all)1 else 0) { setAll(it==1) }
         }
     }
-    item("archive-fulltime") {
-        val end=if(rtl) "نهاية المباراة" else "Full time"
+    if(stage.hasStarted || rows.isNotEmpty()) item("timeline-current-state") {
+        val status=if(stage==MatchTimelineStage.LIVE) clockPauseLabel(match.status)?.let(language::text) else null
+        val label=status ?: if(rtl) stage.arabic else stage.english
+        val score=total.takeIf{stage.showScore && it.home!="—" && it.away!="—"}
         Box(Modifier.fillMaxWidth().background(Ninety.surface).padding(top=14.dp)) {
-            ArchiveMilestone(end,total,connect=rows.isNotEmpty())
+            ArchiveMilestone(label,score,connect=rows.isNotEmpty(),live=match.phase=="live")
         }
     }
     rows.forEach { entry ->
@@ -158,10 +169,15 @@ internal fun LazyListScope.archiveMatchEvents(match:Match,details:MatchDetails?,
     item("archive-end") {
         Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(bottomStart=14.dp,bottomEnd=14.dp))
             .background(Ninety.surface).padding(bottom=10.dp),horizontalAlignment=Alignment.CenterHorizontally) {
-            if(rows.isNotEmpty()) ArchiveMilestone(if(rtl) "بداية المباراة" else "Kickoff",null,connect=true)
+            if(stage.hasStarted && rows.isNotEmpty()) ArchiveMilestone(if(rtl) "بداية المباراة" else "Kickoff",null,connect=true)
             val count=total.home.toIntOrNull()?.let { h -> total.away.toIntOrNull()?.let { h+it } }
             val status=when {
                 loading && moments.isEmpty() -> if(rtl) "جاري تحميل الأحداث…" else "Loading events…"
+                stage==MatchTimelineStage.UPCOMING -> if(rtl) "الأحداث بتظهر بعد بداية المباراة." else "Events appear after kickoff."
+                stage==MatchTimelineStage.OTHER && moments.isEmpty() ->
+                    if(rtl) "تفاصيل الأحداث ما متاحة." else "Match events are unavailable."
+                moments.isEmpty() && match.phase=="live" ->
+                    if(rtl) "الأحداث بتظهر هنا لمن تصل من المصدر." else "Events will appear as they are reported."
                 moments.isEmpty() -> if(rtl) "المصدر ما نشر تفاصيل الأحداث." else "The source has not published match events."
                 count!=null && count>moments.count{it.type=="هدف"} ->
                     if(rtl) "المصدر ما نشر تفاصيل كل الأهداف." else "Some goal details were not provided."
@@ -187,12 +203,12 @@ private fun archiveRail(connect:Boolean=true):Modifier {
 }
 
 @Composable
-private fun ArchiveMilestone(label:String,score:ScoreSides?,connect:Boolean) {
+private fun ArchiveMilestone(label:String,score:ScoreSides?,connect:Boolean,live:Boolean=false) {
     Box(archiveRail(connect).padding(vertical=5.dp),contentAlignment=Alignment.Center) {
-        Row(Modifier.clip(RoundedCornerShape(20.dp)).background(Ninety.scorePlate)
+        Row(Modifier.clip(RoundedCornerShape(20.dp)).background(if(live) Ninety.liveBg else Ninety.scorePlate)
             .padding(horizontal=12.dp,vertical=5.dp),verticalAlignment=Alignment.CenterVertically,
             horizontalArrangement=Arrangement.spacedBy(7.dp)) {
-            Text(label,color=Ninety.subtle,fontSize=11.sp)
+            Text(label,color=if(live) Ninety.live else Ninety.subtle,fontSize=11.sp)
             if(score!=null) ArchiveScore(score,Ninety.ink,12)
         }
     }

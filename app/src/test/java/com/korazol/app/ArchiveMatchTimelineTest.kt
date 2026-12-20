@@ -9,6 +9,16 @@ class ArchiveMatchTimelineTest {
     private fun event(id:String,minute:String,type:String,home:Boolean,period:Int,eventScore:ScoreSides?=null)=
         Moment(id,minute,type,id,home,period=period,eventScore=eventScore)
 
+    @Test fun liveAndHalftimeNeverUseTheFullTimeLabel() {
+        assertEquals(MatchTimelineStage.LIVE,matchTimelineStage("live","STATUS_SECOND_HALF"))
+        assertEquals(MatchTimelineStage.HALFTIME,matchTimelineStage("live","STATUS_HALFTIME"))
+        assertEquals(MatchTimelineStage.HALFTIME,matchTimelineStage("live","HT"))
+        assertEquals(MatchTimelineStage.FINISHED,matchTimelineStage("finished","FT"))
+        assertEquals(MatchTimelineStage.UPCOMING,matchTimelineStage("upcoming","STATUS_SCHEDULED"))
+        assertFalse(matchTimelineStage("cached","").showScore)
+        assertFalse(matchTimelineStage("upcoming","").hasStarted)
+    }
+
     @Test fun highlightsDoNotBuryTheGoalsUnderSubstitutions() {
         val e=listOf(event("rapha1","1'","هدف",true,1),event("rapha2","5'","هدف",true,1),
             event("red","38'","بطاقة حمراء",true,1),event("sub","45'","تبديل",false,2),

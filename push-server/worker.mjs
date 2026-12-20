@@ -1,5 +1,5 @@
 import {buildPushPayload} from '@block65/webcrypto-web-push';
-import {fromFixture, transitions, newCards, selectedBy, preferenceAllows, notificationFor, isFreshSportScoreKickoff, attachVerifiedScorer, normalizedName} from './events.mjs';
+import {fromFixture, transitions, newCards, selectedBy, preferenceAllows, notificationFor, isFreshSportScoreKickoff, attachVerifiedScorer, verifiedGoalScorer, normalizedName} from './events.mjs';
 import {collectSportScore,publicFixtures,publicMatchDetails,publicPlayerPhoto} from './sportscore.mjs';
 import {nativeConfigured,nativeConfigStatus,probeNativeAuthorization,sendNative} from './fcm.mjs';
 import {accountRoute} from './account.mjs';
@@ -244,6 +244,9 @@ async function deliverPendingEvents(env,now,active,freshMatches,attempted,goalsO
       if(!sameSportFixture(event.match,latest)||!Number.isInteger(latest.homeScore)||!Number.isInteger(latest.awayScore)||
         latest.homeScore<event.match.homeScore||latest.awayScore<event.match.awayScore)continue;
       event=attachVerifiedScorer(event,latest);
+      // Give the exact incident one polling window to arrive before a
+      // no-scorer alert. Still deliver without an invented name after the wait.
+      if(!verifiedGoalScorer(event)&&now-row.created<55_000)continue;
     }
     const {results:sent}=await env.DB.prepare('SELECT device_id FROM deliveries WHERE event_id=?').bind(row.id).all();
     const delivered=new Set(sent.map(d=>d.device_id));
@@ -290,7 +293,7 @@ async function pollMatches(env, now) {
             const goals=transitions(prior,match).filter(isGoal);
             if(goals.length)await env.DB.batch(goals.map(kind=>insertMatchEvent(env,match,kind,now)));
           }
-          await deliverPendingEvents(env,now,active,visible,attempted,true);
+          // Send after the bounded detail phase so exact scorer data can be attached.
         }:null,expanded);matches=result.matches;
         await env.DB.batch([['sportscore_last_success',now],['sportscore_live_count',result.liveCount],['sportscore_detail_count',result.detailCount]].map(([key,value])=>env.DB.prepare('INSERT INTO service_state(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value').bind(key,value)));
         console.info('SportScore live matches: '+result.liveCount+' verified details: '+result.detailCount);

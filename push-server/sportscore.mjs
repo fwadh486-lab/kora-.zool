@@ -1,6 +1,8 @@
 import {normalizedName, selectedBy, notificationImage} from './events.mjs';
 import {parseExpandedIncidents,fullConfirmedXIs,expandedScheduleOpen,scanUpcomingDates} from "./expanded-alerts.mjs";
 
+import {espnSupportLookup,combineEspnIncidents} from './var-espn.mjs';
+const ambiguousVar=raw=>Array.isArray(raw?.incidents)&&raw.incidents.some(e=>String(e.type||'').trim().toLowerCase()==='var');
 const MINUTE=60000;
 const leagueCodes=new Map([
   ['englishpremierleague','en'],['premierleague','en'],['englishfootballleaguechampionship','eng2'],['englishchampionship','eng2'],['eflchampionship','eng2'],
@@ -135,10 +137,20 @@ export function normalizeMatchDetails(raw,updated){
 }
 export async function publicMatchDetails(id,slug){
   if(!/^ss:[a-z0-9]{1,64}$/i.test(id)||!/^[a-z0-9-]{1,200}$/i.test(slug))throw Error('invalid_match');
-  return cacheRead('match-v1-'+id.slice(3)+'-'+slug,60,async()=>{
+  return cacheRead('match-v2-'+id.slice(3)+'-'+slug,60,async()=>{
     const data=await request('/api/widget/match/',{slug});
     const result=normalizeMatchDetails(data.match,data.updated);
     if(result.id!==id)throw Error('sportscore_fixture_mismatch');
+    if(ambiguousVar(data.match)){
+      const extra=await espnSupportLookup()(result);
+      for(const e of extra?.incidents||[]){
+        const team=result[e.side];
+        if(!team)continue;
+        const type=e.type==='var-cancelled'?'goal disallowed':'var review';
+        if(result.events.some(x=>x.type.toLowerCase()===type&&x.side===e.side&&x.minute===e.minute))continue;
+        result.events.push({type,team,side:e.side,minute:e.minute,player:e.who,score:null});
+      }
+    }
     return result;
   });
 }
@@ -162,18 +174,32 @@ export async function publicPlayerPhoto(name,team){
     return {name,photo:typeof logo==='string'&&/^https:\/\/img\.thesports\.com\/football\/player\//.test(logo)?logo:null,source:'SportScore'};
   });
 }
-async function detail(match,now,expanded){
+async function detail(match,now,expanded,lookup,scoreChanged){
   const data=await request('/api/widget/match/',{slug:match.slug});
   const parsed=fromSportScore(data.match);
   // A slug can refer to a different meeting of the same teams. Never mix fixtures.
   if(!parsed||parsed.id!==match.id)throw Error('sportscore_fixture_mismatch');
   if(data.updated&&Date.now()-Date.parse(data.updated)>10*MINUTE)throw Error('sportscore_stale_detail');
-  if(!expanded)return parsed;
   if(normalizedName(parsed.home)!==normalizedName(match.home)||normalizedName(parsed.away)!==normalizedName(match.away)||
     Date.parse(parsed.date)!==Date.parse(match.date)||parsed.league!==match.league)return parsed;
   const updated=Date.parse(data.updated);
   if(!Number.isFinite(updated)||updated>now+2*MINUTE||now-updated>2*MINUTE)return parsed;
-  return {...parsed,expandedIncidents:parseExpandedIncidents(data.match),fullConfirmedXIs:fullConfirmedXIs(data.match)};
+  const missingName=(match.homeScore||match.awayScore)&&!parsed.goals?.some(g=>g.homeScore===match.homeScore&&g.awayScore===match.awayScore&&g.player);
+  const nearGoal=data.match.incidents?.some?.(e=>e?.is_goal===true&&Number.isInteger(parsed.minute)&&
+    integer(e.time)!==null&&integer(e.time)>=parsed.minute-3);
+  const support=(expanded&&ambiguousVar(data.match))||(missingName&&(scoreChanged||nearGoal))
+    ?await lookup(match):null;
+  if(support?.goals?.length) {
+    const known=[...(parsed.goals||[])];
+    for(const g of support.goals) {
+      if(g.homeScore>match.homeScore||g.awayScore>match.awayScore)continue;
+      if(!known.some(p=>p.side===g.side&&p.homeScore===g.homeScore&&p.awayScore===g.awayScore))known.push(g);
+    }
+    parsed.goals=known;
+  }
+  if(!expanded)return parsed;
+  return {...parsed,expandedIncidents:combineEspnIncidents(parseExpandedIncidents(data.match),support?.incidents),
+    fullConfirmedXIs:fullConfirmedXIs(data.match)};
 }
 function espnTeamMatches(team,name){return [team?.displayName,team?.shortDisplayName,team?.name,team?.location].some(value=>value&&normalizedName(value)===normalizedName(name))}
 export function verifiedAssist(summary,match,scorer){
@@ -231,7 +257,7 @@ export async function collectSportScore(now,old,active,onVisible,expanded=null){
   // Share a fixed request budget between league coverage and match details.
   // Rotate through older details first, prioritizing games that disappeared from live.
   const age=match=>{const row=old.get(match.id);return row?JSON.parse(row.match_json).cardUpdated||0:0};
-  const changed=match=>{const row=old.get(match.id);if(!row)return false;const prior=JSON.parse(row.match_json);return Number.isInteger(prior.homeScore)&&Number.isInteger(prior.awayScore)&&(match.homeScore>prior.homeScore||match.awayScore>prior.awayScore)};
+  const changed=match=>{const row=old.get(match.id);if(!row)return false;const prior=JSON.parse(row.match_json);return Number.isInteger(prior.homeScore)&&Number.isInteger(prior.awayScore)&&(match.homeScore!==prior.homeScore||match.awayScore!==prior.awayScore)};
   const ordered=[...candidates.values()].sort((a,b)=>(Number(!visible.has(b.id))-Number(!visible.has(a.id)))||Number(changed(b))-Number(changed(a))||age(a)-age(b));
   // One extra next-day lookup near UTC midnight shares the existing detail
   // quota. Otherwise at most one existing slot can look for a pre-match XI.
@@ -249,7 +275,8 @@ export async function collectSportScore(now,old,active,onVisible,expanded=null){
     }
   }
   if(!target.length&&detailBudget>0){const sample=allLive.find(match=>match.league);if(sample)target.push(sample)}
-  const results=await Promise.allSettled(target.map(match=>detail(match,now,Boolean(expanded))));
+  const auxLookup=espnSupportLookup();
+  const results=await Promise.allSettled(target.map(match=>detail(match,now,Boolean(expanded),auxLookup,changed(match))));
   let detailCount=0;
   for(const result of results){
     if(result.status!=='fulfilled')continue;

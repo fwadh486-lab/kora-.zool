@@ -1,7 +1,8 @@
 // Extra categories are gated off until fixture coverage and native reception
 // are verified. Do not interpret a score correction or generic VAR as a verdict.
-export const EXPANDED_TYPES = ['var-cancelled','penalty','substitution','kickoff-45','lineup'];
+export const EXPANDED_TYPES = ['var-cancelled','var-review','penalty','substitution','kickoff-45','lineup'];
 const CANCELLATIONS=new Set(['goal disallowed','disallowed goal','goal cancelled','goal canceled','goal ruled out','var goal disallowed','var goal cancelled','var goal canceled','var - goal cancelled','var - goal canceled','var - goal disallowed']);
+const REVIEWS=new Set(['var review','var check','var checking','var - review','var - check','var - checking','var checking goal','goal under review','var pending','var check in progress']);
 const PENALTY_AWARDS=new Set(['penalty awarded','penalty given','var penalty awarded','var - penalty awarded']);
 const LIVE=new Set(['1H','2H','HT','ET','BT','LIVE']);
 const MINUTE=60_000;
@@ -29,10 +30,13 @@ export function parseExpandedIncidents(raw){
       if(!playerIn || !playerOut || personKey(playerIn)===personKey(playerOut))continue;
     }else if(CANCELLATIONS.has(label)&&event.is_goal!==true) {
       type='var-cancelled';who=player(event.player);
+    }else if(REVIEWS.has(label)&&event.is_goal!==true) {
+      type='var-review';
     }else if(PENALTY_AWARDS.has(label)&&event.is_goal!==true) {
       type='penalty';who=player(event.player);
     }else continue;
-    const key=JSON.stringify([type,side,minute,personKey(playerIn),personKey(playerOut),personKey(who)]);
+    const key=type.startsWith('var-')?JSON.stringify([type,side,minute,0]):
+      JSON.stringify([type,side,minute,personKey(playerIn),personKey(playerOut),personKey(who)]);
     rows.set(key,{key,type,side,minute,who,playerIn,playerOut});
   }
   return [...rows.values()];
@@ -62,12 +66,20 @@ export function scanUpcomingDates(now, minutesAhead){
   return days;
 }
 export function newExpandedIncidents(prior,match,now) {
-  if(!LIVE.has(match.status)||!Array.isArray(prior?.expandedIncidents)||!Array.isArray(match.expandedIncidents)||
-    !Number.isFinite(prior.expandedDetailUpdated)||now-prior.expandedDetailUpdated>10*MINUTE) return [];
+  if(!prior||!LIVE.has(match.status)||!Array.isArray(match.expandedIncidents))return [];
   const matchMinute=minuteValue(match.minute);
   if(matchMinute===null)return []; // no reliable freshness clock
-  const seen=new Set(prior.expandedIncidents.map(e=>e.key));
-  return match.expandedIncidents.filter(e=>!seen.has(e.key)&&e.minute>=matchMinute-4&&e.minute<=matchMinute+1);
+  const earlier=Array.isArray(prior.expandedIncidents)?prior.expandedIncidents:[];
+  const recent=Array.isArray(prior.expandedIncidents)&&Number.isFinite(prior.expandedDetailUpdated)&&now-prior.expandedDetailUpdated<=10*MINUTE;
+  const equivalent=(a,b)=>a.type===b.type&&a.side===b.side&&a.minute===b.minute&&(a.extra||0)===(b.extra||0);
+  return match.expandedIncidents.filter(e=>{
+    const timed=e.type.startsWith('var-')&&Number.isFinite(e.observedAt)&&now-e.observedAt>=-30_000&&now-e.observedAt<=150_000;
+    if(!recent&&!timed)return false;
+    if(earlier.some(p=>p.key===e.key||e.type.startsWith('var-')&&equivalent(p,e)))return false;
+    if(e.type==='var-review'&&match.expandedIncidents.some(v=>v.type==='var-cancelled'&&v.minute>=e.minute&&
+      v.minute<=e.minute+2&&(!e.side||!v.side||v.side===e.side)))return false;
+    return e.minute>=matchMinute-(e.type==='var-cancelled'&&timed?8:4)&&e.minute<=matchMinute+1;
+  });
 }
 export async function makeExpandedEvent(match,type,key,incident=null){
   const fixture=String(match.id);
@@ -88,6 +100,7 @@ export function expandedPendingCurrent(event,latest,now){
 export function expandedMessageCopy(event,ar,displayTeam,arabicScript){
   const labels={
     'var-cancelled':['هدف ملغى','Goal disallowed'],
+    'var-review':['مراجعة VAR','VAR review'],
     'penalty':['احتساب ركلة جزاء','Penalty awarded'],
     'substitution':['تبديل','Substitution'],
     'kickoff-45':['المباراة بعد نحو ٤٥ دقيقة','Kickoff in about 45 minutes'],
@@ -100,7 +113,7 @@ export function expandedMessageCopy(event,ar,displayTeam,arabicScript){
   const team=i?.side==='home'?displayTeam(home,ar):i?.side==='away'?displayTeam(away,ar):'';
   const details=event.type==='substitution'&&i?
     [(ar?'داخل: ':'In: ')+name(i.playerIn),(ar?'خارج: ':'Out: ')+name(i.playerOut)].join(' · '):
-    i?.who?name(i.who):'';
-  const title=labels[event.type][ar?0:1]+(Number.isInteger(i?.minute)?' | '+i.minute+'′':'');
+    i?.who?name(i.who):event.type==='var-review'?(ar?'الحكم يراجع الحالة':'The referee is reviewing the incident'):'';
+  const title=labels[event.type][ar?0:1]+(Number.isInteger(i?.minute)?' | '+i.minute+(i.extra?'+'+i.extra:'')+'′':'');
   return {title,body:[matchup,[team,details].filter(Boolean).join(' · ')].filter(Boolean).join('\n')};
 }

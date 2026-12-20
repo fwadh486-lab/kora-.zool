@@ -710,7 +710,7 @@ private fun App(activityLifecycle: Lifecycle, matchLink: MutableState<NativeMatc
                             CompetitionHub(route.code,allMatches,followedCompetitions,::toggleCompetition,::openMatch,::openTeam,
                                 true,::closeDetail) { tab=5;detailTrail=emptyList() }
                         }
-                        is NativeDetailRoute.PlayerView -> NativePlayerPage(route.ref,language,::closeDetail)
+                        is NativeDetailRoute.PlayerView -> NativePlayerPage(route.ref,language,allMatches,::openMatch,::closeDetail)
                         null -> when(tab) {
                             5 -> SettingsPage(favorites, followedCompetitions, ::toggleTeam, language, ::setLanguage, appearance, ::setAppearance, allMatches, hideResults, ::setHidden,
                                 ::backupState,::applyBackup,activeAlertTypes,expandedAlerts,::setAlertType) { tab=2;detailTrail=emptyList() }
@@ -1365,9 +1365,15 @@ private fun MatchPage(m:Match, favorites:Set<String>, toggleTeam:(String)->Unit,
                 val formation=if(homeSide)matchDetails?.homeFormation.orEmpty() else matchDetails?.awayFormation.orEmpty()
                 item {
                     Row(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
-                        FilterChip(selected=homeSide,onClick={homeSide=true},label={Text(language.team(m.home),maxLines=1)},
+                        FilterChip(selected=homeSide,onClick={homeSide=true},label={Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(5.dp)) {
+                                if(m.homeLogo.isNotBlank()) AsyncImage(m.homeLogo,null,Modifier.size(18.dp))
+                                Text(language.team(m.home),maxLines=1,overflow=androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                            }},
                             modifier=Modifier.weight(1f))
-                        FilterChip(selected=!homeSide,onClick={homeSide=false},label={Text(language.team(m.away),maxLines=1)},
+                        FilterChip(selected=!homeSide,onClick={homeSide=false},label={Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(5.dp)) {
+                                if(m.awayLogo.isNotBlank()) AsyncImage(m.awayLogo,null,Modifier.size(18.dp))
+                                Text(language.team(m.away),maxLines=1,overflow=androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                            }},
                             modifier=Modifier.weight(1f))
                     }
                 }
@@ -1395,7 +1401,7 @@ private fun MatchPage(m:Match, favorites:Set<String>, toggleTeam:(String)->Unit,
                         Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Card)
                             .clickable { openPlayer(NativePlayerRef(player,ref)) }.padding(8.dp),
                             verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
-                            NativeLineupAvatar(player.portrait,player.photo,player.number,38.dp)
+                            NativeLineupAvatar(player.portrait,shirt=player.number,diameter=38.dp)
                             Text(language.player(player.name),color=Ninety.ink,fontSize=13.sp,modifier=Modifier.weight(1f))
                             Text(prettyPlayerRole(player.pos,language),color=muted,fontSize=11.sp)
                         }
@@ -1420,10 +1426,10 @@ private fun NativePitch(rows:List<List<Player>>,onPlayer:(Player)->Unit) {
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         Box(Modifier.fillMaxWidth().height(maxOf(335,rows.size*81+12).dp)
             .clip(RoundedCornerShape(18.dp))
-            .background(Brush.verticalGradient(listOf(Color(0xFF205E41),Color(0xFF153F2E))))) {
+            .background(Brush.verticalGradient(listOf(Color(0xFF25504A),Color(0xFF1A3533))))) {
             Canvas(Modifier.fillMaxSize().padding(10.dp)) {
                 val w=size.width; val h=size.height
-                val ink=Color(0xFFB7E3CA).copy(alpha=.54f)
+                val ink=Color(0xFFC2DBD6).copy(alpha=.52f)
                 for(i in 0..7 step 2) drawRect(Color.White.copy(alpha=.035f),Offset(0f,i*h/8),Size(w,h/8))
                 val stroke=1.2.dp.toPx()
                 drawRect(ink,topLeft=Offset(stroke,stroke),size=Size(w-2*stroke,h-2*stroke),style=Stroke(stroke))
@@ -1443,7 +1449,7 @@ private fun NativePitch(rows:List<List<Player>>,onPlayer:(Player)->Unit) {
                                         .clickable{onPlayer(player)}.padding(horizontal=2.dp),
                                         horizontalAlignment=Alignment.CenterHorizontally,
                                         verticalArrangement=Arrangement.Center) {
-                                        NativeLineupAvatar(player.portrait,player.photo,player.number,if(line.size>=5) 41.dp else 47.dp)
+                                        NativeLineupAvatar(player.portrait,shirt=player.number,diameter=if(line.size>=5) 41.dp else 47.dp)
                                         Text(language.player(player.name),color=Color.White,fontSize=10.sp,lineHeight=13.sp,
                                             textAlign=TextAlign.Center,maxLines=2,overflow=androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                                             modifier=Modifier.height(29.dp).padding(top=3.dp))

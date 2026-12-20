@@ -14,7 +14,7 @@ internal data class NativeTransfer(val date:String,val from:String,val to:String
 internal data class NativePlayerFacts(
     val fullName:String,val club:String,val clubId:String,val position:String,val shirt:String,val birthplace:String,
     val citizenship:String,val age:Int?,val birth:String,val heightCm:Int?,val weightKg:Int?,
-    val photo:String,val season:String,val stats:List<NativePlayerStat>
+    val photo:String,val season:String,val stats:List<NativePlayerStat>,val foot:String?=null
 )
 internal data class NativePlayerInfo(val facts:NativePlayerFacts?,val history:List<NativeCareerClub>,val latestTransfer:NativeTransfer?)
 
@@ -60,7 +60,13 @@ internal fun parsePlayerFacts(expected:Player,id:String,doc:JSONObject?):NativeP
     return NativePlayerFacts(full.ifEmpty{first},team?.attr("displayName").orEmpty(),team?.attr("id").orEmpty(),
         position,a.attr("jersey").takeIf{it.matches(Regex("[0-9]{1,3}"))}.orEmpty(),
         listOfNotNull(birthPlace?.attr("city"),birthPlace?.attr("country")).filter{it.isNotBlank()}.joinToString(", "),
-        a.attr("citizenship"),a.optInt("age",-1).takeIf{it in 14..70},date,cm,kg,photo,summary?.attr("displayName").orEmpty(),stats)
+        a.attr("citizenship"),a.optInt("age",-1).takeIf{it in 14..70},date,cm,kg,photo,summary?.attr("displayName").orEmpty(),stats,
+        when(a.attr("preferredFoot").lowercase(Locale.ROOT)) {
+            "left" -> "Left"
+            "right" -> "Right"
+            "both" -> "Both"
+            else -> null
+        })
 }
 
 internal fun parsePlayerHistory(doc:JSONObject?):List<NativeCareerClub> =
@@ -101,3 +107,9 @@ internal fun parseLatestPlayerTransfer(id:String,doc:JSONObject?,history:List<Na
     val to=teamNames[candidate.second.second] ?: return null
     return NativeTransfer(utcFeedDay(candidate.first),from,to,candidate.third.attr("type"),candidate.third.attr("displayAmount"))
 }
+
+// Club schedule only: it is not evidence the athlete will play in the fixture.
+internal fun upcomingPlayerClubFixtures(team:NativeTeamRef,matches:List<Match>,now:Long):List<Match> =
+    matches.asSequence().filter{it.phase=="upcoming" && matchedTeamSide(team,it)!=null}
+        .mapNotNull{m -> nativeInstant(m.date)?.time?.takeIf{it>=now}?.let{it to m}}
+        .sortedBy{it.first}.map{it.second}.distinctBy{Triple(it.provider,it.code,it.id)}.take(5).toList()

@@ -69,6 +69,8 @@ internal fun NativeTeamPage(team:NativeTeamRef,matches:List<Match>,favorites:Set
 
     val detail by rememberNativeTeamDetail(team)
     val dashboard=detail.dashboard
+    var coachDirectory by remember(team){mutableStateOf<CoachDirectoryEntry?>(null)}
+    LaunchedEffect(team) { coachDirectory=fetchCoachDirectoryEntry(team) }
     val competitions=remember(team,related,dashboard.league){
         (listOf(dashboard.league,team.league)+related.map{it.code}).distinct().filter{it in boardLeagues}
     }
@@ -210,7 +212,7 @@ internal fun NativeTeamPage(team:NativeTeamRef,matches:List<Match>,favorites:Set
                                     }
                                     Column(Modifier.weight(1f).padding(5.dp),horizontalAlignment=Alignment.CenterHorizontally,
                                         verticalArrangement=Arrangement.spacedBy(4.dp)) {
-                                        DashboardCoachPortrait(dashboard.profile) { openTeamReference(ctx,it) }
+                                        DashboardCoachPortrait(dashboard.profile,coachDirectory) { openTeamReference(ctx,it) }
                                     }
                                 }
                                 HorizontalDivider(color=Ninety.line)

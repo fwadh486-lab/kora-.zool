@@ -106,3 +106,5 @@ jobs:
 # Release: dispatch observed goals before lineup and incident enrichment.
 
 # Release: confirmed VAR checks and verdicts, and bounded exact-scorer enrichment.
+
+# Guard: do not replay an ended or expired VAR review.

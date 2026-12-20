@@ -29,6 +29,9 @@ test('explicit pending VAR is separate, suppressed if outcome already known and 
   const pending=parseEspnSupport(wrap([review]),match,id).incidents;
   assert.equal(pending[0].type,'var-review');
   const cancellation=parseEspnSupport(wrap([over]),match,id).incidents;
+  const allowed=row('var---referee-decision-confirmed','VAR Decision: Goal Nottingham Forest 1-0 Everton.');
+  assert.deepEqual(parseEspnSupport(wrap([{...review,sequence:20},{...allowed,sequence:21}]),match,id).incidents,[]);
+  assert.equal(parseEspnSupport(wrap([{...allowed,sequence:19},{...review,sequence:20}]),match,id).incidents.length,1);
   assert.deepEqual(newExpandedIncidents({}, {...match,expandedIncidents:pending},now),pending);
   assert.deepEqual(newExpandedIncidents({}, {...match,expandedIncidents:[...pending,...cancellation]},now),cancellation);
   assert.deepEqual(newExpandedIncidents({}, {...match,expandedIncidents:cancellation},now+240000),[]);

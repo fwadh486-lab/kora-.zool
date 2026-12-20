@@ -39,14 +39,20 @@ export function parseEspnSupport(summary,match,id) {
   const checkingKinds=new Set(['var-review','var-check','var---review','var---checking','var-checking','start-delay']);
   const verdictKinds=new Set(['deleted-after-review','var---referee-decision-cancelled','goal-disallowed','goal-overturned']);
   const incidents=new Map();
+  const completedReviews=[];
   for(const row of (Array.isArray(summary?.commentary)?summary.commentary:[]).slice(0,500)) {
     const e=row?.play,type=e?.type?.type,text=String(e?.text||row?.text||'').slice(0,400);
     const t=clock(e?.clock?.displayValue);
     const overturned=text.match(clear);
     const action=verdictKinds.has(type)&&(overturned||decision.test(text))?'var-cancelled':
       checkingKinds.has(type)&&reviewing.test(text)?'var-review':null;
-    if(!action||!t)continue;
+    if(!t)continue;
     const side=teamFor(e?.team)??(overturned?teamFor({displayName:overturned[2]}):null);
+    if(String(type).startsWith('var---')&&/^VAR Decision:/i.test(text)&&!reviewing.test(text)){
+      const sequence=Number(row.sequence);
+      completedReviews.push({side,...t,sequence:Number.isInteger(sequence)?sequence:0});
+    }
+    if(!action)continue;
     if(!side&&action!=='var-review')continue;
     if(overturned&&teamFor({displayName:overturned[2]})!==side)continue;
     // The review may be match-level; never invent a team when neither feed names it.
@@ -55,7 +61,7 @@ export function parseEspnSupport(summary,match,id) {
     const previous=incidents.get(eventKey);
     const observedAt=Date.parse(e?.wallclock);
     if(!previous||(!previous.who&&who))incidents.set(eventKey,{key:eventKey,type:action,side:side||'',...t,who,
-      playerIn:'',playerOut:'',observedAt:Number.isFinite(observedAt)?observedAt:null});
+      playerIn:'',playerOut:'',observedAt:Number.isFinite(observedAt)?observedAt:null,sequence:Number(row.sequence)||0});
   }
   const goals=[];
   for(const e of (Array.isArray(summary?.keyEvents)?summary.keyEvents:[]).slice(0,400)) {
@@ -71,7 +77,9 @@ export function parseEspnSupport(summary,match,id) {
     const assist=candidate&&candidate!==who&&s[5].includes('Assisted by '+candidate)?candidate:'';
     goals.push({side,player:who,homeScore:Number(s[2]),awayScore:Number(s[4]),...t,assist,photo:''});
   }
-  return {incidents:[...incidents.values()],goals};
+  const open=[...incidents.values()].filter(e=>e.type!=='var-review'||!completedReviews.some(v=>
+    v.sequence>=e.sequence&&v.minute>=e.minute&&v.minute<=e.minute+3&&(!v.side||!e.side||v.side===e.side)));
+  return {incidents:open,goals};
 }
 async function espn(path,query) {
   const url=new URL('https://site.api.espn.com/apis/site/v2/sports/soccer/'+path);

@@ -236,6 +236,7 @@ async function deliverPendingEvents(env,now,active,freshMatches,attempted,goalsO
   for(const row of events){
     let event=JSON.parse(row.event_json);
     if(goalsOnly&&!isGoal(event.type))continue;
+    if(event.type==='var-review'&&now-row.created>90_000)continue;
     if(EXPANDED_TYPES.includes(event.type)&&(!expandedOn(env)||!expandedPendingCurrent(event,freshMatches.get(event.match.id),now)))continue;
     if(event.match?.source==='SportScore'&&isGoal(event.type)){
       const latest=freshMatches.get(event.match.id);

@@ -93,6 +93,14 @@ export async function makeExpandedEvent(match,type,key,incident=null){
   return {id,type,match:{id:fixture,home,away,league,date,source,status,slug,homeScore,awayScore},incident};
 }
 export function expandedPendingCurrent(event,latest,now){
+  if(event.type==='var-review') {
+    if(!LIVE.has(latest?.status)||!Array.isArray(latest.expandedIncidents))return false;
+    const original=event.incident;
+    if(Number.isFinite(original?.observedAt)&&now-original.observedAt>90_000)return false;
+    return latest.expandedIncidents.some(e=>e.key===original?.key) &&
+      !latest.expandedIncidents.some(e=>e.type==='var-cancelled'&&e.minute>=original?.minute&&
+        e.minute<=original.minute+2&&(!original.side||e.side===original.side));
+  }
   if(event.type!=='kickoff-45'&&event.type!=='lineup')return true;
   if(!expandedScheduleOpen(latest,now)||Date.parse(latest.date)!==Date.parse(event.match.date))return false;
   return event.type==='kickoff-45'?inReminderWindow(latest,now):latest.fullConfirmedXIs===true;

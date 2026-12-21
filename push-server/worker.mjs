@@ -224,6 +224,10 @@ async function fixtures(env, day) {
   return data.response.map(fromFixture).filter(Boolean);
 }
 const isGoal=kind=>kind==='goal-home'||kind==='goal-away';
+// Optional structured timings: never log subscribers, push endpoints, tokens or payloads.
+function latency(env,stage,values){
+  if(env.PUSH_TIMING_ENABLED==='true')console.info(JSON.stringify({metric:'push_latency',stage,...values}));
+}
 const sameSportFixture=(a,b)=>Boolean(a&&b&&a.id===b.id&&
   normalizedName(a.home)===normalizedName(b.home)&&normalizedName(a.away)===normalizedName(b.away)&&
   Math.abs(Date.parse(a.date)-Date.parse(b.date))<=15*MINUTE);
@@ -247,7 +251,10 @@ async function deliverPendingEvents(env,now,active,freshMatches,attempted,goalsO
       event=attachVerifiedScorer(event,latest);
       // Give the exact incident one polling window to arrive before a
       // no-scorer alert. Still deliver without an invented name after the wait.
-      if(!verifiedGoalScorer(event)&&now-row.created<55_000)continue;
+      if(!verifiedGoalScorer(event)&&now-row.created<55_000){
+        latency(env,'scorer_wait',{fixture:event.match.id,at:Date.now(),queuedMs:now-row.created});
+        continue;
+      }
     }
     const {results:sent}=await env.DB.prepare('SELECT device_id FROM deliveries WHERE event_id=?').bind(row.id).all();
     const delivered=new Set(sent.map(d=>d.device_id));
@@ -256,7 +263,9 @@ async function deliverPendingEvents(env,now,active,freshMatches,attempted,goalsO
       if(d.updated>row.created||delivered.has(d.id)||attempted.has(attemptKey)||!preferenceAllows(d.preferences,event))continue;
       attempted.add(attemptKey);
       try{
+        const attemptAt=Date.now();
         const status=await sendPush(env,JSON.parse(d.subscription),notificationFor(event,d.preferences.language,env.APP_URL,d.preferences.noSpoilers===true));
+        if(isGoal(event.type))latency(env,'push_response',{fixture:event.match.id,at:Date.now(),status,requestMs:Date.now()-attemptAt,scorer:Boolean(verifiedGoalScorer(event)),queuedMs:now-row.created});
         if(status>=200&&status<300)await env.DB.prepare('INSERT OR IGNORE INTO deliveries(event_id,device_id,sent) VALUES(?,?,?)').bind(row.id,d.id,now).run();
         else if(status===404||status===410)await env.DB.prepare('DELETE FROM devices WHERE id=?').bind(d.id).run();
       }catch{console.warn('Push provider unavailable; event will retry.')}
@@ -264,6 +273,7 @@ async function deliverPendingEvents(env,now,active,freshMatches,attempted,goalsO
   }
 }
 async function pollMatches(env, now) {
+  const startedAt=Date.now();
   const devices=await env.DB.prepare('SELECT id,subscription,preferences,updated FROM devices').all();
   const active=devices.results.map(row=>({...row,preferences:JSON.parse(row.preferences)})).filter(d=>(d.preferences.types.length||(d.preferences.teamAlerts||[]).some(r=>r.types.length))&&(d.preferences.allLive||(d.preferences.teams||[]).length||(d.preferences.leagues||[]).length||(d.preferences.favoriteMatchesEnabled!==false&&(d.preferences.matches||[]).length)));
   const useFree=env.SPORTSCORE_ENABLED==='true';
@@ -284,6 +294,8 @@ async function pollMatches(env, now) {
       priorFeed=await env.DB.prepare("SELECT value FROM service_state WHERE key='sportscore_last_success'").first();
       try{
         const result=await collectSportScore(now,old,active,active.length?async visible=>{
+          const observedAt=Date.now();
+          latency(env,'live_summary',{at:observedAt,elapsedMs:observedAt-startedAt,selected:visible.size});
           // Both phases use the same durable event ID. The scorer is only
           // included when already supplied for this exact score and side.
           for(const match of visible.values()){
@@ -292,10 +304,14 @@ async function pollMatches(env, now) {
             const prior=JSON.parse(row.match_json);
             if(!sameSportFixture(prior,match))continue;
             const goals=transitions(prior,match).filter(isGoal);
-            if(goals.length)await env.DB.batch(goals.map(kind=>insertMatchEvent(env,match,kind,now)));
+            if(goals.length){
+              latency(env,'goal_observed',{fixture:match.id,at:observedAt});
+              await env.DB.batch(goals.map(kind=>insertMatchEvent(env,match,kind,now)));
+            }
           }
           // Send after the bounded detail phase so exact scorer data can be attached.
         }:null,expanded);matches=result.matches;
+        latency(env,'details_complete',{at:Date.now(),elapsedMs:Date.now()-startedAt,verifiedDetails:result.detailCount});
         await env.DB.batch([['sportscore_last_success',now],['sportscore_live_count',result.liveCount],['sportscore_detail_count',result.detailCount]].map(([key,value])=>env.DB.prepare('INSERT INTO service_state(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value').bind(key,value)));
         console.info('SportScore live matches: '+result.liveCount+' verified details: '+result.detailCount);
       }catch(error){console.warn('SportScore feed unavailable: '+error.message)}

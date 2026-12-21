@@ -150,7 +150,7 @@ test('follow capabilities are explicit and store only scoped, valid per-team ove
 });
 
 test('goal alerts wait briefly for the exact scorer, then deliver once and suppress corrected pending goals',async()=>{
-  const env={DB:makeDb(),SPORTSCORE_ENABLED:'true'};
+  const env={DB:makeDb(),SPORTSCORE_ENABLED:'true',PUSH_TIMING_ENABLED:'true'};
   const device=createECDH('prime256v1');device.generateKeys();
   const sub={endpoint:'https://fcm.googleapis.com/fcm/send/fast-goal-test',keys:{p256dh:device.getPublicKey().toString('base64url'),auth:randomBytes(16).toString('base64url')}};
   const request=(payload)=>worker.fetch(new Request('https://push.example.org/subscribe',{method:'POST',headers:{origin:'https://fwadh486-lab.github.io','content-type':'application/json'},body:JSON.stringify(payload)}),env);
@@ -158,7 +158,8 @@ test('goal alerts wait briefly for the exact scorer, then deliver once and suppr
   const now=Date.now();let sampleTime=now;
   const match={home:'Bayern Munich',away:'Arsenal',home_score:0,away_score:0,status:'live',status_text:'2nd half',time:new Date(now-65*60000).toISOString(),competition:'UEFA Champions League',url:'/football/match/bayern-arsenal/fastgoal1/'};
   let incidents=[],sends=0,lookups=0,failNext=false;
-  const original=globalThis.fetch;
+  const original=globalThis.fetch, originalInfo=console.info, traces=[];
+  console.info=line=>{if(typeof line==='string'&&line.startsWith('{'))traces.push(JSON.parse(line));};
   globalThis.fetch=async url=>{
     const u=new URL(url);
     if(u.hostname==='fcm.googleapis.com'){
@@ -187,7 +188,12 @@ test('goal alerts wait briefly for the exact scorer, then deliver once and suppr
     incidents.push({time:70,is_goal:true,side:'away',player:'Player Three',home_score:1,away_score:1});
     await tick(now+360000);assert.equal(sends,3,'other side can still score normally');
     assert.equal(lookups,1,'allow one bounded exact source lookup when scorer is missing');
-  }finally{globalThis.fetch=original}
+      assert.ok(traces.some(x=>x.stage==='goal_observed'&&x.fixture==='ss:fastgoal1'));
+    assert.ok(traces.some(x=>x.stage==='scorer_wait'));
+    assert.ok(traces.some(x=>x.stage==='push_response'&&x.status===201&&x.scorer&&x.queuedMs===60000));
+    assert.ok(traces.some(x=>x.stage==='push_response'&&x.status===503));
+    assert.ok(!JSON.stringify(traces).includes(sub.endpoint));
+  }finally{globalThis.fetch=original;console.info=originalInfo}
 });
 
 test('staged expanded reminder and lineup run only for opted-in devices, once, across UTC midnight',async()=>{

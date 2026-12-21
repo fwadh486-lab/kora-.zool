@@ -1,0 +1,17 @@
+name: Read-only 90+ source comparison
+on:
+  push:
+    branches: [audit/ninety-source-quality]
+    paths: [.github/workflows/ninety-source-audit.yml, scripts/compare_saudi_feeds.py]
+permissions:
+  contents: read
+jobs:
+  coverage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compare the same Saudi Super Cup fixtures
+        env:
+          API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
+        run: python3 scripts/compare_saudi_feeds.py 2026-12-20 2026-12-23

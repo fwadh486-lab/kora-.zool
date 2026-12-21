@@ -130,6 +130,15 @@ private fun cleanNews(value: String, max: Int): String = value
     .replace("&nbsp;"," ",ignoreCase=true).replace("&amp;","&",ignoreCase=true)
     .replace(newsWhitespace," ").trim().take(max)
 
+internal fun canonicalNativeNewsArticleUrl(value:String, source:FootballNewsSource):String? {
+    val clean=source.articleUrl(value)?.substringBefore('?')?.substringBefore('#') ?: return null
+    val url=runCatching { java.net.URI(clean) }.getOrNull() ?: return null
+    val path=url.path ?: return null
+    if(clean.length>400 || path.any{it.code==92 || it.isISOControl()} ||
+        path.split('/').any{it==".." || it=="."} || url.rawPath.contains(Regex("%(?:2f|5c)",RegexOption.IGNORE_CASE))) return null
+    return clean
+}
+
 private fun rssNewsDate(value: String): Long? {
     for (pattern in listOf("EEE, dd MMM yyyy HH:mm:ss Z","dd MMM yyyy HH:mm:ss Z","EEE, dd MMM yyyy HH:mm:ss z")) {
         val formatter = SimpleDateFormat(pattern,Locale.US).also { it.isLenient=false }
@@ -176,7 +185,7 @@ internal fun parseNativeNewsAlerts(xml: String, source: FootballNewsSource): Lis
                 }
                 field=""
             } else if (depth==item && qName=="item") {
-                val verified=source.articleUrl(url)?.substringBefore('?')?.substringBefore('#')
+                val verified=canonicalNativeNewsArticleUrl(url,source)
                 val time=rssNewsDate(date)
                 if(verified!=null && verified.length<=400 && time!=null && title.isNotEmpty() && entries.size<MAX_FEED_ITEMS) {
                     if(verified !in entries) entries[verified]=NativeNewsArticle(title,verified,description,time)

@@ -88,7 +88,7 @@ internal object NativeNewsNotifications {
             p.edit().putString("scope",stamp).apply()
         }
         if(!canPoll) {
-            scheduler.cancel(JOB)
+            runCatching { scheduler.cancel(JOB) }
             manager?.cancel(NOTIFICATION)
             return@synchronized
         }
@@ -97,7 +97,7 @@ internal object NativeNewsNotifications {
             .setPeriodic(3L*60*60*1000)
             .setPersisted(true)
             .build()
-        if(scheduler.getPendingJob(JOB)==null) runCatching { scheduler.schedule(spec) }
+        runCatching { if(scheduler.getPendingJob(JOB)==null) scheduler.schedule(spec) }
         Unit
     }
 
@@ -145,7 +145,7 @@ internal object NativeNewsNotifications {
         if(PreviewMatchNotification.needsPermission(context)) return false
         val manager=context.getSystemService(NotificationManager::class.java) ?: return false
         if(!manager.areNotificationsEnabled()) return false
-        val verified=source.articleUrl(article.url)?.takeIf{it==article.url} ?:return false
+        val verified=canonicalNativeNewsArticleUrl(article.url,source)?.takeIf{it==article.url} ?:return false
         val sourceName=when(source) {
             FootballNewsSource.ARABIC -> if(language.rtl) "سكاي نيوز عربية" else "Sky News Arabia"
             FootballNewsSource.ENGLISH -> "BBC Sport"

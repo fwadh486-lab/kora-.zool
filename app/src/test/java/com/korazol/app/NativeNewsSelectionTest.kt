@@ -22,6 +22,8 @@ class NativeNewsSelectionTest {
         assertEquals("https://www.skynewsarabia.com/sport/123",parsed.single().url)
         assertEquals("تحضيرات & أخبار",parsed.single().summary)
         assertTrue(parsed.single().published>0)
+        assertNull(canonicalNativeNewsArticleUrl("https://www.skynewsarabia.com/sport/%2e%2e/privacy",FootballNewsSource.ARABIC))
+        assertNull(canonicalNativeNewsArticleUrl("https://www.skynewsarabia.com/sport/%2fclub",FootballNewsSource.ARABIC))
     }
 
     @Test fun followsWholeClubPhrasesNotCrossLeagueNamesOrEmbeddedWords() {

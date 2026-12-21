@@ -77,9 +77,9 @@ android {
         resValue 'string', 'ninety_registered_firebase_client', firebaseMatches ? selectedPackage : 'unregistered'
         minSdk 24
         targetSdk 36
-        versionCode (isDirectBeta ? 161 : (requestedPlayId || isPlayCheck ? 135 : 131))
+        versionCode (isDirectBeta ? 162 : (requestedPlayId || isPlayCheck ? 135 : 131))
         manifestPlaceholders = [ninetyLabel: isDirectBeta ? '90+ SCORE Beta' : '90+ SCORE']
-        versionName (isPlayCheck ? '1.0.0-build-check' : (isDirectBeta ? '0.14.30-beta' : (requestedPlayId ? '1.0.0' : '0.14.0-native-preview')))
+        versionName (isPlayCheck ? '1.0.0-build-check' : (isDirectBeta ? '0.14.31-beta' : (requestedPlayId ? '1.0.0' : '0.14.0-native-preview')))
     }
     sourceSets.main.res.srcDir(generatedBrand)
     signingConfigs {

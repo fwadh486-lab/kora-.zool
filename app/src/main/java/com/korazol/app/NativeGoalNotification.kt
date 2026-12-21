@@ -72,7 +72,11 @@ internal object NativeGoalNotification {
         val route=PreviewMatchNotification.routeFor(goalDemoFixture) ?: return false
         val target=PreviewMatchNotification.cachedIntent(context,goalDemoFixture,route,includeScore=false) ?: return false
         val copy=NativeGoalCopy(title,body.lineSequence().first(),body,hidden,event=event.takeUnless { hidden })
-        return post(context,copy,language,"test:event",target,true,null)
+        val tag=if(event==NativeAlertEvent.REMINDER && !hidden) "test:reminder" else "test:event"
+        val posted=post(context,copy,language,tag,target,true,null)
+        if(posted && tag=="test:reminder")NativeReminderCrests.demo(context,tag,
+            nativeNotificationPresentation(copy,language).title,language,goalDemoFixture.homeLogo,goalDemoFixture.awayLogo)
+        return posted
     }
 
     // Called only by Firebase's non-exported service after explicit local opt-in.
@@ -97,6 +101,7 @@ internal object NativeGoalNotification {
         val event=parseNativeWorkerGoal(data,language,hide) ?: parseNativeWorkerEvent(data,language,hide) ?: return
         val matchKey=nativeAlertMatchMuteKey(event.route) ?: return
         if(MuteMatchReceiver.isNativeMatchMuted(context,matchKey)) return
+        var enrichReminder=false
         synchronized(lock) {
             val p=context.getSharedPreferences("native_goal_delivery_v1",Context.MODE_PRIVATE)
             val seen=runCatching{JSONObject(p.getString("seen","{}") ?: "{}")}.getOrElse{JSONObject()}
@@ -110,8 +115,11 @@ internal object NativeGoalNotification {
                 fresh.entries.take(179).forEach{next.put(it.key,it.value)}
                 next.put(event.dedupe,now)
                 p.edit().putString("seen",next.toString()).commit()
+                enrichReminder=event.copy.event==NativeAlertEvent.REMINDER && !event.copy.hidden
             }
         }
+        if(enrichReminder)NativeReminderCrests.enrich(context,event.dedupe,
+            nativeNotificationPresentation(event.copy,language).title,event.route,language,matchKey)
     }
 
     private fun eventTile(symbol:String,event:NativeAlertEvent?):Bitmap {

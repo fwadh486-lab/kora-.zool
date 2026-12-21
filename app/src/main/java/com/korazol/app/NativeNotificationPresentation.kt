@@ -10,6 +10,13 @@ internal data class NativeNotificationPresentation(
 internal fun nativeNotificationPresentation(copy:NativeGoalCopy,language:NativeLanguage,
     connectionTest:Boolean=false):NativeNotificationPresentation {
     if(copy.hidden) return NativeNotificationPresentation(copy.title,copy.compact,copy.expanded,null,false)
+    if(copy.event==NativeAlertEvent.REMINDER && copy.compact.contains(" × ")) {
+        val match=if(language.rtl)copy.compact.replace(" × "," ضد ") else copy.compact
+        val countdown=if(language.rtl)"تبدأ بعد ٤٥ دقيقة" else "Starts in 45 minutes"
+        val title=if(copy.title.startsWith("تجريبي ·") || copy.title.startsWith("TEST ·"))
+            (if(language.rtl)"تجريبي · " else "TEST · ")+match else match
+        return NativeNotificationPresentation(title,countdown,countdown,copy.event.symbol,false)
+    }
     val card=copy.card
     if(card!=null) {
         val short=if(card.scorer.isNotBlank()) {

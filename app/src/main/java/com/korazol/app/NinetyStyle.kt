@@ -47,6 +47,7 @@ internal object Ninety {
     val referenceDark:Boolean @Composable @ReadOnlyComposable get()=LocalNinetyAppearance.current.referenceDark
     @Composable @ReadOnlyComposable fun readable(base:Int,extra:Int=2)=
         LocalNinetyAppearance.current.readableSp(base,extra).sp
+    @Composable @ReadOnlyComposable fun competitionInk(daylight:Color)=if(referenceDark) gold else daylight
     val brandGold=Color(0xFFEFC358)
     val goldInk=Color(0xFF241704)
     val live:Color @Composable @ReadOnlyComposable get()=themedColor(LocalNinetyAppearance.current.palette.live)

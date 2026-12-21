@@ -873,7 +873,7 @@ private fun Home(tab:Int, matches:List<Match>, loading:Boolean, failures:Int, fe
                         Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Card)
                             .clickable(role=Role.Button){openCompetition(code)}.padding(horizontal=10.dp),
                             verticalAlignment=Alignment.CenterVertically) {
-                            LText(boardLeagues[code] ?: code,Modifier.weight(1f),Ninety.ink,14.sp,FontWeight.Bold)
+                            LText(boardLeagues[code] ?: code,Modifier.weight(1f),Ninety.competitionInk(Ninety.ink),14.sp,FontWeight.Bold)
                             TextButton(onClick={toggleCompetition(code)}) { LText("إلغاء المتابعة",fontSize=11.sp) }
                         }
                     }
@@ -974,7 +974,7 @@ private fun HomeQuickFilters(selected:String?,visible:List<Match>,all:List<Match
                 leadingIcon={NinetyNavIcon(11)})
             DropdownMenu(expanded=expanded,onDismissRequest={expanded=false},modifier=Modifier.heightIn(max=400.dp)){
                 DropdownMenuItem(text={LText(if(followingOnly) "كل بطولات متابعتك" else "كل البطولات")},onClick={onPick(null);expanded=false})
-                choices.forEach{m->DropdownMenuItem(text={LText(m.league)},onClick={onPick(m.code);expanded=false})}
+                choices.forEach{m->DropdownMenuItem(text={LText(m.league,color=Ninety.competitionInk(Ninety.ink))},onClick={onPick(m.code);expanded=false})}
                 if(visible.isEmpty()&&selected!=null) DropdownMenuItem(text={LText("فتح الأقسام")},onClick={expanded=false;openSection(7)})
             }
         }
@@ -1101,7 +1101,7 @@ private fun LeagueBand(label:String,first:Boolean,open:(()->Unit)?=null) {
     Row(target.padding(horizontal=9.dp,vertical=4.dp),verticalAlignment=Alignment.CenterVertically,
         horizontalArrangement=Arrangement.spacedBy(5.dp)) {
         CompositionLocalProviderColor(Ninety.gold){ Box(Modifier.size(17.dp),contentAlignment=Alignment.Center){NinetyNavIcon(5)} }
-        LText(label,Modifier.weight(1f),if(open==null)Ninety.subtle else Ninety.ink,Ninety.readable(12),FontWeight.Bold)
+        LText(label,Modifier.weight(1f),Ninety.competitionInk(if(open==null) Ninety.subtle else Ninety.ink),Ninety.readable(12),FontWeight.Bold)
         if(open!=null) CompositionLocalProviderColor(Ninety.gold) { NinetyNavIcon(9) }
     }
 }
@@ -1345,7 +1345,7 @@ private fun MatchPage(m:Match, favorites:Set<String>, toggleTeam:(String)->Unit,
                 .background(Brush.verticalGradient(listOf(Ninety.panel,Ninety.surface)))
                 .border(1.dp,Ninety.line,RoundedCornerShape(18.dp)).padding(14.dp),
                 horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(10.dp)) {
-                LText(m.league,color=muted,fontSize=13.sp)
+                LText(m.league,color=Ninety.competitionInk(muted),fontSize=13.sp)
                 Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,
                     horizontalArrangement=Arrangement.spacedBy(4.dp)) {
                     MatchHeaderTeam(m,true,favorites,openTeam,toggleTeam,Modifier.weight(1f))
@@ -1900,7 +1900,7 @@ private fun CompetitionsPage(followedCompetitions:Set<String>,toggleCompetition:
                 Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Card)
                     .clickable(role=Role.Button){openCompetition(key)}.padding(horizontal=10.dp,vertical=4.dp),verticalAlignment=Alignment.CenterVertically) {
                     Column(Modifier.weight(1f).padding(vertical=5.dp)) {
-                        LText(name,color=Ninety.ink,fontWeight=FontWeight.Bold,fontSize=14.sp)
+                        LText(name,color=Ninety.competitionInk(Ninety.ink),fontWeight=FontWeight.Bold,fontSize=14.sp)
                         if(key in followedCompetitions) LText("متابَعة",color=Ninety.gold,fontSize=11.sp)
                     }
                     TextButton(onClick={pin(key)},contentPadding=PaddingValues(horizontal=6.dp)) {
@@ -1933,7 +1933,7 @@ private fun CompetitionHub(code:String,matches:List<Match>,followedCompetitions:
                 Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,
                     horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                     CompositionLocalProviderColor(Ninety.gold){NinetyNavIcon(5)}
-                    LText(boardLeagues[code] ?: "البطولات",Modifier.weight(1f),Ninety.ink,21.sp,FontWeight.Black)
+                    LText(boardLeagues[code] ?: "البطولات",Modifier.weight(1f),Ninety.competitionInk(Ninety.ink),21.sp,FontWeight.Black)
                 }
                 Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                     if(code in followedCompetitions) OutlinedButton(onClick={toggleCompetition(code)}) { LText("إلغاء المتابعة",fontSize=12.sp) }

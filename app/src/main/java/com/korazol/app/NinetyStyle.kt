@@ -42,6 +42,8 @@ internal object Ninety {
     val gold:Color @Composable @ReadOnlyComposable get()=themedColor(LocalNinetyAppearance.current.palette.accent)
     val goldBg:Color @Composable @ReadOnlyComposable get()=themedColor(LocalNinetyAppearance.current.palette.accentSurface)
     val selectionLine=themedColor(NinetyAppearance.REFERENCE_BLUE)
+    val selectionFill=themedColor(0x11283A)
+    val selectionInk=themedColor(0xB7DFFF)
     val darkPlayerTile=themedColor(NinetyAppearance.PLAYER_TILE_DARK)
     val darkPlayerTileLine=themedColor(NinetyAppearance.PLAYER_TILE_LINE_DARK)
     val referenceDark:Boolean @Composable @ReadOnlyComposable get()=LocalNinetyAppearance.current.referenceDark

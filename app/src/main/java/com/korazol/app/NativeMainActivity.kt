@@ -925,17 +925,19 @@ private fun Home(tab:Int, matches:List<Match>, loading:Boolean, failures:Int, fe
 private fun HomeScopeSwitch(showAll:Boolean,mode:String,onPick:(String)->Unit) {
     val dark=Ninety.referenceDark
     Row(Modifier.fillMaxWidth().heightIn(min=40.dp).selectableGroup(),
-        horizontalArrangement=Arrangement.spacedBy(if(dark) 0.dp else 7.dp),
+        horizontalArrangement=Arrangement.spacedBy(if(dark) 5.dp else 7.dp),
         verticalAlignment=Alignment.CenterVertically) {
         listOf(Triple("following","متابعتي",!showAll && mode!="live"),Triple("all","كل المباريات",showAll && mode!="live"),
             Triple("live","مباشر",mode=="live")).forEach{(id,label,on)->
-            if(dark) Box(Modifier.weight(1f).heightIn(min=44.dp)
+            val shape=RoundedCornerShape(10.dp)
+            if(dark) Box(Modifier.weight(1f).heightIn(min=44.dp).clip(shape)
+                .background(if(on) Ninety.selectionFill else Ninety.appBar)
                 .selectable(selected=on,role=Role.Tab,onClick={onPick(id)})
-                .padding(horizontal=3.dp),contentAlignment=Alignment.Center) {
-                LText(label,color=if(on) Ninety.ink else Ninety.subtle,fontSize=Ninety.readable(12),
+                .padding(horizontal=5.dp,vertical=2.dp),contentAlignment=Alignment.Center) {
+                LText(label,color=if(on) Ninety.selectionInk else Ninety.subtle,fontSize=Ninety.readable(12),
                     maxLines=2,textAlign=TextAlign.Center,fontWeight=if(on) FontWeight.Bold else FontWeight.Medium)
-                if(on) Spacer(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(2.dp)
-                    .background(Ninety.selectionLine))
+                if(on) Spacer(Modifier.align(Alignment.BottomCenter).fillMaxWidth(.72f).height(2.dp)
+                    .background(Ninety.selectionLine,RoundedCornerShape(2.dp)))
             } else FilterChip(selected=on,onClick={onPick(id)},label={LText(label,fontSize=12.sp,maxLines=1)})
         }
     }
@@ -1056,9 +1058,14 @@ private fun HomeTimelineList(plan:HomeTimeline,state:androidx.compose.foundation
                             Row(Modifier.fillMaxWidth().padding(top=10.dp,bottom=5.dp),verticalAlignment=Alignment.CenterVertically) {
                                 if(row.phase==BoardTime.LIVE) Box(Modifier.padding(end=6.dp).size(7.dp).background(Ninety.live,CircleShape))
                                 val label=if(row.phase==BoardTime.ARCHIVE) dayLabel+" · "+language.text("النتائج السابقة") else dayLabel
-                                Text(label,color=Ninety.ink,
-                                    fontWeight=FontWeight.Bold,fontSize=Ninety.readable(15),modifier=Modifier.weight(1f),maxLines=2)
-                                Text(language.matchCount(row.count),color=Ninety.subtle,fontSize=11.sp,modifier=Modifier.padding(start=6.dp))
+                                val dark=Ninety.referenceDark
+                                Text(label,color=if(dark && row.phase==BoardTime.LIVE) Ninety.live else Ninety.ink,
+                                    fontWeight=FontWeight.Bold,fontSize=Ninety.readable(15,3),modifier=Modifier.weight(1f),maxLines=2)
+                                Text(language.matchCount(row.count),color=Ninety.subtle,fontSize=11.sp,
+                                    modifier=Modifier.padding(start=6.dp).let {
+                                        if(dark) it.background(Ninety.appBar,RoundedCornerShape(20.dp))
+                                            .padding(horizontal=8.dp,vertical=2.dp) else it
+                                    })
                             }
                         }
                     }
@@ -1101,7 +1108,7 @@ private fun LeagueBand(label:String,first:Boolean,open:(()->Unit)?=null) {
     Row(target.padding(horizontal=9.dp,vertical=4.dp),verticalAlignment=Alignment.CenterVertically,
         horizontalArrangement=Arrangement.spacedBy(5.dp)) {
         CompositionLocalProviderColor(Ninety.gold){ Box(Modifier.size(17.dp),contentAlignment=Alignment.Center){NinetyNavIcon(5)} }
-        LText(label,Modifier.weight(1f),Ninety.competitionInk(if(open==null) Ninety.subtle else Ninety.ink),Ninety.readable(12),FontWeight.Bold)
+        LText(label,Modifier.weight(1f),Ninety.competitionInk(if(open==null) Ninety.subtle else Ninety.ink),Ninety.readable(12,3),FontWeight.Bold)
         if(open!=null) CompositionLocalProviderColor(Ninety.gold) { NinetyNavIcon(9) }
     }
 }

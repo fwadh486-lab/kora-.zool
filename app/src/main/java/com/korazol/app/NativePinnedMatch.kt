@@ -260,7 +260,7 @@ internal object NativePinnedMatch {
             if(manager.getNotificationChannel(CHANNEL)?.importance==NotificationManager.IMPORTANCE_NONE)return false
             Notification.Builder(context,CHANNEL).setTimeoutAfter((s.started+MAX_PIN-now).coerceAtLeast(1))
         }else Notification.Builder(context)
-        builder.setSmallIcon(R.drawable.ic_notification).setContentTitle(copy.title).setContentText(copy.status)
+        builder.setSmallIcon(R.drawable.ic_notification).setColor(NINETY_NOTIFICATION_GOLD).setContentTitle(copy.title).setContentText(copy.status)
             .setStyle(Notification.BigTextStyle().bigText(text)).setCategory(Notification.CATEGORY_STATUS)
             .setOnlyAlertOnce(true).setOngoing(true).setAutoCancel(false).setShowWhen(verified!=null)
             .setWhen(verified?.observedAt ?: now).setVisibility(Notification.VISIBILITY_PRIVATE)

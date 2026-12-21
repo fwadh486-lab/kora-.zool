@@ -89,6 +89,10 @@ class NativeMainActivity : ComponentActivity() {
         introRequested.value=false
         capture(intent)
     }
+    override fun onResume() {
+        super.onResume()
+        NativeNewsNotifications.reconcile(this)
+    }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         NotificationSounds.installChannels(this)
@@ -459,6 +463,9 @@ private fun App(activityLifecycle: Lifecycle, matchLink: MutableState<NativeMatc
         if(next==followedCompetitions) return
         followedCompetitions=next
         stored.edit().putStringSet("nativeFollowedCompetitions",next).apply()
+    }
+    LaunchedEffect(favorites,followedCompetitions,hideResults,language) {
+        NativeNewsNotifications.reconcile(ctx0)
     }
     fun backupState()=NativeBackup(favorites,stored.getStringSet("nativePinnedLeagues",emptySet()).orEmpty(),
         language,hideResults)
@@ -1642,6 +1649,8 @@ private fun SettingsPage(favorites:Set<String>, followedCompetitions:Set<String>
                         modifier=Modifier.semantics { contentDescription=language.text("إشعارات المباريات") },
                         onCheckedChange={if(it) requestAlert("enable") else changePush("disable")})
                 }
+                PreferenceDivider()
+                NativeNewsSettingsRow(hasSelection,hideResults)
                 PreferenceDivider()
                 PreferenceRow(icon=11,title="أنواع التنبيهات",onClick={eventTypesOpen=!eventTypesOpen}) {
                     PreferenceIcon(if(eventTypesOpen) 12 else 13,Ninety.subtle)

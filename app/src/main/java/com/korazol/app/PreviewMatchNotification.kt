@@ -26,7 +26,8 @@ internal object PreviewMatchNotification {
         val manager=context.getSystemService(NotificationManager::class.java) ?: return false
         if(needsPermission(context) || !manager.areNotificationsEnabled()) return false
         val uri=routeFor(match) ?: return false
-        val target=cachedIntent(context,match,uri,includeScore=true) ?: return false
+        val hidden=context.getSharedPreferences("kz",0).getBoolean("hideResultsNative",false)
+        val target=cachedIntent(context,match,uri,includeScore=!hidden) ?: return false
         val pending=PendingIntent.getActivity(context,NOTIFICATION_ID,target,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val b=if(Build.VERSION.SDK_INT>=26) {
@@ -37,10 +38,16 @@ internal object PreviewMatchNotification {
             @Suppress("DEPRECATION")
             Notification.Builder(context)
         }
-        b.setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle(language.text("تنبيه تجريبي")+" · "+language.team(match.home)+" × "+language.team(match.away))
-            .setContentText(language.text("اضغط تفتح مركز المباراة داخل التطبيق."))
+        val heading=language.text("تنبيه تجريبي")
+        val title=if(hidden) heading else heading+" · "+language.team(match.home)+" × "+language.team(match.away)
+        val detail=language.text("اضغط تفتح مركز المباراة داخل التطبيق.")
+        val view=nativeNotificationPresentation(NativeGoalCopy(title,detail,detail,hidden),language,true)
+        b.setSmallIcon(R.drawable.ic_notification).setColor(NINETY_NOTIFICATION_GOLD)
+            .setContentTitle(view.title).setContentText(view.compact)
+            .setStyle(Notification.BigTextStyle().bigText(view.expanded))
+            .setVisibility(Notification.VISIBILITY_PRIVATE)
             .setOnlyAlertOnce(true).setAutoCancel(true).setContentIntent(pending)
+            .addAction(Notification.Action.Builder(null,if(language.rtl) "افتح المباراة" else "Open match",pending).build())
         return try { manager.notify(NOTIFICATION_ID,b.build()); true } catch(_:SecurityException) { false }
     }
 

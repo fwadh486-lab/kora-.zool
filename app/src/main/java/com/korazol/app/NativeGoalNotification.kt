@@ -39,7 +39,6 @@ internal fun nativeGoalPreferences(favorites:Set<String>,matches:List<Match>,lan
 
 internal object NativeGoalNotification {
     private const val SAMPLE_CHANNEL="ninety_native_goal_preview"
-    private const val BRAND_COLOR=-1525442
     private const val ACTION="com.korazol.app.action.NATIVE_GOAL_OPEN"
     private val lock=Any()
 
@@ -115,7 +114,7 @@ internal object NativeGoalNotification {
         }
     }
 
-    private fun eventTile(event:NativeAlertEvent):Bitmap {
+    private fun eventTile(symbol:String,event:NativeAlertEvent?):Bitmap {
         val bitmap=Bitmap.createBitmap(128,128,Bitmap.Config.ARGB_8888)
         val canvas=Canvas(bitmap)
         val p=Paint(Paint.ANTI_ALIAS_FLAG)
@@ -124,7 +123,10 @@ internal object NativeGoalNotification {
         p.color=when(event) {
             NativeAlertEvent.RED -> 0xfff5757f.toInt()
             NativeAlertEvent.YELLOW -> 0xffffd456.toInt()
-            NativeAlertEvent.SUBSTITUTION, NativeAlertEvent.LINEUP -> 0xff83e3bd.toInt()
+            NativeAlertEvent.SUBSTITUTION, NativeAlertEvent.LINEUP -> 0xffa7e2c6.toInt()
+            NativeAlertEvent.REVIEW, NativeAlertEvent.REMINDER, NativeAlertEvent.KICKOFF,
+            NativeAlertEvent.HALFTIME, NativeAlertEvent.SECOND_HALF -> 0xffa7d5fd.toInt()
+            NativeAlertEvent.CANCELLED -> 0xffffb6bf.toInt()
             else -> 0xffe8b93e.toInt()
         }
         if(event==NativeAlertEvent.YELLOW || event==NativeAlertEvent.RED) {
@@ -132,8 +134,8 @@ internal object NativeGoalNotification {
             canvas.drawRoundRect(43f,33f,85f,95f,6f,6f,p);canvas.restore()
         } else {
             p.typeface=Typeface.create("sans-serif",Typeface.BOLD)
-            p.textSize=64f;p.textAlign=Paint.Align.CENTER
-            canvas.drawText(event.symbol,64f,64f-(p.ascent()+p.descent())/2,p)
+            p.textSize=if(symbol.length>2) 32f else 64f;p.textAlign=Paint.Align.CENTER
+            canvas.drawText(symbol,64f,64f-(p.ascent()+p.descent())/2,p)
         }
         return bitmap
     }
@@ -148,7 +150,7 @@ internal object NativeGoalNotification {
             else NotificationSounds.channelId(sound)
         if(Build.VERSION.SDK_INT>=26) {
             if(demo) manager.createNotificationChannel(NotificationChannel(channel,
-                if(language.rtl)"تجربة إشعار الهدف" else "Goal notification preview",NotificationManager.IMPORTANCE_DEFAULT))
+                if(language.rtl)"تجربة إشعارات 90+" else "90+ notification previews",NotificationManager.IMPORTANCE_DEFAULT))
             else NotificationSounds.installChannels(context)
             if(manager.getNotificationChannel(channel)?.importance==NotificationManager.IMPORTANCE_NONE)return false
         }
@@ -160,15 +162,20 @@ internal object NativeGoalNotification {
         val generic=if(language.rtl)"تحديث مباراة" else "Match update"
         val public=builder().setSmallIcon(R.drawable.ic_notification).setContentTitle(generic)
             .setVisibility(Notification.VISIBILITY_PUBLIC).build()
-        val b=builder().setSmallIcon(R.drawable.ic_notification).setColor(BRAND_COLOR)
-            .setContentTitle(copy.title).setContentText(copy.compact).setSubText("90+ SCORE")
-            .setStyle(Notification.BigTextStyle().bigText(copy.expanded))
+        val view=nativeNotificationPresentation(copy,language,connectionTest)
+        val b=builder().setSmallIcon(R.drawable.ic_notification).setColor(NINETY_NOTIFICATION_GOLD)
+            .setContentTitle(view.title).setContentText(view.compact)
+            .setStyle(Notification.BigTextStyle().setBigContentTitle(view.title).bigText(view.expanded))
             .setContentIntent(target).setAutoCancel(true).setOnlyAlertOnce(true)
             .setVisibility(Notification.VISIBILITY_PRIVATE).setPublicVersion(public)
             .setCategory(Notification.CATEGORY_EVENT).setShowWhen(true)
-        val styled=if(copy.card!=null) NativeGoalCards.apply(context,b,copy,language)
-            else NativeEventCards.apply(context,b,copy,language,connectionTest)
-        if(!copy.hidden && !styled) b.setLargeIcon(portrait ?: copy.event?.let(::eventTile) ?: BitmapFactory.decodeResource(context.resources,R.drawable.korazol_icon))
+        if(!copy.hidden) {
+            val badge=portrait ?: view.badge?.let{eventTile(it,copy.event)}
+            if(badge!=null) b.setLargeIcon(badge)
+        }
+        // The collapsed shade and heads-up preview are Android-native for every event.
+        // Only a verified goal scoreboard uses our optional expanded layout.
+        if(view.showScoreboard) NativeGoalCards.applyExpanded(context,b,copy,language)
         if(intent.data!=null) {
             @Suppress("DEPRECATION")
             b.addAction(Notification.Action.Builder(null,if(language.rtl)"افتح المباراة" else "Open match",target).build())

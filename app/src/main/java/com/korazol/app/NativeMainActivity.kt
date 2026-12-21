@@ -352,7 +352,8 @@ private fun parseMatchDetails(m:Match,data:JSONObject): MatchDetails? {
         ar?.optString("formation").orEmpty(),stats,data.optJSONObject("gameInfo")?.optJSONObject("venue")?.optString("fullName").orEmpty(),
         espnMatchProgress(event.optJSONObject("status") ?: header.optJSONObject("status"),
             home.optString("score"),away.optString("score"),System.currentTimeMillis()),
-        verifiedArchiveHalfScore(home,away))
+        verifiedArchiveHalfScore(home,away),
+        header.optJSONObject("week")?.optInt("number")?.takeIf{it in 1..99 && m.code.matches(Regex("[a-z]{3}\\.[12]"))})
 }
 
 internal suspend fun fetchMatchDetails(m:Match):MatchDetails? = withContext(Dispatchers.IO) {
@@ -697,7 +698,7 @@ private fun App(activityLifecycle: Lifecycle, matchLink: MutableState<NativeMatc
                             val previous=detailTrail.dropLast(1).lastOrNull()
                             tabState.SaveableStateProvider("match:${m.code}:${m.id}") {
                                 MatchPage(allMatches.firstOrNull { matchIdentity(it)==matchIdentity(m) } ?: m,
-                                    favorites,::toggleTeam,activityLifecycle,::openTeam,::openPlayer,::closeDetail,
+                                    allMatches,favorites,::toggleTeam,activityLifecycle,::openTeam,::openPlayer,::closeDetail,
                                     when(previous) {
                                         is NativeDetailRoute.TeamView -> "رجوع للفريق"
                                         is NativeDetailRoute.CompetitionView -> "رجوع للبطولة"
@@ -1246,7 +1247,7 @@ private fun MatchHeaderClock(m:Match,scheduled:Long?,now:Long,hidden:Boolean,mod
 }
 
 @Composable
-private fun MatchPage(m:Match, favorites:Set<String>, toggleTeam:(String)->Unit, lifecycle:Lifecycle,
+private fun MatchPage(m:Match, board:List<Match>, favorites:Set<String>, toggleTeam:(String)->Unit, lifecycle:Lifecycle,
     openTeam:(NativeTeamRef)->Unit, openPlayer:(NativePlayerRef)->Unit, back:()->Unit, backLabel:String, activeRoute:Boolean) {
     val language=LocalNativeLanguage.current
     val commentFeatures=commentatorAvailable(androidx.compose.ui.platform.LocalContext.current.packageName)
@@ -1291,6 +1292,18 @@ private fun MatchPage(m:Match, favorites:Set<String>, toggleTeam:(String)->Unit,
     }
     val headerMatch=withVerifiedProgress(m,details?.progress,nowMs)
     val matchDetails=details
+    val upcomingPreview=headerMatch.phase=="upcoming"
+    val homeRef=NativeTeamRef(m.home,m.homeLogo,m.code)
+    val awayRef=NativeTeamRef(m.away,m.awayLogo,m.code)
+    var previewRanks by remember(m.id,m.code,m.date,homeRef,awayRef) {
+        mutableStateOf<Pair<NativeTeamRank?,NativeTeamRank?>>(null to null)
+    }
+    LaunchedEffect(activeRoute,upcomingPreview,tab,m.id,m.code,m.date,homeRef,awayRef) {
+        if(activeRoute && upcomingPreview && tab==0 && m.code.matches(Regex("[a-z]{3}\\.[12]"))) {
+            val doc=requestPublicSoccerJson("site.api.espn.com","/apis/v2/sports/soccer/${m.code}/standings")
+            previewRanks=nativeStandingIdentity(doc,homeRef)?.rank to nativeStandingIdentity(doc,awayRef)?.rank
+        }
+    }
     val pinContext=androidx.compose.ui.platform.LocalContext.current
     var pinned by remember(m.id,m.code,m.date) { mutableStateOf(NativePinnedMatch.isPinned(pinContext,headerMatch)) }
     var pinNotice by remember(m.id,m.code,m.date) { mutableStateOf<String?>(null) }
@@ -1345,7 +1358,7 @@ private fun MatchPage(m:Match, favorites:Set<String>, toggleTeam:(String)->Unit,
     Column(Modifier.fillMaxSize()) {
     if(compact) ArchiveMatchBar(headerMatch,hidden,tab,{tab=it},back,backLabel,openTeam,nowMs)
     LazyColumn(Modifier.weight(1f),state=matchListState,contentPadding=PaddingValues(if(compact) 8.dp else 14.dp),
-        verticalArrangement=Arrangement.spacedBy(if(tab==0 && !hidden) 0.dp else 8.dp)) {
+        verticalArrangement=Arrangement.spacedBy(if(tab==0 && !hidden && !upcomingPreview) 0.dp else 8.dp)) {
         item {
             if(!compact) TextButton(onClick=back) { LText(backLabel) }
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
@@ -1371,12 +1384,14 @@ private fun MatchPage(m:Match, favorites:Set<String>, toggleTeam:(String)->Unit,
         }
         if(!compact) item {
             Row(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
-                listOf("الأحداث","التشكيلة","الإحصائيات").forEachIndexed { i,label ->
+                listOf(if(upcomingPreview) "التفاصيل" else "الأحداث","التشكيلة","الإحصائيات").forEachIndexed { i,label ->
                     FilterChip(selected=tab==i,onClick={tab=i},label={LText(label,fontSize=12.sp)})
                 }
             }
         }
-        if(hidden && tab!=1) item {
+        if(upcomingPreview && tab==0) item("verified-prematch-details") {
+            NativePrematchOverview(headerMatch,matchDetails,board,hidden,previewRanks.first,previewRanks.second)
+        } else if(hidden && tab!=1) item {
             Button(onClick={revealed=true}) { LText("إظهار النتيجة والأحداث") }
         } else when (tab) {
             0 -> {

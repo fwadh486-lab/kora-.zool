@@ -82,7 +82,7 @@ internal data class MatchStat(val home:Boolean,val label:String,val shown:String
 internal data class MatchDetails(
     val moments:List<Moment>, val homeXI:List<Player>,val awayXI:List<Player>,
     val homeFormation:String,val awayFormation:String,val stats:List<MatchStat>,val venue:String,
-    val progress:SourceMatchProgress?=null,val halfScore:ScoreSides?=null
+    val progress:SourceMatchProgress?=null,val halfScore:ScoreSides?=null,val round:Int?=null
 )
 private fun feedTeamKey(name:String)=arTeam(name.trim()).lowercase(Locale.ROOT).filter{it.isLetterOrDigit()}
 

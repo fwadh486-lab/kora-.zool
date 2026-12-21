@@ -1,39 +1,8 @@
 {
-  "updated": "2026-12-20T22:47:16.603944+00:00",
-  "date": "2026-12-20",
+  "updated": "2026-12-21T01:59:00.308210+00:00",
+  "date": "2026-12-21",
   "source": "ESPN",
   "partial": true,
   "missingLeagues": [],
-  "matches": [
-    {
-      "id": "clubfriendly:401936481",
-      "eventId": "401936481",
-      "league": "clubfriendly",
-      "home": "Tampere United",
-      "away": "Tampereen Pallo-Veikot",
-      "homeLogo": "",
-      "awayLogo": "",
-      "date": "2026-12-20T12:45Z",
-      "score": "3 - 3",
-      "status": "FT",
-      "phase": "finished",
-      "live": false,
-      "source": "ESPN"
-    },
-    {
-      "id": "clubfriendly:401943368",
-      "eventId": "401943368",
-      "league": "clubfriendly",
-      "home": "Brasiliense",
-      "away": "Anápolis",
-      "homeLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/9968.png",
-      "awayLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/18424.png",
-      "date": "2026-12-20T21:00Z",
-      "score": "— : —",
-      "status": "Scheduled",
-      "phase": "upcoming",
-      "live": false,
-      "source": "ESPN"
-    }
-  ]
+  "matches": []
 }

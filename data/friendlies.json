@@ -1,8 +1,24 @@
 {
-  "updated": "2026-12-21T18:52:26.577661+00:00",
-  "date": "2026-12-21",
+  "updated": "2026-12-22T01:20:59.306643+00:00",
+  "date": "2026-12-22",
   "source": "ESPN",
   "partial": true,
   "missingLeagues": [],
-  "matches": []
+  "matches": [
+    {
+      "id": "clubfriendly:401945609",
+      "eventId": "401945609",
+      "league": "clubfriendly",
+      "home": "Tigres UANL",
+      "away": "FC Juárez",
+      "homeLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/232.png",
+      "awayLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/17851.png",
+      "date": "2026-12-22T14:00Z",
+      "score": "— : —",
+      "status": "Scheduled",
+      "phase": "upcoming",
+      "live": false,
+      "source": "ESPN"
+    }
+  ]
 }

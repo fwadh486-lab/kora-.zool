@@ -40,17 +40,33 @@ private val newcastlePortraits=listOf(
     Entry("Harvey Barnes","11",NativeOpenPortrait("barnes","243386","Harvey_Barnes_07112026_%281%29.jpg","2026-11-07")),
     Entry("Jacob Murphy","23",NativeOpenPortrait("murphy","172836","Jacob_Murphy_07112026_%281%29.jpg","2026-11-07")),
 )
+private val nassrPortraits=listOf(
+    Entry("Cristiano Ronaldo","7",NativeOpenPortrait("sa-ronaldo","22774","Cristiano_Ronaldo_Croatia_v_Portugal_2_July_2026-075_%28cropped%29.jpg","2026-07-02","CC BY-SA 4.0","Bryan Berlin")),
+    Entry("Joao Felix","79",NativeOpenPortrait("sa-felix","276350","Joao_Felix_Croatia_v_Portugal_2_July_2026-007.jpg","2026-07-02","CC BY-SA 4.0","Bryan Berlin")),
+    Entry("Sadio Mané","10",NativeOpenPortrait("sa-mane","169797","Sadio_Mane_France_v_Senegal_16_June_2026-450.jpg","2026-06-16","CC BY-SA 4.0","Bryan Berlin"))
+)
+
+private val ahliPortraits=listOf(
+    Entry("Edouard Mendy","16",NativeOpenPortrait("sa-mendy","238362","Edouard_Mendy_France_v_Senegal_16_June_2026-375_%28cropped%29.jpg","2026-06-16","CC BY-SA 4.0","Bryan Berlin")),
+    Entry("Roger Ibañez","3",NativeOpenPortrait("sa-ibanez","259835","Ibanez_Brazil_V_Morocco_13_June_2026-66.jpg","2026-06-13","CC BY-SA 4.0","Bryan Berlin")),
+    Entry("Francisco Trincão","7",NativeOpenPortrait("sa-trincao","274159","Francisco_Trinc%C3%A3o_USMNT_v_Portugal_Mar_31_2026-55_%28cropped%29.jpg","2026-03-31","CC BY-SA 4.0","Bryan Berlin"))
+)
+
 internal fun nativeOpenPortrait(player:Player,team:NativeTeamRef):NativeOpenPortrait? {
     val club=playerNameKey(team.name.trim())
     val (expectedClubId, roster)=when(club) {
         "brentford","brentfordfc","برينتفورد","برنتفورد" -> "337" to brentfordPortraits
         "newcastle","newcastleunited","newcastleunitedfc","نيوكاسل","نيوكاسليونايتد" -> "361" to newcastlePortraits
+        "alnassr","alnassrfc","النصر","النصرالسعودي" -> "817" to nassrPortraits
+        "alahli","alahlisc","alahlisaudi","alahlijeddah","الاهلي","الأهلي","الأهليالسعودي" -> "8346" to ahliPortraits
         else -> return null
     }
     val id=validPlayerId(player.athleteId)
     val clubId=espnNativeCrestId(team.crest)
     if(clubId!=null && clubId!=expectedClubId) return null
-    if(id==null && clubId==null && team.league!="eng.1") return null
+    val domesticSaudi=expectedClubId in setOf("817","8346")
+    if(domesticSaudi && team.league !in setOf("ksa.1","ksa.super_cup","afc.champions")) return null
+    if(id==null && clubId==null && team.league !in (if(domesticSaudi) setOf("ksa.1","ksa.super_cup") else setOf("eng.1"))) return null
     val name=playerNameKey(player.name)
     return roster.singleOrNull { entry ->
         val exactName=name.isNotBlank() && name==playerNameKey(entry.name)

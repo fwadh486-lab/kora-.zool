@@ -57,4 +57,19 @@ class NativeWebFeedTest {
         assertNull(parseNativeWebDetails(m,JSONObject(d.toString()).put("home",m.away).put("away",m.home)))
         assertNull(parseNativeWebDetails(m,JSONObject(d.toString()).put("date","${day}T15:32:00Z")))
     }
+    @Test fun verifiedDetailsKeepAssistAndExactLineupPortraitOnly() {
+        val m=checkNotNull(parseNativeWebBoard(feed(),day,now,leagues)).rows.single()
+        val event=JSONObject(mapOf("type" to "Goal","team" to m.home,"side" to "home","minute" to 11,"score" to "1 - 0","player" to "Scorer","assist" to "Creator"))
+        val url="https://img.thesports.com/football/player/exact.png"
+        val xi=JSONArray()
+        repeat(11){ n->xi.put(JSONObject(mapOf("name" to "Player $n","number" to n+1,"photo" to if(n==0) url else "https://img.thesports.com/football/team/wrong.png"))) }
+        val data=row().put("events",JSONArray().put(event)).put("verifiedLineups",JSONArray().put(JSONObject(mapOf("side" to "home","team" to m.home,"players" to xi))))
+        val detail=checkNotNull(parseNativeWebDetails(m,data))
+        assertEquals("Creator",detail.moments.single().assist)
+        assertEquals(url,detail.homeXI.first().portrait)
+        assertTrue(detail.homeXI.drop(1).all{it.portrait.isBlank()})
+        assertEquals("",verifiedWorkerPortrait("https://img.thesports.com.example.com/football/player/exact.png"))
+        assertEquals("",verifiedWorkerPortrait("https://img.thesports.com/football/player/exact.png?unsafe=1"))
+        assertEquals("ksa.1",rosterLeague("ksa.super_cup"))
+    }
 }

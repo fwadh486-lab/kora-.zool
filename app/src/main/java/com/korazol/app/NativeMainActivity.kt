@@ -1339,20 +1339,28 @@ private fun MatchPage(m:Match, board:List<Match>, favorites:Set<String>, toggleT
     val lineup=if(homeSide)matchDetails?.homeXI.orEmpty() else matchDetails?.awayXI.orEmpty()
     // An archived XI must not inherit a portrait from a present-day squad.
     val fixtureAge=kickoff(m)?.let { System.currentTimeMillis()-it.time }
-    val needsRoster=tab==1 && lineup.size==11 && lineup.any{it.portrait.isBlank() && nativeOpenPortrait(it,selectedTeam)==null} &&
+    val needsRoster=tab==1 && lineup.size==11 && lineup.any{(it.portrait.isBlank() || verifiedWorkerPortrait(it.portrait).isNotBlank()) && nativeOpenPortrait(it,selectedTeam)==null} &&
         fixtureAge!=null && fixtureAge in -3L*86_400_000L..14L*86_400_000L
     val squads=remember(m.id,m.code) { mutableStateMapOf<NativeTeamRef,List<NativeSquadPlayer>>() }
     LaunchedEffect(m.id,selectedTeam,needsRoster) {
         if(needsRoster && selectedTeam !in squads) squads[selectedTeam]=fetchLineupSquad(selectedTeam)
     }
     val selectedSquad=squads[selectedTeam].orEmpty()
-    val shownLineup=remember(lineup,selectedSquad,selectedTeam) {
+    val identifiedLineup=remember(lineup,selectedSquad,selectedTeam) {
         lineup.map { player ->
             val verified=enrichLineupPortrait(player,selectedSquad)
             val photo=nativeOpenPortrait(verified,selectedTeam)
             if(photo!=null) verified.copy(athleteId=photo.playerId,portrait=photo.uri) else verified
         }
     }
+    val openCandidates=remember(identifiedLineup) { identifiedLineup.filter { p ->
+        p.athleteId.isNotBlank() && (p.portrait.isBlank() || verifiedWorkerPortrait(p.portrait).isNotBlank())
+    }}
+    var openCredits by remember(m.id,selectedTeam) { mutableStateOf(emptyMap<String,NativePortraitCredit>()) }
+    LaunchedEffect(m.id,selectedTeam,tab,openCandidates) {
+        if(tab==1 && openCandidates.isNotEmpty())openCredits=fetchCommonsPortraits(openCandidates)
+    }
+    val shownLineup=remember(identifiedLineup,openCredits){identifiedLineup.map{it.withCommonsPortrait(openCredits)}}
     val muted=Ninety.subtle
     val stage=matchTimelineStage(headerMatch.phase,headerMatch.status)
     val compact=stage.hasStarted
@@ -1467,6 +1475,12 @@ private fun MatchPage(m:Match, board:List<Match>, favorites:Set<String>, toggleT
                 if(stats.isEmpty()) item { LText(if(loading) "جاري تحميل الإحصائيات…" else "الإحصائيات غير متاحة من المصدر.",color=muted) }
                 items(stats) { value -> Text(language.team(if(value.home)m.home else m.away)+" · "+language.text(value.label)+": "+value.shown,color=Ninety.ink,fontSize=13.sp,
                     modifier=Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Card).padding(10.dp)) }
+            }
+        }
+        if(m.provider=="sportscore") item("match-source-credit") {
+            val sourceLink=androidx.compose.ui.platform.LocalUriHandler.current
+            TextButton(onClick={ sourceLink.openUri("https://sportscore.com/") }) {
+                Text("Powered by SportScore",color=muted,fontSize=10.sp)
             }
         }
     }

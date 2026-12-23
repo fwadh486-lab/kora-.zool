@@ -64,8 +64,17 @@ internal fun NativePlayerPage(ref:NativePlayerRef,language:NativeLanguage,matche
     val sameClub=isNativeTeam(ref.team,club,ref.team.crest,ref.team.league)
     val unknown=language.text("غير متوفر من المصدر")
     val licensed=nativeOpenPortrait(ref.player,ref.team)
-    val photo=ref.player.portrait.ifBlank { licensed?.uri ?: facts?.photo.orEmpty() }
+    var fetchedCredit by remember(ref){mutableStateOf<NativePortraitCredit?>(null)}
+    LaunchedEffect(ref,info) {
+        val id=validPlayerId(ref.player.athleteId) ?: info?.athleteId?.let(::validPlayerId)
+        if(id!=null && licensed==null && ref.player.portraitCredit==null && facts?.photo.isNullOrBlank() &&
+            (ref.player.portrait.isBlank() || verifiedWorkerPortrait(ref.player.portrait).isNotBlank()))
+            fetchedCredit=fetchCommonsPortraits(listOf(ref.player.copy(athleteId=id)))[id]
+    }
+    val dynamicCredit=ref.player.portraitCredit ?: fetchedCredit
+    val photo=licensed?.uri ?: facts?.photo?.takeIf{it.isNotBlank()} ?: dynamicCredit?.uri ?: ref.player.portrait
     val credit=licensed?.takeIf{it.uri==photo}
+    val openCredit=dynamicCredit?.takeIf{it.uri==photo}
     val uriHandler=LocalUriHandler.current
     val now=System.currentTimeMillis()
     val upcoming=remember(matches,ref.team,sameClub) {
@@ -105,6 +114,12 @@ internal fun NativePlayerPage(ref:NativePlayerRef,language:NativeLanguage,matche
                     if(nations.isNotEmpty()) Text(nations.joinToString(" · "){language.team(it.name)},
                         color=Ninety.subtle,fontSize=Ninety.readable(11,1),maxLines=2,overflow=TextOverflow.Ellipsis)
                 }
+            }
+            if(openCredit!=null) Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp),verticalAlignment=Alignment.CenterVertically) {
+                TextButton(onClick={uriHandler.openUri(openCredit.source)},modifier=Modifier.weight(1f)) {
+                    Text((if(language.rtl) "الصورة: " else "Photo: ")+openCredit.author+" · "+openCredit.taken,color=Ninety.subtle,fontSize=10.sp)
+                }
+                TextButton(onClick={uriHandler.openUri(openCredit.licenseUrl)}) {Text(openCredit.license,color=Ninety.subtle,fontSize=10.sp)}
             }
             if(credit!=null) Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp),
                 verticalAlignment=Alignment.CenterVertically) {

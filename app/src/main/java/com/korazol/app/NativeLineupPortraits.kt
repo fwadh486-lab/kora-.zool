@@ -111,6 +111,6 @@ internal fun enrichLineupPortrait(player:Player,players:List<NativeSquadPlayer>)
         if(knownId!=null) knownId==row.id
         else player.number.isNotBlank() && player.number==row.shirt && n==playerNameKey(row.name)
     } ?: return player
-    return player.copy(athleteId=candidate.id,
-        portrait=player.portrait.ifBlank{nativePortraitUrl(candidate.photo,candidate.id)})
+    val image=nativePortraitUrl(candidate.photo,candidate.id).ifBlank{player.portrait}
+    return player.copy(athleteId=candidate.id,portrait=image,portraitCredit=player.portraitCredit?.takeIf{it.uri==image})
 }

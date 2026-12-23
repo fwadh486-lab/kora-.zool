@@ -84,8 +84,9 @@ internal suspend fun requestPublicSoccerJson(host:String,path:String):JSONObject
 }
 
 // Keep portrait enrichment off the fixture refresh path; one team-level request, never eleven player requests.
+internal fun rosterLeague(code:String)=if(code=="ksa.super_cup") "ksa.1" else code
 internal suspend fun fetchLineupSquad(team:NativeTeamRef):List<NativeSquadPlayer> {
-    val code=validPlayerLeague(team.league) ?: return emptyList()
+    val code=validPlayerLeague(rosterLeague(team.league)) ?: return emptyList()
     val id=espnNativeCrestId(team.crest) ?: nativeStandingIdentity(
         requestPublicSoccerJson("site.api.espn.com","/apis/v2/sports/soccer/$code/standings"),team
     )?.id ?: return emptyList()
@@ -115,8 +116,8 @@ internal fun rememberNativeTeamDetail(team:NativeTeamRef):State<NativeTeamDetail
 }
 
 internal suspend fun fetchNativePlayerInfo(ref:NativePlayerRef): NativePlayerInfo {
-    val league=validPlayerLeague(ref.team.league) ?: return NativePlayerInfo(null,emptyList(),null)
-    val id=validPlayerId(ref.player.athleteId) ?: fetchNativeTeamDetail(ref.team,false).squad.filter {
+    val league=validPlayerLeague(rosterLeague(ref.team.league)) ?: return NativePlayerInfo(null,emptyList(),null)
+    val id=validPlayerId(ref.player.athleteId) ?: fetchLineupSquad(ref.team).filter {
         playerNameKey(it.name)==playerNameKey(ref.player.name) &&
             (ref.player.number.isBlank() || it.shirt==ref.player.number)
     }.singleOrNull()?.id ?: return NativePlayerInfo(null,emptyList(),null)
@@ -135,6 +136,6 @@ internal suspend fun fetchNativePlayerInfo(ref:NativePlayerRef): NativePlayerInf
             return@coroutineScope NativePlayerInfo(null,emptyList(),null)
         }
         val clubs=parsePlayerHistory(history.await())
-        NativePlayerInfo(facts,clubs,parseLatestPlayerTransfer(id,transfers.await(),clubs,facts,System.currentTimeMillis()))
+        NativePlayerInfo(facts,clubs,parseLatestPlayerTransfer(id,transfers.await(),clubs,facts,System.currentTimeMillis()),id)
     }
 }

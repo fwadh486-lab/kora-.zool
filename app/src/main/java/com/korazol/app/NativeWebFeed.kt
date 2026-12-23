@@ -1,6 +1,7 @@
 package com.korazol.app
 
 import org.json.JSONObject
+import java.net.URI
 import java.text.ParsePosition
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -86,6 +87,15 @@ internal data class MatchDetails(
 )
 private fun feedTeamKey(name:String)=arTeam(name.trim()).lowercase(Locale.ROOT).filter{it.isLetterOrDigit()}
 
+// A provider portrait is bound to the confirmed XI entry, not guessed from a name.
+internal fun verifiedWorkerPortrait(raw:String):String {
+    if(raw.length !in 20..400) return ""
+    val u=runCatching { URI(raw) }.getOrNull() ?: return ""
+    return raw.takeIf { u.scheme=="https" && u.host=="img.thesports.com" && u.port==-1 &&
+        u.rawUserInfo==null && u.rawQuery==null && u.rawFragment==null &&
+        Regex("/football/player/[a-zA-Z0-9_-]+[.](?:png|jpg|jpeg|webp)").matches(u.rawPath) }.orEmpty()
+}
+
 internal fun parseNativeWebDetails(match:Match, data:JSONObject):MatchDetails? {
     val key=match.id
     if(match.provider!="sportscore" || !key.matches(Regex("ss:[a-zA-Z0-9]{1,64}")) ||
@@ -127,7 +137,9 @@ internal fun parseNativeWebDetails(match:Match, data:JSONObject):MatchDetails? {
                 else -> workerVarType(row.optString("type")) ?: continue
             }
             add(Moment("worker:$i","$minute'",type,row.optString("player").trim().take(100),home,
-                eventScore=if(type=="هدف") ScoreSides(scoredHome.toString(),scoredAway.toString()) else null))
+                assist=if(type=="هدف") row.optString("assist","").trim().takeUnless{it.equals("null",true)}.orEmpty().take(100) else "",
+                eventScore=if(type=="هدف") ScoreSides(scoredHome.toString(),scoredAway.toString()) else null,
+                outgoing=if(type=="تبديل") row.optString("playerOut","").trim().take(100) else ""))
         }
     }
     val XIs=data.optJSONArray("verifiedLineups")
@@ -140,8 +152,8 @@ internal fun parseNativeWebDetails(match:Match, data:JSONObject):MatchDetails? {
             val p=xi.optJSONObject(i) ?: return@mapNotNull null
             val name=p.optString("name").trim().takeIf{it.isNotBlank()&&it.length<=100} ?: return@mapNotNull null
             val number=p.optString("number").toIntOrNull()?.takeIf{it in 0..99}?.toString().orEmpty()
-            // Do not use a generic historic portrait as the kit for this fixture.
-            Player(name,number,"",p.optString("position").take(12))
+            // Portrait is a headshot only, not evidence of the kit worn today.
+            Player(name,number,"",p.optString("position").take(12),portrait=verifiedWorkerPortrait(p.optString("photo")))
         }
         return if(players.size==11 && players.map{it.name.lowercase(Locale.ROOT)}.distinct().size==11)
             players to x.optString("formation").take(24) else emptyList<Player>() to ""

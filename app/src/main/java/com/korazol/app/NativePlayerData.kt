@@ -16,7 +16,7 @@ internal data class NativePlayerFacts(
     val citizenship:String,val age:Int?,val birth:String,val heightCm:Int?,val weightKg:Int?,
     val photo:String,val season:String,val stats:List<NativePlayerStat>,val foot:String?=null
 )
-internal data class NativePlayerInfo(val facts:NativePlayerFacts?,val history:List<NativeCareerClub>,val latestTransfer:NativeTransfer?)
+internal data class NativePlayerInfo(val facts:NativePlayerFacts?,val history:List<NativeCareerClub>,val latestTransfer:NativeTransfer?,val athleteId:String="")
 
 private val athleteIdPattern=Regex("[0-9]{1,12}")
 private val safeLeaguePattern=Regex("[a-z0-9]+(?:[._-][a-z0-9]+)*")

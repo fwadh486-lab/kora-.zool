@@ -47,9 +47,9 @@ private fun shareNativeTeam(ctx:Context,team:NativeTeamRef,label:String) {
     runCatching {ctx.startActivity(Intent.createChooser(send,null))}
 }
 
-private fun memberRef(member:NativeSquadPlayer,team:NativeTeamRef):NativePlayerRef {
+private fun memberRef(member:NativeSquadPlayer,team:NativeTeamRef,credits:Map<String,NativePortraitCredit> = emptyMap()):NativePlayerRef {
     val player=Player(member.name,member.shirt,"",member.position,athleteId=member.id,portrait=member.photo)
-    return NativePlayerRef(player.copy(portrait=nativeOpenPortrait(player,team)?.uri ?: member.photo),team)
+    return NativePlayerRef(player.copy(portrait=nativeOpenPortrait(player,team)?.uri ?: member.photo).withCommonsPortrait(credits),team)
 }
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -82,6 +82,14 @@ internal fun NativeTeamPage(team:NativeTeamRef,matches:List<Match>,favorites:Set
     }
     var main by rememberSaveable(team.name,team.league){mutableStateOf("details")}
     var page by rememberSaveable(team.name,team.league){mutableStateOf("summary")}
+    var squadCredits by remember(team){mutableStateOf(emptyMap<String,NativePortraitCredit>())}
+    LaunchedEffect(main,detail.squad,team) {
+        if(main=="squad") {
+            val missing=detail.squad.map{memberRef(it,team).player}.filter{it.portrait.isBlank()}
+            if(missing.isNotEmpty())squadCredits=fetchCommonsPortraits(missing)
+        }
+    }
+
     var alertPrompt by remember{mutableStateOf(false)}
     var transferRows by remember(team){mutableStateOf<LeagueTeamMoves?>(null)}
     var transferLoading by remember(team){mutableStateOf(leagueTeamMarket(team)!=null)}
@@ -168,7 +176,7 @@ internal fun NativeTeamPage(team:NativeTeamRef,matches:List<Match>,favorites:Set
                         item("group:$group") { LText(when(group){"G"->"الحراس";"D"->"المدافعون";"M"->"الوسط";"F"->"المهاجمون";else->"اللاعبون"},
                             Modifier.padding(horizontal=15.dp),Ninety.gold,fontWeight=FontWeight.Bold) }
                         items(members,key={it.id}) { member ->
-                            val ref=memberRef(member,team)
+                            val ref=memberRef(member,team,squadCredits)
                             Row(Modifier.fillMaxWidth().padding(horizontal=12.dp).clip(RoundedCornerShape(10.dp)).background(Ninety.panel)
                                 .clickable(role=Role.Button){onPlayer(ref)}.padding(horizontal=10.dp,vertical=7.dp),
                                 verticalAlignment=Alignment.CenterVertically) {

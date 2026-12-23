@@ -1,4 +1,4 @@
-import {normalizedName, selectedBy, notificationImage} from './events.mjs';
+import {normalizedName, selectedBy} from './events.mjs';
 import {parseExpandedIncidents,fullConfirmedXIs,expandedScheduleOpen,scanUpcomingDates} from "./expanded-alerts.mjs";
 
 import {espnSupportLookup,combineEspnIncidents} from './var-espn.mjs';
@@ -16,18 +16,38 @@ const finals=new Set(['FT','AET','PEN','AWD','WO','CANC','ABD','PST']);
 const live=new Set(['1H','HT','2H','ET','BT','P','LIVE','INT']);
 const publicLeagues=['english-premier-league','spanish-la-liga','bundesliga','italian-serie-a','french-ligue-1','saudi-professional-league','saudi-arabia-super-cup','afc-champions-league-elite','uefa-champions-league','brazilian-serie-a','dutch-eredivisie','portuguese-primeira-liga','english-football-league-championship','sudanese-premier-league','rwandan-national-league','qatar-stars-league','caf-champions-league','uefa-europa-league','uefa-nations-league','uefa-european-championship'];
 function integer(value){return typeof value==='number'&&Number.isInteger(value)&&value>=0?value:typeof value==='string'&&/^\d+$/.test(value)?Number(value):null}
+// The documented lineup feed may use logo rather than photo. Only use a player
+// image URL carried on that exact provider record; never infer a filename or club badge.
+function playerPortrait(p){
+  const good=value=>typeof value==='string'&&value.length<=400&&/^https:\/\/img\.thesports\.com\/football\/player\/[a-z0-9_-]+\.(?:png|jpe?g|webp)$/i.test(value)?value:'';
+  return good(p?.photo)||good(p?.logo);
+}
+function providerAssist(e){
+  if(e?.is_goal!==true||/penalty|own goal|disallow|overturn/i.test(String(e.type||'')))return '';
+  const assist=typeof e.assist==='string'?e.assist.trim():'';
+  return assist.length<=100&&assist&&normalizedName(assist)!==normalizedName(e.player)?assist:'';
+}
+export function mergeVerifiedGoalAssists(primary,secondary){
+  return (primary||[]).map(g=>{
+    if(g.assist||g.assistEligible===false||!g.player||!Number.isInteger(g.minute))return g;
+    const matches=(secondary||[]).filter(x=>x.side===g.side&&x.homeScore===g.homeScore&&x.awayScore===g.awayScore&&
+      x.minute===g.minute&&normalizedName(x.player)===normalizedName(g.player)&&x.assist&&normalizedName(x.assist)!==normalizedName(g.player));
+    const assists=new Set(matches.map(x=>x.assist));
+    return assists.size===1?{...g,assist:[...assists][0]}:g;
+  });
+}
 function incidentPhoto(raw,event){
   if(!['home','away'].includes(event.side)||!event.player)return '';
   const lineup=raw.lineups;
   const candidates=[...(Array.isArray(lineup?.[event.side+'_xi'])?lineup[event.side+'_xi']:[]),...(Array.isArray(lineup?.[event.side+'_subs'])?lineup[event.side+'_subs']:[])].filter(p=>normalizedName(p.name)===normalizedName(event.player));
-  return candidates.length===1?notificationImage(candidates[0].photo):'';
+  return candidates.length===1?playerPortrait(candidates[0]):'';
 }
 function goals(raw){
   if(!Array.isArray(raw.incidents))return null;
   return raw.incidents.flatMap(e=>{
     const homeScore=integer(e.home_score),awayScore=integer(e.away_score);
     if(e.is_goal!==true||!['home','away'].includes(e.side)||!e.player||homeScore===null||awayScore===null)return [];
-    return [{side:e.side,player:e.player,homeScore,awayScore,minute:integer(e.time),photo:incidentPhoto(raw,e),assist:typeof e.assist==='string'?e.assist.trim():''}];
+    return [{side:e.side,player:e.player,homeScore,awayScore,minute:integer(e.time),photo:incidentPhoto(raw,e),assist:providerAssist(e),assistEligible:String(e.type||'').trim().toLowerCase()==='goal'}];
   });
 }
 function incidents(raw){
@@ -119,7 +139,7 @@ export function normalizeMatchDetails(raw,updated){
   const events=Array.isArray(raw.incidents)?raw.incidents.flatMap(e=>{
     const team=e.side==='home'?match.home:e.side==='away'?match.away:null;
     if(!team||typeof e.type!=='string')return [];
-    return [{type:e.type,team,side:e.side,minute:integer(e.time),player:e.player||e.player_in||'',playerIn:e.player_in||'',playerOut:e.player_out||'',score:e.is_goal===true&&integer(e.home_score)!==null&&integer(e.away_score)!==null?e.home_score+' - '+e.away_score:null}];
+    return [{type:e.type,team,side:e.side,minute:integer(e.time),player:e.player||e.player_in||'',playerIn:e.player_in||'',playerOut:e.player_out||'',assist:providerAssist(e),score:e.is_goal===true&&integer(e.home_score)!==null&&integer(e.away_score)!==null?e.home_score+' - '+e.away_score:null}];
   }):[];
   const stats=Array.isArray(raw.stats)?raw.stats.flatMap(s=>{
     if(typeof s.label!=='string'||s.home==null||s.away==null||!Number.isFinite(Number(s.home))||!Number.isFinite(Number(s.away)))return [];
@@ -127,7 +147,7 @@ export function normalizeMatchDetails(raw,updated){
     return [{name:s.label,home:String(s.home)+suffix,away:String(s.away)+suffix}];
   }):[];
   const l=raw.lineups;
-  const players=list=>Array.isArray(list)?list.flatMap(p=>typeof p?.name==='string'&&p.name.trim()?[{name:p.name,number:integer(p.number),position:p.position||'',captain:p.captain===true,rating:Number(p.rating)>0&&Number(p.rating)<=10?Number(p.rating):null,photo:typeof p.photo==='string'&&p.photo.startsWith('https://')?p.photo:''}]:[]):[];
+  const players=list=>Array.isArray(list)?list.flatMap(p=>typeof p?.name==='string'&&p.name.trim()?[{name:p.name,number:integer(p.number),position:p.position||'',captain:p.captain===true,rating:Number(p.rating)>0&&Number(p.rating)<=10?Number(p.rating):null,photo:playerPortrait(p)}]:[]):[];
   const verifiedLineups=l?.confirmed===true?['home','away'].flatMap(side=>{
     const xi=players(l[side+'_xi']);
     return xi.length?[{side,team:match[side],formation:l[side+'_formation']||'',coach:typeof l[side+'_coach']==='string'?l[side+'_coach']:'',players:xi,bench:players(l[side+'_subs'])}]:[];
@@ -137,12 +157,26 @@ export function normalizeMatchDetails(raw,updated){
 }
 export async function publicMatchDetails(id,slug){
   if(!/^ss:[a-z0-9]{1,64}$/i.test(id)||!/^[a-z0-9-]{1,200}$/i.test(slug))throw Error('invalid_match');
-  return cacheRead('match-v3-'+id.slice(3)+'-'+slug,60,async()=>{
+  return cacheRead('match-v4-'+id.slice(3)+'-'+slug,60,async()=>{
     const data=await request('/api/widget/match/',{slug});
     const result=normalizeMatchDetails(data.match,data.updated);
     if(result.id!==id)throw Error('sportscore_fixture_mismatch');
-    if(ambiguousVar(data.match)){
-      const extra=await espnSupportLookup()(result);
+    const needsVar=ambiguousVar(data.match);
+    const primary=goals(data.match)||[];
+    // Enrich historical details without increasing the push polling budget. The
+    // optional secondary request is strictly bounded; the primary result wins.
+    const mayAssist=primary.some(g=>g.assistEligible===true&&!g.assist);
+    const extra=needsVar||mayAssist?await espnSupportLookup(needsVar?4200:850)(result):null;
+    if(extra?.goals?.length){
+      const enriched=mergeVerifiedGoalAssists(primary,extra.goals);
+      for(const event of result.events){
+        if(event.assist||!event.score)continue;
+        const exact=enriched.filter(g=>g.assist&&g.side===event.side&&g.minute===event.minute&&
+          normalizedName(g.player)===normalizedName(event.player)&&event.score===`${g.homeScore} - ${g.awayScore}`);
+        if(exact.length===1)event.assist=exact[0].assist;
+      }
+    }
+    if(needsVar){
       for(const e of extra?.incidents||[]){
         const team=result[e.side];
         if(!team)continue;
@@ -187,15 +221,18 @@ async function detail(match,now,expanded,lookup,scoreChanged){
   const missingName=(match.homeScore||match.awayScore)&&!parsed.goals?.some(g=>g.homeScore===match.homeScore&&g.awayScore===match.awayScore&&g.player);
   const nearGoal=data.match.incidents?.some?.(e=>e?.is_goal===true&&Number.isInteger(parsed.minute)&&
     integer(e.time)!==null&&integer(e.time)>=parsed.minute-3);
-  const support=(expanded&&ambiguousVar(data.match))||(missingName&&(scoreChanged||nearGoal))
-    ?await lookup(match):null;
+  const needScorerOrVar=(expanded&&ambiguousVar(data.match))||(missingName&&(scoreChanged||nearGoal));
+  const needAssist=scoreChanged&&parsed.goals?.some(g=>g.homeScore===match.homeScore&&g.awayScore===match.awayScore&&g.assistEligible===true&&!g.assist);
+  // An optional assist is never grounds for delaying a known scorer to the next poll.
+  // For an explicitly scored ordinary goal, allow one short secondary lookup.
+  const support=needScorerOrVar?await lookup(match):needAssist?await espnSupportLookup(850)(match):null;
   if(support?.goals?.length) {
     const known=[...(parsed.goals||[])];
     for(const g of support.goals) {
       if(g.homeScore>match.homeScore||g.awayScore>match.awayScore)continue;
       if(!known.some(p=>p.side===g.side&&p.homeScore===g.homeScore&&p.awayScore===g.awayScore))known.push(g);
     }
-    parsed.goals=known;
+    parsed.goals=mergeVerifiedGoalAssists(known,support.goals);
   }
   if(!expanded)return parsed;
   return {...parsed,expandedIncidents:combineEspnIncidents(parseExpandedIncidents(data.match),support?.incidents),

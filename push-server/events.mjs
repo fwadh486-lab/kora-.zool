@@ -178,7 +178,14 @@ export function attachVerifiedScorer(event,latest) {
   if(normalizedName(event.match.home)!==normalizedName(latest.home)||normalizedName(event.match.away)!==normalizedName(latest.away))return event;
   if(Number.isFinite(Date.parse(event.match.date))&&Number.isFinite(Date.parse(latest.date))&&Math.abs(Date.parse(event.match.date)-Date.parse(latest.date))>15*60000)return event;
   if(!Number.isInteger(latest.homeScore)||!Number.isInteger(latest.awayScore)||latest.homeScore<event.match.homeScore||latest.awayScore<event.match.awayScore)return event;
-  if(verifiedGoalScorer(event))return event;
+  const original=verifiedGoalScorer(event);
+  if(original?.assist)return event;
+  if(original){
+    const newer=verifiedGoalScorer({...event,match:{...event.match,goals:latest.goals}});
+    if(!newer||normalizedName(newer.player)!==normalizedName(original.player)||newer.minute!==original.minute)return event;
+    const merged={...original,assist:newer.assist||original.assist,photo:original.photo||newer.photo};
+    return {...event,match:{...event.match,goals:event.match.goals.map(g=>g===original?merged:g)}};
+  }
   const enriched={...event,match:{...event.match,goals:Array.isArray(latest.goals)?latest.goals:[]}};
   return verifiedGoalScorer(enriched)?enriched:event;
 }

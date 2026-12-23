@@ -110,3 +110,5 @@ jobs:
 # Guard: do not replay an ended or expired VAR review.
 
 # Release: distinct Saudi Super Cup coverage for fixtures and push.
+
+# Release: preserve verified lineup portraits and exact goal assists.

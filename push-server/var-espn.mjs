@@ -81,14 +81,14 @@ export function parseEspnSupport(summary,match,id) {
     v.sequence>=e.sequence&&v.minute>=e.minute&&v.minute<=e.minute+3&&(!v.side||!e.side||v.side===e.side)));
   return {incidents:open,goals};
 }
-async function espn(path,query) {
+async function espn(path,query,timeoutMs=4200) {
   const url=new URL('https://site.api.espn.com/apis/site/v2/sports/soccer/'+path);
   for(const [k,v] of Object.entries(query))url.searchParams.set(k,v);
-  const r=await fetch(url,{headers:{Accept:'application/json'},redirect:'manual',signal:AbortSignal.timeout(4200)});
+  const r=await fetch(url,{headers:{Accept:'application/json'},redirect:'manual',signal:AbortSignal.timeout(timeoutMs)});
   if(!r.ok)throw Error('espn_unavailable');
   return r.json();
 }
-export function espnSupportLookup() {
+export function espnSupportLookup(timeoutMs=4200) {
   const boards=new Map();
   return async match=>{
     const league=leagueCodes[match.league];
@@ -96,9 +96,9 @@ export function espnSupportLookup() {
     try {
       const date=new Date(match.date).toISOString().slice(0,10).replaceAll('-','');
       const key=league+'|'+date;
-      if(!boards.has(key))boards.set(key,espn(league+'/scoreboard',{dates:date}));
+      if(!boards.has(key))boards.set(key,espn(league+'/scoreboard',{dates:date},timeoutMs));
       const id=exactEspnFixture(await boards.get(key),match);
-      return id?parseEspnSupport(await espn(league+'/summary',{event:id}),match,id):null;
+      return id?parseEspnSupport(await espn(league+'/summary',{event:id},timeoutMs),match,id):null;
     } catch {return null;}
   };
 }

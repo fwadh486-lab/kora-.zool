@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-23T13:51:42.974209+00:00",
+  "updated": "2026-12-23T22:58:27.098323+00:00",
   "leagues": {
     "cl": [
       {
@@ -2800,12 +2800,12 @@
         "rank": 2,
         "team": "APR FC",
         "crest": "https://img.thesports.com/football/team/5c3095c0b6846235ed53eca20544d5c9.png",
-        "played": 11,
-        "won": 8,
+        "played": 12,
+        "won": 9,
         "draw": 2,
         "lost": 1,
-        "gd": 14,
-        "points": 26,
+        "gd": 16,
+        "points": 29,
         "form": ""
       },
       {
@@ -2860,16 +2860,28 @@
         "rank": 7,
         "team": "Gicumbi FC",
         "crest": "https://img.thesports.com/football/team/945ea50ea5ae71c772d788a5a10d4929.png",
-        "played": 13,
+        "played": 14,
         "won": 6,
         "draw": 2,
-        "lost": 5,
-        "gd": 1,
+        "lost": 6,
+        "gd": -1,
         "points": 20,
         "form": ""
       },
       {
         "rank": 8,
+        "team": "Al-Hilal Omdurman",
+        "crest": "https://img.thesports.com/football/team/a691d27e179273d643d91b9693771b47.png",
+        "played": 8,
+        "won": 5,
+        "draw": 2,
+        "lost": 1,
+        "gd": 5,
+        "points": 17,
+        "form": ""
+      },
+      {
+        "rank": 9,
         "team": "Mukura Victory Sports",
         "crest": "https://img.thesports.com/football/team/c215d0f854307dbbb6884cd842038d96.png",
         "played": 13,
@@ -2881,7 +2893,7 @@
         "form": ""
       },
       {
-        "rank": 9,
+        "rank": 10,
         "team": "Sunrise FC",
         "crest": "https://img.thesports.com/football/team/7d8bf0f818f1f3d6ea131b9cd5f07fae.png",
         "played": 14,
@@ -2893,7 +2905,7 @@
         "form": ""
       },
       {
-        "rank": 10,
+        "rank": 11,
         "team": "Bugesera",
         "crest": "https://img.thesports.com/football/team/5db95690bfe0fa492a593ae56589cb6c.png",
         "played": 12,
@@ -2902,18 +2914,6 @@
         "lost": 6,
         "gd": 2,
         "points": 16,
-        "form": ""
-      },
-      {
-        "rank": 11,
-        "team": "Al-Hilal Omdurman",
-        "crest": "https://img.thesports.com/football/team/a691d27e179273d643d91b9693771b47.png",
-        "played": 7,
-        "won": 4,
-        "draw": 2,
-        "lost": 1,
-        "gd": 3,
-        "points": 14,
         "form": ""
       },
       {
@@ -2954,24 +2954,24 @@
       },
       {
         "rank": 15,
-        "team": "AS Kigali",
-        "crest": "https://img.thesports.com/football/team/0cb6386133648f81fd1603f4d6b6e740.png",
-        "played": 13,
-        "won": 3,
-        "draw": 4,
-        "lost": 6,
-        "gd": -6,
-        "points": 13,
-        "form": ""
-      },
-      {
-        "rank": 16,
         "team": "Musanze FC",
         "crest": "https://img.thesports.com/football/team/5b6ae244c1130c6614d4f1b492ecbcd0.png",
         "played": 14,
         "won": 4,
         "draw": 1,
         "lost": 9,
+        "gd": -8,
+        "points": 13,
+        "form": ""
+      },
+      {
+        "rank": 16,
+        "team": "AS Kigali",
+        "crest": "https://img.thesports.com/football/team/0cb6386133648f81fd1603f4d6b6e740.png",
+        "played": 14,
+        "won": 3,
+        "draw": 4,
+        "lost": 7,
         "gd": -8,
         "points": 13,
         "form": ""
@@ -3589,6 +3589,18 @@
         "rows": [
           {
             "rank": 1,
+            "team": "Al Gash SC Kassala",
+            "crest": "https://img.thesports.com/football/team/0eef745056a584db15200a9588984b67.png",
+            "played": 5,
+            "won": 4,
+            "draw": 0,
+            "lost": 1,
+            "gd": 6,
+            "points": 12,
+            "form": "WWWLW"
+          },
+          {
+            "rank": 2,
             "team": "Dabarosa SC New Halfa",
             "crest": "https://img.thesports.com/football/team/fa6e96a28070f2d1dc0835d3beebb374.png",
             "played": 6,
@@ -3598,18 +3610,6 @@
             "gd": 2,
             "points": 11,
             "form": "WWLWD"
-          },
-          {
-            "rank": 2,
-            "team": "Al Gash SC Kassala",
-            "crest": "https://img.thesports.com/football/team/0eef745056a584db15200a9588984b67.png",
-            "played": 4,
-            "won": 3,
-            "draw": 0,
-            "lost": 1,
-            "gd": 2,
-            "points": 9,
-            "form": "DWWWL"
           },
           {
             "rank": 3,
@@ -3637,39 +3637,39 @@
           },
           {
             "rank": 5,
-            "team": "Al Merrikh Kh. El Girba",
-            "crest": "https://img.thesports.com/football/team/bd6dd98f4a79855af509ce564147bc78.png",
-            "played": 3,
-            "won": 1,
+            "team": "Al Hilal ESC El Fasher",
+            "crest": "https://img.thesports.com/football/team/031e8821f8a7ddbf69c2a7c86af84f26.png",
+            "played": 4,
+            "won": 2,
             "draw": 1,
             "lost": 1,
-            "gd": 0,
-            "points": 4,
-            "form": "DWLD"
+            "gd": 2,
+            "points": 7,
+            "form": "DDWLW"
           },
           {
             "rank": 6,
-            "team": "Al Hilal ESC El Fasher",
-            "crest": "https://img.thesports.com/football/team/031e8821f8a7ddbf69c2a7c86af84f26.png",
-            "played": 3,
+            "team": "Al Taqadom",
+            "crest": "https://img.thesports.com/football/team/80104b51a228baba855093cc23f48f3f.png",
+            "played": 5,
             "won": 1,
             "draw": 1,
-            "lost": 1,
-            "gd": 0,
+            "lost": 3,
+            "gd": -3,
             "points": 4,
-            "form": "DDDWL"
+            "form": "LWLDL"
           },
           {
             "rank": 7,
-            "team": "Al Taqadom",
-            "crest": "https://img.thesports.com/football/team/80104b51a228baba855093cc23f48f3f.png",
+            "team": "Al Merrikh Kh. El Girba",
+            "crest": "https://img.thesports.com/football/team/bd6dd98f4a79855af509ce564147bc78.png",
             "played": 4,
             "won": 1,
             "draw": 1,
             "lost": 2,
-            "gd": -1,
+            "gd": -4,
             "points": 4,
-            "form": "DLWLD"
+            "form": "DWLDL"
           },
           {
             "rank": 8,
@@ -5677,25 +5677,25 @@
     ]
   },
   "leagueUpdated": {
-    "cl": "2026-12-23T13:51:42.974209+00:00",
-    "en": "2026-12-23T13:51:42.974209+00:00",
-    "es": "2026-12-23T13:51:42.974209+00:00",
-    "de": "2026-12-23T13:51:42.974209+00:00",
-    "it": "2026-12-23T13:51:42.974209+00:00",
-    "fr": "2026-12-23T13:51:42.974209+00:00",
-    "br": "2026-12-23T13:51:42.974209+00:00",
-    "nl": "2026-12-23T13:51:42.974209+00:00",
-    "pt": "2026-12-23T13:51:42.974209+00:00",
-    "eng2": "2026-12-23T13:51:42.974209+00:00",
-    "sa": "2026-12-23T13:52:56.619902+00:00",
-    "sd": "2026-12-23T13:52:56.753605+00:00",
-    "rw": "2026-12-23T13:52:56.864826+00:00",
-    "qa": "2026-12-23T13:52:56.980461+00:00",
-    "el": "2026-12-23T13:52:57.090375+00:00",
-    "cafcl": "2026-12-23T13:52:57.205312+00:00",
-    "afcelite": "2026-12-23T13:52:57.350360+00:00",
-    "nations": "2026-12-23T13:52:57.465351+00:00",
-    "euro": "2026-12-23T13:52:57.583357+00:00"
+    "cl": "2026-12-23T22:58:27.098323+00:00",
+    "en": "2026-12-23T22:58:27.098323+00:00",
+    "es": "2026-12-23T22:58:27.098323+00:00",
+    "de": "2026-12-23T22:58:27.098323+00:00",
+    "it": "2026-12-23T22:58:27.098323+00:00",
+    "fr": "2026-12-23T22:58:27.098323+00:00",
+    "br": "2026-12-23T22:58:27.098323+00:00",
+    "nl": "2026-12-23T22:58:27.098323+00:00",
+    "pt": "2026-12-23T22:58:27.098323+00:00",
+    "eng2": "2026-12-23T22:58:27.098323+00:00",
+    "sa": "2026-12-23T22:59:42.711622+00:00",
+    "sd": "2026-12-23T22:59:42.880561+00:00",
+    "rw": "2026-12-23T22:59:43.049300+00:00",
+    "qa": "2026-12-23T22:59:43.247934+00:00",
+    "el": "2026-12-23T22:59:43.438185+00:00",
+    "cafcl": "2026-12-23T22:59:43.618675+00:00",
+    "afcelite": "2026-12-23T22:59:43.793636+00:00",
+    "nations": "2026-12-23T22:59:43.978053+00:00",
+    "euro": "2026-12-23T22:59:44.164405+00:00"
   },
   "leagueSource": {
     "cl": "football-data.org",

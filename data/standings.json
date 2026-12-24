@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-24T13:55:39.438018+00:00",
+  "updated": "2026-12-24T22:57:35.105055+00:00",
   "leagues": {
     "cl": [
       {
@@ -3681,7 +3681,7 @@
             "lost": 0,
             "gd": 1,
             "points": 3,
-            "form": "WLDDD"
+            "form": "LDDDL"
           },
           {
             "rank": 9,
@@ -3705,7 +3705,7 @@
             "lost": 1,
             "gd": -1,
             "points": 0,
-            "form": "LWDLW"
+            "form": "WDLWD"
           }
         ]
       },
@@ -3930,30 +3930,42 @@
             "rank": 1,
             "team": "Al Ahli SC Wad Madani",
             "crest": "https://img.thesports.com/football/team/27d4dccb69b52d0c51169eddf584577b.png",
-            "played": 6,
-            "won": 4,
+            "played": 7,
+            "won": 5,
             "draw": 1,
             "lost": 1,
-            "gd": 6,
-            "points": 13,
-            "form": "LWWWD"
+            "gd": 10,
+            "points": 16,
+            "form": "WWWDW"
           },
           {
             "rank": 2,
             "team": "Merikh Kosti",
             "crest": "https://img.thesports.com/football/team/267ab1282bb83c96da7763f9e2e72dd0.png",
-            "played": 5,
+            "played": 6,
             "won": 2,
-            "draw": 3,
+            "draw": 4,
             "lost": 0,
             "gd": 4,
-            "points": 9,
-            "form": "WDDDW"
+            "points": 10,
+            "form": "DDDWD"
           },
           {
             "rank": 3,
             "team": "Al Hilal SC Al Managil",
             "crest": "https://img.thesports.com/football/team/845ef7f3fa1637ed22f3f194fcd2b92f.png",
+            "played": 7,
+            "won": 2,
+            "draw": 4,
+            "lost": 1,
+            "gd": 3,
+            "points": 10,
+            "form": "DLWDD"
+          },
+          {
+            "rank": 4,
+            "team": "Shabab Al Managil",
+            "crest": "https://img.thesports.com/football/team/3124d51a40203a8c426627060cd84358.png",
             "played": 6,
             "won": 2,
             "draw": 3,
@@ -3963,64 +3975,52 @@
             "form": "WDLWD"
           },
           {
-            "rank": 4,
-            "team": "Shabab Al Managil",
-            "crest": "https://img.thesports.com/football/team/3124d51a40203a8c426627060cd84358.png",
-            "played": 5,
+            "rank": 5,
+            "team": "Umm Maghd CSSC",
+            "crest": "https://img.thesports.com/football/team/77953b4249b37609c9f0a9e163bc70ec.png",
+            "played": 7,
             "won": 2,
             "draw": 2,
-            "lost": 1,
-            "gd": 3,
-            "points": 8,
-            "form": "LWDLW"
-          },
-          {
-            "rank": 5,
-            "team": "Rabita Kosti",
-            "crest": "https://img.thesports.com/football/team/40079c71837de6217942bdb2d876ad38.png",
-            "played": 6,
-            "won": 2,
-            "draw": 1,
             "lost": 3,
-            "gd": -5,
-            "points": 7,
-            "form": "WLWLD"
+            "gd": -4,
+            "points": 8,
+            "form": "DLWLW"
           },
           {
             "rank": 6,
-            "team": "Umm Maghd CSSC",
-            "crest": "https://img.thesports.com/football/team/77953b4249b37609c9f0a9e163bc70ec.png",
-            "played": 6,
-            "won": 1,
+            "team": "Rabita Kosti",
+            "crest": "https://img.thesports.com/football/team/40079c71837de6217942bdb2d876ad38.png",
+            "played": 7,
+            "won": 2,
             "draw": 2,
             "lost": 3,
             "gd": -5,
-            "points": 5,
-            "form": "LDLWL"
+            "points": 8,
+            "form": "LWLDD"
           },
           {
             "rank": 7,
             "team": "El Merreikh SC El Obied",
             "crest": "https://img.thesports.com/football/team/fbdea7efcb3bf46d51772028edeafd9c.png",
-            "played": 5,
+            "played": 6,
             "won": 0,
             "draw": 4,
-            "lost": 1,
-            "gd": -1,
+            "lost": 2,
+            "gd": -2,
             "points": 4,
-            "form": "WLDDD"
+            "form": "LDDDL"
           },
           {
             "rank": 8,
             "team": "Al Zamala SC Umm Ruwaba",
             "crest": "https://img.thesports.com/football/team/728c0a72c70f7725198a8f7cef2a5f3f.png",
-            "played": 5,
+            "played": 6,
             "won": 0,
             "draw": 2,
-            "lost": 3,
-            "gd": -5,
+            "lost": 4,
+            "gd": -9,
             "points": 2,
-            "form": "LDDLL"
+            "form": "DDLLL"
           }
         ]
       }
@@ -5677,25 +5677,25 @@
     ]
   },
   "leagueUpdated": {
-    "cl": "2026-12-24T13:55:39.438018+00:00",
-    "en": "2026-12-24T13:55:39.438018+00:00",
-    "es": "2026-12-24T13:55:39.438018+00:00",
-    "de": "2026-12-24T13:55:39.438018+00:00",
-    "it": "2026-12-24T13:55:39.438018+00:00",
-    "fr": "2026-12-24T13:55:39.438018+00:00",
-    "br": "2026-12-24T13:55:39.438018+00:00",
-    "nl": "2026-12-24T13:55:39.438018+00:00",
-    "pt": "2026-12-24T13:55:39.438018+00:00",
-    "eng2": "2026-12-24T13:55:39.438018+00:00",
-    "sa": "2026-12-24T13:56:55.058748+00:00",
-    "sd": "2026-12-24T13:56:55.229522+00:00",
-    "rw": "2026-12-24T13:56:55.402008+00:00",
-    "qa": "2026-12-24T13:56:55.570415+00:00",
-    "el": "2026-12-24T13:56:56.022706+00:00",
-    "cafcl": "2026-12-24T13:56:56.189182+00:00",
-    "afcelite": "2026-12-24T13:56:56.363633+00:00",
-    "nations": "2026-12-24T13:56:56.536205+00:00",
-    "euro": "2026-12-24T13:56:56.717482+00:00"
+    "cl": "2026-12-24T22:57:35.105055+00:00",
+    "en": "2026-12-24T22:57:35.105055+00:00",
+    "es": "2026-12-24T22:57:35.105055+00:00",
+    "de": "2026-12-24T22:57:35.105055+00:00",
+    "it": "2026-12-24T22:57:35.105055+00:00",
+    "fr": "2026-12-24T22:57:35.105055+00:00",
+    "br": "2026-12-24T22:57:35.105055+00:00",
+    "nl": "2026-12-24T22:57:35.105055+00:00",
+    "pt": "2026-12-24T22:57:35.105055+00:00",
+    "eng2": "2026-12-24T22:57:35.105055+00:00",
+    "sa": "2026-12-24T22:58:49.323502+00:00",
+    "sd": "2026-12-24T22:58:49.457759+00:00",
+    "rw": "2026-12-24T22:58:49.597813+00:00",
+    "qa": "2026-12-24T22:58:49.736342+00:00",
+    "el": "2026-12-24T22:58:49.885769+00:00",
+    "cafcl": "2026-12-24T22:58:50.030867+00:00",
+    "afcelite": "2026-12-24T22:58:50.167090+00:00",
+    "nations": "2026-12-24T22:58:50.300624+00:00",
+    "euro": "2026-12-24T22:58:50.438131+00:00"
   },
   "leagueSource": {
     "cl": "football-data.org",

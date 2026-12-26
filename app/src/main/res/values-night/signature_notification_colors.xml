@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="signature_text">#F6F8FA</color>
+    <color name="signature_gold_text">#F4CA67</color>
+    <color name="signature_muted_text">#ABB3C0</color>
+    <color name="signature_red_text">#FF8290</color>
+    <color name="signature_yellow_text">#FFD456</color>
+    <color name="signature_green_text">#A7E2C6</color>
+    <color name="signature_blue_text">#A7D5FD</color>
+</resources>

@@ -7,10 +7,8 @@ import android.os.Build
 import android.view.View
 import android.widget.RemoteViews
 
-/** Keep platform decoration; Signature fills the available 48dp content area. */
+/** Use transparent Signature content on the platform notification surface. */
 internal object NativeGoalCards {
-    private val GOLD=0xfff4ca67.toInt()
-    private val WHITE=0xfff6f8fa.toInt()
     private fun fits(context:Context):Boolean {
         val c=context.resources.configuration
         return Build.VERSION.SDK_INT>=26 && c.fontScale<=1.15f && (c.screenWidthDp==0 || c.screenWidthDp>=360)
@@ -43,7 +41,7 @@ internal object NativeGoalCards {
             put("title",if(expanded)card.line else listOf(card.scorer,card.scoringTeam).filter { it.isNotBlank() }.joinToString(if(rtl)"، " else ", ").ifBlank { card.line })
             for((key,side) in listOf("left" to card.left,"right" to card.right)) {
                 put(key+"_name",side.name);put(key+"_score",side.score.toString())
-                v.setTextColor(id(key+"_score"),if((key=="left")==card.scoringLeft)GOLD else WHITE)
+                if((key=="left")==card.scoringLeft) v.setTextColor(id(key+"_score"),context.getColor(R.color.signature_gold_text))
             }
             v.setContentDescription(id("board"),card.left.name+": "+card.left.score+", "+card.right.name+": "+card.right.score)
             crests?.let { (home,away) ->
@@ -68,14 +66,14 @@ internal object NativeGoalCards {
                    connectionTest:Boolean=false):Boolean {
         if(copy.hidden || !fits(context))return false
         val view=nativeNotificationPresentation(copy,language,connectionTest)
-        val accent=when(copy.event) {
-            NativeAlertEvent.RED,NativeAlertEvent.CANCELLED->0xffff8290.toInt()
-            NativeAlertEvent.YELLOW->0xffffd456.toInt()
-            NativeAlertEvent.SUBSTITUTION,NativeAlertEvent.LINEUP->0xffa7e2c6.toInt()
+        val accent=context.getColor(when(copy.event) {
+            NativeAlertEvent.RED,NativeAlertEvent.CANCELLED->R.color.signature_red_text
+            NativeAlertEvent.YELLOW->R.color.signature_yellow_text
+            NativeAlertEvent.SUBSTITUTION,NativeAlertEvent.LINEUP->R.color.signature_green_text
             NativeAlertEvent.REVIEW,NativeAlertEvent.REMINDER,NativeAlertEvent.KICKOFF,
-            NativeAlertEvent.HALFTIME,NativeAlertEvent.SECOND_HALF->0xffa7d5fd.toInt()
-            else->GOLD
-        }
+            NativeAlertEvent.HALFTIME,NativeAlertEvent.SECOND_HALF->R.color.signature_blue_text
+            else->R.color.signature_gold_text
+        })
         fun fill(expanded:Boolean):RemoteViews {
             val v=RemoteViews(context.packageName,if(expanded)R.layout.kora_signature_event_big else R.layout.kora_signature_event_small)
             v.setTextViewText(R.id.sig_event_badge,view.badge ?: "90+")

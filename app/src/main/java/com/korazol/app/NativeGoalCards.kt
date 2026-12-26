@@ -11,7 +11,7 @@ import android.widget.RemoteViews
 internal object NativeGoalCards {
     private fun fits(context:Context):Boolean {
         val c=context.resources.configuration
-        return Build.VERSION.SDK_INT>=26 && c.fontScale<=1.15f && (c.screenWidthDp==0 || c.screenWidthDp>=360)
+        return Build.VERSION.SDK_INT>=26 && c.fontScale<=1.10f && (c.screenWidthDp==0 || c.screenWidthDp>=360)
     }
     fun applyExpanded(context:Context,builder:Notification.Builder,copy:NativeGoalCopy,language:NativeLanguage,
                       crests:Pair<Bitmap,Bitmap>?=null):Boolean {

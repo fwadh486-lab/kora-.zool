@@ -56,9 +56,13 @@ internal fun parseNativeWorkerEvent(data:Map<String,String>,language:NativeLangu
         if(arr.length()!=3 || arr.opt(0)!=kind.type || arr.opt(1) !in setOf("home","away")
             || person.length>100 || person.any { it.isISOControl() }) return null
     } else if (kind.phase) {
-        if (tail.isNotEmpty()) return null
+        // The Worker has emitted both fixture:phase and fixture:phase:phase.
+        // Accept only an exact repetition of this event type, never other suffixes.
+        if (tail.isNotEmpty() && tail != ":${kind.type}") return null
     } else if(!tail.matches(Regex("[a-f0-9]{24}"))) return null
-    val key="${link.id}|${link.day}|$tag"
+    // Normalize historical and current phase tags to one receipt per fixture/day.
+    val receiptTag=if(kind.phase)prefix else tag
+    val key="${link.id}|${link.day}|$receiptTag"
     if(hide) {
         val title=if(language.rtl) "تحديث مباراة" else "Match update"
         val body=if(language.rtl) "افتح مركز المباراة لعرض التفاصيل." else "Open Match Center for details."

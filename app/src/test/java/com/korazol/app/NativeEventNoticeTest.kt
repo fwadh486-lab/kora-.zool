@@ -58,6 +58,31 @@ class NativeEventNoticeTest {
         }
     }
 
+    @Test fun workerRepeatedPhaseSuffixUsesSameReceiptAndDoesNotDropKickoff() {
+        // Mirrors Worker insertMatchEvent's non-goal id: fixture + ":" + kind + ":" + kind.
+        val matchId="ss:k82rekhgd4xjrep"
+        val matchRoute="https://fwadh486-lab.github.io/kora-.zool/match-details.html?id=ss%3Ak82rekhgd4xjrep&sport=ss%3Ak82rekhgd4xjrep&slug=newcastle-united-vs-manchester-city&date=2026-12-26"
+        for (language in listOf(NativeLanguage.AR,NativeLanguage.EN)) {
+            for (event in NativeAlertEvent.entries.filter { it.phase }) {
+                val tag="korazol-$matchId:${event.type}"
+                val original=msg(event.type,tag,"Newcastle United × Manchester City")+("url" to matchRoute)
+                val serverPayload=original+("tag" to "$tag:${event.type}")
+                val current=parseNativeWorkerEvent(original,language,false)!!
+                val legacy=parseNativeWorkerEvent(serverPayload,language,false)!!
+                assertEquals(event,legacy.copy.event)
+                assertEquals(current.dedupe,legacy.dedupe)
+                assertEquals(current.copy,legacy.copy)
+                assertEquals(current.route,legacy.route)
+                val hidden=parseNativeWorkerEvent(serverPayload,language,true)!!
+                assertEquals(current.dedupe,hidden.dedupe)
+                assertTrue(hidden.copy.hidden)
+                assertNull(parseNativeWorkerEvent(original+("tag" to "$tag:goal"),language,false))
+                assertNull(parseNativeWorkerEvent(original+("tag" to "$tag:${event.type}:${event.type}"),language,false))
+                assertNull(parseNativeWorkerEvent(serverPayload+("url" to matchRoute.replace("k82rekhgd4xjrep","other")),language,false))
+            }
+        }
+    }
+
     @Test fun muteIsScopedToTheExactMatchAndConnectionHasNoScore() {
         assertEquals("ss:example|20261219",nativeAlertMatchMuteKey(route))
         assertNotEquals(nativeAlertMatchMuteKey(route),nativeAlertMatchMuteKey(route.replace("example","another")))

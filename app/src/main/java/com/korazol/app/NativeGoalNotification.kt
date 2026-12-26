@@ -51,7 +51,9 @@ internal object NativeGoalNotification {
                 NativeTeamRef(goalDemoFixture.home,goalDemoFixture.homeLogo,goalDemoFixture.code)) ?: return@runCatching null
             context.assets.open("open-portraits/"+photo.asset+".webp").use{BitmapFactory.decodeStream(it)}
         }.getOrNull()
-        return post(context,preview,language,"test:goal",intent,true,headshot)
+        val posted=post(context,preview,language,"test:goal",intent,true,headshot)
+        if(posted && !hidden) NativeReminderCrests.demoGoal(context,"test:goal",preview,language,goalDemoFixture.homeLogo,goalDemoFixture.awayLogo)
+        return posted
     }
 
     fun postEventDemo(context:Context,language:NativeLanguage,hidden:Boolean,event:NativeAlertEvent):Boolean {
@@ -102,6 +104,7 @@ internal object NativeGoalNotification {
         val matchKey=nativeAlertMatchMuteKey(event.route) ?: return
         if(MuteMatchReceiver.isNativeMatchMuted(context,matchKey)) return
         var enrichReminder=false
+        var enrichGoal=false
         synchronized(lock) {
             val p=context.getSharedPreferences("native_goal_delivery_v1",Context.MODE_PRIVATE)
             val seen=runCatching{JSONObject(p.getString("seen","{}") ?: "{}")}.getOrElse{JSONObject()}
@@ -116,8 +119,10 @@ internal object NativeGoalNotification {
                 next.put(event.dedupe,now)
                 p.edit().putString("seen",next.toString()).commit()
                 enrichReminder=event.copy.event==NativeAlertEvent.REMINDER && !event.copy.hidden
+                enrichGoal=event.copy.card!=null && !event.copy.hidden
             }
         }
+        if(enrichGoal)NativeReminderCrests.enrichGoal(context,event.dedupe,event.copy,event.route,language,matchKey)
         if(enrichReminder)NativeReminderCrests.enrich(context,event.dedupe,
             nativeNotificationPresentation(event.copy,language).title,event.route,language,matchKey)
     }
@@ -172,18 +177,17 @@ internal object NativeGoalNotification {
             .setVisibility(Notification.VISIBILITY_PUBLIC).build()
         val view=nativeNotificationPresentation(copy,language,connectionTest)
         val b=builder().setSmallIcon(R.drawable.ic_notification).setColor(NINETY_NOTIFICATION_GOLD)
-            .setContentTitle(view.title).setContentText(view.compact)
+            .setContentTitle(view.title).setContentText(copy.card?.let{ val h=if(language.rtl)it.right else it.left; val a=if(language.rtl)it.left else it.right; scoreWithNamedSides(h.name,h.score,a.name,a.score,language.rtl) } ?: view.compact)
             .setStyle(Notification.BigTextStyle().setBigContentTitle(view.title).bigText(view.expanded))
             .setContentIntent(target).setAutoCancel(true).setOnlyAlertOnce(true)
             .setVisibility(Notification.VISIBILITY_PRIVATE).setPublicVersion(public)
             .setCategory(Notification.CATEGORY_EVENT).setShowWhen(true)
-        if(!copy.hidden) {
+        val custom=if(view.showScoreboard) NativeGoalCards.applyExpanded(context,b,copy,language)
+            else NativeGoalCards.applyEvent(context,b,copy,language,connectionTest)
+        if(!copy.hidden && (!custom || copy.event==NativeAlertEvent.REMINDER)) {
             val badge=portrait ?: view.badge?.let{eventTile(it,copy.event)}
             if(badge!=null) b.setLargeIcon(badge)
         }
-        // The collapsed shade and heads-up preview are Android-native for every event.
-        // Only a verified goal scoreboard uses our optional expanded layout.
-        if(view.showScoreboard) NativeGoalCards.applyExpanded(context,b,copy,language)
         if(intent.data!=null) {
             @Suppress("DEPRECATION")
             b.addAction(Notification.Action.Builder(null,if(language.rtl)"افتح المباراة" else "Open match",target).build())

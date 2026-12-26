@@ -8,7 +8,7 @@ internal data class NativeGoalEvent(
 )
 internal data class NativeGoalSide(val name:String,val score:Int,val short:String)
 internal data class NativeGoalCard(val line:String,val minute:String,val left:NativeGoalSide,val right:NativeGoalSide,
-    val scorer:String,val assist:String,val demo:Boolean)
+    val scorer:String,val assist:String,val demo:Boolean,val scoringLeft:Boolean=false,val scoringTeam:String="")
 internal data class NativeGoalCopy(val title:String,val compact:String,val expanded:String,val hidden:Boolean,val card:NativeGoalCard?=null,val event:NativeAlertEvent?=null)
 private val goalTeamAbbr=mapOf(
     "brentford" to "BRE","برينتفورد" to "BRE","برنتفورد" to "BRE",
@@ -56,7 +56,7 @@ internal fun goalNoticeCopy(match:Match,event:NativeGoalEvent,language:NativeLan
     val a=goalSide(match.away,away,event.awayScore)
     val line=if(rtl)"هدف · $team" else "GOAL · $team"
     val card=NativeGoalCard(line,validClock,if(rtl)a else h,if(rtl)h else a,scorer,
-        assist.takeIf{scorer.isNotBlank()}.orEmpty(),demo)
+        assist.takeIf{scorer.isNotBlank()}.orEmpty(),demo,if(rtl)!event.home else event.home,team)
     return NativeGoalCopy(title,compact,expanded,false,card)
 }
 

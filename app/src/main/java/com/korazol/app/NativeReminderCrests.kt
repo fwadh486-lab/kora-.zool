@@ -46,6 +46,49 @@ internal object NativeReminderCrests {
         }
     }
 
+    fun demoGoal(context:Context,tag:String,copy:NativeGoalCopy,language:NativeLanguage,home:String,away:String) {
+        demoExecutor.execute { updateGoal(context.applicationContext,tag,copy,language,null) { home to away } }
+    }
+    fun enrichGoal(context:Context,tag:String,copy:NativeGoalCopy,route:String,language:NativeLanguage,matchKey:String) {
+        val path=reminderFixturePath(route) ?: return
+        val link=parseNativeMatchLink(route) ?: return
+        val card=copy.card ?: return
+        updateGoal(context,tag,copy,language,matchKey) { deadline ->
+            val json=body("https://korazol-push.fwadh486.workers.dev$path",320_000,deadline,true)
+                ?.let { JSONObject(it.toString(Charsets.UTF_8)) } ?: return@updateGoal null
+            if(json.optString("id")!=link.id || json.optString("date").take(10).replace("-","")!=link.day)return@updateGoal null
+            val home=if(language.rtl)card.right.name else card.left.name
+            val away=if(language.rtl)card.left.name else card.right.name
+            if(language.team(json.optString("home"))!=home || language.team(json.optString("away"))!=away)return@updateGoal null
+            json.optString("homeLogo") to json.optString("awayLogo")
+        }
+    }
+    private fun updateGoal(context:Context,tag:String,copy:NativeGoalCopy,language:NativeLanguage,matchKey:String?,
+                           pair:(Long)->Pair<String,String>?) {
+        if(Build.VERSION.SDK_INT<24 || copy.hidden)return
+        runCatching {
+            val manager=context.getSystemService(NotificationManager::class.java) ?: return
+            val title=nativeNotificationPresentation(copy,language).title
+            fun active()=manager.activeNotifications.firstOrNull {
+                it.tag==tag && it.id==90032 && it.notification.extras.getCharSequence(Notification.EXTRA_TITLE)?.toString()==title
+            }
+            val initial=active() ?: return
+            val deadline=SystemClock.elapsedRealtime()+3500L
+            val (home,away)=pair(deadline) ?: return
+            if(home==away || !allowedReminderCrest(home) || !allowedReminderCrest(away))return
+            val h=logo(home,deadline) ?: return
+            val a=logo(away,deadline) ?: return
+            val prefs=context.getSharedPreferences("kz",Context.MODE_PRIVATE)
+            if(prefs.getBoolean("hideResultsNative",false) || NativeLanguage.fromStored(prefs.getString("appLanguage","ar"))!=language)return
+            if(matchKey!=null && (!NativePush.allowed(context) || !NativePush.prefs(context).getBoolean("enabled",false) ||
+                NativeAlertEvent.GOAL.type !in prefs.getStringSet("nativeEventTypes",NativeAlertEvent.default).orEmpty() ||
+                MuteMatchReceiver.isNativeMatchMuted(context,matchKey)))return
+            val current=active()?.takeIf{it.postTime==initial.postTime} ?: return
+            val b=Notification.Builder.recoverBuilder(context,current.notification).setOnlyAlertOnce(true)
+            if(NativeGoalCards.applyExpanded(context,b,copy,language,h to a))manager.notify(tag,90032,b.build())
+        }
+    }
+
     // The notification has already been posted with the clock fallback. Failure,
     // opt-out, muting, or a dismissed card must not introduce a second alert.
     private fun update(context:Context,tag:String,title:String,language:NativeLanguage,matchKey:String?=null,

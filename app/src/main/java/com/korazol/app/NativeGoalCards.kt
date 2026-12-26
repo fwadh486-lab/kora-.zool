@@ -2,43 +2,89 @@ package com.korazol.app
 
 import android.app.Notification
 import android.content.Context
+import android.graphics.Bitmap
 import android.os.Build
 import android.view.View
 import android.widget.RemoteViews
 
+/** Keep platform decoration; Signature fills the available 48dp content area. */
 internal object NativeGoalCards {
-    fun applyExpanded(context:Context, builder:Notification.Builder, copy:NativeGoalCopy, language:NativeLanguage):Boolean {
+    private val GOLD=0xfff4ca67.toInt()
+    private val WHITE=0xfff6f8fa.toInt()
+    private fun fits(context:Context):Boolean {
+        val c=context.resources.configuration
+        return Build.VERSION.SDK_INT>=26 && c.fontScale<=1.15f && (c.screenWidthDp==0 || c.screenWidthDp>=360)
+    }
+    fun applyExpanded(context:Context,builder:Notification.Builder,copy:NativeGoalCopy,language:NativeLanguage,
+                      crests:Pair<Bitmap,Bitmap>?=null):Boolean {
         val card=copy.card ?: return false
-        if(copy.hidden || Build.VERSION.SDK_INT<24) return false
-        val config=context.resources.configuration
-        // System's expanded BigText layout is more usable than a fixed card at large accessibility sizes.
-        if(config.fontScale>1.22f || (config.screenWidthDp>0 && config.screenWidthDp<320))return false
+        if(copy.hidden || !fits(context))return false
         val rtl=language.rtl
-        val big=RemoteViews(context.packageName,if(rtl)R.layout.kora_goal_expanded_ar else R.layout.kora_goal_expanded_en)
-        val note=if(rtl)"تنبيه تجريبي" else "Test alert"
-        val showMinutes=card.minute.isNotBlank()
-        val scoreLabels="${card.left.name}: ${card.left.score}, ${card.right.name}: ${card.right.score}"
-        big.setTextViewText(R.id.goal_big_title,card.line)
-        big.setTextViewText(R.id.goal_big_minute,if(rtl)"الدقيقة "+card.minute.removeSuffix("′") else card.minute)
-        big.setViewVisibility(R.id.goal_big_minute,if(showMinutes)View.VISIBLE else View.GONE)
-        big.setTextViewText(R.id.goal_big_left_club,card.left.name)
-        big.setTextViewText(R.id.goal_big_right_club,card.right.name)
-        big.setTextViewText(R.id.goal_big_left_score,card.left.score.toString())
-        big.setTextViewText(R.id.goal_big_right_score,card.right.score.toString())
-        big.setContentDescription(R.id.goal_big_scores,scoreLabels)
-        big.setTextViewText(R.id.goal_big_scorer_label,if(rtl)"المسجّل" else "Scorer")
-        big.setTextViewText(R.id.goal_big_scorer_name,card.scorer.ifBlank{
-            if(rtl)"غير مؤكّد من المصدر" else "Not confirmed"
-        })
-        big.setTextViewText(R.id.goal_big_assist_label,if(rtl)"الصانع" else "Assist")
-        big.setTextViewText(R.id.goal_big_assist_name,card.assist)
-        val showAssist=if(card.assist.isNotBlank())View.VISIBLE else View.GONE
-        big.setViewVisibility(R.id.goal_big_assist_label,showAssist)
-        big.setViewVisibility(R.id.goal_big_assist_name,showAssist)
-        big.setTextViewText(R.id.goal_big_demo,note)
-        big.setViewVisibility(R.id.goal_big_demo,if(card.demo)View.VISIBLE else View.GONE)
-
-        builder.setStyle(Notification.DecoratedCustomViewStyle()).setCustomBigContentView(big)
+        fun fill(expanded:Boolean):RemoteViews {
+            val v=RemoteViews(context.packageName,if(expanded)R.layout.kora_signature_goal_big else R.layout.kora_signature_goal_small)
+            val ids=if(expanded) mapOf(
+                "badge" to R.id.sig_big_badge,"minute" to R.id.sig_big_minute,"title" to R.id.sig_big_title,
+                "left_name" to R.id.sig_big_left_name,"right_name" to R.id.sig_big_right_name,
+                "left_score" to R.id.sig_big_left_score,"right_score" to R.id.sig_big_right_score,
+                "board" to R.id.sig_big_board,"left_crest" to R.id.sig_big_left_crest,"right_crest" to R.id.sig_big_right_crest,
+                "scorer_label" to R.id.sig_big_scorer_label,"scorer_name" to R.id.sig_big_scorer_name,
+                "assist_label" to R.id.sig_big_assist_label,"assist_name" to R.id.sig_big_assist_name,
+                "assist_row" to R.id.sig_big_assist_row,"demo" to R.id.sig_big_demo
+            ) else mapOf(
+                "badge" to R.id.sig_short_badge,"minute" to R.id.sig_short_minute,"title" to R.id.sig_short_title,
+                "left_name" to R.id.sig_short_left_name,"right_name" to R.id.sig_short_right_name,
+                "left_score" to R.id.sig_short_left_score,"right_score" to R.id.sig_short_right_score,
+                "board" to R.id.sig_short_board,"left_crest" to R.id.sig_short_left_crest,"right_crest" to R.id.sig_short_right_crest)
+            fun id(key:String)=ids.getValue(key)
+            fun put(key:String,value:String)=v.setTextViewText(id(key),value)
+            fun visible(key:String,show:Boolean)=v.setViewVisibility(id(key),if(show) View.VISIBLE else View.GONE)
+            put("badge",if(card.demo) (if(rtl)"تجريبي" else "TEST") else if(rtl)"⚽ هدف" else "GOAL")
+            put("minute",card.minute);visible("minute",card.minute.isNotBlank())
+            put("title",if(expanded)card.line else listOf(card.scorer,card.scoringTeam).filter { it.isNotBlank() }.joinToString(if(rtl)"، " else ", ").ifBlank { card.line })
+            for((key,side) in listOf("left" to card.left,"right" to card.right)) {
+                put(key+"_name",side.name);put(key+"_score",side.score.toString())
+                v.setTextColor(id(key+"_score"),if((key=="left")==card.scoringLeft)GOLD else WHITE)
+            }
+            v.setContentDescription(id("board"),card.left.name+": "+card.left.score+", "+card.right.name+": "+card.right.score)
+            crests?.let { (home,away) ->
+                val (left,right)=if(rtl)away to home else home to away
+                v.setImageViewBitmap(id("left_crest"),left);v.setImageViewBitmap(id("right_crest"),right)
+                visible("left_crest",true);visible("right_crest",true)
+            }
+            if(expanded){
+                put("scorer_label",if(rtl)"المسجل" else "Scorer")
+                put("scorer_name",card.scorer.ifBlank{if(rtl)"غير مؤكد من المصدر" else "Not confirmed"})
+                put("assist_label",if(rtl)"الصانع" else "Assist")
+                put("assist_name",card.assist);visible("assist_row",card.assist.isNotBlank())
+                put("demo",if(rtl)"تنبيه تجريبي" else "Test alert");visible("demo",card.demo)
+            }
+            return v
+        }
+        builder.setStyle(Notification.DecoratedCustomViewStyle()).setCustomContentView(fill(false))
+            .setCustomHeadsUpContentView(fill(false)).setCustomBigContentView(fill(true))
+        return true
+    }
+    fun applyEvent(context:Context,builder:Notification.Builder,copy:NativeGoalCopy,language:NativeLanguage,
+                   connectionTest:Boolean=false):Boolean {
+        if(copy.hidden || !fits(context))return false
+        val view=nativeNotificationPresentation(copy,language,connectionTest)
+        val accent=when(copy.event) {
+            NativeAlertEvent.RED,NativeAlertEvent.CANCELLED->0xffff8290.toInt()
+            NativeAlertEvent.YELLOW->0xffffd456.toInt()
+            NativeAlertEvent.SUBSTITUTION,NativeAlertEvent.LINEUP->0xffa7e2c6.toInt()
+            NativeAlertEvent.REVIEW,NativeAlertEvent.REMINDER,NativeAlertEvent.KICKOFF,
+            NativeAlertEvent.HALFTIME,NativeAlertEvent.SECOND_HALF->0xffa7d5fd.toInt()
+            else->GOLD
+        }
+        fun fill(expanded:Boolean):RemoteViews {
+            val v=RemoteViews(context.packageName,if(expanded)R.layout.kora_signature_event_big else R.layout.kora_signature_event_small)
+            v.setTextViewText(R.id.sig_event_badge,view.badge ?: "90+")
+            v.setTextViewText(R.id.sig_event_title,view.title);v.setTextColor(R.id.sig_event_title,accent)
+            v.setTextViewText(R.id.sig_event_detail,if(expanded)view.expanded else view.compact)
+            return v
+        }
+        builder.setStyle(Notification.DecoratedCustomViewStyle()).setCustomContentView(fill(false))
+            .setCustomHeadsUpContentView(fill(false)).setCustomBigContentView(fill(true))
         return true
     }
 }

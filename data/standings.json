@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-26T05:55:28.324215+00:00",
+  "updated": "2026-12-26T13:07:27.726425+00:00",
   "leagues": {
     "cl": [
       {
@@ -486,18 +486,30 @@
       },
       {
         "rank": 5,
-        "team": "Leeds United FC",
-        "crest": "https://crests.football-data.org/341.png",
-        "played": 16,
+        "team": "Aston Villa FC",
+        "crest": "https://crests.football-data.org/58.png",
+        "played": 17,
         "won": 7,
-        "draw": 6,
+        "draw": 7,
         "lost": 3,
-        "gd": 10,
-        "points": 27,
+        "gd": 8,
+        "points": 28,
         "form": null
       },
       {
         "rank": 6,
+        "team": "Leeds United FC",
+        "crest": "https://crests.football-data.org/341.png",
+        "played": 17,
+        "won": 7,
+        "draw": 6,
+        "lost": 4,
+        "gd": 8,
+        "points": 27,
+        "form": null
+      },
+      {
+        "rank": 7,
         "team": "Brentford FC",
         "crest": "https://crests.football-data.org/402.png",
         "played": 16,
@@ -505,18 +517,6 @@
         "draw": 7,
         "lost": 3,
         "gd": 12,
-        "points": 25,
-        "form": null
-      },
-      {
-        "rank": 7,
-        "team": "Aston Villa FC",
-        "crest": "https://crests.football-data.org/58.png",
-        "played": 16,
-        "won": 6,
-        "draw": 7,
-        "lost": 3,
-        "gd": 6,
         "points": 25,
         "form": null
       },
@@ -3585,7 +3585,120 @@
   "groups": {
     "sd": [
       {
-        "group": "",
+        "group": "Central",
+        "rows": [
+          {
+            "rank": 1,
+            "team": "Hilal El Fasher",
+            "crest": "https://img.thesports.com/football/team/463c09081a4a2b6f31d54587aec3788a.png",
+            "played": 5,
+            "won": 3,
+            "draw": 2,
+            "lost": 0,
+            "gd": 5,
+            "points": 11,
+            "form": "WWWDD"
+          },
+          {
+            "rank": 2,
+            "team": "Al Kober SC Khartoum Bahri",
+            "crest": "https://img.thesports.com/football/team/f05358502b0f5c3bc81fefa133f29e6c.png",
+            "played": 4,
+            "won": 3,
+            "draw": 1,
+            "lost": 0,
+            "gd": 12,
+            "points": 10,
+            "form": "LWDWW"
+          },
+          {
+            "rank": 3,
+            "team": "Al Merreikh B",
+            "crest": "https://img.thesports.com/football/team/e15f2ecef2208d1e516eef349b996dc0.png",
+            "played": 4,
+            "won": 3,
+            "draw": 1,
+            "lost": 0,
+            "gd": 10,
+            "points": 10,
+            "form": "WDWWW"
+          },
+          {
+            "rank": 4,
+            "team": "Al Nasir Omdurman",
+            "crest": "https://img.thesports.com/football/team/6194e801f0b34fc37ff4b0f1c2e7dad0.png",
+            "played": 5,
+            "won": 3,
+            "draw": 1,
+            "lost": 1,
+            "gd": 6,
+            "points": 10,
+            "form": "LDWWW"
+          },
+          {
+            "rank": 5,
+            "team": "Al-Ahli Khartoum",
+            "crest": "https://img.thesports.com/football/team/13861d4fc988f5f066bb8c13131a2eb5.png",
+            "played": 4,
+            "won": 1,
+            "draw": 2,
+            "lost": 1,
+            "gd": 3,
+            "points": 5,
+            "form": "DDLDW"
+          },
+          {
+            "rank": 6,
+            "team": "Hay Al Wadi SC",
+            "crest": "https://img.thesports.com/football/team/8ab986208ae8e36cf7e34a087022e6e3.png",
+            "played": 4,
+            "won": 1,
+            "draw": 2,
+            "lost": 1,
+            "gd": -1,
+            "points": 5,
+            "form": "DLWDD"
+          },
+          {
+            "rank": 7,
+            "team": "Al Ahli El Obeid Club",
+            "crest": "https://img.thesports.com/football/team/7994c4dde3a685782973c9a1510f1336.png",
+            "played": 5,
+            "won": 1,
+            "draw": 0,
+            "lost": 4,
+            "gd": -9,
+            "points": 3,
+            "form": "WLLLL"
+          },
+          {
+            "rank": 8,
+            "team": "Al Fajr",
+            "crest": "https://img.thesports.com/football/team/4864c10dc13b15b7ecb080b7c3c161b3.png",
+            "played": 5,
+            "won": 0,
+            "draw": 1,
+            "lost": 4,
+            "gd": -11,
+            "points": 1,
+            "form": "DLLLL"
+          },
+          {
+            "rank": 9,
+            "team": "Haidoub FC",
+            "crest": "https://img.thesports.com/football/team/14f5b35a39aafddcd8901d2c1a6ebe56.png",
+            "played": 4,
+            "won": 0,
+            "draw": 0,
+            "lost": 4,
+            "gd": -15,
+            "points": 0,
+            "form": "LLLLL"
+          }
+        ]
+      },
+      {
+        "group": "East",
         "rows": [
           {
             "rank": 1,
@@ -3710,120 +3823,7 @@
         ]
       },
       {
-        "group": "",
-        "rows": [
-          {
-            "rank": 1,
-            "team": "Hilal El Fasher",
-            "crest": "https://img.thesports.com/football/team/463c09081a4a2b6f31d54587aec3788a.png",
-            "played": 5,
-            "won": 3,
-            "draw": 2,
-            "lost": 0,
-            "gd": 5,
-            "points": 11,
-            "form": "WWWDD"
-          },
-          {
-            "rank": 2,
-            "team": "Al Kober SC Khartoum Bahri",
-            "crest": "https://img.thesports.com/football/team/f05358502b0f5c3bc81fefa133f29e6c.png",
-            "played": 4,
-            "won": 3,
-            "draw": 1,
-            "lost": 0,
-            "gd": 12,
-            "points": 10,
-            "form": "LWDWW"
-          },
-          {
-            "rank": 3,
-            "team": "Al Merreikh B",
-            "crest": "https://img.thesports.com/football/team/e15f2ecef2208d1e516eef349b996dc0.png",
-            "played": 4,
-            "won": 3,
-            "draw": 1,
-            "lost": 0,
-            "gd": 10,
-            "points": 10,
-            "form": "WDWWW"
-          },
-          {
-            "rank": 4,
-            "team": "Al Nasir Omdurman",
-            "crest": "https://img.thesports.com/football/team/6194e801f0b34fc37ff4b0f1c2e7dad0.png",
-            "played": 5,
-            "won": 3,
-            "draw": 1,
-            "lost": 1,
-            "gd": 6,
-            "points": 10,
-            "form": "LDWWW"
-          },
-          {
-            "rank": 5,
-            "team": "Al-Ahli Khartoum",
-            "crest": "https://img.thesports.com/football/team/13861d4fc988f5f066bb8c13131a2eb5.png",
-            "played": 4,
-            "won": 1,
-            "draw": 2,
-            "lost": 1,
-            "gd": 3,
-            "points": 5,
-            "form": "DDLDW"
-          },
-          {
-            "rank": 6,
-            "team": "Hay Al Wadi SC",
-            "crest": "https://img.thesports.com/football/team/8ab986208ae8e36cf7e34a087022e6e3.png",
-            "played": 4,
-            "won": 1,
-            "draw": 2,
-            "lost": 1,
-            "gd": -1,
-            "points": 5,
-            "form": "DLWDD"
-          },
-          {
-            "rank": 7,
-            "team": "Al Ahli El Obeid Club",
-            "crest": "https://img.thesports.com/football/team/7994c4dde3a685782973c9a1510f1336.png",
-            "played": 5,
-            "won": 1,
-            "draw": 0,
-            "lost": 4,
-            "gd": -9,
-            "points": 3,
-            "form": "WLLLL"
-          },
-          {
-            "rank": 8,
-            "team": "Al Fajr",
-            "crest": "https://img.thesports.com/football/team/4864c10dc13b15b7ecb080b7c3c161b3.png",
-            "played": 5,
-            "won": 0,
-            "draw": 1,
-            "lost": 4,
-            "gd": -11,
-            "points": 1,
-            "form": "DLLLL"
-          },
-          {
-            "rank": 9,
-            "team": "Haidoub FC",
-            "crest": "https://img.thesports.com/football/team/14f5b35a39aafddcd8901d2c1a6ebe56.png",
-            "played": 4,
-            "won": 0,
-            "draw": 0,
-            "lost": 4,
-            "gd": -15,
-            "points": 0,
-            "form": "LLLLL"
-          }
-        ]
-      },
-      {
-        "group": "",
+        "group": "Nile Group",
         "rows": [
           {
             "rank": 1,
@@ -3924,7 +3924,7 @@
         ]
       },
       {
-        "group": "",
+        "group": "West",
         "rows": [
           {
             "rank": 1,
@@ -4241,7 +4241,7 @@
     ],
     "afcelite": [
       {
-        "group": "",
+        "group": "West Region",
         "rows": [
           {
             "rank": 1,
@@ -4438,7 +4438,7 @@
         ]
       },
       {
-        "group": "",
+        "group": "East Region",
         "rows": [
           {
             "rank": 1,
@@ -4637,7 +4637,7 @@
     ],
     "nations": [
       {
-        "group": "Group 1",
+        "group": "League A, Group 1",
         "rows": [
           {
             "rank": 1,
@@ -4690,7 +4690,7 @@
         ]
       },
       {
-        "group": "Group 2",
+        "group": "League A, Group 2",
         "rows": [
           {
             "rank": 1,
@@ -4743,7 +4743,7 @@
         ]
       },
       {
-        "group": "Group 3",
+        "group": "League A, Group 3",
         "rows": [
           {
             "rank": 1,
@@ -4796,7 +4796,7 @@
         ]
       },
       {
-        "group": "Group 4",
+        "group": "League A, Group 4",
         "rows": [
           {
             "rank": 1,
@@ -4849,7 +4849,7 @@
         ]
       },
       {
-        "group": "Group 1",
+        "group": "League B, Group 1",
         "rows": [
           {
             "rank": 1,
@@ -4902,7 +4902,7 @@
         ]
       },
       {
-        "group": "Group 2",
+        "group": "League B, Group 2",
         "rows": [
           {
             "rank": 1,
@@ -4955,7 +4955,7 @@
         ]
       },
       {
-        "group": "Group 3",
+        "group": "League B, Group 3",
         "rows": [
           {
             "rank": 1,
@@ -5008,7 +5008,7 @@
         ]
       },
       {
-        "group": "Group 4",
+        "group": "League B, Group 4",
         "rows": [
           {
             "rank": 1,
@@ -5061,7 +5061,7 @@
         ]
       },
       {
-        "group": "Group 1",
+        "group": "League C, Group 1",
         "rows": [
           {
             "rank": 1,
@@ -5114,7 +5114,7 @@
         ]
       },
       {
-        "group": "Group 2",
+        "group": "League C, Group 2",
         "rows": [
           {
             "rank": 1,
@@ -5167,7 +5167,7 @@
         ]
       },
       {
-        "group": "Group 3",
+        "group": "League C, Group 3",
         "rows": [
           {
             "rank": 1,
@@ -5220,7 +5220,7 @@
         ]
       },
       {
-        "group": "Group 4",
+        "group": "League C, Group 4",
         "rows": [
           {
             "rank": 1,
@@ -5273,7 +5273,7 @@
         ]
       },
       {
-        "group": "Group 1",
+        "group": "League D, Group 1",
         "rows": [
           {
             "rank": 1,
@@ -5314,7 +5314,7 @@
         ]
       },
       {
-        "group": "Group 2",
+        "group": "League D, Group 2",
         "rows": [
           {
             "rank": 1,
@@ -5357,7 +5357,7 @@
     ],
     "euro": [
       {
-        "group": "Group 1",
+        "group": "Group A",
         "rows": [
           {
             "rank": 1,
@@ -5410,7 +5410,7 @@
         ]
       },
       {
-        "group": "Group 2",
+        "group": "Group B",
         "rows": [
           {
             "rank": 1,
@@ -5463,7 +5463,7 @@
         ]
       },
       {
-        "group": "Group 3",
+        "group": "Group C",
         "rows": [
           {
             "rank": 1,
@@ -5516,7 +5516,7 @@
         ]
       },
       {
-        "group": "Group 4",
+        "group": "Group D",
         "rows": [
           {
             "rank": 1,
@@ -5569,7 +5569,7 @@
         ]
       },
       {
-        "group": "Group 5",
+        "group": "Group E",
         "rows": [
           {
             "rank": 1,
@@ -5622,7 +5622,7 @@
         ]
       },
       {
-        "group": "Group 6",
+        "group": "Group F",
         "rows": [
           {
             "rank": 1,
@@ -5677,25 +5677,25 @@
     ]
   },
   "leagueUpdated": {
-    "cl": "2026-12-26T05:55:28.324215+00:00",
-    "en": "2026-12-26T05:55:28.324215+00:00",
-    "es": "2026-12-26T05:55:28.324215+00:00",
-    "de": "2026-12-26T05:55:28.324215+00:00",
-    "it": "2026-12-26T05:55:28.324215+00:00",
-    "fr": "2026-12-26T05:55:28.324215+00:00",
-    "br": "2026-12-26T05:55:28.324215+00:00",
-    "nl": "2026-12-26T05:55:28.324215+00:00",
-    "pt": "2026-12-26T05:55:28.324215+00:00",
-    "eng2": "2026-12-26T05:55:28.324215+00:00",
-    "sa": "2026-12-26T05:56:42.868871+00:00",
-    "sd": "2026-12-26T05:56:43.290613+00:00",
-    "rw": "2026-12-26T05:56:43.879051+00:00",
-    "qa": "2026-12-26T05:56:44.015875+00:00",
-    "el": "2026-12-26T05:56:44.162929+00:00",
-    "cafcl": "2026-12-26T05:56:44.302418+00:00",
-    "afcelite": "2026-12-26T05:56:44.434482+00:00",
-    "nations": "2026-12-26T05:56:45.212960+00:00",
-    "euro": "2026-12-26T05:56:45.347036+00:00"
+    "cl": "2026-12-26T13:07:27.726425+00:00",
+    "en": "2026-12-26T13:07:27.726425+00:00",
+    "es": "2026-12-26T13:07:27.726425+00:00",
+    "de": "2026-12-26T13:07:27.726425+00:00",
+    "it": "2026-12-26T13:07:27.726425+00:00",
+    "fr": "2026-12-26T13:07:27.726425+00:00",
+    "br": "2026-12-26T13:07:27.726425+00:00",
+    "nl": "2026-12-26T13:07:27.726425+00:00",
+    "pt": "2026-12-26T13:07:27.726425+00:00",
+    "eng2": "2026-12-26T13:07:27.726425+00:00",
+    "sa": "2026-12-26T13:08:43.997003+00:00",
+    "sd": "2026-12-26T13:08:44.847972+00:00",
+    "rw": "2026-12-26T13:08:45.623402+00:00",
+    "qa": "2026-12-26T13:08:47.145544+00:00",
+    "el": "2026-12-26T13:08:48.063117+00:00",
+    "cafcl": "2026-12-26T13:08:48.751451+00:00",
+    "afcelite": "2026-12-26T13:08:48.939359+00:00",
+    "nations": "2026-12-26T13:08:49.113767+00:00",
+    "euro": "2026-12-26T13:08:49.887578+00:00"
   },
   "leagueSource": {
     "cl": "football-data.org",

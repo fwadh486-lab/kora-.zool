@@ -9,6 +9,13 @@ class NativePinnedMatchTest {
         "2026-12-20T16:00:00Z","2H","2 - 1","live","sportscore","al-nassr-vs-al-kholood")
     private val live=SourceMatchProgress("live","2H","67′","2 - 1",now)
     private val goal=Moment("g","66′","هدف","Joao Felix",true,"Sadio Mane")
+    @Test fun standardIconDefaultAndExplicitChoice(){
+        assertTrue(pinnedStandardIcon(37,"Samsung",null))
+        assertFalse(pinnedStandardIcon(37,"Samsung",false))
+        assertFalse(pinnedStandardIcon(36,"Google",null))
+        assertTrue(pinnedStandardIcon(36,"Google",true))
+        assertTrue(pinnedStandardIcon(35,"Google",false))
+    }
     @Test fun scoreStaysBesideCorrectTeamInBothLanguagesAndDisplaysConfirmedRecentEvent(){
         val ar=pinnedCopy(match,live,goal,true,false,now)
         assertTrue(ar.status.contains("النصر 2"))

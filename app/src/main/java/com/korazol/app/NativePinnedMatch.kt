@@ -32,6 +32,11 @@ internal data class PinCopy(val title:String,val status:String,val event:String)
 internal const val PIN_PREMATCH_MS=45*60_000L
 internal const val PIN_START_GRACE_MS=15*60_000L
 
+// On Samsung, prefer the ordinary status icon unless the user selects Live Updates.
+// Other Android 16+ devices retain native Live Updates by default.
+internal fun pinnedStandardIcon(api:Int,manufacturer:String,chosen:Boolean?):Boolean =
+    api<36 || (chosen ?: manufacturer.equals("samsung",ignoreCase=true))
+
 internal fun pinMatchWindow(match:Match,now:Long):Boolean =
     match.phase=="live" || match.phase=="upcoming" &&
         nativeInstant(match.date)?.time?.minus(now)?.let{it in 1L..PIN_PREMATCH_MS}==true
@@ -134,6 +139,8 @@ internal object NativePinnedMatch {
     private const val KEY="session"
     private const val OPEN_ACTION="com.korazol.app.action.OPEN_PINNED_MATCH"
     private const val CHANNEL="ninety_pinned_match_silent_v1"
+    private const val ICON_CHANNEL="ninety_pinned_match_status_icon_v1"
+    private const val ICON_KEY="standard_status_icon"
     private const val NOTIFICATION=90038
     private const val PERIODIC=90039
     private const val NOW=90040
@@ -190,6 +197,26 @@ internal object NativePinnedMatch {
     }
 
     fun eligible(m:Match,now:Long=System.currentTimeMillis())=supported(m)&&pinMatchWindow(m,now)
+    fun standardIcon(context:Context):Boolean {
+        val prefs=preferences(context)
+        return pinnedStandardIcon(Build.VERSION.SDK_INT,Build.MANUFACTURER,
+            if(prefs.contains(ICON_KEY))prefs.getBoolean(ICON_KEY,false) else null)
+    }
+    fun selectStandardIcon(context:Context,standard:Boolean):Boolean=synchronized(lock){
+        val prefs=preferences(context)
+        val previous=prefs.getBoolean(ICON_KEY,false).takeIf{prefs.contains(ICON_KEY)}
+        prefs.edit().putBoolean(ICON_KEY,standard).apply()
+        val state=read(context) ?: return@synchronized true
+        val now=System.currentTimeMillis()
+        if(now-state.started !in 0 until MAX_PIN || pinnedExpired(state.match,state.progress,now)){
+            clear(context);return@synchronized false
+        }
+        val posted=post(context,state,now)
+        if(!posted)prefs.edit().apply{
+            if(previous==null)remove(ICON_KEY) else putBoolean(ICON_KEY,previous)
+        }.apply()
+        posted
+    }
     fun promotionDisabled(context:Context):Boolean=Build.VERSION.SDK_INT>=36 &&
         runCatching { notificationManager(context)?.canPostPromotedNotifications()==false }.getOrDefault(false)
     /** Read our posted notification only. No notification-listener permission,
@@ -208,7 +235,19 @@ internal object NativePinnedMatch {
         val requested=active?.extras?.getBoolean("android.requestPromotedOngoing",false)
         val qualifies=runCatching{active?.hasPromotableCharacteristics()}.getOrNull()
         val promoted=active?.let{it.flags and Notification.FLAG_PROMOTED_ONGOING!=0}
-        val channel=runCatching{manager?.getNotificationChannel(CHANNEL)?.importance}.getOrNull()
+        val channel=runCatching{manager?.getNotificationChannel(active?.channelId ?: if(standardIcon(context))ICON_CHANNEL else CHANNEL)?.importance}.getOrNull()
+        val silentIconsHidden=runCatching{manager?.shouldHideSilentStatusBarIcons()}.getOrNull()
+        if(standardIcon(context))return if(ar) listOf(
+            "أيقونة 90+ العادية", "الإشعار موجود: "+value(active!=null),
+            "أهمية القناة: "+(channel?.toString()?:"—"),
+            "إخفاء أيقونات الإشعارات الصامتة: "+value(silentIconsHidden),
+            "عرض الأيقونات حسب إعدادات شريط الحالة."
+        ).joinToString("\n") else listOf(
+            "90+ standard icon", "Notification posted: "+value(active!=null),
+            "Channel importance: "+(channel?.toString()?:"—"),
+            "Hide silent status icons: "+value(silentIconsHidden),
+            "Icon visibility depends on status bar settings."
+        ).joinToString("\n")
         return if(ar) listOf(
             "Android API "+Build.VERSION.SDK_INT,
             "الإشعار موجود: "+value(active!=null),
@@ -231,8 +270,10 @@ internal object NativePinnedMatch {
     }
     fun promotionSettings(context:Context) {
         if(Build.VERSION.SDK_INT<36)return
-        val intent=Intent("android.settings.APP_NOTIFICATION_PROMOTION_SETTINGS")
-            .putExtra(Settings.EXTRA_APP_PACKAGE,context.packageName)
+        val intent=if(standardIcon(context)) Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
+            .putExtra(Settings.EXTRA_CHANNEL_ID,ICON_CHANNEL)
+        else Intent("android.settings.APP_NOTIFICATION_PROMOTION_SETTINGS")
+        intent.putExtra(Settings.EXTRA_APP_PACKAGE,context.packageName)
         runCatching{context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))}.onFailure{
             runCatching{context.startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
                 .putExtra(Settings.EXTRA_APP_PACKAGE,context.packageName).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))}
@@ -391,13 +432,20 @@ internal object NativePinnedMatch {
             (if(language.rtl)"آخر تحديث: " else "Verified at: ")+SimpleDateFormat("HH:mm",language.locale).format(Date(it.observedAt))
         }
         val text=listOfNotNull(copy.status,copy.event.takeIf{it.isNotBlank()},time).joinToString("\n")
+        val standard=standardIcon(context)
+        val selectedChannel=if(standard)ICON_CHANNEL else CHANNEL
         val builder=if(Build.VERSION.SDK_INT>=26){
-            val channel=NotificationChannel(CHANNEL,"90+ SCORE · "+if(language.rtl)"المباراة المثبّتة" else "Pinned match",
-                NotificationManager.IMPORTANCE_LOW)
+            // A blocked pin channel remains blocked until the user enables it.
+            // Do not silently bypass an existing channel disable with a new ID.
+            if(manager.getNotificationChannel(CHANNEL)?.importance==NotificationManager.IMPORTANCE_NONE)return false
+            val channel=NotificationChannel(selectedChannel,"90+ SCORE · "+
+                if(standard){if(language.rtl)"أيقونة المباراة المثبّتة" else "Pinned match icon"}
+                else {if(language.rtl)"المباراة المثبّتة" else "Pinned match"},
+                if(standard)NotificationManager.IMPORTANCE_DEFAULT else NotificationManager.IMPORTANCE_LOW)
             channel.setSound(null,null);channel.enableVibration(false);channel.enableLights(false);channel.setShowBadge(false)
             manager.createNotificationChannel(channel)
-            if(manager.getNotificationChannel(CHANNEL)?.importance==NotificationManager.IMPORTANCE_NONE)return false
-            Notification.Builder(context,CHANNEL).setTimeoutAfter(timeout)
+            if(manager.getNotificationChannel(selectedChannel)?.importance==NotificationManager.IMPORTANCE_NONE)return false
+            Notification.Builder(context,selectedChannel).setTimeoutAfter(timeout)
         }else Notification.Builder(context)
         builder.setSmallIcon(R.drawable.ic_notification).setColor(NINETY_NOTIFICATION_GOLD).setContentTitle(copy.title).setContentText(copy.status)
             .setStyle(Notification.BigTextStyle().bigText(text)).setCategory(Notification.CATEGORY_STATUS)
@@ -407,10 +455,10 @@ internal object NativePinnedMatch {
             // User explicitly pinned this match. Device-level lock-screen restrictions still apply.
             .setVisibility(Notification.VISIBILITY_PUBLIC)
             .setContentIntent(content).setDeleteIntent(stop)
-            .setPriority(Notification.PRIORITY_LOW).setSound(null).setVibrate(null).setDefaults(0)
+            .setPriority(if(standard)Notification.PRIORITY_DEFAULT else Notification.PRIORITY_LOW).setSound(null).setVibrate(null).setDefaults(0)
         if(!terminal)builder.addAction(Notification.Action.Builder(null,if(language.rtl)"إيقاف التثبيت" else "Unpin",stop).build())
         NativeReminderCrests.pinnedTile(s.match.homeLogo,s.match.awayLogo,language.rtl)?.let{builder.setLargeIcon(it)}
-        if(Build.VERSION.SDK_INT>=36 && !terminal){
+        if(Build.VERSION.SDK_INT>=36 && !terminal && !standard){
             // Public Android 16 ProgressStyle is the native live-update template.
             // Samsung may still gate the Now Bar by its own device settings.
             val progress=pinnedProgressPercent(countdown,s.progress,hidden,now)
@@ -425,7 +473,12 @@ internal object NativePinnedMatch {
             runCatching{Notification.Builder::class.java.getMethod("setRequestPromotedOngoing",Boolean::class.javaPrimitiveType).invoke(builder,true)}
             if(countdown==null)pinnedChip(s.progress,hidden,now)?.let{builder.setShortCriticalText(it)}
         }
-        return try{manager.notify(NOTIFICATION,builder.build());true}catch(_:SecurityException){false}
+        return try{
+            val notification=builder.build()
+            if(Build.VERSION.SDK_INT>=26 && manager.activeNotifications.firstOrNull{it.id==NOTIFICATION}
+                    ?.notification?.channelId?.let{it!=selectedChannel}==true)manager.cancel(NOTIFICATION)
+            manager.notify(NOTIFICATION,notification);true
+        }catch(_:SecurityException){false}
     }
 }
 

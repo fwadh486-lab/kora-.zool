@@ -254,6 +254,8 @@ private val englishAlias by lazy {
     "ما في مباريات مباشرة أو جاية من المصادر المتاحة." to "No live or upcoming matches from the available sources.",
     "ثبّت المباراة" to "Pin match", "إيقاف التثبيت" to "Unpin match",
     "المباراة مثبّتة في الإشعارات" to "Match pinned in notifications",
+    "أيقونة 90+" to "90+ icon", "البار المباشر" to "Live bar",
+    "إعدادات الأيقونة" to "Icon settings", "فحص الأيقونة" to "Check icon",
     "إعدادات البار المباشر" to "Live update settings",
     "فحص البار المباشر" to "Check live bar",
     "المباراة مثبّتة؛ البار حسب دعم الجهاز" to "Pinned; live bar depends on device support",

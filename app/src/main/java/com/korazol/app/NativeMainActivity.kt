@@ -1314,6 +1314,7 @@ private fun MatchPage(m:Match, board:List<Match>, favorites:Set<String>, toggleT
     val pinContext=androidx.compose.ui.platform.LocalContext.current
     var pinned by remember(m.id,m.code,m.date) { mutableStateOf(NativePinnedMatch.isPinned(pinContext,headerMatch)) }
     var pinNotice by remember(m.id,m.code,m.date) { mutableStateOf<String?>(null) }
+    var pinStandardIcon by remember(m.id,m.code,m.date) { mutableStateOf(NativePinnedMatch.standardIcon(pinContext)) }
     var pinDiagnostic by remember(m.id,m.code,m.date) { mutableStateOf<String?>(null) }
     val pinLanguage=LocalNativeLanguage.current
     fun flipPin() {
@@ -1404,9 +1405,19 @@ private fun MatchPage(m:Match, board:List<Match>, favorites:Set<String>, toggleT
                         else flipPin()
                     }) { LText(if(pinned) "إيقاف التثبيت" else "ثبّت المباراة",fontSize=12.sp) }
                     if(pinned) {
+                        if(android.os.Build.VERSION.SDK_INT>=36) Row(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
+                            listOf(true to "أيقونة 90+",false to "البار المباشر").forEach{(standard,label)->
+                                FilterChip(selected=pinStandardIcon==standard,onClick={
+                                    if(NativePinnedMatch.selectStandardIcon(pinContext,standard)){
+                                        pinStandardIcon=standard
+                                        pinDiagnostic=null
+                                    }else pinDiagnostic=NativePinnedMatch.diagnostic(pinContext,pinLanguage)
+                                },label={LText(label,fontSize=11.sp)})
+                            }
+                        }
                         Row(horizontalArrangement=Arrangement.spacedBy(4.dp)){
-                            if(android.os.Build.VERSION.SDK_INT>=36) TextButton(onClick={NativePinnedMatch.promotionSettings(pinContext)}) { LText("إعدادات البار المباشر",fontSize=11.sp) }
-                            TextButton(onClick={pinDiagnostic=NativePinnedMatch.diagnostic(pinContext,pinLanguage)}) { LText("فحص البار المباشر",fontSize=11.sp) }
+                            if(android.os.Build.VERSION.SDK_INT>=36) TextButton(onClick={NativePinnedMatch.promotionSettings(pinContext)}) { LText(if(pinStandardIcon)"إعدادات الأيقونة" else "إعدادات البار المباشر",fontSize=11.sp) }
+                            TextButton(onClick={pinDiagnostic=NativePinnedMatch.diagnostic(pinContext,pinLanguage)}) { LText(if(pinStandardIcon)"فحص الأيقونة" else "فحص البار المباشر",fontSize=11.sp) }
                         }
                         pinDiagnostic?.let{Text(it,color=muted,fontSize=11.sp,textAlign=TextAlign.Center)}
                     }

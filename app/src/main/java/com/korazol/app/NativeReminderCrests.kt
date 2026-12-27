@@ -31,6 +31,33 @@ internal fun allowedReminderCrest(url:String):Boolean =
 
 internal object NativeReminderCrests {
     private val demoExecutor=Executors.newSingleThreadExecutor()
+    // Single opt-in pin's bounded in-memory crest cache. Fetch only on worker IO;
+    // failed logos never prevent the silent live notification from appearing.
+    private val pinLock=Any()
+    private var pinKey:Pair<String,String>?=null
+    private var pinPair:Pair<Bitmap,Bitmap>?=null
+    private var pinAttempt=0L
+    fun loadPinnedPair(home:String,away:String) {
+        if(home==away || !allowedReminderCrest(home) || !allowedReminderCrest(away))return
+        val key=home to away
+        val now=SystemClock.elapsedRealtime()
+        synchronized(pinLock){
+            if(pinKey==key && (pinPair!=null || now-pinAttempt<60_000L))return
+            pinKey=key;pinPair=null;pinAttempt=now
+        }
+        val deadline=now+3500L
+        val pair=runCatching {
+            val h=logo(home,deadline) ?: return@runCatching null
+            val a=logo(away,deadline) ?: return@runCatching null
+            h to a
+        }.getOrNull()
+        synchronized(pinLock){if(pinKey==key)pinPair=pair}
+    }
+    fun pinnedTile(home:String,away:String,rtl:Boolean):Bitmap? {
+        val pair=synchronized(pinLock){pinPair?.takeIf{pinKey==(home to away)}} ?: return null
+        return runCatching{crestTile(pair.first,pair.second,rtl)}.getOrNull()
+    }
+
     fun demo(context:Context,tag:String,viewTitle:String,language:NativeLanguage,home:String,away:String) {
         demoExecutor.execute { update(context.applicationContext,tag,viewTitle,language, pair={home to away}) }
     }

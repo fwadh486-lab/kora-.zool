@@ -1317,14 +1317,21 @@ private fun MatchPage(m:Match, board:List<Match>, favorites:Set<String>, toggleT
     fun flipPin() {
         val success=NativePinnedMatch.toggle(pinContext,headerMatch)
         pinned=NativePinnedMatch.isPinned(pinContext,headerMatch)
-        pinNotice=if(success) (if(pinned) "المباراة مثبّتة في الإشعارات" else null)
+        pinNotice=if(success) (if(pinned) "المباراة مثبّتة؛ البار حسب دعم الجهاز" else null)
             else "ما قدرنا نثبّت المباراة. تأكد من إذن الإشعارات."
     }
     val pinPermission=rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        if(granted && activeRoute && headerMatch.phase=="live") flipPin()
+        if(granted && activeRoute && NativePinnedMatch.eligible(headerMatch)) flipPin()
         else if(!granted) pinNotice="ما قدرنا نثبّت المباراة. تأكد من إذن الإشعارات."
     }
-    LaunchedEffect(activeRoute,headerMatch,matchDetails,nowMs) {
+    LaunchedEffect(activeRoute,nowMs) {
+        if(activeRoute) {
+            val wasPinned=pinned
+            pinned=NativePinnedMatch.isPinned(pinContext,headerMatch)
+            if(wasPinned&&!pinned)pinNotice=null
+        }
+    }
+    LaunchedEffect(activeRoute,headerMatch,matchDetails) {
         if(activeRoute && lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) {
             pinned=NativePinnedMatch.isPinned(pinContext,headerMatch)
             if(pinned) {
@@ -1387,12 +1394,15 @@ private fun MatchPage(m:Match, board:List<Match>, favorites:Set<String>, toggleT
                     MatchHeaderClock(headerMatch,scheduled,nowMs,hidden,Modifier.weight(1.45f))
                     MatchHeaderTeam(m,false,favorites,openTeam,toggleTeam,Modifier.weight(1f))
                 }
-                if(headerMatch.phase=="live" && NativePinnedMatch.supported(headerMatch)) {
+                if(pinned || NativePinnedMatch.eligible(headerMatch,nowMs)) {
                     OutlinedButton(onClick={
                         if(!pinned && PreviewMatchNotification.needsPermission(pinContext))
                             pinPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
                         else flipPin()
                     }) { LText(if(pinned) "إيقاف التثبيت" else "ثبّت المباراة",fontSize=12.sp) }
+                    if(pinned && NativePinnedMatch.promotionDisabled(pinContext)) {
+                        TextButton(onClick={NativePinnedMatch.promotionSettings(pinContext)}) { LText("إعدادات البار المباشر",fontSize=12.sp) }
+                    }
                     pinNotice?.let{LText(it,color=muted,fontSize=11.sp,textAlign=TextAlign.Center)}
                 }
             }

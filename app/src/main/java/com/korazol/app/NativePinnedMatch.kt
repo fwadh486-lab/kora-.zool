@@ -14,6 +14,9 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
+import android.os.Bundle
+import android.provider.Settings
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -26,23 +29,63 @@ import java.util.Date
 import java.text.SimpleDateFormat
 
 internal data class PinCopy(val title:String,val status:String,val event:String)
+internal const val PIN_PREMATCH_MS=45*60_000L
+internal const val PIN_START_GRACE_MS=15*60_000L
+
+internal fun pinMatchWindow(match:Match,now:Long):Boolean =
+    match.phase=="live" || match.phase=="upcoming" &&
+        nativeInstant(match.date)?.time?.minus(now)?.let{it in 1L..PIN_PREMATCH_MS}==true
+
+internal fun pinnedCountdownAt(match:Match, progress:SourceMatchProgress?, now:Long):Long? =
+    nativeInstant(match.date)?.time?.takeIf{it-now in 1L..PIN_PREMATCH_MS &&
+        (progress?.phase=="upcoming" || progress==null && match.phase=="upcoming")}
+
+internal fun pinnedFresh(progress:SourceMatchProgress?,now:Long):SourceMatchProgress? =
+    progress?.takeIf{now-it.observedAt in -60_000L..MATCH_CLOCK_FRESH_MS}
+
+internal fun pinnedChip(progress:SourceMatchProgress?,hidden:Boolean,now:Long):String? {
+    if(hidden)return null
+    val fresh=pinnedFresh(progress,now)?.takeIf{it.phase=="live"}?:return null
+    val scores=Regex("""^(\d{1,2})\s*-\s*(\d{1,2})$""").matchEntire(fresh.score.orEmpty())?.groupValues
+    return scores?.let{"${it[1]}–${it[2]}"} ?: if(clockPauseLabel(fresh.state)==null) fresh.clock?.let(::officialClock)?.takeIf{it.length<=7} else null
+}
+internal fun pinnedExpired(match:Match,progress:SourceMatchProgress?,now:Long):Boolean =
+    (progress?.phase=="upcoming" || progress==null && match.phase=="upcoming") &&
+        nativeInstant(match.date)?.time?.let{now>=it+PIN_START_GRACE_MS}==true
+
 
 internal fun pinnedCopy(match:Match, progress:SourceMatchProgress?, event:Moment?, ar:Boolean, hidden:Boolean, now:Long):PinCopy {
     val league=if (ar) NativeLanguage.AR else NativeLanguage.EN
     val title=league.team(match.home)+" × "+league.team(match.away)
-    if(hidden)return PinCopy(title,if(ar)"المباراة مثبّتة · النتيجة مخفية" else "Match pinned · score hidden","")
-    if(progress==null || now-progress.observedAt !in -60_000L..MATCH_CLOCK_FRESH_MS)
-        return PinCopy(title,if(ar)"في انتظار تحديث موثوق" else "Waiting for a verified update","")
-    val pause=when (clockPauseLabel(progress.state)) {
+    val countdown=pinnedCountdownAt(match,progress,now)
+    if(countdown!=null) {
+        val scheduled=SimpleDateFormat("HH:mm",league.locale).format(Date(countdown))
+        return PinCopy(title,(if(ar)"بداية المباراة · " else "Kickoff · ")+scheduled,"")
+    }
+    if(progress?.phase=="upcoming" || progress==null && match.phase=="upcoming")
+        return PinCopy(title,if(ar)"في انتظار تأكيد البداية" else "Waiting for kickoff confirmation","")
+    if(hidden)return PinCopy(title,if(progress?.phase=="finished") {
+        if(ar)"انتهت · النتيجة مخفية" else "Full-time · score hidden"
+    }else if(ar)"المباراة مثبّتة · النتيجة مخفية" else "Match pinned · score hidden","")
+    if(progress?.phase=="finished" && progress.observedAt<=now+60_000L) {
+        val p=progress
+        val scores=Regex("""^(\d{1,2})\s*-\s*(\d{1,2})$""").matchEntire(p.score.orEmpty())?.groupValues
+        val status=(if(ar)"انتهت" else "Full-time")+if(scores==null)"" else " · "+
+            league.team(match.home)+" "+scores[1]+" · "+league.team(match.away)+" "+scores[2]
+        return PinCopy(title,status,"")
+    }
+    val p=pinnedFresh(progress,now)
+       ?: return PinCopy(title,if(ar)"في انتظار تحديث موثوق" else "Waiting for a verified update","")
+    val pause=when (clockPauseLabel(p.state)) {
         "بين الشوطين" -> if(ar)"بين الشوطين" else "Half-time"
         "استراحة الوقت الإضافي" -> if(ar)"استراحة الوقت الإضافي" else "Extra-time break"
         "ركلات الترجيح" -> if(ar)"ركلات الترجيح" else "Penalty shootout"
         "توقفت مؤقتاً" -> if(ar)"توقفت مؤقتاً" else "Temporarily interrupted"
         else -> null
     }
-    val clock=pause ?: progress.clock?.let(::officialClock) ?: (if(ar)"مباشر" else "Live")
+    val clock=pause ?: p.clock?.let(::officialClock) ?: (if(ar)"مباشر" else "Live")
     // Keep each score explicitly beside its team name; never mirror labels independently in RTL.
-    val scores=progress.score?.let{Regex("""^(\d{1,2})\s*-\s*(\d{1,2})$""").matchEntire(it)}?.groupValues
+    val scores=p.score?.let{Regex("""^(\d{1,2})\s*-\s*(\d{1,2})$""").matchEntire(it)}?.groupValues
     val status=if(scores==null) clock else listOf(
         clock,
         league.team(match.home)+" "+scores[1],
@@ -80,6 +123,7 @@ internal object NativePinnedMatch {
     private const val NOTIFICATION=90038
     private const val PERIODIC=90039
     private const val NOW=90040
+    private const val CLOCK_CHECK=90041
     private const val MAX_PIN=4*60*60_000L
     private val lock=Any()
 
@@ -93,7 +137,7 @@ internal object NativePinnedMatch {
     private fun read(context:Context):State?=runCatching{
         val j=JSONObject(preferences(context).getString(KEY,null) ?: return null)
         val m=Match(j.getString("id"),j.getString("league"),j.getString("code"),j.getString("home"),
-            j.getString("away"),"","",j.getString("date"),"","","live",j.getString("provider"),j.optString("slug"))
+            j.getString("away"),j.optString("homeLogo"),j.optString("awayLogo"),j.getString("date"),"","",j.optString("matchPhase","live"),j.getString("provider"),j.optString("slug"))
         val progress=j.optJSONObject("progress")?.let{
             SourceMatchProgress(it.getString("phase"),it.getString("status"),it.optString("clock").takeIf(String::isNotBlank),
                 it.optString("score").takeIf(String::isNotBlank),it.getLong("time"))
@@ -108,6 +152,7 @@ internal object NativePinnedMatch {
         val m=s.match
         val j=JSONObject().put("token",s.token).put("started",s.started).put("id",m.id).put("league",m.league)
             .put("code",m.code).put("home",m.home).put("away",m.away).put("date",m.date)
+            .put("homeLogo",m.homeLogo.takeIf(::allowedReminderCrest).orEmpty()).put("awayLogo",m.awayLogo.takeIf(::allowedReminderCrest).orEmpty()).put("matchPhase",m.phase)
             .put("provider",m.provider).put("slug",m.sourceSlug)
         s.progress?.let{p->j.put("progress",JSONObject().put("phase",p.phase).put("status",p.state)
             .put("clock",p.clock.orEmpty()).put("score",p.score.orEmpty()).put("time",p.observedAt))}
@@ -130,12 +175,25 @@ internal object NativePinnedMatch {
         read(context)?.let{same(it.match,m)&&System.currentTimeMillis()-it.started in 0L until MAX_PIN}==true
     }
 
-    private fun clear(context:Context,token:String?=null) {
+    fun eligible(m:Match,now:Long=System.currentTimeMillis())=supported(m)&&pinMatchWindow(m,now)
+    fun promotionDisabled(context:Context):Boolean=Build.VERSION.SDK_INT>=36 &&
+        runCatching { notificationManager(context)?.canPostPromotedNotifications()==false }.getOrDefault(false)
+    fun promotionSettings(context:Context) {
+        if(Build.VERSION.SDK_INT<36)return
+        val intent=Intent("android.settings.APP_NOTIFICATION_PROMOTION_SETTINGS")
+            .putExtra(Settings.EXTRA_APP_PACKAGE,context.packageName)
+        runCatching{context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))}.onFailure{
+            runCatching{context.startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                .putExtra(Settings.EXTRA_APP_PACKAGE,context.packageName).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))}
+        }
+    }
+    private fun clear(context:Context,token:String?=null,cancelNotice:Boolean=true) {
         if(token!=null&&read(context)?.token!=token)return
         preferences(context).edit().remove(KEY).apply()
-        notificationManager(context)?.cancel(NOTIFICATION)
+        if(cancelNotice)notificationManager(context)?.cancel(NOTIFICATION)
         scheduler(context)?.cancel(PERIODIC)
         scheduler(context)?.cancel(NOW)
+        scheduler(context)?.cancel(CLOCK_CHECK)
     }
 
     private fun schedule(context:Context,periodic:Boolean) {
@@ -145,19 +203,34 @@ internal object NativePinnedMatch {
         runCatching { scheduler(context)?.schedule(job.build()) }
     }
 
+    private fun scheduleClock(context:Context,s:State,now:Long){
+        val kick=pinnedCountdownAt(s.match,s.progress,now)
+        val waitingKick=if((s.progress?.phase=="upcoming" || s.progress==null && s.match.phase=="upcoming") &&
+            nativeInstant(s.match.date)?.time?.let{now in it until it+PIN_START_GRACE_MS}==true) now+90_000L else null
+        val due=kick?.let{it+750L} ?: waitingKick ?: pinnedFresh(s.progress,now)?.takeIf{it.phase=="live"}
+            ?.let{it.observedAt+MATCH_CLOCK_FRESH_MS+1000L}
+        if(due==null||due<=now){scheduler(context)?.cancel(CLOCK_CHECK);return}
+        val delay=(due-now).coerceAtLeast(1000)
+        val job=JobInfo.Builder(CLOCK_CHECK,ComponentName(context,NativePinnedMatchJob::class.java))
+            .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
+            .setMinimumLatency(delay).setOverrideDeadline(delay+30_000L)
+        runCatching{scheduler(context)?.schedule(job.build())}
+    }
+
     fun toggle(context:Context,m:Match):Boolean=synchronized(lock) {
         val prior=read(context)
         if(prior!=null&&same(prior.match,m)){clear(context);return true}
-        if(m.phase!="live" || !supported(m) || PreviewMatchNotification.needsPermission(context))return false
+        if(!eligible(m) || PreviewMatchNotification.needsPermission(context))return false
         val manager=notificationManager(context) ?: return false
         if(!manager.areNotificationsEnabled())return false
         val now=System.currentTimeMillis()
-        val sample=m.sourceProgress?.takeIf{it.phase=="live" && now-it.observedAt in -60_000L..MATCH_CLOCK_FRESH_MS}
+        val sample=pinnedFresh(m.sourceProgress,now)?.takeIf{it.phase==m.phase}
         val next=State(UUID.randomUUID().toString(),now,m,sample,null)
         if(!post(context,next,now))return false
         write(context,next)
         schedule(context,true)
         schedule(context,false)
+        scheduleClock(context,next,now)
         true
     }
 
@@ -172,13 +245,16 @@ internal object NativePinnedMatch {
     fun refresh(context:Context,m:Match,details:MatchDetails?=null)=synchronized(lock){
         val old=read(context) ?: return@synchronized
         if(!same(old.match,m))return@synchronized
-        update(context,old,details?.progress ?: m.sourceProgress,lastMoment(details))
+        val logos=old.match.copy(
+            homeLogo=m.homeLogo.takeIf(::allowedReminderCrest) ?: old.match.homeLogo,
+            awayLogo=m.awayLogo.takeIf(::allowedReminderCrest) ?: old.match.awayLogo)
+        update(context,old.copy(match=logos),details?.progress ?: m.sourceProgress,lastMoment(details))
     }
 
     fun presentationChanged(context:Context)=synchronized(lock){
         val state=read(context) ?: return@synchronized
         val now=System.currentTimeMillis()
-        if(now-state.started !in 0 until MAX_PIN || !post(context,state,now))clear(context)
+        if(now-state.started !in 0 until MAX_PIN || pinnedExpired(state.match,state.progress,now) || !post(context,state,now))clear(context)
     }
 
     @JvmStatic fun requestRefreshFromPush(context:Context,data:Map<String,String>):Unit=synchronized(lock){
@@ -213,6 +289,7 @@ internal object NativePinnedMatch {
         }
         val detail=try{fetchMatchDetails(requested.match)}catch(e:CancellationException){throw e}
             catch(_:Exception){null}
+        withContext(Dispatchers.IO){NativeReminderCrests.loadPinnedPair(requested.match.homeLogo,requested.match.awayLogo)}
         synchronized(lock){
             val current=read(context) ?: return
             if(current.token==requested.token)update(context,current,detail?.progress,lastMoment(detail))
@@ -222,20 +299,29 @@ internal object NativePinnedMatch {
     private fun update(context:Context,state:State,progress:SourceMatchProgress?,event:Moment?) {
         val now=System.currentTimeMillis()
         if(now-state.started !in 0 until MAX_PIN){clear(context,state.token);return}
-        val fresh=progress?.takeIf{now-it.observedAt in -60_000L..MATCH_CLOCK_FRESH_MS &&
-            it.observedAt >= (state.progress?.observedAt ?: Long.MIN_VALUE)}
-        if(fresh!=null&&pinnedTerminal(fresh)){clear(context,state.token);return}
-        if(fresh!=null&&fresh.phase=="upcoming")return
+        val fresh=progress?.takeIf{
+            (pinnedFresh(it,now)!=null || pinnedTerminal(it)&&it.observedAt<=now+60_000L) &&
+                it.observedAt >= (state.progress?.observedAt ?: Long.MIN_VALUE) &&
+                !(state.progress?.phase=="live" && it.phase=="upcoming") &&
+                !(state.match.phase=="live" && it.phase=="upcoming")
+        }
+        if(fresh!=null&&pinnedTerminal(fresh)){
+            // Only a confirmed final score gets a short standard notification;
+            // remove the ongoing Live Update immediately, then let Android time it out.
+            val final=state.copy(match=state.match.copy(phase=fresh.phase),progress=fresh,event=null)
+            val shown=fresh.phase=="finished" && Build.VERSION.SDK_INT>=26 && post(context,final,now,terminal=true)
+            clear(context,state.token,cancelNotice=!shown);return
+        }
         val next=if(fresh!=null) {
-            // Removing/overturning an event must not keep an out-of-date scorer beside a corrected score.
-            val carried=state.event?.takeIf{fresh.score==state.progress?.score && event==null}
-            state.copy(progress=fresh,event=event ?: carried)
+            val carried=state.event?.takeIf{fresh.score==state.progress?.score && event==null && fresh.phase=="live"}
+            state.copy(match=state.match.copy(phase=fresh.phase),progress=fresh,event=if(fresh.phase=="live")event ?: carried else null)
         }else state
-        if(post(context,next,now))write(context,next) else clear(context,state.token)
+        if(pinnedExpired(next.match,next.progress,now)){clear(context,state.token);return}
+        if(post(context,next,now)){write(context,next);scheduleClock(context,next,now)} else clear(context,state.token)
     }
 
     @Suppress("DEPRECATION")
-    private fun post(context:Context,s:State,now:Long):Boolean {
+    private fun post(context:Context,s:State,now:Long,terminal:Boolean=false):Boolean {
         val manager=notificationManager(context) ?: return false
         if(PreviewMatchNotification.needsPermission(context) || !manager.areNotificationsEnabled())return false
         val language=NativeLanguage.fromStored(appSettings(context).getString("appLanguage","ar"))
@@ -247,7 +333,9 @@ internal object NativePinnedMatch {
         val stopIntent=Intent(context,NativePinnedMatchStopReceiver::class.java).setData(Uri.parse("ninety-pin:"+s.token))
         val stop=PendingIntent.getBroadcast(context,NOTIFICATION,stopIntent,PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val copy=pinnedCopy(s.match,s.progress,s.event,language.rtl,hidden,now)
-        val verified=s.progress?.takeIf{!hidden&&now-it.observedAt in -60_000L..MATCH_CLOCK_FRESH_MS}
+        val verified=pinnedFresh(s.progress,now)?.takeIf{!hidden&&it.phase in setOf("live","finished","other")}
+        val countdown=pinnedCountdownAt(s.match,s.progress,now)
+        val timeout=when{terminal->90_000L;countdown!=null->minOf(s.started+MAX_PIN-now,countdown-now+45_000L);else->s.started+MAX_PIN-now}.coerceAtLeast(1L)
         val time=verified?.let {
             (if(language.rtl)"آخر تحديث: " else "Verified at: ")+SimpleDateFormat("HH:mm",language.locale).format(Date(it.observedAt))
         }
@@ -258,15 +346,25 @@ internal object NativePinnedMatch {
             channel.setSound(null,null);channel.enableVibration(false);channel.enableLights(false);channel.setShowBadge(false)
             manager.createNotificationChannel(channel)
             if(manager.getNotificationChannel(CHANNEL)?.importance==NotificationManager.IMPORTANCE_NONE)return false
-            Notification.Builder(context,CHANNEL).setTimeoutAfter((s.started+MAX_PIN-now).coerceAtLeast(1))
+            Notification.Builder(context,CHANNEL).setTimeoutAfter(timeout)
         }else Notification.Builder(context)
         builder.setSmallIcon(R.drawable.ic_notification).setColor(NINETY_NOTIFICATION_GOLD).setContentTitle(copy.title).setContentText(copy.status)
             .setStyle(Notification.BigTextStyle().bigText(text)).setCategory(Notification.CATEGORY_STATUS)
-            .setOnlyAlertOnce(true).setOngoing(true).setAutoCancel(false).setShowWhen(verified!=null)
-            .setWhen(verified?.observedAt ?: now).setVisibility(Notification.VISIBILITY_PRIVATE)
+            .setOnlyAlertOnce(true).setOngoing(!terminal).setAutoCancel(terminal)
+            .setShowWhen(countdown!=null).setWhen(countdown ?: now)
+            .setUsesChronometer(countdown!=null).setChronometerCountDown(countdown!=null)
+            // User explicitly pinned this match. Device-level lock-screen restrictions still apply.
+            .setVisibility(Notification.VISIBILITY_PUBLIC)
             .setContentIntent(content).setDeleteIntent(stop)
-            .addAction(Notification.Action.Builder(null,if(language.rtl)"إيقاف التثبيت" else "Unpin",stop).build())
             .setPriority(Notification.PRIORITY_LOW).setSound(null).setVibrate(null).setDefaults(0)
+        if(!terminal)builder.addAction(Notification.Action.Builder(null,if(language.rtl)"إيقاف التثبيت" else "Unpin",stop).build())
+        NativeReminderCrests.pinnedTile(s.match.homeLogo,s.match.awayLogo,language.rtl)?.let{builder.setLargeIcon(it)}
+        if(Build.VERSION.SDK_INT>=36 && !terminal){
+            // Literal documented extra also works on API 36.0 where the setter can be unavailable.
+            // BigTextStyle is deliberately used instead of RemoteViews to be promotion-eligible.
+            builder.addExtras(Bundle().apply{putBoolean("android.requestPromotedOngoing",true)})
+            if(countdown==null)pinnedChip(s.progress,hidden,now)?.let{builder.setShortCriticalText(it)}
+        }
         return try{manager.notify(NOTIFICATION,builder.build());true}catch(_:SecurityException){false}
     }
 }

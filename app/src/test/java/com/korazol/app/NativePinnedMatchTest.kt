@@ -45,4 +45,42 @@ class NativePinnedMatchTest {
         assertTrue(pinnedTerminal(live.copy(phase="finished",state="FT")))
         assertTrue(pinnedTerminal(live.copy(phase="other",state="PST")))
     }
+    @Test fun optInOnlyImminentOrLiveAndCountdownNeverInventsKickoff(){
+        val upcoming=match.copy(phase="upcoming",score="",status="NS")
+        val kickoff=nativeInstant(upcoming.date)!!.time
+        val pre=SourceMatchProgress("upcoming","NS",null,null,kickoff-120_000)
+        assertTrue(pinMatchWindow(upcoming,kickoff-PIN_PREMATCH_MS))
+        assertFalse(pinMatchWindow(upcoming,kickoff-PIN_PREMATCH_MS-1))
+        assertFalse(pinMatchWindow(upcoming,kickoff))
+        assertTrue(pinMatchWindow(match,kickoff))
+        assertFalse(pinMatchWindow(match.copy(phase="finished"),kickoff))
+        assertEquals(kickoff,pinnedCountdownAt(upcoming,pre,kickoff-120_000))
+        assertTrue(pinnedCopy(upcoming,pre,null,true,false,kickoff-120_000).status.contains("بداية المباراة"))
+        assertNull(pinnedCountdownAt(upcoming,pre,kickoff))
+        assertTrue(pinnedCopy(upcoming,pre,null,true,false,kickoff).status.contains("في انتظار"))
+        assertFalse(pinnedExpired(upcoming,pre,kickoff+PIN_START_GRACE_MS-1))
+        assertTrue(pinnedExpired(upcoming,pre,kickoff+PIN_START_GRACE_MS))
+        assertNull(pinnedCountdownAt(upcoming,live.copy(observedAt=kickoff-120_000),kickoff-120_000))
+    }
+    @Test fun statusChipNeverLeaksHiddenOrStaleOrUnverifiedScore(){
+        assertEquals("2–1",pinnedChip(live,false,now))
+        assertNull(pinnedChip(live,true,now))
+        assertNull(pinnedChip(live,false,now+MATCH_CLOCK_FRESH_MS+1L))
+        assertNull(pinnedChip(live.copy(phase="upcoming"),false,now))
+        assertEquals("67′",pinnedChip(live.copy(score=null),false,now))
+        assertNull(pinnedChip(live.copy(state="HT",score=null),false,now))
+    }
+    @Test fun finalUsesCorrectTeamsWithoutStaleGoalOrSpoiler(){
+        val final=live.copy(phase="finished",state="FT")
+        val shown=pinnedCopy(match,final,goal,true,false,now)
+        assertTrue(shown.status.contains("انتهت"))
+        assertTrue(shown.status.contains("النصر 2"))
+        assertTrue(shown.status.contains("الخلود 1"))
+        assertTrue(shown.event.isEmpty())
+        val hidden=pinnedCopy(match,final,goal,false,true,now)
+        assertTrue(hidden.status.contains("Full-time"))
+        assertFalse(hidden.status.contains("2"))
+        assertTrue(hidden.event.isEmpty())
+        assertNull(pinnedChip(final,false,now))
+    }
 }

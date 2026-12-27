@@ -1314,7 +1314,10 @@ private fun MatchPage(m:Match, board:List<Match>, favorites:Set<String>, toggleT
     val pinContext=androidx.compose.ui.platform.LocalContext.current
     var pinned by remember(m.id,m.code,m.date) { mutableStateOf(NativePinnedMatch.isPinned(pinContext,headerMatch)) }
     var pinNotice by remember(m.id,m.code,m.date) { mutableStateOf<String?>(null) }
+    var pinDiagnostic by remember(m.id,m.code,m.date) { mutableStateOf<String?>(null) }
+    val pinLanguage=LocalNativeLanguage.current
     fun flipPin() {
+        pinDiagnostic=null
         val success=NativePinnedMatch.toggle(pinContext,headerMatch)
         pinned=NativePinnedMatch.isPinned(pinContext,headerMatch)
         pinNotice=if(success) (if(pinned) "المباراة مثبّتة؛ البار حسب دعم الجهاز" else null)
@@ -1400,8 +1403,12 @@ private fun MatchPage(m:Match, board:List<Match>, favorites:Set<String>, toggleT
                             pinPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
                         else flipPin()
                     }) { LText(if(pinned) "إيقاف التثبيت" else "ثبّت المباراة",fontSize=12.sp) }
-                    if(pinned && NativePinnedMatch.promotionDisabled(pinContext)) {
-                        TextButton(onClick={NativePinnedMatch.promotionSettings(pinContext)}) { LText("إعدادات البار المباشر",fontSize=12.sp) }
+                    if(pinned) {
+                        Row(horizontalArrangement=Arrangement.spacedBy(4.dp)){
+                            if(android.os.Build.VERSION.SDK_INT>=36) TextButton(onClick={NativePinnedMatch.promotionSettings(pinContext)}) { LText("إعدادات البار المباشر",fontSize=11.sp) }
+                            TextButton(onClick={pinDiagnostic=NativePinnedMatch.diagnostic(pinContext,pinLanguage)}) { LText("فحص البار المباشر",fontSize=11.sp) }
+                        }
+                        pinDiagnostic?.let{Text(it,color=muted,fontSize=11.sp,textAlign=TextAlign.Center)}
                     }
                     pinNotice?.let{LText(it,color=muted,fontSize=11.sp,textAlign=TextAlign.Center)}
                 }

@@ -21,7 +21,7 @@ internal enum class NativeLanguage(val tag: String) {
 private val savedTeamEnglish = mapOf(
 
     "الهلال السوداني" to "Al Hilal Omdurman","المريخ" to "Al Merrikh","الهلال السعودي" to "Al Hilal",
-    "النصر" to "Al Nassr", "الأهلي" to "Al Ahly", "الزمالك" to "Zamalek",
+    "النصر" to "Al Nassr", "الوصل" to "Al Wasl", "الأهلي" to "Al Ahly", "الزمالك" to "Zamalek",
     "ريال مدريد" to "Real Madrid","برشلونة" to "Barcelona","مانشستر سيتي" to "Manchester City",
     "ليفربول" to "Liverpool","أرسنال" to "Arsenal","بايرن ميونخ" to "Bayern Munich"
 )
@@ -255,6 +255,7 @@ private val englishAlias by lazy {
     "ثبّت المباراة" to "Pin match", "إيقاف التثبيت" to "Unpin match",
     "المباراة مثبّتة في الإشعارات" to "Match pinned in notifications",
     "إعدادات البار المباشر" to "Live update settings",
+    "فحص البار المباشر" to "Check live bar",
     "المباراة مثبّتة؛ البار حسب دعم الجهاز" to "Pinned; live bar depends on device support",
     "ما قدرنا نثبّت المباراة. تأكد من إذن الإشعارات." to "Couldn’t pin the match. Check notification permission.",
     "ما لقينا المباراة في القائمة الحالية." to "This match isn’t in the current match list.",

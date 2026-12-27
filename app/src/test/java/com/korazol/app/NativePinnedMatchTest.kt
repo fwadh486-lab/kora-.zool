@@ -83,4 +83,16 @@ class NativePinnedMatchTest {
         assertTrue(hidden.event.isEmpty())
         assertNull(pinnedChip(final,false,now))
     }
+    @Test fun progressUsesOnlyVerifiedMatchClockOrKickoffAndRespectsHidden() {
+        val kick=now+15*60_000L
+        assertEquals(66,pinnedProgressPercent(kick,null,false,now))
+        assertEquals(0,pinnedProgressPercent(now+PIN_PREMATCH_MS,null,true,now))
+        assertNull(pinnedProgressPercent(null,live,true,now))
+        assertEquals(74,pinnedProgressPercent(null,live,false,now))
+        assertEquals(50,pinnedProgressPercent(null,live.copy(state="HT",clock=null),false,now))
+        assertNull(pinnedProgressPercent(null,live.copy(state="ET",clock="102′"),false,now))
+        assertNull(pinnedProgressPercent(null,live,false,now+MATCH_CLOCK_FRESH_MS+1))
+        assertEquals("الوصل",NativeLanguage.AR.team("Al Wasl"))
+        assertEquals("Al Wasl",NativeLanguage.EN.team("الوصل"))
+    }
 }

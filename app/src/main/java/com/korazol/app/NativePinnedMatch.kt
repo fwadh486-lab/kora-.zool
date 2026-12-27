@@ -49,6 +49,20 @@ internal fun pinnedChip(progress:SourceMatchProgress?,hidden:Boolean,now:Long):S
     val scores=Regex("""^(\d{1,2})\s*-\s*(\d{1,2})$""").matchEntire(fresh.score.orEmpty())?.groupValues
     return scores?.let{"${it[1]}–${it[2]}"} ?: if(clockPauseLabel(fresh.state)==null) fresh.clock?.let(::officialClock)?.takeIf{it.length<=7} else null
 }
+/** Do not extrapolate play or expose hidden minutes. The SDK chronometer is the
+ * exact pre-match timer; the progress strip only reflects last verified progress. */
+internal fun pinnedProgressPercent(countdown:Long?,progress:SourceMatchProgress?,hidden:Boolean,now:Long):Int? {
+    if(countdown!=null&&countdown-now in 1L..PIN_PREMATCH_MS)
+        return ((PIN_PREMATCH_MS-(countdown-now))*100/PIN_PREMATCH_MS).toInt().coerceIn(0,99)
+    if(hidden)return null
+    val p=pinnedFresh(progress,now)?.takeIf{it.phase=="live"} ?: return null
+    if(clockPauseLabel(p.state)=="بين الشوطين")return 50
+    if(clockPauseLabel(p.state)!=null || p.state.uppercase(Locale.ROOT) in setOf("ET","P","BT"))return null
+    val official=p.clock?.let(::officialClock)?:return null
+    val minute=official.substringBefore('′').substringBefore('+').substringBefore(':').toIntOrNull()?:return null
+    return (minute.coerceIn(0,90)*100/90).coerceIn(0,99)
+}
+
 internal fun pinnedExpired(match:Match,progress:SourceMatchProgress?,now:Long):Boolean =
     (progress?.phase=="upcoming" || progress==null && match.phase=="upcoming") &&
         nativeInstant(match.date)?.time?.let{now>=it+PIN_START_GRACE_MS}==true
@@ -178,6 +192,43 @@ internal object NativePinnedMatch {
     fun eligible(m:Match,now:Long=System.currentTimeMillis())=supported(m)&&pinMatchWindow(m,now)
     fun promotionDisabled(context:Context):Boolean=Build.VERSION.SDK_INT>=36 &&
         runCatching { notificationManager(context)?.canPostPromotedNotifications()==false }.getOrDefault(false)
+    /** Read our posted notification only. No notification-listener permission,
+     * private data, device identifiers or telemetry are required. */
+    fun diagnostic(context:Context,language:NativeLanguage):String {
+        val ar=language.rtl
+        val manager=notificationManager(context)
+        fun value(x:Boolean?):String=when(x){
+            true->if(ar)"نعم" else "Yes"
+            false->if(ar)"لا" else "No"
+            null->if(ar)"غير متاح" else "Unavailable"
+        }
+        val active=runCatching{manager?.activeNotifications?.firstOrNull{it.id==NOTIFICATION}?.notification}.getOrNull()
+        if(Build.VERSION.SDK_INT<36)return (if(ar)"Android أقل من 16 · إشعار عادي: " else "Android below 16 · standard notification: ")+value(active!=null)
+        val allowed=runCatching{manager?.canPostPromotedNotifications()}.getOrNull()
+        val requested=active?.extras?.getBoolean("android.requestPromotedOngoing",false)
+        val qualifies=runCatching{active?.hasPromotableCharacteristics()}.getOrNull()
+        val promoted=active?.let{it.flags and Notification.FLAG_PROMOTED_ONGOING!=0}
+        val channel=runCatching{manager?.getNotificationChannel(CHANNEL)?.importance}.getOrNull()
+        return if(ar) listOf(
+            "Android API "+Build.VERSION.SDK_INT,
+            "الإشعار موجود: "+value(active!=null),
+            "إذن الترقية: "+value(allowed),
+            "طلب الترقية: "+value(requested),
+            "معايير Android مكتملة: "+value(qualifies),
+            "النظام رقّى الإشعار: "+value(promoted),
+            "أهمية القناة: "+(channel?.toString()?:"—"),
+            "حتى لو الترقية نعم، ظهور Now Bar بيد نظام سامسونج."
+        ).joinToString("\n") else listOf(
+            "Android API "+Build.VERSION.SDK_INT,
+            "Notification posted: "+value(active!=null),
+            "Promotion permission: "+value(allowed),
+            "Promotion requested: "+value(requested),
+            "Android eligible: "+value(qualifies),
+            "System promoted: "+value(promoted),
+            "Channel importance: "+(channel?.toString()?:"—"),
+            "Even if promoted, Samsung controls Now Bar visibility."
+        ).joinToString("\n")
+    }
     fun promotionSettings(context:Context) {
         if(Build.VERSION.SDK_INT<36)return
         val intent=Intent("android.settings.APP_NOTIFICATION_PROMOTION_SETTINGS")
@@ -360,9 +411,18 @@ internal object NativePinnedMatch {
         if(!terminal)builder.addAction(Notification.Action.Builder(null,if(language.rtl)"إيقاف التثبيت" else "Unpin",stop).build())
         NativeReminderCrests.pinnedTile(s.match.homeLogo,s.match.awayLogo,language.rtl)?.let{builder.setLargeIcon(it)}
         if(Build.VERSION.SDK_INT>=36 && !terminal){
-            // Literal documented extra also works on API 36.0 where the setter can be unavailable.
-            // BigTextStyle is deliberately used instead of RemoteViews to be promotion-eligible.
+            // Public Android 16 ProgressStyle is the native live-update template.
+            // Samsung may still gate the Now Bar by its own device settings.
+            val progress=pinnedProgressPercent(countdown,s.progress,hidden,now)
+            val style=Notification.ProgressStyle()
+            if(progress==null)style.setProgressIndeterminate(true) else style.setProgress(progress)
+            builder.setStyle(style).setColorized(false)
+            builder.setContentText(copy.status+copy.event.takeIf{it.isNotBlank()}?.let{" · "+it}.orEmpty())
+            time?.let{builder.setSubText(it)}
             builder.addExtras(Bundle().apply{putBoolean("android.requestPromotedOngoing",true)})
+            // Android 36.1+ exposes the public setter. Access only that public API,
+            // without calling any private Samsung framework or changing system flags.
+            runCatching{Notification.Builder::class.java.getMethod("setRequestPromotedOngoing",Boolean::class.javaPrimitiveType).invoke(builder,true)}
             if(countdown==null)pinnedChip(s.progress,hidden,now)?.let{builder.setShortCriticalText(it)}
         }
         return try{manager.notify(NOTIFICATION,builder.build());true}catch(_:SecurityException){false}

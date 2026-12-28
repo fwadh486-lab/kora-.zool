@@ -81,6 +81,7 @@ class NativeMainActivity : ComponentActivity() {
         val url=intent?.dataString ?: intent?.getStringExtra("url")
         val link=parseNativeMatchLink(url)
         cachedPreview.value=NativePinnedMatch.cached(this,intent,link) ?: PreviewMatchNotification.cached(this,intent,link)
+            ?: if(intent?.action==OPEN_WATCH_WIDGET) NativeMultiWatch.cached(this,link) else null
         matchLink.value=link
     }
     override fun onNewIntent(intent:android.content.Intent) {
@@ -395,6 +396,7 @@ private sealed interface NativeDetailRoute {
     data class TeamView(val team:NativeTeamRef):NativeDetailRoute
     data class CompetitionView(val code:String):NativeDetailRoute
     data class PlayerView(val ref:NativePlayerRef):NativeDetailRoute
+    data class PlayerCompareView(val first:NativePlayerRef?):NativeDetailRoute
 }
 
 @Composable
@@ -443,11 +445,13 @@ private fun App(activityLifecycle: Lifecycle, matchLink: MutableState<NativeMatc
         hideResults=hidden
         stored.edit().putBoolean("hideResultsNative",hidden).apply()
         NativePinnedMatch.presentationChanged(ctx0)
+        NativeScoreWidget.refreshAll(ctx0)
     }
     fun setLanguage(next:NativeLanguage) {
         language=next
         stored.edit().putString("appLanguage",next.tag).apply()
         NativePinnedMatch.presentationChanged(ctx0)
+        NativeScoreWidget.refreshAll(ctx0)
     }
     var favorites by remember { mutableStateOf(stored.getStringSet("favTeams",emptySet()).orEmpty().toSet()) }
     fun toggleTeam(team:String) {
@@ -491,6 +495,11 @@ private fun App(activityLifecycle: Lifecycle, matchLink: MutableState<NativeMatc
     val pendingLink=matchLink.value
     val allMatches = remember(board,snapshots,publicBoard) { mergeBoard(board.values+listOf(publicBoard),snapshots.values) }
     val candidates=remember(board,snapshots,publicBoard) { board.values.flatten()+publicBoard+snapshots.values.flatten() }
+    LaunchedEffect(allMatches) {
+        NativeMultiWatch.updateBoard(ctx0,allMatches)
+        NativeScoreWidget.onBoardMatches(ctx0,allMatches)
+    }
+    LaunchedEffect(language,hideResults) { NativeScoreWidget.refreshAll(ctx0) }
     val pushReady=remember(ctx0) { nativeGoalPushReady(ctx0) }
     var alertTypes by remember { mutableStateOf(stored.getStringSet("nativeEventTypes",NativeAlertEvent.default).orEmpty().toSet()) }
     var expandedAlerts by remember { mutableStateOf(stored.getBoolean("nativeExpandedAlerts",false)) }
@@ -721,8 +730,13 @@ private fun App(activityLifecycle: Lifecycle, matchLink: MutableState<NativeMatc
                             CompetitionHub(route.code,allMatches,followedCompetitions,::toggleCompetition,::openMatch,::openTeam,
                                 true,::closeDetail) { tab=5;detailTrail=emptyList() }
                         }
-                        is NativeDetailRoute.PlayerView -> NativePlayerPage(route.ref,language,allMatches,::openMatch,::closeDetail)
+                        is NativeDetailRoute.PlayerView -> NativePlayerPage(route.ref,language,allMatches,::openMatch,::closeDetail) { ref ->
+                            detailTrail=detailTrail+NativeDetailRoute.PlayerCompareView(ref)
+                        }
+                        is NativeDetailRoute.PlayerCompareView -> NativePlayerComparePage(route.first,language,allMatches,::closeDetail)
                         null -> when(tab) {
+                            9 -> NativeMultiWatchPage(allMatches,language,hideResults,activityLifecycle,::openMatch){tab=0}
+                            10 -> NativePlayerComparePage(null,language,allMatches){tab=0}
                             5 -> SettingsPage(favorites, followedCompetitions, ::toggleTeam, language, ::setLanguage, appearance, ::setAppearance, allMatches, hideResults, ::setHidden,
                                 ::backupState,::applyBackup,activeAlertTypes,expandedAlerts,::setAlertType) { tab=2;detailTrail=emptyList() }
                             4 -> tabState.SaveableStateProvider("highlights-news") { NinetyHighlightsPage() }
@@ -827,6 +841,18 @@ private fun Home(tab:Int, matches:List<Match>, loading:Boolean, failures:Int, fe
                 }
                 if(!followingOnly || hasFollows) {
                     HomeQuickFilters(activeLeague,scoped,baseMatches,{league=it},openSection,followingOnly)
+                }
+            }
+            if(tab==0 || tab==2) {
+                Surface(onClick={openSection(9)},shape=RoundedCornerShape(12.dp),color=Ninety.panel,
+                    border=androidx.compose.foundation.BorderStroke(1.dp,Ninety.line),modifier=Modifier.fillMaxWidth()){
+                    Row(Modifier.padding(horizontal=10.dp,vertical=7.dp),verticalAlignment=Alignment.CenterVertically,
+                        horizontalArrangement=Arrangement.spacedBy(8.dp)){
+                        CompositionLocalProviderColor(Ninety.gold){NinetyNavIcon(15)}
+                        Text(if(language.rtl)"لوحة المتابعة" else "Watchboard",color=Ninety.ink,fontWeight=FontWeight.Bold,fontSize=13.sp,modifier=Modifier.weight(1f))
+                        Text(if(language.rtl)"حتى ٤ مباريات" else "Up to 4 matches",color=Ninety.subtle,fontSize=10.sp)
+                        CompositionLocalProviderColor(Ninety.gold){NinetyNavIcon(9)}
+                    }
                 }
             }
         }
@@ -1313,6 +1339,8 @@ private fun MatchPage(m:Match, board:List<Match>, favorites:Set<String>, toggleT
     }
     val pinContext=androidx.compose.ui.platform.LocalContext.current
     var pinned by remember(m.id,m.code,m.date) { mutableStateOf(NativePinnedMatch.isPinned(pinContext,headerMatch)) }
+    var watched by remember(m.id,m.code,m.date) { mutableStateOf(NativeMultiWatch.contains(pinContext,headerMatch)) }
+    var watchLimit by remember(m.id,m.code,m.date) { mutableStateOf(false) }
     var pinNotice by remember(m.id,m.code,m.date) { mutableStateOf<String?>(null) }
     var pinStandardIcon by remember(m.id,m.code,m.date) { mutableStateOf(NativePinnedMatch.standardIcon(pinContext)) }
     var pinDiagnostic by remember(m.id,m.code,m.date) { mutableStateOf<String?>(null) }
@@ -1422,6 +1450,17 @@ private fun MatchPage(m:Match, board:List<Match>, favorites:Set<String>, toggleT
                         pinDiagnostic?.let{Text(it,color=muted,fontSize=11.sp,textAlign=TextAlign.Center)}
                     }
                     pinNotice?.let{LText(it,color=muted,fontSize=11.sp,textAlign=TextAlign.Center)}
+                }
+                if(watched || NativeMultiWatch.available(headerMatch) && headerMatch.phase in setOf("live","upcoming")) {
+                    TextButton(onClick={
+                        watchLimit=!NativeMultiWatch.toggle(pinContext,headerMatch)
+                        watched=NativeMultiWatch.contains(pinContext,headerMatch)
+                        if(!watchLimit)NativeScoreWidget.refreshAll(pinContext)
+                    }) {
+                        Text(if(pinLanguage.rtl) {if(watched)"إزالة من لوحة المتابعة" else "إضافة إلى لوحة المتابعة"}
+                            else {if(watched)"Remove from watchboard" else "Add to watchboard"},fontSize=12.sp,color=Ninety.gold)
+                    }
+                    if(watchLimit)Text(if(pinLanguage.rtl)"لوحة المتابعة تستوعب أربع مباريات فقط." else "The watchboard holds up to four matches.",color=muted,fontSize=11.sp)
                 }
             }
         }

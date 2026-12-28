@@ -27,6 +27,8 @@ private data class MenuSection(val tab:Int,val icon:Int,val label:String,val det
 internal fun NinetySections(language:NativeLanguage,onClose:()->Unit,onOpen:(Int)->Unit) {
     val sheet=rememberModalBottomSheetState(skipPartiallyExpanded=true)
     val main=listOf(
+        MenuSection(9,15,"لوحة المتابعة","تابع أربع مباريات في شاشة واحدة"),
+        MenuSection(10,7,"مقارنة اللاعبين","إحصائيات الموسم من المصادر المتاحة"),
         MenuSection(7,5,"البطولات","المباريات والترتيب في مكان واحد"),
         MenuSection(8,6,"كورة السودان","مباريات ونتائج الدوري السوداني"),
         MenuSection(6,7,"الترتيب","جداول الدوريات والبطولات")

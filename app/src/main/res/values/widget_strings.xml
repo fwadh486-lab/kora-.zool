@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_single_label">90+ · One match</string>
+    <string name="widget_double_label">90+ · Two matches</string>
+    <string name="widget_single_description">Your first selected watch-list match.</string>
+    <string name="widget_double_description">Your first two selected watch-list matches.</string>
+    <string name="widget_refresh_label">Refresh scores</string>
+    <string name="widget_empty_label">Choose matches in your watch list</string>
+</resources>

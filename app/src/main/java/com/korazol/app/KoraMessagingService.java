@@ -26,6 +26,7 @@ public class KoraMessagingService extends FirebaseMessagingService {
                 Map<String,String> nativeData=message.getData();
                 // A push only wakes the pinned card; its actual score is independently fetched.
                 NativePinnedMatch.requestRefreshFromPush(this,nativeData);
+                NativeScoreWidget.requestRefreshFromPush(this,nativeData);
                 NativeGoalNotification.receive(this,nativeData);
             }
             return;

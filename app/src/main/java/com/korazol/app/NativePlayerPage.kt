@@ -45,7 +45,7 @@ internal fun prettyPlayerRole(raw:String,language:NativeLanguage):String {
 
 @Composable
 internal fun NativePlayerPage(ref:NativePlayerRef,language:NativeLanguage,matches:List<Match>,
-    openMatch:(Match)->Unit,back:()->Unit) {
+    openMatch:(Match)->Unit,back:()->Unit,compare:((NativePlayerRef)->Unit)?=null) {
     var info by remember(ref) { mutableStateOf<NativePlayerInfo?>(null) }
     var loading by remember(ref) { mutableStateOf(true) }
     var tab by rememberSaveable(ref) { mutableIntStateOf(0) }
@@ -130,6 +130,11 @@ internal fun NativePlayerPage(ref:NativePlayerRef,language:NativeLanguage,matche
                 TextButton(onClick={uriHandler.openUri(credit.licenseUrl)}) {
                     Text(credit.license,color=Ninety.subtle,fontSize=10.sp)
                 }
+            }
+        }
+        if(compare!=null) item("player-compare") {
+            OutlinedButton(onClick={compare(ref)},modifier=Modifier.fillMaxWidth()) {
+                Text(if(language.rtl) "مقارنة اللاعبين" else "Compare players",fontWeight=FontWeight.Bold)
             }
         }
         item("player-tabs") {

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_single_label">90+ · مباراة واحدة</string>
+    <string name="widget_double_label">90+ · مباراتان</string>
+    <string name="widget_single_description">أول مباراة مختارة من لوحة المتابعة.</string>
+    <string name="widget_double_description">أول مباراتين من لوحة المتابعة.</string>
+    <string name="widget_refresh_label">تحديث النتائج</string>
+    <string name="widget_empty_label">اختر مباريات من لوحة المتابعة</string>
+</resources>

@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -170,13 +171,21 @@ private fun ComparePlayerCard(ref:NativePlayerRef?,profile:NativeCompareProfile?
     accent:Color,modifier:Modifier,choose:()->Unit,retry:()->Unit) {
     Column(modifier,horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(6.dp)) {
         val uriHandler=LocalUriHandler.current
-        var credit by remember(profile){mutableStateOf<NativePortraitCredit?>(null)}
-        LaunchedEffect(profile) {
-            if(profile!=null && profile.facts.photo.isBlank() && profile.openPortrait==null && ref!=null)
-                credit=fetchCommonsPortraits(listOf(ref.player.copy(athleteId=profile.id)))[profile.id]
+        val ctx=LocalContext.current
+        val confirmedId=profile?.id ?: ref?.player?.athleteId?.let(::validPlayerId)
+        val local=remember(ref,confirmedId){if(ref!=null&&confirmedId!=null)bundledPortrait(ctx,ref.player.copy(athleteId=confirmedId))else null}
+        val supplied=ref?.let{p->p.player.portraitCredit?.takeIf{confirmedId!=null && p.player.athleteId==confirmedId}}
+        var credit by remember(ref,confirmedId){mutableStateOf<NativePortraitCredit?>(null)}
+        LaunchedEffect(profile,ref,confirmedId) {
+            if(profile!=null && profile.openPortrait==null && local==null && supplied==null && ref!=null)
+                credit=fetchCommonsPortraits(listOf(ref.player.copy(athleteId=profile.id)),ctx)[profile.id]
         }
         val licensed=profile?.openPortrait
-        val portrait=licensed?.uri ?: profile?.facts?.photo?.takeIf{it.isNotBlank()} ?: credit?.uri.orEmpty()
+        val approvedCredit=local ?: supplied ?: credit
+        val verifiedRefPhoto=if(ref!=null&&confirmedId!=null)
+            nativePortraitUrl(ref.player.portrait,confirmedId).ifBlank{verifiedWorkerPortrait(ref.player.portrait)}
+            else ""
+        val portrait=licensed?.uri ?: approvedCredit?.uri ?: profile?.facts?.photo?.takeIf{it.isNotBlank()} ?: verifiedRefPhoto
         val name=profile?.facts?.fullName ?: ref?.player?.name.orEmpty()
         val shirt=profile?.facts?.shirt.orEmpty()
         Box(Modifier.size(86.dp).border(2.dp,accent,CircleShape),contentAlignment=Alignment.Center) {
@@ -199,10 +208,12 @@ private fun ComparePlayerCard(ref:NativePlayerRef?,profile:NativeCompareProfile?
             TextButton(onClick={uriHandler.openUri(licensed.source)},contentPadding=PaddingValues(2.dp)){
                 Text(licensed.author+" · "+licensed.license,color=Ninety.subtle,fontSize=9.sp,textAlign=TextAlign.Center)
             }
-        } else if(credit!=null && portrait==credit?.uri) {
-            val c=credit!!
-            TextButton(onClick={uriHandler.openUri(c.source)},contentPadding=PaddingValues(2.dp)){
-                Text(c.author+" · "+c.license,color=Ninety.subtle,fontSize=9.sp,textAlign=TextAlign.Center)
+        } else if(approvedCredit!=null && portrait==approvedCredit.uri) {
+            TextButton(onClick={uriHandler.openUri(approvedCredit.source)},contentPadding=PaddingValues(2.dp)){
+                Text(approvedCredit.author+" · "+approvedCredit.taken,color=Ninety.subtle,fontSize=9.sp,textAlign=TextAlign.Center)
+            }
+            TextButton(onClick={uriHandler.openUri(approvedCredit.licenseUrl)},contentPadding=PaddingValues(2.dp)){
+                Text(approvedCredit.license+(if(approvedCredit.uri.startsWith("file:///android_asset/")) language.c(" · قص وتصغير"," · Cropped/resized") else ""),color=Ninety.subtle,fontSize=9.sp,textAlign=TextAlign.Center)
             }
         }
         if(ref!=null && profile==null && !loading) TextButton(onClick=retry,contentPadding=PaddingValues(2.dp)){
@@ -300,17 +311,22 @@ private fun NativeComparePicker(language:NativeLanguage,matches:List<Match>,othe
                         TextButton(onClick={rosterRetry++}){Text(language.c("إعادة المحاولة","Retry"))} }
                 }
                 items(rows,key={it.id}) { member ->
-                    val candidate=NativePlayerRef(Player(member.name,member.shirt,member.photo,member.position,
-                        athleteId=member.id,portrait=member.photo),currentTeam)
+                    val ctx=LocalContext.current
+                    val raw=Player(member.name,member.shirt,member.photo,member.position,
+                        athleteId=member.id,portrait=member.photo)
+                    val known=remember(member){bundledPortrait(ctx,raw)}
+                    val selected=known?.let{raw.copy(portrait=it.uri,portraitCredit=it)}?:raw
+                    val candidate=NativePlayerRef(selected,currentTeam)
                     val duplicate=sameCompareSelection(other,candidate)
                     val shape=RoundedCornerShape(12.dp)
                     Row(Modifier.fillMaxWidth().clip(shape).background(Ninety.panel)
                         .clickable(enabled=!duplicate){onPlayer(candidate)}.padding(10.dp),verticalAlignment=Alignment.CenterVertically,
                         horizontalArrangement=Arrangement.spacedBy(9.dp)) {
-                        NativeLineupAvatar(nativePortraitUrl(member.photo,member.id),shirt=member.shirt,diameter=41.dp)
+                        NativeLineupAvatar(selected.portrait,shirt=member.shirt,diameter=41.dp)
                         Column(Modifier.weight(1f)) {
                             Text(language.player(member.name),fontWeight=FontWeight.Bold,color=Ninety.ink,fontSize=14.sp)
                             Text(prettyPlayerRole(member.position,language),color=Ninety.subtle,fontSize=11.sp)
+                            if(known!=null)Text(known.author+" · "+known.license,color=Ninety.subtle,fontSize=9.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
                         }
                         if(duplicate)Text(language.c("مختار","Selected"),color=Ninety.subtle,fontSize=10.sp)
                     }

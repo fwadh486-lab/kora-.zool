@@ -1393,13 +1393,14 @@ private fun MatchPage(m:Match, board:List<Match>, favorites:Set<String>, toggleT
         }
     }
     val openCandidates=remember(identifiedLineup) { identifiedLineup.filter { p ->
-        p.athleteId.isNotBlank() && (p.portrait.isBlank() || verifiedWorkerPortrait(p.portrait).isNotBlank())
+        p.athleteId.isNotBlank() && !p.portrait.startsWith("file:///android_asset/open-portraits/")
     }}
+    val catalogCredits=remember(openCandidates){openCandidates.mapNotNull{p->bundledPortrait(pinContext,p)?.let{p.athleteId to it}}.toMap()}
     var openCredits by remember(m.id,selectedTeam) { mutableStateOf(emptyMap<String,NativePortraitCredit>()) }
     LaunchedEffect(m.id,selectedTeam,tab,openCandidates) {
-        if(tab==1 && openCandidates.isNotEmpty())openCredits=fetchCommonsPortraits(openCandidates)
+        if(tab==1 && openCandidates.isNotEmpty())openCredits=fetchCommonsPortraits(openCandidates,pinContext)
     }
-    val shownLineup=remember(identifiedLineup,openCredits){identifiedLineup.map{it.withCommonsPortrait(openCredits)}}
+    val shownLineup=remember(identifiedLineup,openCredits,catalogCredits){identifiedLineup.map{it.withCommonsPortrait(openCredits+catalogCredits)}}
     val muted=Ninety.subtle
     val stage=matchTimelineStage(headerMatch.phase,headerMatch.status)
     val compact=stage.hasStarted

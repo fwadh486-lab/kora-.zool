@@ -85,8 +85,11 @@ internal fun NativeTeamPage(team:NativeTeamRef,matches:List<Match>,favorites:Set
     var squadCredits by remember(team){mutableStateOf(emptyMap<String,NativePortraitCredit>())}
     LaunchedEffect(main,detail.squad,team) {
         if(main=="squad") {
-            val missing=detail.squad.map{memberRef(it,team).player}.filter{it.portrait.isBlank()}
-            if(missing.isNotEmpty())squadCredits=fetchCommonsPortraits(missing)
+            val missing=detail.squad.map{memberRef(it,team).player}.filter{!it.portrait.startsWith("file:///android_asset/open-portraits/")}
+            if(missing.isNotEmpty()){
+                squadCredits=missing.mapNotNull{p->bundledPortrait(ctx,p)?.let{p.athleteId to it}}.toMap()
+                squadCredits=fetchCommonsPortraits(missing,ctx)
+            }
         }
     }
 

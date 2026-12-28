@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -64,15 +65,16 @@ internal fun NativePlayerPage(ref:NativePlayerRef,language:NativeLanguage,matche
     val sameClub=isNativeTeam(ref.team,club,ref.team.crest,ref.team.league)
     val unknown=language.text("غير متوفر من المصدر")
     val licensed=nativeOpenPortrait(ref.player,ref.team)
-    var fetchedCredit by remember(ref){mutableStateOf<NativePortraitCredit?>(null)}
-    LaunchedEffect(ref,info) {
-        val id=validPlayerId(ref.player.athleteId) ?: info?.athleteId?.let(::validPlayerId)
-        if(id!=null && licensed==null && ref.player.portraitCredit==null && facts?.photo.isNullOrBlank() &&
-            (ref.player.portrait.isBlank() || verifiedWorkerPortrait(ref.player.portrait).isNotBlank()))
-            fetchedCredit=fetchCommonsPortraits(listOf(ref.player.copy(athleteId=id)))[id]
+    val portraitContext=LocalContext.current
+    val portraitId=validPlayerId(ref.player.athleteId) ?: info?.athleteId?.let(::validPlayerId)
+    val local=remember(ref,portraitId){portraitId?.let{bundledPortrait(portraitContext,ref.player.copy(athleteId=it))}}
+    var fetchedCredit by remember(ref,portraitId){mutableStateOf<NativePortraitCredit?>(null)}
+    LaunchedEffect(ref,portraitId) {
+        if(portraitId!=null && licensed==null && local==null && ref.player.portraitCredit==null)
+            fetchedCredit=fetchCommonsPortraits(listOf(ref.player.copy(athleteId=portraitId)),portraitContext)[portraitId]
     }
-    val dynamicCredit=ref.player.portraitCredit ?: fetchedCredit
-    val photo=licensed?.uri ?: facts?.photo?.takeIf{it.isNotBlank()} ?: dynamicCredit?.uri ?: ref.player.portrait
+    val dynamicCredit=local ?: ref.player.portraitCredit ?: fetchedCredit
+    val photo=licensed?.uri ?: dynamicCredit?.uri ?: facts?.photo?.takeIf{it.isNotBlank()} ?: ref.player.portrait
     val credit=licensed?.takeIf{it.uri==photo}
     val openCredit=dynamicCredit?.takeIf{it.uri==photo}
     val uriHandler=LocalUriHandler.current
@@ -117,7 +119,8 @@ internal fun NativePlayerPage(ref:NativePlayerRef,language:NativeLanguage,matche
             }
             if(openCredit!=null) Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp),verticalAlignment=Alignment.CenterVertically) {
                 TextButton(onClick={uriHandler.openUri(openCredit.source)},modifier=Modifier.weight(1f)) {
-                    Text((if(language.rtl) "الصورة: " else "Photo: ")+openCredit.author+" · "+openCredit.taken,color=Ninety.subtle,fontSize=10.sp)
+                    Text((if(language.rtl) "الصورة: " else "Photo: ")+openCredit.author+" · "+openCredit.taken+
+                        (if(openCredit.uri.startsWith("file:///android_asset/portrait-catalog/")) if(language.rtl)" · قص وتصغير" else " · Cropped/resized" else ""),color=Ninety.subtle,fontSize=10.sp)
                 }
                 TextButton(onClick={uriHandler.openUri(openCredit.licenseUrl)}) {Text(openCredit.license,color=Ninety.subtle,fontSize=10.sp)}
             }

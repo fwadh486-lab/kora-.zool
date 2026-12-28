@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-28T00:57:42.962257+00:00",
+  "updated": "2026-12-28T18:55:35.974464+00:00",
   "date": "2026-12-28",
   "source": "ESPN",
   "partial": true,
@@ -13,9 +13,9 @@
       "away": "Club Atlético Morelia",
       "homeLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/229.png",
       "awayLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/221.png",
-      "date": "2026-12-28T20:00Z",
+      "date": "2026-12-28T16:00Z",
       "score": "— : —",
-      "status": "TBD",
+      "status": "Scheduled",
       "phase": "upcoming",
       "live": false,
       "source": "ESPN"
@@ -28,9 +28,9 @@
       "away": "Puebla",
       "homeLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/10125.png",
       "awayLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/231.png",
-      "date": "2026-12-28T20:00Z",
+      "date": "2026-12-28T21:00Z",
       "score": "— : —",
-      "status": "TBD",
+      "status": "Scheduled",
       "phase": "upcoming",
       "live": false,
       "source": "ESPN"

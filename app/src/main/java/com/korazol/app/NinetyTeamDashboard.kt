@@ -137,9 +137,11 @@ internal fun NativeTeamPage(team:NativeTeamRef,matches:List<Match>,favorites:Set
             item("club-identity") {
                 Column(Modifier.fillMaxWidth().background(Ninety.appBar).padding(start=12.dp,end=12.dp,top=9.dp,bottom=15.dp),
                     horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(5.dp)) {
-                    if(team.crest.isBlank()) CompositionLocalProviderColor(Ninety.gold){NinetyNavIcon(5)}
-                    else AsyncImage(team.crest,null,Modifier.size(76.dp))
-                    Text(label,color=Ninety.ink,fontSize=23.sp,fontWeight=FontWeight.Black)
+                    NinetyCrest(team.crest,88.dp)
+                    Text(label,color=Ninety.ink,fontSize=25.sp,fontWeight=FontWeight.Bold)
+                    OutlinedButton(onClick={toggleFollowing()},shape=RoundedCornerShape(12.dp),border=androidx.compose.foundation.BorderStroke(1.dp,Ninety.gold)){
+                        LText(if(followed) "متابَع" else "متابعة",fontSize=14.sp,fontWeight=FontWeight.SemiBold)
+                    }
                     dashboard.profile?.let { Text(language.text("تأسس في")+" "+it.founded,color=Ninety.subtle,fontSize=13.sp) }
                     if(dashboard.profile==null) LText(leagueLabel,color=Ninety.subtle,fontSize=12.sp)
                 }
@@ -278,9 +280,9 @@ private fun TeamTopTabs(rows:List<Pair<String,String>>,selected:String,pick:(Str
     Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(4.dp)) {
         rows.forEach{(k,title)->
             Column(Modifier.weight(1f).clickable(role=Role.Tab){pick(k)},horizontalAlignment=Alignment.CenterHorizontally) {
-                LText(title,Modifier.padding(vertical=9.dp),if(k==selected)Ninety.gold else Ninety.subtle,
-                    fontSize=12.sp,fontWeight=if(k==selected)FontWeight.Bold else FontWeight.Normal,maxLines=1)
-                Box(Modifier.fillMaxWidth().height(2.dp).background(if(k==selected)Ninety.gold else Ninety.appBar))
+                LText(title,Modifier.padding(vertical=9.dp),if(k==selected)Ninety.selectionInk else Ninety.subtle,
+                    fontSize=14.sp,fontWeight=if(k==selected)FontWeight.Bold else FontWeight.Normal,maxLines=1)
+                Box(Modifier.fillMaxWidth().height(2.dp).background(if(k==selected)Ninety.selectionLine else Ninety.appBar))
             }
         }
     }
@@ -289,10 +291,10 @@ private fun TeamTopTabs(rows:List<Pair<String,String>>,selected:String,pick:(Str
 @Composable
 private fun TeamBox(title:String,headlineVisible:Boolean=true,content:@Composable ColumnScope.()->Unit) {
     val shape=RoundedCornerShape(12.dp)
-    Surface(modifier=Modifier.fillMaxWidth().padding(horizontal=10.dp),shape=shape,color=Ninety.panel,
+    Surface(modifier=Modifier.fillMaxWidth().padding(horizontal=12.dp),shape=shape,color=Ninety.panel,
         border=androidx.compose.foundation.BorderStroke(1.dp,Ninety.line)) {
-        Column(Modifier.padding(10.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
-            if(headlineVisible){LText(title,color=Ninety.gold,fontWeight=FontWeight.Bold,fontSize=14.sp);HorizontalDivider(color=Ninety.line)}
+        Column(Modifier.padding(13.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+            if(headlineVisible){LText(title,color=Ninety.gold,fontWeight=FontWeight.Bold,fontSize=16.sp);HorizontalDivider(color=Ninety.line)}
             content()
         }
     }

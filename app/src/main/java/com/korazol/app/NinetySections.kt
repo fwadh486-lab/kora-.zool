@@ -84,3 +84,38 @@ private fun SectionRow(language:NativeLanguage,item:MenuSection,onOpen:(Int)->Un
 @Composable
 internal fun CompositionLocalProviderColor(color:Color,content:@Composable ()->Unit) =
     androidx.compose.runtime.CompositionLocalProvider(LocalContentColor provides color,content=content)
+
+/** Dedicated More screen: one consistent menu, with native routes and no date strip. */
+@Composable
+internal fun NinetySectionsPage(language:NativeLanguage,onOpen:(Int)->Unit) {
+    val groups=listOf(
+        "أدوات المتابعة" to listOf(
+            MenuSection(9,17,"لوحة المتابعة","تابع أربع مباريات في شاشة واحدة"),
+            MenuSection(10,18,"مقارنة اللاعبين","إحصائيات الموسم من المصادر المتاحة"),
+            MenuSection(2,2,"متابعتي","")),
+        "البطولات" to listOf(
+            MenuSection(7,5,"البطولات","المباريات والترتيب في مكان واحد"),
+            MenuSection(8,6,"كورة السودان","مباريات ونتائج الدوري السوداني"),
+            MenuSection(6,7,"الترتيب","جداول الدوريات والبطولات")),
+        "الشكل والإعدادات" to listOf(
+            MenuSection(52,16,"إشعارات المباريات",""),
+            MenuSection(51,8,"مظهر التطبيق",""),
+            MenuSection(51,7,"حجم الخط",""),
+            MenuSection(51,6,"لغة التطبيق",""),
+            MenuSection(54,15,"عن التطبيق",""),
+            MenuSection(5,8,"الإعدادات","اللغة والمفضلة والتنبيهات")))
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal=14.dp,vertical=12.dp),
+        verticalArrangement=Arrangement.spacedBy(13.dp)) {
+        LText("المزيد",color=Ninety.ink,fontSize=26.sp,fontWeight=FontWeight.Bold)
+        groups.forEach { (title,rows)->
+            PreferenceGroup(title) {
+                rows.forEachIndexed { i,item ->
+                    if(i>0) PreferenceDivider()
+                    PreferenceRow(item.icon,item.label,item.detail.takeIf{it.isNotBlank()}?.let(language::text),onClick={onOpen(item.tab)}) {
+                        PreferenceIcon(9,Ninety.subtle)
+                    }
+                }
+            }
+        }
+    }
+}

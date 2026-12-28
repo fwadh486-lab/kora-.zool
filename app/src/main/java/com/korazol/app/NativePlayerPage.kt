@@ -99,23 +99,20 @@ internal fun NativePlayerPage(ref:NativePlayerRef,language:NativeLanguage,matche
         item("player-header") {
             TextButton(onClick=back){Text(language.text("رجوع"))}
             val shape=RoundedCornerShape(22.dp)
-            Row(Modifier.fillMaxWidth().clip(shape)
-                .background(Brush.horizontalGradient(listOf(Ninety.goldBg,Ninety.leaguePanel)))
-                .padding(14.dp),verticalAlignment=Alignment.CenterVertically,
-                horizontalArrangement=Arrangement.spacedBy(12.dp)) {
-                NativeLineupAvatar(photo,shirt=jersey,diameter=76.dp,profile=true)
-                Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(3.dp)) {
-                    val number=jersey.takeIf{it.isNotBlank()}?.let { if(language.rtl) "رقم $it" else "No. $it" }
-                    val summary=listOfNotNull(role.takeIf{it.isNotBlank()},number).joinToString(" · ")
-                    if(summary.isNotBlank()) Text(summary,color=Ninety.gold,fontSize=Ninety.readable(11,1),fontWeight=FontWeight.Bold)
-                    Text(language.player(name),color=Ninety.ink,fontSize=Ninety.readable(22,1),fontWeight=FontWeight.Black)
-                    Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(5.dp)) {
-                        if(sameClub && ref.team.crest.isNotBlank()) AsyncImage(ref.team.crest,null,Modifier.size(17.dp))
-                        Text(language.team(club),color=Ninety.ink,fontSize=Ninety.readable(12,1))
-                    }
-                    if(nations.isNotEmpty()) Text(nations.joinToString(" · "){language.team(it.name)},
-                        color=Ninety.subtle,fontSize=Ninety.readable(11,1),maxLines=2,overflow=TextOverflow.Ellipsis)
+            Column(Modifier.fillMaxWidth().clip(shape).background(Ninety.panel)
+                .border(1.dp,Ninety.line,shape).padding(16.dp),horizontalAlignment=Alignment.CenterHorizontally,
+                verticalArrangement=Arrangement.spacedBy(7.dp)) {
+                NativeLineupAvatar(photo,shirt=jersey,diameter=132.dp,profile=true)
+                Text(language.player(name),color=Ninety.ink,fontSize=25.sp,fontWeight=FontWeight.Bold,textAlign=TextAlign.Center)
+                val number=jersey.takeIf{it.isNotBlank()}?.let { if(language.rtl) "رقم $it" else "No. $it" }
+                val summary=listOfNotNull(role.takeIf{it.isNotBlank()},number).joinToString(" · ")
+                if(summary.isNotBlank()) Text(summary,color=Ninety.gold,fontSize=14.sp,fontWeight=FontWeight.SemiBold)
+                Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(7.dp)) {
+                    if(sameClub && ref.team.crest.isNotBlank()) NinetyCrest(ref.team.crest,25.dp)
+                    Text(language.team(club),color=Ninety.ink,fontSize=15.sp,fontWeight=FontWeight.SemiBold)
                 }
+                if(nations.isNotEmpty()) Text(nations.joinToString(" · "){language.team(it.name)},
+                    color=Ninety.subtle,fontSize=13.sp,maxLines=2,overflow=TextOverflow.Ellipsis,textAlign=TextAlign.Center)
             }
             if(openCredit!=null) Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp),verticalAlignment=Alignment.CenterVertically) {
                 TextButton(onClick={uriHandler.openUri(openCredit.source)},modifier=Modifier.weight(1f)) {
@@ -136,7 +133,7 @@ internal fun NativePlayerPage(ref:NativePlayerRef,language:NativeLanguage,matche
             }
         }
         if(compare!=null) item("player-compare") {
-            OutlinedButton(onClick={compare(ref)},modifier=Modifier.fillMaxWidth()) {
+            OutlinedButton(onClick={compare(ref)},modifier=Modifier.fillMaxWidth().heightIn(min=48.dp),border=androidx.compose.foundation.BorderStroke(1.dp,Ninety.gold)) {
                 Text(if(language.rtl) "مقارنة اللاعبين" else "Compare players",fontWeight=FontWeight.Bold)
             }
         }
@@ -146,9 +143,9 @@ internal fun NativePlayerPage(ref:NativePlayerRef,language:NativeLanguage,matche
                     else listOf("Overview","Fixtures","Statistics")
                 labels.forEachIndexed { index,label ->
                     TextButton(onClick={tab=index},modifier=Modifier.weight(1f).background(
-                        if(tab==index) Ninety.goldBg else Ninety.panel,RoundedCornerShape(10.dp)),
+                        if(tab==index) Ninety.selectionFill else Ninety.panel,RoundedCornerShape(10.dp)),
                         contentPadding=PaddingValues(3.dp)) {
-                        Text(label,color=if(tab==index) Ninety.gold else Ninety.ink,fontSize=Ninety.readable(12,1),textAlign=TextAlign.Center)
+                        Text(label,color=if(tab==index) Ninety.selectionInk else Ninety.ink,fontSize=Ninety.readable(12,1),textAlign=TextAlign.Center)
                     }
                 }
             }
@@ -220,7 +217,7 @@ internal fun NativePlayerPage(ref:NativePlayerRef,language:NativeLanguage,matche
 
 @Composable
 private fun PlayerPanel(title:String,content:@Composable ColumnScope.()->Unit) {
-    Column(Modifier.fillMaxWidth().background(Ninety.panel,RoundedCornerShape(15.dp)).padding(11.dp),
+    Column(Modifier.fillMaxWidth().background(Ninety.panel,RoundedCornerShape(15.dp)).border(1.dp,Ninety.line,RoundedCornerShape(15.dp)).padding(13.dp),
         verticalArrangement=Arrangement.spacedBy(7.dp)) {
         Text(title,color=Ninety.ink,fontWeight=FontWeight.Bold,fontSize=Ninety.readable(14,1))
         content()
@@ -231,7 +228,7 @@ private fun PlayerPanel(title:String,content:@Composable ColumnScope.()->Unit) {
 private fun PlayerTiles(tiles:List<Pair<String,String>>,unknown:String,highlight:Boolean=false) {
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val scale=androidx.compose.ui.platform.LocalDensity.current.fontScale
-        val cols=if(maxWidth<272.dp || scale>1.20f) 2 else 3
+        val cols=if(!highlight || maxWidth<272.dp || scale>1.15f) 2 else 3
         Column(verticalArrangement=Arrangement.spacedBy(5.dp)) {
             tiles.chunked(cols).forEach { row ->
                 Row(horizontalArrangement=Arrangement.spacedBy(5.dp)) {
@@ -245,7 +242,7 @@ private fun PlayerTiles(tiles:List<Pair<String,String>>,unknown:String,highlight
                             horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center) {
                             Text(if(value==unknown) "—" else value,color=if(highlight) Ninety.gold else Ninety.ink,
                                 fontSize=if(highlight) 18.sp else Ninety.readable(14,1),fontWeight=FontWeight.Bold,textAlign=TextAlign.Center)
-                            Text(label,color=Ninety.subtle,fontSize=10.sp,textAlign=TextAlign.Center)
+                            Text(label,color=Ninety.subtle,fontSize=12.sp,textAlign=TextAlign.Center)
                         }
                     }
                     repeat(cols-row.size){Spacer(Modifier.weight(1f))}

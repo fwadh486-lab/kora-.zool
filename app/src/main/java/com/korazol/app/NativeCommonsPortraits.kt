@@ -65,7 +65,17 @@ private val openLicenses=mapOf("CC BY 3.0" to "https://creativecommons.org/licen
     "CC BY-SA 4.0" to "https://creativecommons.org/licenses/by-sa/4.0",
     "CC0 1.0" to "https://creativecommons.org/publicdomain/zero/1.0")
 
-internal fun parseCommonsCredits(doc:JSONObject,candidates:List<CommonsCandidate>,nowYear:Int):Map<String,NativePortraitCredit> {
+// Rolling 36-month window, using UTC dates. The calendar changing on January 1 is not itself a reason to remove a portrait.
+internal fun recentPortraitDate(taken:String,now:Long):Boolean {
+    if(!taken.matches(Regex("20[0-9]{2}-[0-9]{2}-[0-9]{2}")))return false
+    val date=nativeInstant(taken+"T00:00Z")?.time?:return false
+    val cutoff=java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("UTC")).apply {
+        timeInMillis=now;set(java.util.Calendar.HOUR_OF_DAY,0);set(java.util.Calendar.MINUTE,0)
+        set(java.util.Calendar.SECOND,0);set(java.util.Calendar.MILLISECOND,0);add(java.util.Calendar.YEAR,-3)
+    }.timeInMillis
+    return date in cutoff..now
+}
+internal fun parseCommonsCredits(doc:JSONObject,candidates:List<CommonsCandidate>,now:Long=System.currentTimeMillis()):Map<String,NativePortraitCredit> {
     val pages=doc.optJSONObject("query")?.optJSONObject("pages") ?: return emptyMap()
     val byFile=candidates.groupBy{fileKey(it.file)}
     val results=mutableMapOf<String,NativePortraitCredit>()
@@ -81,8 +91,7 @@ internal fun parseCommonsCredits(doc:JSONObject,candidates:List<CommonsCandidate
         // Require exactly the declared standard licence; never NC, ND, fair use or unknown rights.
         if(value("LicenseUrl").trimEnd('/')!=expected || value("Restrictions").lowercase().trim() !in setOf("","personality"))continue
         val taken=Regex("^([0-9]{4})-([0-9]{2})-([0-9]{2})").find(value("DateTimeOriginal"))?.value ?: continue
-        val year=taken.take(4).toIntOrNull() ?: continue
-        if(year !in (nowYear-2)..nowYear || nativeInstant(taken+"T00:00Z")==null || (nativeInstant(taken+"T00:00Z")?.time ?: Long.MAX_VALUE)>System.currentTimeMillis()) continue
+        if(!recentPortraitDate(taken,now))continue
         val author=clean(value("Artist")).takeIf{it.isNotBlank()&&!it.equals("Unknown",true)} ?: continue
         val thumb=i.optString("thumburl")
         val uri=runCatching{URI(thumb)}.getOrNull() ?: continue
@@ -95,15 +104,14 @@ internal fun parseCommonsCredits(doc:JSONObject,candidates:List<CommonsCandidate
 }
 
 internal data class BundledPortrait(val name:String,val credit:NativePortraitCredit)
-internal fun parseBundledPortraitCatalog(doc:JSONObject?,nowYear:Int):Map<String,BundledPortrait> {
+internal fun parseBundledPortraitCatalog(doc:JSONObject?,now:Long=System.currentTimeMillis()):Map<String,BundledPortrait> {
     val entries=doc?.optJSONArray("players")?:return emptyMap()
     return (0 until entries.length().coerceAtMost(1000)).mapNotNull { i->
         val p=entries.optJSONObject(i)?:return@mapNotNull null
         val id=validPlayerId(p.optString("id"))?:return@mapNotNull null
         val name=p.optString("name").takeIf{playerNameKey(it).length>=4}?:return@mapNotNull null
         val date=p.optString("taken")
-        if(!date.matches(Regex("20[0-9]{2}-[0-9]{2}-[0-9]{2}"))||date.take(4).toInt() !in (nowYear-2)..nowYear ||
-            (nativeInstant(date+"T00:00Z")?.time?:Long.MAX_VALUE)>System.currentTimeMillis())return@mapNotNull null
+        if(!recentPortraitDate(date,now))return@mapNotNull null
         val license=p.optString("license")
         val standard=openLicenses[license]?:return@mapNotNull null
         if(p.optString("licenseUrl").trimEnd('/')!=standard)return@mapNotNull null
@@ -122,14 +130,14 @@ private fun readCatalog(context:Context):Map<String,BundledPortrait>{
     return synchronized(portraitCache){
         bundledCatalog?:runCatching {
             val raw=context.assets.open("portrait-catalog/manifest.json").bufferedReader().use{it.readText()}
-            parseBundledPortraitCatalog(JSONObject(raw),java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("UTC")).get(java.util.Calendar.YEAR))
+            parseBundledPortraitCatalog(JSONObject(raw))
                 .filterKeys{id->runCatching{context.assets.open("portrait-catalog/$id.webp").use{it.read()!=-1}}.getOrDefault(false)}
         }.getOrDefault(emptyMap()).also{bundledCatalog=it}
     }
 }
 internal fun bundledPortrait(context:Context,player:Player):NativePortraitCredit? {
     val id=validPlayerId(player.athleteId)?:return null
-    return readCatalog(context)[id]?.takeIf{portraitNameMatches(it.name,player.name)||portraitNameMatches(player.name,it.name)}?.credit
+    return readCatalog(context)[id]?.takeIf{recentPortraitDate(it.credit.taken,System.currentTimeMillis())&&(portraitNameMatches(it.name,player.name)||portraitNameMatches(player.name,it.name))}?.credit
 }
 
 private data class CachedPortrait(val credit:NativePortraitCredit?,val expires:Long)
@@ -144,9 +152,7 @@ private fun restorePortrait(context:Context,id:String,name:String,now:Long):Cach
     val expected=openLicenses[license]?:return null
     if(p.getString("licenseUrl").trimEnd('/')!=expected)return null
     val date=p.getString("taken")
-    val year=java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("UTC")).get(java.util.Calendar.YEAR)
-    if(!date.matches(Regex("20[0-9]{2}-[0-9]{2}-[0-9]{2}")) || date.take(4).toInt() !in (year-2)..year ||
-        (nativeInstant(date+"T00:00Z")?.time?:Long.MAX_VALUE)>now)return null
+    if(!recentPortraitDate(date,now))return null
     val image=URI(p.getString("uri"));val source=URI(p.getString("source"))
     if(image.scheme!="https"||image.host !in setOf("upload.wikimedia.org","thumb.wikimedia.org")||image.port!=-1||
         image.rawUserInfo!=null||image.rawFragment!=null||!image.path.startsWith("/wikipedia/commons/")||
@@ -209,8 +215,7 @@ internal suspend fun fetchCommonsPortraits(players:List<Player>,context:Context?
         val index=publicCommonsJson("https://query.wikidata.org/sparql?format=json&query="+enc(q)) ?: continue
         val candidates=parseCommonsCandidates(index,group)
         val doc=if(candidates.isEmpty())JSONObject() else publicCommonsJson("https://commons.wikimedia.org/w/api.php?action=query&format=json&prop=imageinfo&iiprop=url%7Cextmetadata&iiurlwidth=500&titles="+enc(candidates.joinToString("|"){"File:"+it.file})) ?: continue
-        val nowYear=java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("UTC")).get(java.util.Calendar.YEAR)
-        val credits=parseCommonsCredits(doc,candidates,nowYear)
+        val credits=parseCommonsCredits(doc,candidates,now)
         // Bound process-wide cache; failures are not retained as missing forever.
         if(portraitCache.size>600)portraitCache.clear()
         for(id in ids){

@@ -58,6 +58,8 @@ import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import java.io.IOException
 import java.net.HttpURLConnection
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.lifecycle.Lifecycle
@@ -138,7 +140,9 @@ private fun fetchLeague(code:String, name:String, range:String): List<Match> {
     connection.readTimeout = 4500
     try {
         val text = connection.inputStream.bufferedReader().use { it.readText() }
-            val events = JSONObject(text).optJSONArray("events") ?: throw IOException("Missing events")
+            val root=JSONObject(text)
+            val leagueLogo=verifiedLeagueLogo(root,code)
+            val events = root.optJSONArray("events") ?: throw IOException("Missing events")
             for (i in 0 until events.length()) {
                 val e = events.getJSONObject(i)
                 val comp = e.optJSONArray("competitions")?.optJSONObject(0) ?: continue
@@ -158,7 +162,7 @@ private fun fetchLeague(code:String, name:String, range:String): List<Match> {
                 val date = e.optString("date")
                 if (id.isBlank() || date.isBlank() || home.isBlank() || away.isBlank()) continue
                 out.add(Match(id,name,code,home,away,hl,al,date,progress.state,progress.score.orEmpty(),phase,
-                    sourceProgress=progress))
+                    sourceProgress=progress,leagueLogo=leagueLogo))
             }
     } finally { connection.disconnect() }
     return out.distinctBy { it.id }
@@ -256,8 +260,10 @@ private fun matchIdentity(m:Match):String {
     return "${m.code}:$minute:"+listOf(key(m.home),key(m.away)).sorted().joinToString("|")
 }
 private fun mergeBoard(live: Collection<List<Match>>, snapshots: Collection<List<Match>>): List<Match> {
-    return (live.flatten()+snapshots.flatten()).distinctBy { "${it.code}:${it.id}" }
-        .distinctBy(::matchIdentity).sortedBy { kickoff(it)?.time ?: Long.MAX_VALUE }
+    val available=live.flatten()+snapshots.flatten()
+    val logos=available.filter{it.leagueLogo.isNotBlank()}.groupBy{it.code}.mapValues{(_,rows)->rows.map{it.leagueLogo}.distinct().singleOrNull().orEmpty()}
+    return available.distinctBy { "${it.code}:${it.id}" }.distinctBy(::matchIdentity)
+        .map { it.copy(leagueLogo=logos[it.code].orEmpty()) }.sortedBy { kickoff(it)?.time ?: Long.MAX_VALUE }
 }
 private fun resolveMatch(link:NativeMatchLink, raw:List<Match>, displayed:List<Match>):Match? {
     val exact=raw.filter { link.matches(it.id,it.code,kickoff(it)?.let{date->utcFeedDay(date.time).replace("-","")}.orEmpty()) }
@@ -402,6 +408,11 @@ private sealed interface NativeDetailRoute {
 @Composable
 private fun App(activityLifecycle: Lifecycle, matchLink: MutableState<NativeMatchLink?>, cache: MutableState<Match?>, introRequested:MutableState<Boolean>, applyAppearance:(NinetyAppearance)->Unit, finishApp:()->Unit) {
     var tab by remember { mutableStateOf(0) }
+    var settingsFocus by remember { mutableIntStateOf(0) }
+    fun openMenuSection(index:Int){
+        settingsFocus=when(index){51->1;52->2;54->4;else->0}
+        tab=if(index in setOf(51,52,54))5 else index
+    }
     var detailTrail by remember { mutableStateOf<List<NativeDetailRoute>>(emptyList()) }
     fun closeDetail() { detailTrail=detailTrail.dropLast(1) }
     fun openMatch(match:Match) { detailTrail=detailTrail+NativeDetailRoute.MatchView(match) }
@@ -418,13 +429,11 @@ private fun App(activityLifecycle: Lifecycle, matchLink: MutableState<NativeMatc
     val listState=androidx.compose.foundation.lazy.rememberLazyListState()
     val tabState=rememberSaveableStateHolder()
     var exitDialog by remember { mutableStateOf(false) }
-    var more by remember { mutableStateOf(false) }
     var linkMissing by remember { mutableStateOf(false) }
     BackHandler {
         when {
             detailTrail.isNotEmpty() -> closeDetail()
             matchLink.value!=null -> { matchLink.value=null; cache.value=null }
-            more -> more=false
             tab!=0 -> tab=0
             else -> exitDialog=true
         }
@@ -439,6 +448,13 @@ private fun App(activityLifecycle: Lifecycle, matchLink: MutableState<NativeMatc
         stored.edit().putString(NinetyAppearance.PREF_KEY,next.key).apply()
     }
     LaunchedEffect(appearance) { applyAppearance(appearance) }
+    var textSize by remember { mutableStateOf(NinetyTextSize.restored(stored.getString(NinetyTextSize.PREF_KEY,null))) }
+    fun setTextSize(next:NinetyTextSize) {
+        textSize=next
+        stored.edit().putString(NinetyTextSize.PREF_KEY,next.key).apply()
+    }
+    val deviceDensity=LocalDensity.current
+    val appDensity=remember(deviceDensity,textSize){Density(deviceDensity.density,deviceDensity.fontScale*textSize.factor)}
 
     var hideResults by remember { mutableStateOf(stored.getBoolean("hideResultsNative",false)) }
     fun setHidden(hidden:Boolean) {
@@ -643,12 +659,11 @@ private fun App(activityLifecycle: Lifecycle, matchLink: MutableState<NativeMatc
         }
     }
     CompositionLocalProvider(LocalNativeLanguage provides language, LocalHideResults provides hideResults,
-        LocalNinetyAppearance provides appearance,
+        LocalNinetyAppearance provides appearance, LocalDensity provides appDensity,
         LocalLayoutDirection provides if(language.rtl) LayoutDirection.Rtl else LayoutDirection.Ltr) {
     MaterialTheme(colorScheme=Ninety.colors, shapes=Ninety.shapes, typography=Ninety.typographyFor(language)) {
         NinetyBetaUpdates(activityLifecycle, eligibleToShow = onboarded && !introRequested.value &&
-            !more && !exitDialog && !linkMissing && matchLink.value == null && detailTrail.isEmpty() && tab == 0)
-        if(more) NinetySections(language,onClose={more=false},onOpen={index -> more=false;tab=index;detailTrail=emptyList()})
+            !exitDialog && !linkMissing && matchLink.value == null && detailTrail.isEmpty() && tab == 0)
         if(linkMissing) AlertDialog(onDismissRequest={linkMissing=false},
             title={LText("فتح المباراة")},text={LText("ما لقينا المباراة في القائمة الحالية.")},
             confirmButton={TextButton(onClick={linkMissing=false}){LText("إغلاق")}})
@@ -664,13 +679,14 @@ private fun App(activityLifecycle: Lifecycle, matchLink: MutableState<NativeMatc
                     Row(Modifier.fillMaxWidth().statusBarsPadding().heightIn(min=50.dp).padding(horizontal=14.dp),
                         verticalAlignment=Alignment.CenterVertically) {
                         Box(Modifier.weight(1f),contentAlignment=Alignment.CenterStart) { NinetyBrand() }
-                        OutlinedButton(onClick={more=true},shape=RoundedCornerShape(9.dp),
-                            contentPadding=PaddingValues(horizontal=8.dp,vertical=4.dp),
-                            border=androidx.compose.foundation.BorderStroke(1.dp,Ninety.line),
-                            colors=ButtonDefaults.outlinedButtonColors(contentColor=Ninety.subtle)) {
-                            NinetyNavIcon(4)
-                            Spacer(Modifier.width(5.dp))
-                            LText("الأقسام",fontSize=Ninety.readable(11,1),fontWeight=FontWeight.Bold)
+                        IconButton(onClick={tab=9;detailTrail=emptyList()},modifier=Modifier.semantics{contentDescription=language.text("لوحة المتابعة")}) {
+                            CompositionLocalProviderColor(Ninety.ink){NinetyNavIcon(17)}
+                        }
+                        IconButton(onClick={tab=3;detailTrail=emptyList()},modifier=Modifier.semantics{contentDescription=language.text("البحث")}) {
+                            CompositionLocalProviderColor(Ninety.ink){NinetyNavIcon(3)}
+                        }
+                        IconButton(onClick={openMenuSection(52);detailTrail=emptyList()},modifier=Modifier.semantics{contentDescription=language.text("إشعارات المباريات")}) {
+                            CompositionLocalProviderColor(Ninety.ink){NinetyNavIcon(16)}
                         }
                     }
                 }
@@ -680,11 +696,12 @@ private fun App(activityLifecycle: Lifecycle, matchLink: MutableState<NativeMatc
                 val active=route?.match
                 val compactRoute=active!=null && (allMatches.firstOrNull { matchIdentity(it)==matchIdentity(active) } ?: active).phase in setOf("live","finished")
                 if(!compactRoute) NavigationBar(containerColor=Ninety.appBar,tonalElevation=0.dp) {
-                    listOf("اليوم","مباشر","متابعتي","البحث","ملخصات").forEachIndexed { i,label ->
-                        NavigationBarItem(selected=tab==i, onClick={if(tab!=i) tab=i;detailTrail=emptyList()},
-                            icon={NinetyNavIcon(if(i==4) 14 else i)}, label={Text(if(i==4 && !language.rtl) "Highlights" else language.text(label),fontSize=Ninety.readable(if(i==4) 10 else 11,1),maxLines=1)},
-                            colors=NavigationBarItemDefaults.colors(selectedIconColor=Ninety.gold,selectedTextColor=Ninety.gold,
-                                unselectedIconColor=Ninety.subtle,unselectedTextColor=Ninety.subtle,indicatorColor=Ninety.goldBg))
+                    listOf(Triple(0,0,"المباريات"),Triple(4,15,"الأخبار"),Triple(2,2,"متابعتي"),Triple(11,19,"المزيد")).forEach { (index,icon,label) ->
+                        NavigationBarItem(selected=tab==index||index==11&&tab in setOf(5,6,7,8,9,10),
+                            onClick={tab=index;detailTrail=emptyList()},icon={NinetyNavIcon(icon)},
+                            label={LText(label,fontSize=11.sp,maxLines=1)},
+                            colors=NavigationBarItemDefaults.colors(selectedIconColor=Ninety.selectionInk,selectedTextColor=Ninety.selectionInk,
+                                unselectedIconColor=Ninety.subtle,unselectedTextColor=Ninety.subtle,indicatorColor=Ninety.selectionFill))
                     }
                 }
             }
@@ -737,7 +754,8 @@ private fun App(activityLifecycle: Lifecycle, matchLink: MutableState<NativeMatc
                         null -> when(tab) {
                             9 -> NativeMultiWatchPage(allMatches,language,hideResults,activityLifecycle,::openMatch){tab=0}
                             10 -> NativePlayerComparePage(null,language,allMatches){tab=0}
-                            5 -> SettingsPage(favorites, followedCompetitions, ::toggleTeam, language, ::setLanguage, appearance, ::setAppearance, allMatches, hideResults, ::setHidden,
+                            11 -> NinetySectionsPage(language,onOpen={index->openMenuSection(index);detailTrail=emptyList()})
+                            5 -> SettingsPage(favorites, followedCompetitions, ::toggleTeam, language, ::setLanguage, appearance, ::setAppearance, textSize, ::setTextSize, settingsFocus, allMatches, hideResults, ::setHidden,
                                 ::backupState,::applyBackup,activeAlertTypes,expandedAlerts,::setAlertType) { tab=2;detailTrail=emptyList() }
                             4 -> tabState.SaveableStateProvider("highlights-news") { NinetyHighlightsPage() }
                             6 -> StandingsPage()
@@ -826,7 +844,7 @@ private fun Home(tab:Int, matches:List<Match>, loading:Boolean, failures:Int, fe
             verticalArrangement=Arrangement.spacedBy(5.dp)) {
             Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
                 LText(listOf("المباريات","مباشر","متابعتي","البحث").getOrElse(tab) { "المباريات" },
-                    color=Ninety.ink,fontSize=Ninety.readable(23),fontWeight=FontWeight.Black)
+                    color=Ninety.ink,fontSize=22.sp,fontWeight=FontWeight.Bold)
                 Spacer(Modifier.weight(1f))
                 if(tab==0 || tab==1) BoardUpdateLabel(health,refreshedAt,loading,refresh)
                 else TextButton(onClick=refresh,enabled=!loading){LText("تحديث",fontSize=11.sp)}
@@ -843,7 +861,7 @@ private fun Home(tab:Int, matches:List<Match>, loading:Boolean, failures:Int, fe
                     HomeQuickFilters(activeLeague,scoped,baseMatches,{league=it},openSection,followingOnly)
                 }
             }
-            if(tab==0 || tab==2) {
+            if(tab==2) {
                 Surface(onClick={openSection(9)},shape=RoundedCornerShape(12.dp),color=Ninety.panel,
                     border=androidx.compose.foundation.BorderStroke(1.dp,Ninety.line),modifier=Modifier.fillMaxWidth()){
                     Row(Modifier.padding(horizontal=10.dp,vertical=7.dp),verticalAlignment=Alignment.CenterVertically,
@@ -945,7 +963,7 @@ private fun Home(tab:Int, matches:List<Match>, loading:Boolean, failures:Int, fe
                     }
                     list.groupBy { it.code }.forEach { (code, games) ->
                         item(key="league:$day:$code") {
-                            LeagueBand(games.first().league,true,code.takeIf { it in boardLeagues }?.let { leagueCode -> { openCompetition(leagueCode) } })
+                            LeagueBand(games.first().league,true,games.first().leagueLogo,code.takeIf { it in boardLeagues }?.let { leagueCode -> { openCompetition(leagueCode) } })
                         }
                         items(games,key={"${it.code}:${it.id}"}) { m -> MatchCard(m){open(m)} }
                     }
@@ -964,7 +982,7 @@ private fun HomeScopeSwitch(showAll:Boolean,mode:String,onPick:(String)->Unit) {
         listOf(Triple("following","متابعتي",!showAll && mode!="live"),Triple("all","كل المباريات",showAll && mode!="live"),
             Triple("live","مباشر",mode=="live")).forEach{(id,label,on)->
             val shape=RoundedCornerShape(10.dp)
-            if(dark) Box(Modifier.weight(1f).heightIn(min=44.dp).clip(shape)
+            Box(Modifier.weight(1f).heightIn(min=44.dp).clip(shape)
                 .background(if(on) Ninety.selectionFill else Ninety.appBar)
                 .selectable(selected=on,role=Role.Tab,onClick={onPick(id)})
                 .padding(horizontal=5.dp,vertical=2.dp),contentAlignment=Alignment.Center) {
@@ -972,7 +990,7 @@ private fun HomeScopeSwitch(showAll:Boolean,mode:String,onPick:(String)->Unit) {
                     maxLines=2,textAlign=TextAlign.Center,fontWeight=if(on) FontWeight.Bold else FontWeight.Medium)
                 if(on) Spacer(Modifier.align(Alignment.BottomCenter).fillMaxWidth(.72f).height(2.dp)
                     .background(Ninety.selectionLine,RoundedCornerShape(2.dp)))
-            } else FilterChip(selected=on,onClick={onPick(id)},label={LText(label,fontSize=12.sp,maxLines=1)})
+            }
         }
     }
 }
@@ -1061,7 +1079,7 @@ private fun HomeTimelineList(plan:HomeTimeline,state:androidx.compose.foundation
               LText("النتائج السابقة فوق",color=Ninety.subtle,fontSize=10.sp)
           } else Spacer(Modifier.width(4.dp))
           TextButton(onClick=openResults,contentPadding=PaddingValues(horizontal=7.dp,vertical=2.dp),
-              modifier=Modifier.heightIn(min=38.dp)){LText("جميع النتائج",fontSize=11.sp)}
+              modifier=Modifier.heightIn(min=38.dp)){LText("جميع النتائج",fontSize=12.sp)}
       }
       BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
         val viewport=maxHeight
@@ -1072,7 +1090,7 @@ private fun HomeTimelineList(plan:HomeTimeline,state:androidx.compose.foundation
                     is BoardRow.MatchRow -> Box(Modifier.heightIn(min=45.dp)) {
                         MatchCard(row.match,grouped=true,groupFirst=row.groupFirst,groupLast=row.groupLast){open(row.match)}
                     }
-                    is BoardRow.LeagueRow -> LeagueBand(row.league,row.sectionFirst,
+                    is BoardRow.LeagueRow -> LeagueBand(row.league,row.sectionFirst,row.logo,
                         row.code.takeIf { it in boardLeagues }?.let { code -> { openCompetition(code) } })
                     is BoardRow.DateRow -> {
                         if(row.phase==BoardTime.EMPTY) {
@@ -1093,7 +1111,7 @@ private fun HomeTimelineList(plan:HomeTimeline,state:androidx.compose.foundation
                                 if(row.phase==BoardTime.LIVE) Box(Modifier.padding(end=6.dp).size(7.dp).background(Ninety.live,CircleShape))
                                 val label=if(row.phase==BoardTime.ARCHIVE) dayLabel+" · "+language.text("النتائج السابقة") else dayLabel
                                 val dark=Ninety.referenceDark
-                                Text(label,color=if(dark && row.phase==BoardTime.LIVE) Ninety.live else Ninety.ink,
+                                Text(label,color=if(row.phase==BoardTime.LIVE) Ninety.gold else Ninety.ink,
                                     fontWeight=FontWeight.Bold,fontSize=Ninety.readable(15,3),modifier=Modifier.weight(1f),maxLines=2)
                                 Text(language.matchCount(row.count),color=Ninety.subtle,fontSize=11.sp,
                                     modifier=Modifier.padding(start=6.dp).let {
@@ -1135,13 +1153,13 @@ private fun HomeTimelineList(plan:HomeTimeline,state:androidx.compose.foundation
 }
 
 @Composable
-private fun LeagueBand(label:String,first:Boolean,open:(()->Unit)?=null) {
+private fun LeagueBand(label:String,first:Boolean,logo:String="",open:(()->Unit)?=null) {
     val top=RoundedCornerShape(topStart=12.dp,topEnd=12.dp)
     val direction=Modifier.fillMaxWidth().padding(top=if(first)0.dp else if(Ninety.referenceDark) 10.dp else 7.dp).clip(top).background(Ninety.leaguePanel)
     val target=if(open==null) direction else direction.heightIn(min=40.dp).clickable(role=Role.Button,onClick=open)
     Row(target.padding(horizontal=9.dp,vertical=4.dp),verticalAlignment=Alignment.CenterVertically,
         horizontalArrangement=Arrangement.spacedBy(5.dp)) {
-        CompositionLocalProviderColor(Ninety.gold){ Box(Modifier.size(17.dp),contentAlignment=Alignment.Center){NinetyNavIcon(5)} }
+        NinetyCrest(logo,25.dp)
         LText(label,Modifier.weight(1f),Ninety.competitionInk(if(open==null) Ninety.subtle else Ninety.ink),Ninety.readable(12,3),FontWeight.Bold)
         if(open!=null) CompositionLocalProviderColor(Ninety.gold) { NinetyNavIcon(9) }
     }
@@ -1158,44 +1176,38 @@ fun MatchCard(m:Match, grouped:Boolean=false,groupFirst:Boolean=true,groupLast:B
         else -> RoundedCornerShape(0.dp)
     }
     val dark=Ninety.referenceDark
-    val accent=Ninety.selectionLine
-    val rtl=LocalLayoutDirection.current==LayoutDirection.Rtl
     val frame=Modifier.fillMaxWidth().clip(tile).background(Ninety.panel).let {
-        if(dark) it.drawBehind {
-            val width=1.5.dp.toPx()
-            drawRect(accent,topLeft=Offset(if(rtl) size.width-width else 0f,0f),
-                size=Size(width,size.height))
-        } else if(grouped) it else it.border(1.dp,Ninety.line,tile)
+        if(grouped)it else it.border(1.dp,Ninety.line,tile)
     }.clickable{onClick()}
     Column(frame) {
         if(grouped && (dark || !groupFirst)) HorizontalDivider(color=Ninety.line)
-        Row(Modifier.fillMaxWidth().heightIn(min=if(dark) 54.dp else 50.dp).padding(horizontal=8.dp,vertical=4.dp),
-            verticalAlignment=Alignment.CenterVertically) {
-            Row(Modifier.weight(1f),verticalAlignment=Alignment.CenterVertically) {
-                AsyncImage(m.homeLogo,null,Modifier.size(23.dp))
-                Text(language.team(m.home),color=Ninety.ink,modifier=Modifier.weight(1f).padding(start=5.dp),
-                    fontSize=Ninety.readable(12),fontWeight=FontWeight.Bold,maxLines=2,overflow=androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-            }
-            Column(Modifier.width(if(dark) 63.dp else 59.dp).clip(RoundedCornerShape(9.dp)).background(Ninety.scorePlate).padding(vertical=4.dp),
+        Row(Modifier.fillMaxWidth().heightIn(min=83.dp).padding(horizontal=8.dp,vertical=8.dp),
+            verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(4.dp)) {
+            MatchBoardTeam(m.home,m.homeLogo,Modifier.weight(1f))
+            Column(Modifier.widthIn(min=62.dp,max=88.dp).clip(RoundedCornerShape(9.dp)).background(Ninety.scorePlate).padding(vertical=4.dp),
                 horizontalAlignment=Alignment.CenterHorizontally) {
                 if(m.phase=="upcoming") {
                     Text(time,color=Ninety.ink,fontWeight=FontWeight.Bold,fontSize=Ninety.readable(12))
                     LText("لم تبدأ",color=Ninety.subtle,fontSize=Ninety.readable(9,1),maxLines=1)
                 } else {
                     if(hidden) Text("—",color=Ninety.subtle,fontSize=Ninety.readable(12))
-                    else MatchScore(m,if(dark) Ninety.ink else Ninety.gold,14)
+                    else MatchScore(m,Ninety.ink,19)
                     val liveMinute=verifiedLiveClock(m,System.currentTimeMillis())
                     if(liveMinute!=null) ClockText(liveMinute,if(dark) 10 else 9,Ninety.live)
                     else LText(matchStateLabel(m),color=if(m.phase=="live")Ninety.live else Ninety.subtle,fontSize=Ninety.readable(9,1),maxLines=1)
                 }
             }
-            Row(Modifier.weight(1f),verticalAlignment=Alignment.CenterVertically) {
-                Text(language.team(m.away),color=Ninety.ink,modifier=Modifier.weight(1f).padding(end=5.dp),
-                    textAlign=TextAlign.End,fontSize=Ninety.readable(12),fontWeight=FontWeight.Bold,maxLines=2,
-                    overflow=androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-                AsyncImage(m.awayLogo,null,Modifier.size(23.dp))
-            }
+            MatchBoardTeam(m.away,m.awayLogo,Modifier.weight(1f))
         }
+    }
+}
+
+@Composable
+private fun MatchBoardTeam(name:String,crest:String,modifier:Modifier) {
+    Column(modifier,horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(3.dp)) {
+        NinetyCrest(crest,30.dp)
+        Text(LocalNativeLanguage.current.team(name),color=Ninety.ink,fontSize=14.sp,fontWeight=FontWeight.SemiBold,
+            maxLines=2,textAlign=TextAlign.Center,overflow=androidx.compose.ui.text.style.TextOverflow.Ellipsis)
     }
 }
 
@@ -1204,7 +1216,7 @@ private fun MatchScore(m:Match, color:Color, size:Int) {
     val scores=scoreSides(m.score)
     Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(4.dp)) {
         Text(scores.home,color=color,fontSize=size.sp,fontFamily=Ninety.font,fontWeight=FontWeight.Bold)
-        Text(":",color=color,fontSize=size.sp,fontFamily=Ninety.font)
+        Text("–",color=color,fontSize=size.sp,fontFamily=Ninety.font)
         Text(scores.away,color=color,fontSize=size.sp,fontFamily=Ninety.font,fontWeight=FontWeight.Bold)
     }
 }
@@ -1231,10 +1243,8 @@ private fun MatchHeaderTeam(m:Match,home:Boolean,favorites:Set<String>,openTeam:
                 openTeam(NativeTeamRef(source,crest,m.code))
             }.padding(horizontal=3.dp,vertical=6.dp),
             horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(5.dp)) {
-            if(crest.isBlank()) Box(Modifier.size(46.dp),contentAlignment=Alignment.Center) {
-                CompositionLocalProviderColor(Ninety.gold){NinetyNavIcon(5)}
-            } else AsyncImage(crest,null,Modifier.size(46.dp))
-            Text(teamLabel,color=Ninety.ink,fontSize=Ninety.readable(13),textAlign=TextAlign.Center,
+            NinetyCrest(crest,62.dp)
+            Text(teamLabel,color=Ninety.ink,fontSize=Ninety.readable(13),fontWeight=FontWeight.SemiBold,textAlign=TextAlign.Center,
                 maxLines=3,overflow=androidx.compose.ui.text.style.TextOverflow.Ellipsis)
         }
         TextButton(onClick={toggleTeam(team)},contentPadding=PaddingValues(horizontal=3.dp,vertical=2.dp)) {
@@ -1541,8 +1551,7 @@ private fun MatchPage(m:Match, board:List<Match>, favorites:Set<String>, toggleT
             2 -> {
                 val stats=matchDetails?.stats.orEmpty()
                 if(stats.isEmpty()) item { LText(if(loading) "جاري تحميل الإحصائيات…" else "الإحصائيات غير متاحة من المصدر.",color=muted) }
-                items(stats) { value -> Text(language.team(if(value.home)m.home else m.away)+" · "+language.text(value.label)+": "+value.shown,color=Ninety.ink,fontSize=13.sp,
-                    modifier=Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Card).padding(10.dp)) }
+                if(stats.isNotEmpty()) item("paired-match-stats") { NinetyMatchStats(headerMatch,stats) }
             }
         }
         if(m.provider=="sportscore") item("match-source-credit") {
@@ -1602,7 +1611,7 @@ private fun NativePitch(rows:List<List<Player>>,onPlayer:(Player)->Unit) {
 
 @Composable
 private fun SettingsPage(favorites:Set<String>, followedCompetitions:Set<String>, toggleTeam:(String)->Unit, language:NativeLanguage, setLanguage:(NativeLanguage)->Unit,
-    appearance:NinetyAppearance,setAppearance:(NinetyAppearance)->Unit,matches:List<Match>,
+    appearance:NinetyAppearance,setAppearance:(NinetyAppearance)->Unit,textSize:NinetyTextSize,setTextSize:(NinetyTextSize)->Unit,initialSection:Int,matches:List<Match>,
     hideResults:Boolean, setHidden:(Boolean)->Unit, backupState:()->NativeBackup, restoreBackup:(NativeBackup,Boolean)->Unit, alertTypes:Set<String>, expandedAlerts:Boolean,
     setAlertType:(String,Boolean)->Unit,openFollowing:()->Unit) {
     val ctx=androidx.compose.ui.platform.LocalContext.current
@@ -1693,7 +1702,9 @@ private fun SettingsPage(favorites:Set<String>, followedCompetitions:Set<String>
             NativeAlertEvent.find(action.substringAfter(':'))?.let { showLocalAlert(it) }
         else if(action=="enable") changePush("enable")
     }
-    LazyColumn(contentPadding=PaddingValues(start=16.dp,end=16.dp,top=10.dp,bottom=22.dp),
+    val settingsListState=androidx.compose.foundation.lazy.rememberLazyListState(initialFirstVisibleItemIndex=initialSection)
+    LaunchedEffect(initialSection){settingsListState.scrollToItem(initialSection)}
+    LazyColumn(state=settingsListState,contentPadding=PaddingValues(start=16.dp,end=16.dp,top=10.dp,bottom=22.dp),
         verticalArrangement=Arrangement.spacedBy(14.dp)) {
         item(key="settings-intro") {
             Column(Modifier.padding(horizontal=2.dp,vertical=3.dp),verticalArrangement=Arrangement.spacedBy(3.dp)) {
@@ -1704,6 +1715,17 @@ private fun SettingsPage(favorites:Set<String>, followedCompetitions:Set<String>
         item(key="settings-display") {
             PreferenceGroup("العرض") {
                 AppearancePicker(appearance,setAppearance)
+                PreferenceDivider()
+                Column(Modifier.padding(horizontal=13.dp,vertical=8.dp)) {
+                    LText("حجم الخط",color=Ninety.ink,fontSize=15.sp,fontWeight=FontWeight.Bold)
+                    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(6.dp)) {
+                        NinetyTextSize.entries.forEach { size ->
+                            FilterChip(selected=textSize==size,onClick={setTextSize(size)},modifier=Modifier.weight(1f),
+                                colors=FilterChipDefaults.filterChipColors(selectedContainerColor=Ninety.selectionFill,selectedLabelColor=Ninety.selectionInk),
+                                label={LText(size.label,fontSize=12.sp,maxLines=2,textAlign=TextAlign.Center)})
+                        }
+                    }
+                }
                 PreferenceDivider()
                 Column(Modifier.padding(start=13.dp,end=13.dp,top=8.dp,bottom=8.dp)) { LanguagePicker(language,setLanguage) }
                 PreferenceDivider()

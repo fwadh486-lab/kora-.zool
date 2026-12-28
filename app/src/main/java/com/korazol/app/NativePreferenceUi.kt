@@ -41,14 +41,14 @@ internal fun PreferenceIcon(index:Int,tint:Color) {
 internal fun PreferenceRow(icon:Int,title:String,hint:String?=null,enabled:Boolean=true,symbol:String?=null,onClick:(()->Unit)?=null,
     trailing:@Composable ()->Unit) {
     val action=if(onClick!=null) Modifier.clickable(enabled=enabled,role=Role.Button,onClick=onClick) else Modifier
-    Row(Modifier.fillMaxWidth().then(action).heightIn(min=56.dp).padding(horizontal=12.dp,vertical=8.dp),
+    Row(Modifier.fillMaxWidth().then(action).heightIn(min=60.dp).padding(horizontal=14.dp,vertical=9.dp),
         verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(11.dp)) {
-        Box(Modifier.size(34.dp).background(Ninety.goldBg,Ninety.shapes.small),contentAlignment=Alignment.Center) {
-            if(symbol==null) PreferenceIcon(icon,Ninety.gold) else Text(symbol,color=Ninety.gold,fontSize=18.sp)
+        Box(Modifier.size(34.dp).background(Ninety.leaguePanel,Ninety.shapes.small),contentAlignment=Alignment.Center) {
+            if(symbol==null) PreferenceIcon(icon,Ninety.selectionInk) else Text(symbol,color=Ninety.gold,fontSize=18.sp)
         }
         Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(2.dp)) {
-            LText(title,color=if(enabled) Ninety.ink else Ninety.subtle,fontSize=14.sp,fontWeight=FontWeight.Bold)
-            if(hint!=null) Text(hint,color=Ninety.subtle,fontSize=12.sp,lineHeight=17.sp)
+            LText(title,color=if(enabled) Ninety.ink else Ninety.subtle,fontSize=15.sp,fontWeight=FontWeight.SemiBold)
+            if(hint!=null) Text(hint,color=Ninety.subtle,fontSize=12.sp,lineHeight=18.sp)
         }
         trailing()
     }

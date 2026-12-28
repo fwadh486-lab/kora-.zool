@@ -18,6 +18,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
@@ -41,9 +42,9 @@ internal object Ninety {
     val subtle:Color @Composable @ReadOnlyComposable get()=themedColor(LocalNinetyAppearance.current.palette.muted)
     val gold:Color @Composable @ReadOnlyComposable get()=themedColor(LocalNinetyAppearance.current.palette.accent)
     val goldBg:Color @Composable @ReadOnlyComposable get()=themedColor(LocalNinetyAppearance.current.palette.accentSurface)
-    val selectionLine=themedColor(NinetyAppearance.REFERENCE_BLUE)
-    val selectionFill=themedColor(0x11283A)
-    val selectionInk=themedColor(0xB7DFFF)
+    val selectionLine:Color @Composable @ReadOnlyComposable get()=themedColor(if(referenceDark) NinetyAppearance.REFERENCE_BLUE else 0x0755B4)
+    val selectionFill:Color @Composable @ReadOnlyComposable get()=themedColor(if(referenceDark) 0x11283A else 0xDCEBFA)
+    val selectionInk:Color @Composable @ReadOnlyComposable get()=themedColor(if(referenceDark) 0xB7DFFF else 0x06478F)
     val darkPlayerTile=themedColor(NinetyAppearance.PLAYER_TILE_DARK)
     val darkPlayerTileLine=themedColor(NinetyAppearance.PLAYER_TILE_LINE_DARK)
     val referenceDark:Boolean @Composable @ReadOnlyComposable get()=LocalNinetyAppearance.current.referenceDark
@@ -132,8 +133,8 @@ internal fun NinetyBrand(modifier:Modifier=Modifier) {
     androidx.compose.runtime.CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         Row(modifier,verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(7.dp)) {
             Text("90+",modifier=Modifier.background(Ninety.brandGold,RoundedCornerShape(8.dp)).padding(horizontal=7.dp,vertical=3.dp),
-                color=Ninety.goldInk,fontSize=17.sp,fontFamily=Ninety.font,fontWeight=FontWeight.Black)
-            Text("SCORE",color=Ninety.ink,fontSize=16.sp,letterSpacing=1.sp,fontFamily=Ninety.font,fontWeight=FontWeight.Black)
+                color=Ninety.goldInk,fontSize=21.sp,fontFamily=Ninety.font,fontWeight=FontWeight.Black,fontStyle=FontStyle.Italic)
+            Text("SCORE",color=Ninety.ink,fontSize=14.sp,letterSpacing=1.sp,fontFamily=Ninety.font,fontWeight=FontWeight.Black)
         }
     }
 }
@@ -207,6 +208,20 @@ internal fun NinetyNavIcon(index:Int) {
             14 -> {
                 drawRoundRect(color,Offset(w*.10f,h*.20f),Size(w*.80f,h*.60f),CornerRadius(w*.12f),style=Stroke(st))
                 line(.43f,.35f,.63f,.50f);line(.63f,.50f,.43f,.65f);line(.43f,.65f,.43f,.35f)
+            }
+            16 -> { // bell
+                val p=Path().apply { moveTo(w*.23f,h*.69f); lineTo(w*.27f,h*.60f); lineTo(w*.27f,h*.39f); cubicTo(w*.27f,h*.07f,w*.73f,h*.07f,w*.73f,h*.39f); lineTo(w*.73f,h*.60f); lineTo(w*.79f,h*.69f); close() }
+                drawPath(p,color,style=Stroke(st,cap=StrokeCap.Round)); line(.41f,.83f,.59f,.83f)
+            }
+            17 -> { // four match tiles
+                for(x in listOf(.15f,.55f)) for(y in listOf(.15f,.55f)) drawRoundRect(color,Offset(w*x,h*y),Size(w*.30f,h*.30f),CornerRadius(w*.035f),style=Stroke(st))
+            }
+            18 -> { // comparison
+                drawCircle(color,w*.13f,Offset(w*.29f,h*.31f),style=Stroke(st)); drawCircle(color,w*.13f,Offset(w*.71f,h*.31f),style=Stroke(st))
+                drawRoundRect(color,Offset(w*.13f,h*.54f),Size(w*.32f,h*.29f),CornerRadius(w*.08f),style=Stroke(st));drawRoundRect(color,Offset(w*.55f,h*.54f),Size(w*.32f,h*.29f),CornerRadius(w*.08f),style=Stroke(st))
+            }
+            19 -> { // more
+                for(x in listOf(.23f,.5f,.77f)) drawCircle(color,w*.065f,Offset(w*x,h*.5f))
             }
             15 -> {
                 drawRoundRect(color,Offset(w*.16f,h*.16f),Size(w*.68f,h*.68f),CornerRadius(w*.09f),style=Stroke(st))

@@ -21,9 +21,9 @@ class NinetyReferenceAppearanceTest {
     @Test fun matchesReferenceSurfacesAndKeepsReadableText() {
         val theme=NinetyAppearance.CHARCOAL
         val p=theme.palette
-        assertEquals(0,p.background)
-        assertEquals(0x151E23,p.card)
-        assertEquals(p.card,p.top)
+        assertEquals(0x080B0D,p.background)
+        assertEquals(0x141C20,p.card)
+        assertEquals(0x0D1418,p.top)
         assertTrue(contrast(p.muted,p.card)>=4.5)
         assertTrue(contrast(p.ink,p.card)>=4.5)
         assertTrue(contrast(NinetyAppearance.REFERENCE_BLUE,p.card)>=3)

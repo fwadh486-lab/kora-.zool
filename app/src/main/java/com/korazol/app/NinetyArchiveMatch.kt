@@ -78,7 +78,7 @@ internal fun ArchiveMatchBar(match:Match,hidden:Boolean,tab:Int,onTab:(Int)->Uni
                             contentDescription="$openLabel: $teamLabel"
                         }) {
                             if(team.crest.isBlank()) CompositionLocalProviderColor(Ninety.gold){NinetyNavIcon(5)}
-                            else AsyncImage(team.crest,null,Modifier.size(29.dp))
+                            else NinetyCrest(team.crest,32.dp)
                         }
                     }
             }
@@ -114,10 +114,10 @@ private fun ArchiveTabs(labels:List<String>,selection:Int,select:(Int)->Unit) {
             Column(Modifier.weight(1f).heightIn(min=44.dp).semantics { selected=active }
                 .clickable(role=Role.Tab,onClick={select(index)}),horizontalAlignment=Alignment.CenterHorizontally) {
                 Box(Modifier.fillMaxWidth().heightIn(min=41.dp).padding(horizontal=2.dp,vertical=7.dp),contentAlignment=Alignment.Center) {
-                    Text(label,color=if(active) Ninety.ink else Ninety.subtle,fontSize=13.sp,
+                    Text(label,color=if(active) Ninety.selectionInk else Ninety.subtle,fontSize=13.sp,
                         fontWeight=if(active) FontWeight.Bold else FontWeight.Normal,textAlign=TextAlign.Center)
                 }
-                Box(Modifier.fillMaxWidth().height(2.dp).background(if(active) Ninety.gold else Ninety.line))
+                Box(Modifier.fillMaxWidth().height(2.dp).background(if(active) Ninety.selectionLine else Ninety.line))
             }
         }
     }

@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-31T14:18:15.132343+00:00",
+  "updated": "2026-12-31T21:19:02.811734+00:00",
   "matches": [
     {
       "events": [],
@@ -26723,6 +26723,26 @@
     },
     {
       "events": [],
+      "matchday": 19,
+      "stage": "REGULAR_SEASON",
+      "halfTime": {
+        "home": null,
+        "away": null
+      },
+      "id": "fd:567424",
+      "league": "pt",
+      "home": "Santa Clara",
+      "away": "Acad. Viseu",
+      "homeLogo": "https://crests.football-data.org/5530.png",
+      "awayLogo": "https://crests.football-data.org/5527.png",
+      "date": "2027-01-23T15:30:00Z",
+      "score": "— : —",
+      "status": "TIMED",
+      "live": false,
+      "source": "football-data.org"
+    },
+    {
+      "events": [],
       "matchday": 17,
       "stage": "REGULAR_SEASON",
       "halfTime": {
@@ -26796,6 +26816,26 @@
       "homeLogo": "https://crests.football-data.org/7.png",
       "awayLogo": "https://crests.football-data.org/4.png",
       "date": "2027-01-23T17:30:00Z",
+      "score": "— : —",
+      "status": "TIMED",
+      "live": false,
+      "source": "football-data.org"
+    },
+    {
+      "events": [],
+      "matchday": 19,
+      "stage": "REGULAR_SEASON",
+      "halfTime": {
+        "home": null,
+        "away": null
+      },
+      "id": "fd:567426",
+      "league": "pt",
+      "home": "Gil Vicente",
+      "away": "Braga",
+      "homeLogo": "https://crests.football-data.org/5533.png",
+      "awayLogo": "https://crests.football-data.org/5613.png",
+      "date": "2027-01-23T18:00:00Z",
       "score": "— : —",
       "status": "TIMED",
       "live": false,
@@ -26936,6 +26976,26 @@
       "homeLogo": "https://crests.football-data.org/397.png",
       "awayLogo": "https://crests.football-data.org/65.png",
       "date": "2027-01-23T20:00:00Z",
+      "score": "— : —",
+      "status": "TIMED",
+      "live": false,
+      "source": "football-data.org"
+    },
+    {
+      "events": [],
+      "matchday": 19,
+      "stage": "REGULAR_SEASON",
+      "halfTime": {
+        "home": null,
+        "away": null
+      },
+      "id": "fd:567422",
+      "league": "pt",
+      "home": "Porto",
+      "away": "Rio Ave",
+      "homeLogo": "https://crests.football-data.org/503.png",
+      "awayLogo": "https://crests.football-data.org/496.png",
+      "date": "2027-01-23T20:30:00Z",
       "score": "— : —",
       "status": "TIMED",
       "live": false,
@@ -27149,172 +27209,12 @@
         "home": null,
         "away": null
       },
-      "id": "fd:567419",
-      "league": "pt",
-      "home": "Amadora",
-      "away": "Alverca",
-      "homeLogo": "https://crests.football-data.org/9136.png",
-      "awayLogo": "https://crests.football-data.org/7822.png",
-      "date": "2027-01-24T00:00:00Z",
-      "score": "— : —",
-      "status": "SCHEDULED",
-      "live": false,
-      "source": "football-data.org"
-    },
-    {
-      "events": [],
-      "matchday": 19,
-      "stage": "REGULAR_SEASON",
-      "halfTime": {
-        "home": null,
-        "away": null
-      },
-      "id": "fd:567420",
-      "league": "pt",
-      "home": "Moreirense",
-      "away": "Arouca",
-      "homeLogo": "https://crests.football-data.org/583.png",
-      "awayLogo": "https://crests.football-data.org/712.png",
-      "date": "2027-01-24T00:00:00Z",
-      "score": "— : —",
-      "status": "SCHEDULED",
-      "live": false,
-      "source": "football-data.org"
-    },
-    {
-      "events": [],
-      "matchday": 19,
-      "stage": "REGULAR_SEASON",
-      "halfTime": {
-        "home": null,
-        "away": null
-      },
-      "id": "fd:567421",
-      "league": "pt",
-      "home": "Estoril Praia",
-      "away": "CD Nacional",
-      "homeLogo": "https://crests.football-data.org/582.png",
-      "awayLogo": "https://crests.football-data.org/5529.png",
-      "date": "2027-01-24T00:00:00Z",
-      "score": "— : —",
-      "status": "SCHEDULED",
-      "live": false,
-      "source": "football-data.org"
-    },
-    {
-      "events": [],
-      "matchday": 19,
-      "stage": "REGULAR_SEASON",
-      "halfTime": {
-        "home": null,
-        "away": null
-      },
-      "id": "fd:567422",
-      "league": "pt",
-      "home": "Porto",
-      "away": "Rio Ave",
-      "homeLogo": "https://crests.football-data.org/503.png",
-      "awayLogo": "https://crests.football-data.org/496.png",
-      "date": "2027-01-24T00:00:00Z",
-      "score": "— : —",
-      "status": "SCHEDULED",
-      "live": false,
-      "source": "football-data.org"
-    },
-    {
-      "events": [],
-      "matchday": 19,
-      "stage": "REGULAR_SEASON",
-      "halfTime": {
-        "home": null,
-        "away": null
-      },
       "id": "fd:567423",
       "league": "pt",
       "home": "SL Benfica",
       "away": "Casa Pia",
       "homeLogo": "https://crests.football-data.org/1903.png",
       "awayLogo": "https://crests.football-data.org/6618.png",
-      "date": "2027-01-24T00:00:00Z",
-      "score": "— : —",
-      "status": "SCHEDULED",
-      "live": false,
-      "source": "football-data.org"
-    },
-    {
-      "events": [],
-      "matchday": 19,
-      "stage": "REGULAR_SEASON",
-      "halfTime": {
-        "home": null,
-        "away": null
-      },
-      "id": "fd:567424",
-      "league": "pt",
-      "home": "Santa Clara",
-      "away": "Acad. Viseu",
-      "homeLogo": "https://crests.football-data.org/5530.png",
-      "awayLogo": "https://crests.football-data.org/5527.png",
-      "date": "2027-01-24T00:00:00Z",
-      "score": "— : —",
-      "status": "SCHEDULED",
-      "live": false,
-      "source": "football-data.org"
-    },
-    {
-      "events": [],
-      "matchday": 19,
-      "stage": "REGULAR_SEASON",
-      "halfTime": {
-        "home": null,
-        "away": null
-      },
-      "id": "fd:567425",
-      "league": "pt",
-      "home": "Marítimo",
-      "away": "Famalicão",
-      "homeLogo": "https://crests.football-data.org/5575.png",
-      "awayLogo": "https://crests.football-data.org/5531.png",
-      "date": "2027-01-24T00:00:00Z",
-      "score": "— : —",
-      "status": "SCHEDULED",
-      "live": false,
-      "source": "football-data.org"
-    },
-    {
-      "events": [],
-      "matchday": 19,
-      "stage": "REGULAR_SEASON",
-      "halfTime": {
-        "home": null,
-        "away": null
-      },
-      "id": "fd:567426",
-      "league": "pt",
-      "home": "Gil Vicente",
-      "away": "Braga",
-      "homeLogo": "https://crests.football-data.org/5533.png",
-      "awayLogo": "https://crests.football-data.org/5613.png",
-      "date": "2027-01-24T00:00:00Z",
-      "score": "— : —",
-      "status": "SCHEDULED",
-      "live": false,
-      "source": "football-data.org"
-    },
-    {
-      "events": [],
-      "matchday": 19,
-      "stage": "REGULAR_SEASON",
-      "halfTime": {
-        "home": null,
-        "away": null
-      },
-      "id": "fd:567427",
-      "league": "pt",
-      "home": "Vitória SC",
-      "away": "Sporting CP",
-      "homeLogo": "https://crests.football-data.org/5543.png",
-      "awayLogo": "https://crests.football-data.org/498.png",
       "date": "2027-01-24T00:00:00Z",
       "score": "— : —",
       "status": "SCHEDULED",
@@ -27543,6 +27443,66 @@
     },
     {
       "events": [],
+      "matchday": 19,
+      "stage": "REGULAR_SEASON",
+      "halfTime": {
+        "home": null,
+        "away": null
+      },
+      "id": "fd:567420",
+      "league": "pt",
+      "home": "Moreirense",
+      "away": "Arouca",
+      "homeLogo": "https://crests.football-data.org/583.png",
+      "awayLogo": "https://crests.football-data.org/712.png",
+      "date": "2027-01-24T15:30:00Z",
+      "score": "— : —",
+      "status": "TIMED",
+      "live": false,
+      "source": "football-data.org"
+    },
+    {
+      "events": [],
+      "matchday": 19,
+      "stage": "REGULAR_SEASON",
+      "halfTime": {
+        "home": null,
+        "away": null
+      },
+      "id": "fd:567421",
+      "league": "pt",
+      "home": "Estoril Praia",
+      "away": "CD Nacional",
+      "homeLogo": "https://crests.football-data.org/582.png",
+      "awayLogo": "https://crests.football-data.org/5529.png",
+      "date": "2027-01-24T15:30:00Z",
+      "score": "— : —",
+      "status": "TIMED",
+      "live": false,
+      "source": "football-data.org"
+    },
+    {
+      "events": [],
+      "matchday": 19,
+      "stage": "REGULAR_SEASON",
+      "halfTime": {
+        "home": null,
+        "away": null
+      },
+      "id": "fd:567425",
+      "league": "pt",
+      "home": "Marítimo",
+      "away": "Famalicão",
+      "homeLogo": "https://crests.football-data.org/5575.png",
+      "awayLogo": "https://crests.football-data.org/5531.png",
+      "date": "2027-01-24T15:30:00Z",
+      "score": "— : —",
+      "status": "TIMED",
+      "live": false,
+      "source": "football-data.org"
+    },
+    {
+      "events": [],
       "matchday": 20,
       "stage": "REGULAR_SEASON",
       "halfTime": {
@@ -27643,6 +27603,26 @@
     },
     {
       "events": [],
+      "matchday": 19,
+      "stage": "REGULAR_SEASON",
+      "halfTime": {
+        "home": null,
+        "away": null
+      },
+      "id": "fd:567427",
+      "league": "pt",
+      "home": "Vitória SC",
+      "away": "Sporting CP",
+      "homeLogo": "https://crests.football-data.org/5543.png",
+      "awayLogo": "https://crests.football-data.org/498.png",
+      "date": "2027-01-24T18:00:00Z",
+      "score": "— : —",
+      "status": "TIMED",
+      "live": false,
+      "source": "football-data.org"
+    },
+    {
+      "events": [],
       "matchday": 18,
       "stage": "REGULAR_SEASON",
       "halfTime": {
@@ -27696,6 +27676,26 @@
       "homeLogo": "https://crests.football-data.org/576.png",
       "awayLogo": "https://crests.football-data.org/523.png",
       "date": "2027-01-24T19:45:00Z",
+      "score": "— : —",
+      "status": "TIMED",
+      "live": false,
+      "source": "football-data.org"
+    },
+    {
+      "events": [],
+      "matchday": 19,
+      "stage": "REGULAR_SEASON",
+      "halfTime": {
+        "home": null,
+        "away": null
+      },
+      "id": "fd:567419",
+      "league": "pt",
+      "home": "Amadora",
+      "away": "Alverca",
+      "homeLogo": "https://crests.football-data.org/9136.png",
+      "awayLogo": "https://crests.football-data.org/7822.png",
+      "date": "2027-01-24T20:30:00Z",
       "score": "— : —",
       "status": "TIMED",
       "live": false,

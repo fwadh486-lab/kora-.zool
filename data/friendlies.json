@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-31T00:38:59.968505+00:00",
+  "updated": "2026-12-31T07:19:56.408482+00:00",
   "date": "2026-12-31",
   "source": "ESPN",
   "partial": true,
@@ -36,6 +36,21 @@
       "source": "ESPN"
     },
     {
+      "id": "clubfriendly:401956652",
+      "eventId": "401956652",
+      "league": "clubfriendly",
+      "home": "León",
+      "away": "Tapatío",
+      "homeLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/228.png",
+      "awayLogo": "",
+      "date": "2026-12-31T15:00Z",
+      "score": "— : —",
+      "status": "Scheduled",
+      "phase": "upcoming",
+      "live": false,
+      "source": "ESPN"
+    },
+    {
       "id": "clubfriendly:401942535",
       "eventId": "401942535",
       "league": "clubfriendly",
@@ -46,21 +61,6 @@
       "date": "2026-12-31T15:00Z",
       "score": "— : —",
       "status": "Scheduled",
-      "phase": "upcoming",
-      "live": false,
-      "source": "ESPN"
-    },
-    {
-      "id": "clubfriendly:401956652",
-      "eventId": "401956652",
-      "league": "clubfriendly",
-      "home": "León",
-      "away": "Tapatío",
-      "homeLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/228.png",
-      "awayLogo": "",
-      "date": "2026-12-31T20:00Z",
-      "score": "— : —",
-      "status": "TBD",
       "phase": "upcoming",
       "live": false,
       "source": "ESPN"

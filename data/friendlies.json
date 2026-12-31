@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-31T15:42:43.910468+00:00",
+  "updated": "2026-12-31T21:50:25.606347+00:00",
   "date": "2026-12-31",
   "source": "ESPN",
   "partial": true,
@@ -29,9 +29,9 @@
       "homeLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/15720.png",
       "awayLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/8931.png",
       "date": "2026-12-31T15:00Z",
-      "score": "— : —",
-      "status": "Scheduled",
-      "phase": "upcoming",
+      "score": "0 - 0",
+      "status": "Canceled",
+      "phase": "other",
       "live": false,
       "source": "ESPN"
     },
@@ -44,9 +44,9 @@
       "homeLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/228.png",
       "awayLogo": "",
       "date": "2026-12-31T15:00Z",
-      "score": "— : —",
-      "status": "Scheduled",
-      "phase": "upcoming",
+      "score": "0 - 0",
+      "status": "Canceled",
+      "phase": "other",
       "live": false,
       "source": "ESPN"
     },
@@ -59,9 +59,9 @@
       "homeLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/222.png",
       "awayLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/229.png",
       "date": "2026-12-31T15:00Z",
-      "score": "— : —",
-      "status": "Scheduled",
-      "phase": "upcoming",
+      "score": "0 - 0",
+      "status": "Canceled",
+      "phase": "other",
       "live": false,
       "source": "ESPN"
     }

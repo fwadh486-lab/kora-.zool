@@ -1,5 +1,5 @@
 {
-  "updated": "2027-01-01T06:33:15.812834+00:00",
+  "updated": "2027-01-01T17:16:29.679370+00:00",
   "matches": [
     {
       "events": [],
@@ -21736,9 +21736,9 @@
       "homeLogo": "https://crests.football-data.org/384.png",
       "awayLogo": "https://crests.football-data.org/76.png",
       "date": "2027-01-01T12:30:00Z",
-      "score": "— : —",
-      "status": "SCHEDULED",
-      "live": false,
+      "score": "2 - 0",
+      "status": "IN_PLAY",
+      "live": true,
       "source": "football-data.org"
     },
     {

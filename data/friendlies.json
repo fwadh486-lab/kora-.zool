@@ -1,69 +1,8 @@
 {
-  "updated": "2026-12-31T21:50:25.606347+00:00",
-  "date": "2026-12-31",
+  "updated": "2027-01-01T02:41:05.834508+00:00",
+  "date": "2027-01-01",
   "source": "ESPN",
   "partial": true,
   "missingLeagues": [],
-  "matches": [
-    {
-      "id": "clubfriendly:401942566",
-      "eventId": "401942566",
-      "league": "clubfriendly",
-      "home": "Atlante",
-      "away": "Puebla",
-      "homeLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/226.png",
-      "awayLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/231.png",
-      "date": "2026-12-31T15:00Z",
-      "score": "— : —",
-      "status": "Scheduled",
-      "phase": "upcoming",
-      "live": false,
-      "source": "ESPN"
-    },
-    {
-      "id": "clubfriendly:401942559",
-      "eventId": "401942559",
-      "league": "clubfriendly",
-      "home": "Atlético de San Luis",
-      "away": "Correcaminos UAT",
-      "homeLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/15720.png",
-      "awayLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/8931.png",
-      "date": "2026-12-31T15:00Z",
-      "score": "0 - 0",
-      "status": "Canceled",
-      "phase": "other",
-      "live": false,
-      "source": "ESPN"
-    },
-    {
-      "id": "clubfriendly:401956652",
-      "eventId": "401956652",
-      "league": "clubfriendly",
-      "home": "León",
-      "away": "Tapatío",
-      "homeLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/228.png",
-      "awayLogo": "",
-      "date": "2026-12-31T15:00Z",
-      "score": "0 - 0",
-      "status": "Canceled",
-      "phase": "other",
-      "live": false,
-      "source": "ESPN"
-    },
-    {
-      "id": "clubfriendly:401942535",
-      "eventId": "401942535",
-      "league": "clubfriendly",
-      "home": "Querétaro",
-      "away": "Necaxa",
-      "homeLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/222.png",
-      "awayLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/229.png",
-      "date": "2026-12-31T15:00Z",
-      "score": "0 - 0",
-      "status": "Canceled",
-      "phase": "other",
-      "live": false,
-      "source": "ESPN"
-    }
-  ]
+  "matches": []
 }

@@ -1,5 +1,5 @@
 {
-  "updated": "2027-01-01T23:28:17.198125+00:00",
+  "updated": "2027-01-02T05:52:24.196660+00:00",
   "matches": [
     {
       "events": [],
@@ -21726,8 +21726,8 @@
       "matchday": 25,
       "stage": "REGULAR_SEASON",
       "halfTime": {
-        "home": null,
-        "away": null
+        "home": 2,
+        "away": 0
       },
       "id": "fd:562059",
       "league": "eng2",
@@ -21737,8 +21737,8 @@
       "awayLogo": "https://crests.football-data.org/76.png",
       "date": "2027-01-01T12:30:00Z",
       "score": "2 - 0",
-      "status": "IN_PLAY",
-      "live": true,
+      "status": "FINISHED",
+      "live": false,
       "source": "football-data.org"
     },
     {
@@ -21746,8 +21746,8 @@
       "matchday": 25,
       "stage": "REGULAR_SEASON",
       "halfTime": {
-        "home": null,
-        "away": null
+        "home": 4,
+        "away": 0
       },
       "id": "fd:562049",
       "league": "eng2",
@@ -21756,8 +21756,8 @@
       "homeLogo": "https://crests.football-data.org/343.png",
       "awayLogo": "https://crests.football-data.org/1081.png",
       "date": "2027-01-01T15:00:00Z",
-      "score": "— : —",
-      "status": "SCHEDULED",
+      "score": "7 - 1",
+      "status": "FINISHED",
       "live": false,
       "source": "football-data.org"
     },
@@ -21766,8 +21766,8 @@
       "matchday": 25,
       "stage": "REGULAR_SEASON",
       "halfTime": {
-        "home": null,
-        "away": null
+        "home": 1,
+        "away": 0
       },
       "id": "fd:562050",
       "league": "eng2",
@@ -21776,8 +21776,8 @@
       "homeLogo": "https://crests.football-data.org/340.png",
       "awayLogo": "https://crests.football-data.org/715.png",
       "date": "2027-01-01T15:00:00Z",
-      "score": "— : —",
-      "status": "SCHEDULED",
+      "score": "2 - 1",
+      "status": "FINISHED",
       "live": false,
       "source": "football-data.org"
     },
@@ -21786,8 +21786,8 @@
       "matchday": 25,
       "stage": "REGULAR_SEASON",
       "halfTime": {
-        "home": null,
-        "away": null
+        "home": 0,
+        "away": 1
       },
       "id": "fd:562051",
       "league": "eng2",
@@ -21796,8 +21796,8 @@
       "homeLogo": "https://crests.football-data.org/346.png",
       "awayLogo": "https://crests.football-data.org/69.png",
       "date": "2027-01-01T15:00:00Z",
-      "score": "— : —",
-      "status": "SCHEDULED",
+      "score": "0 - 1",
+      "status": "FINISHED",
       "live": false,
       "source": "football-data.org"
     },
@@ -21806,8 +21806,8 @@
       "matchday": 25,
       "stage": "REGULAR_SEASON",
       "halfTime": {
-        "home": null,
-        "away": null
+        "home": 0,
+        "away": 1
       },
       "id": "fd:562053",
       "league": "eng2",
@@ -21816,8 +21816,8 @@
       "homeLogo": "https://crests.football-data.org/342.png",
       "awayLogo": "https://crests.football-data.org/59.png",
       "date": "2027-01-01T15:00:00Z",
-      "score": "— : —",
-      "status": "SCHEDULED",
+      "score": "1 - 1",
+      "status": "FINISHED",
       "live": false,
       "source": "football-data.org"
     },
@@ -21826,8 +21826,8 @@
       "matchday": 25,
       "stage": "REGULAR_SEASON",
       "halfTime": {
-        "home": null,
-        "away": null
+        "home": 0,
+        "away": 1
       },
       "id": "fd:562054",
       "league": "eng2",
@@ -21836,8 +21836,8 @@
       "homeLogo": "https://crests.football-data.org/332.png",
       "awayLogo": "https://crests.football-data.org/325.png",
       "date": "2027-01-01T15:00:00Z",
-      "score": "— : —",
-      "status": "SCHEDULED",
+      "score": "2 - 1",
+      "status": "FINISHED",
       "live": false,
       "source": "football-data.org"
     },
@@ -21846,8 +21846,8 @@
       "matchday": 25,
       "stage": "REGULAR_SEASON",
       "halfTime": {
-        "home": null,
-        "away": null
+        "home": 0,
+        "away": 0
       },
       "id": "fd:562055",
       "league": "eng2",
@@ -21856,8 +21856,8 @@
       "homeLogo": "https://crests.football-data.org/74.png",
       "awayLogo": "https://crests.football-data.org/70.png",
       "date": "2027-01-01T15:00:00Z",
-      "score": "— : —",
-      "status": "SCHEDULED",
+      "score": "1 - 0",
+      "status": "FINISHED",
       "live": false,
       "source": "football-data.org"
     },
@@ -21866,8 +21866,8 @@
       "matchday": 25,
       "stage": "REGULAR_SEASON",
       "halfTime": {
-        "home": null,
-        "away": null
+        "home": 1,
+        "away": 0
       },
       "id": "fd:562056",
       "league": "eng2",
@@ -21876,8 +21876,8 @@
       "homeLogo": "https://crests.football-data.org/68.png",
       "awayLogo": "https://crests.football-data.org/1126.png",
       "date": "2027-01-01T15:00:00Z",
-      "score": "— : —",
-      "status": "SCHEDULED",
+      "score": "3 - 0",
+      "status": "FINISHED",
       "live": false,
       "source": "football-data.org"
     },
@@ -21886,8 +21886,8 @@
       "matchday": 25,
       "stage": "REGULAR_SEASON",
       "halfTime": {
-        "home": null,
-        "away": null
+        "home": 3,
+        "away": 1
       },
       "id": "fd:562057",
       "league": "eng2",
@@ -21896,8 +21896,8 @@
       "homeLogo": "https://crests.football-data.org/72.png",
       "awayLogo": "https://crests.football-data.org/348.png",
       "date": "2027-01-01T15:00:00Z",
-      "score": "— : —",
-      "status": "SCHEDULED",
+      "score": "3 - 1",
+      "status": "FINISHED",
       "live": false,
       "source": "football-data.org"
     },
@@ -21906,8 +21906,8 @@
       "matchday": 25,
       "stage": "REGULAR_SEASON",
       "halfTime": {
-        "home": null,
-        "away": null
+        "home": 0,
+        "away": 1
       },
       "id": "fd:562058",
       "league": "eng2",
@@ -21916,8 +21916,8 @@
       "homeLogo": "https://crests.football-data.org/404.png",
       "awayLogo": "https://crests.football-data.org/60.png",
       "date": "2027-01-01T15:00:00Z",
-      "score": "— : —",
-      "status": "SCHEDULED",
+      "score": "1 - 2",
+      "status": "FINISHED",
       "live": false,
       "source": "football-data.org"
     },
@@ -21926,8 +21926,8 @@
       "matchday": 25,
       "stage": "REGULAR_SEASON",
       "halfTime": {
-        "home": null,
-        "away": null
+        "home": 0,
+        "away": 1
       },
       "id": "fd:562060",
       "league": "eng2",
@@ -21936,8 +21936,8 @@
       "homeLogo": "https://crests.football-data.org/387.png",
       "awayLogo": "https://crests.football-data.org/563.png",
       "date": "2027-01-01T15:00:00Z",
-      "score": "— : —",
-      "status": "SCHEDULED",
+      "score": "1 - 2",
+      "status": "FINISHED",
       "live": false,
       "source": "football-data.org"
     },
@@ -21946,8 +21946,8 @@
       "matchday": 25,
       "stage": "REGULAR_SEASON",
       "halfTime": {
-        "home": null,
-        "away": null
+        "home": 0,
+        "away": 2
       },
       "id": "fd:562052",
       "league": "eng2",
@@ -21956,8 +21956,8 @@
       "homeLogo": "https://crests.football-data.org/328.png",
       "awayLogo": "https://crests.football-data.org/356.png",
       "date": "2027-01-01T17:30:00Z",
-      "score": "— : —",
-      "status": "SCHEDULED",
+      "score": "4 - 2",
+      "status": "FINISHED",
       "live": false,
       "source": "football-data.org"
     },
@@ -21966,8 +21966,8 @@
       "matchday": 19,
       "stage": "REGULAR_SEASON",
       "halfTime": {
-        "home": null,
-        "away": null
+        "home": 3,
+        "away": 0
       },
       "id": "fd:560724",
       "league": "en",
@@ -21976,8 +21976,8 @@
       "homeLogo": "https://crests.football-data.org/341.png",
       "awayLogo": "https://crests.football-data.org/62.png",
       "date": "2027-01-01T20:00:00Z",
-      "score": "— : —",
-      "status": "TIMED",
+      "score": "3 - 1",
+      "status": "FINISHED",
       "live": false,
       "source": "football-data.org"
     },
@@ -27903,6 +27903,206 @@
     },
     {
       "events": [],
+      "matchday": 1,
+      "stage": null,
+      "halfTime": {
+        "home": null,
+        "away": null
+      },
+      "id": "fd:577745",
+      "league": "br",
+      "home": "Fluminense",
+      "away": "Mirassol",
+      "homeLogo": "https://crests.football-data.org/1765.png",
+      "awayLogo": "https://crests.football-data.org/4364.png",
+      "date": "2027-01-27T00:00:00Z",
+      "score": "— : —",
+      "status": "SCHEDULED",
+      "live": false,
+      "source": "football-data.org"
+    },
+    {
+      "events": [],
+      "matchday": 1,
+      "stage": null,
+      "halfTime": {
+        "home": null,
+        "away": null
+      },
+      "id": "fd:577746",
+      "league": "br",
+      "home": "Vasco da Gama",
+      "away": "Corinthians",
+      "homeLogo": "https://crests.football-data.org/1780.png",
+      "awayLogo": "https://crests.football-data.org/1779.png",
+      "date": "2027-01-27T00:00:00Z",
+      "score": "— : —",
+      "status": "SCHEDULED",
+      "live": false,
+      "source": "football-data.org"
+    },
+    {
+      "events": [],
+      "matchday": 1,
+      "stage": null,
+      "halfTime": {
+        "home": null,
+        "away": null
+      },
+      "id": "fd:577747",
+      "league": "br",
+      "home": "Palmeiras",
+      "away": "Fortaleza",
+      "homeLogo": "https://crests.football-data.org/1769.png",
+      "awayLogo": "https://crests.football-data.org/3984.png",
+      "date": "2027-01-27T00:00:00Z",
+      "score": "— : —",
+      "status": "SCHEDULED",
+      "live": false,
+      "source": "football-data.org"
+    },
+    {
+      "events": [],
+      "matchday": 1,
+      "stage": null,
+      "halfTime": {
+        "home": null,
+        "away": null
+      },
+      "id": "fd:577748",
+      "league": "br",
+      "home": "São Paulo",
+      "away": "Bahia",
+      "homeLogo": "https://crests.football-data.org/1776.png",
+      "awayLogo": "https://crests.football-data.org/1777.png",
+      "date": "2027-01-27T00:00:00Z",
+      "score": "— : —",
+      "status": "SCHEDULED",
+      "live": false,
+      "source": "football-data.org"
+    },
+    {
+      "events": [],
+      "matchday": 1,
+      "stage": null,
+      "halfTime": {
+        "home": null,
+        "away": null
+      },
+      "id": "fd:577749",
+      "league": "br",
+      "home": "Novorizontino",
+      "away": "Coritiba",
+      "homeLogo": "https://crests.football-data.org/4358.png",
+      "awayLogo": "https://crests.football-data.org/4241.png",
+      "date": "2027-01-27T00:00:00Z",
+      "score": "— : —",
+      "status": "SCHEDULED",
+      "live": false,
+      "source": "football-data.org"
+    },
+    {
+      "events": [],
+      "matchday": 1,
+      "stage": null,
+      "halfTime": {
+        "home": null,
+        "away": null
+      },
+      "id": "fd:577750",
+      "league": "br",
+      "home": "Mineiro",
+      "away": "Juventude",
+      "homeLogo": "https://crests.football-data.org/1766.png",
+      "awayLogo": "https://crests.football-data.org/4245_large.png",
+      "date": "2027-01-27T00:00:00Z",
+      "score": "— : —",
+      "status": "SCHEDULED",
+      "live": false,
+      "source": "football-data.org"
+    },
+    {
+      "events": [],
+      "matchday": 1,
+      "stage": null,
+      "halfTime": {
+        "home": null,
+        "away": null
+      },
+      "id": "fd:577751",
+      "league": "br",
+      "home": "Grêmio",
+      "away": "Bragantino",
+      "homeLogo": "https://crests.football-data.org/1767.png",
+      "awayLogo": "https://crests.football-data.org/4286.png",
+      "date": "2027-01-27T00:00:00Z",
+      "score": "— : —",
+      "status": "SCHEDULED",
+      "live": false,
+      "source": "football-data.org"
+    },
+    {
+      "events": [],
+      "matchday": 1,
+      "stage": null,
+      "halfTime": {
+        "home": null,
+        "away": null
+      },
+      "id": "fd:577752",
+      "league": "br",
+      "home": "Paranaense",
+      "away": "Santos",
+      "homeLogo": "https://crests.football-data.org/1768.png",
+      "awayLogo": "https://crests.football-data.org/6685.png",
+      "date": "2027-01-27T00:00:00Z",
+      "score": "— : —",
+      "status": "SCHEDULED",
+      "live": false,
+      "source": "football-data.org"
+    },
+    {
+      "events": [],
+      "matchday": 1,
+      "stage": null,
+      "halfTime": {
+        "home": null,
+        "away": null
+      },
+      "id": "fd:577753",
+      "league": "br",
+      "home": "Vitória",
+      "away": "Cruzeiro",
+      "homeLogo": "https://crests.football-data.org/1782.png",
+      "awayLogo": "https://crests.football-data.org/1771.png",
+      "date": "2027-01-27T00:00:00Z",
+      "score": "— : —",
+      "status": "SCHEDULED",
+      "live": false,
+      "source": "football-data.org"
+    },
+    {
+      "events": [],
+      "matchday": 1,
+      "stage": null,
+      "halfTime": {
+        "home": null,
+        "away": null
+      },
+      "id": "fd:577754",
+      "league": "br",
+      "home": "Vila Nova FC",
+      "away": "Flamengo",
+      "homeLogo": "https://crests.football-data.org/4000.png",
+      "awayLogo": "https://crests.football-data.org/1783.png",
+      "date": "2027-01-27T00:00:00Z",
+      "score": "— : —",
+      "status": "SCHEDULED",
+      "live": false,
+      "source": "football-data.org"
+    },
+    {
+      "events": [],
       "matchday": 28,
       "stage": "REGULAR_SEASON",
       "halfTime": {
@@ -29880,6 +30080,26 @@
       "status": "TIMED",
       "live": false,
       "source": "football-data.org"
+    },
+    {
+      "events": [],
+      "matchday": 23,
+      "stage": "REGULAR_SEASON",
+      "halfTime": {
+        "home": null,
+        "away": null
+      },
+      "id": "fd:560763",
+      "league": "en",
+      "home": "Brentford",
+      "away": "Man United",
+      "homeLogo": "https://crests.football-data.org/402.png",
+      "awayLogo": "https://crests.football-data.org/66.png",
+      "date": "2027-02-01T20:00:00Z",
+      "score": "— : —",
+      "status": "TIMED",
+      "live": false,
+      "source": "football-data.org"
     }
   ],
   "errors": {},
@@ -29887,21 +30107,21 @@
     "history_days_requested": 45,
     "future_days_requested": 30,
     "retention_days": 120,
-    "matches_total": 1494,
+    "matches_total": 1505,
     "champions_season": 2026,
     "matches_by_league": {
-      "en": 179,
+      "en": 180,
       "es": 153,
       "de": 135,
       "it": 170,
       "fr": 117,
       "cl": 144,
-      "br": 103,
+      "br": 113,
       "nl": 122,
       "pt": 118,
       "eng2": 253
     },
     "oldest_match": "2026-09-08T16:45:00Z",
-    "newest_match": "2027-01-31T19:45:00Z"
+    "newest_match": "2027-02-01T20:00:00Z"
   }
 }
